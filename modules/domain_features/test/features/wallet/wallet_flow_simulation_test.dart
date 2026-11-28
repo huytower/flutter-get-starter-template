@@ -97,6 +97,12 @@ class _Transactions implements TransactionRepository {
   }
 
   @override
+  Future<Result<void, CcFailure>> softDeleteByIds(List<String> ids) async {
+    all.removeWhere((t) => ids.contains(t.id));
+    return const Success(null);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

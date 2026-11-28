@@ -28,6 +28,12 @@ class _FakeTransactions implements TransactionRepository {
   }
 
   @override
+  Future<Result<void, CcFailure>> softDeleteByIds(List<String> ids) async {
+    softDeleted.addAll(ids);
+    return const Success(null);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -141,7 +147,9 @@ void main() {
   });
 
   test('removeTransactionsOf soft-deletes the wallet transactions', () async {
-    final transactions = _FakeTransactions(const []);
+    final bankTxn = _txn(TransactionType.expense, 100, walletId: 'bank');
+    final cashTxn = _txn(TransactionType.income, 200, walletId: 'cash');
+    final transactions = _FakeTransactions([bankTxn, cashTxn]);
     final ledger = WalletLedger(
       transactions,
       CurrencyConversionService(_NoRates()),
@@ -150,7 +158,7 @@ void main() {
 
     await ledger.removeTransactionsOf('bank');
 
-    expect(transactions.softDeleted, ['bank']);
+    expect(transactions.softDeleted, [bankTxn.id]);
   });
 
   group('removeTransactionsOf after a reconciliation (BR §4.B)', () {
@@ -205,7 +213,8 @@ void main() {
     );
 
     test('deletes when every leg is after the reconciliation', () async {
-      final transactions = _FakeTransactions(position(date: after));
+      final openPosition = position(date: after);
+      final transactions = _FakeTransactions(openPosition);
       final ledger = WalletLedger(
         transactions,
         CurrencyConversionService(_NoRates()),
@@ -215,7 +224,10 @@ void main() {
       final result = await ledger.removeTransactionsOf('stock');
 
       expect(result.isSuccess(), isTrue);
-      expect(transactions.softDeleted, ['stock']);
+      expect(
+        transactions.softDeleted,
+        openPosition.map((t) => t.id).toList(),
+      );
     });
 
     test(
