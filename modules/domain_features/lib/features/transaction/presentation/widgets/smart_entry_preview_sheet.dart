@@ -24,7 +24,6 @@ class SmartEntryPreviewSheet extends StatelessWidget {
   }) {
     return CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: null,
       builder: (_) =>
           SmartEntryPreviewSheet(state: state, onConfirm: onConfirm),
     );
@@ -32,7 +31,6 @@ class SmartEntryPreviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.ccColorScheme;
     final mediaQuery = MediaQuery.of(context);
     final topInset = mediaQuery.padding.top + kToolbarHeight;
 
@@ -44,25 +42,15 @@ class SmartEntryPreviewSheet extends StatelessWidget {
             top: topInset,
             bottom: mediaQuery.viewInsets.bottom,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildHeader(context),
-              Flexible(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: _buildRows(context)),
-                      _buildFooter(context),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          child: CcSheetCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildHeader(context),
+                Flexible(child: _buildRows(context)),
+                _buildFooter(context),
+              ],
+            ),
           ),
         ),
       ),
@@ -80,11 +68,13 @@ class SmartEntryPreviewSheet extends StatelessWidget {
             )
           : el.tr(PrjLocaleKeys.smart_entry_preview_title_one),
       subtitle: el.tr(PrjLocaleKeys.smart_entry_preview_subtitle),
+      icon: Icons.auto_awesome_rounded,
+      compact: true,
       trailing: CcCancelButton.bouncing(
         onTap: () {
           if (!state.hasCommitting.value) Navigator.of(context).pop(false);
         },
-        iconColor: context.ccColorScheme.onPrimary,
+        iconColor: context.ccColorScheme.onSurfaceVariant,
       ),
     );
   }

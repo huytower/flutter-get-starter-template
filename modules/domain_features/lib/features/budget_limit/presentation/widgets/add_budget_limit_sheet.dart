@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../domain/entities/budget_limit_entity.dart';
 import '../get_x/add_budget_limit_sheet_controller.dart';
 import 'budget_limit_category_selector.dart';
+import 'budget_limit_estimate_suggestion.dart';
 import 'budget_limit_lock_notice.dart';
 import 'budget_limit_name_input.dart';
 
@@ -30,44 +30,50 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
       builder: (controller) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Shrinks and scrolls when the window is short (landscape), so
-              // the rest of the sheet (e.g. the keypad) always fits.
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    left: context.respPadding(CcPaddingParams.SPACE_LG),
-                    right: context.respPadding(CcPaddingParams.SPACE_LG),
-                    top: context.respPadding(CcPaddingParams.SPACE_LG),
-                    bottom:
-                        MediaQuery.of(context).viewInsets.bottom +
-                        context.respPadding(CcPaddingParams.SPACE_LG),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shrinks and scrolls when the window is short (landscape), so
+                // the rest of the sheet (e.g. the keypad) always fits.
+                Flexible(
+                  child: CcSheetCard(
+                    hasBottomInset: !controller.showKeypad.value,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: _buildSheetContent(context, controller),
+                ),
+                if (controller.showKeypad.value)
+                  MoneyKeypadPanel(
+                    onKeyPress: controller.onKeyPress,
+                    onDelete: controller.onDeleteKey,
+                    onClear: () => controller.limitStr.value = '0',
+                    suggestions: controller.quickAmounts,
+                    onSuggestion: (value) =>
+                        controller.limitStr.value = value.toString(),
+                    onDone: controller.hideKeypad,
+                    activeColor: context.ccColorScheme.primary,
                   ),
-                ),
-              ),
-              if (controller.showKeypad.value)
-                MoneyKeypadPanel(
-                  onKeyPress: controller.onKeyPress,
-                  onDelete: controller.onDeleteKey,
-                  onClear: () => controller.limitStr.value = '0',
-                  suggestions: controller.quickAmounts,
-                  onSuggestion: (value) =>
-                      controller.limitStr.value = value.toString(),
-                  onDone: controller.hideKeypad,
-                  activeColor: context.ccColorScheme.primary,
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -82,15 +88,6 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: _buildTitle(context, controller)),
-            if (!controller.limitLocked)
-              _buildFixedPriceHeaderToggle(context, controller),
-          ],
-        ),
-        const CcSpaceXS(),
         if (!controller.hasEdit) ...[
           BudgetLimitCategorySelector(
             categories: controller.categories,
@@ -116,7 +113,11 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
         ),
         const CcSpaceXS(),
         if (!controller.hasEdit && controller.estimatedLimit.value != null)
-          _buildEstimateSuggestion(context, controller),
+          BudgetLimitEstimateSuggestion(
+            amount: controller.estimatedLimit.value ?? 0,
+            onApply: controller.applyEstimate,
+            onDismiss: controller.dismissEstimate,
+          ),
         if (controller.limitLocked)
           BudgetLimitLockNotice(reason: controller.limitLockReason.value!)
         else
@@ -163,15 +164,19 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddBudgetLimitSheetController controller,
   ) {
-    return CcFormLabel(
-      text: controller.hasEdit
+    return CcSheetHeader(
+      title: controller.hasEdit
           ? el.tr(PrjLocaleKeys.budget_edit_title)
           : el.tr(PrjLocaleKeys.budget_add_title),
-      color: context.ccColorScheme.primary,
+      icon: Icons.pie_chart_rounded,
+      compact: true,
+      trailing: controller.limitLocked
+          ? null
+          : _buildFixedPriceHeaderToggle(context, controller),
     );
   }
 
@@ -241,68 +246,6 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
           );
         }),
       ],
-    );
-  }
-
-  Widget _buildEstimateSuggestion(
-    BuildContext context,
-    AddBudgetLimitSheetController controller,
-  ) {
-    final scheme = context.ccColorScheme;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: context.respDim(8)),
-      child: CcBouncing(
-        onTap: controller.applyEstimate,
-        borderRadius: context.brMd,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.respDim(10),
-            vertical: context.respDim(8),
-          ),
-          decoration: BoxDecoration(
-            color: scheme.primary.withOpacity(0.08),
-            borderRadius: context.brMd,
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                size: context.respIconSize(baseSize: 16),
-                color: scheme.primary,
-              ),
-              const CcSpaceXS(),
-              Expanded(
-                child: CcText(
-                  el.tr(
-                    PrjLocaleKeys.budget_estimate_hint,
-                    namedArgs: {
-                      'amount': MoneyFormatter.formatWithSymbol(
-                        controller.estimatedLimit.value ?? 0,
-                      ),
-                    },
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              CcBouncing(
-                onTap: controller.dismissEstimate,
-                borderRadius: context.brSm,
-                child: Icon(
-                  Icons.close,
-                  size: context.respIconSize(baseSize: 16),
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

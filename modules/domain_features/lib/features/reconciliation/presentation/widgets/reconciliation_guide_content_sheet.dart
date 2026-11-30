@@ -61,6 +61,7 @@ class ReconciliationGuideContentSheet extends StatelessWidget {
     // The rows scroll when they do not fit; the title and OK stay in view.
     return CcPickerSheetFrame(
       title: tr(PrjLocaleKeys.reconciliation_title),
+      icon: Icons.fact_check_rounded,
       hasScrollableBody: true,
       body: _buildGuideList(context),
       hasCancel: false,
@@ -79,10 +80,7 @@ class ReconciliationGuideContentSheet extends StatelessWidget {
     final items = [
       for (final item in _items)
         HighlightedGuideRow(icon: item.icon, text: tr(item.textKey)),
-      HighlightedGuideRow(
-        icon: Icons.event_repeat_rounded,
-        text: _cycleText(),
-      ),
+      HighlightedGuideRow(icon: Icons.event_repeat_rounded, text: _cycleText()),
     ];
     // Small tablet and up (>= 600 dp window): two columns, so the sheet is
     // wider and shorter instead of one long column.

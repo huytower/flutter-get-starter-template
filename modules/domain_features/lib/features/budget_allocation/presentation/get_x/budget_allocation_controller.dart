@@ -85,10 +85,6 @@ class BudgetAllocationController extends PrjGetController {
   void openAddWallet(BuildContext context) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const AddLiquidSheet(),
     );
   }
@@ -96,10 +92,6 @@ class BudgetAllocationController extends PrjGetController {
   void openAddInvestment(BuildContext context) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const AddInvestmentSheet(),
     );
   }
@@ -140,10 +132,6 @@ class BudgetAllocationController extends PrjGetController {
   void _editWallet(BuildContext context, WalletEntity wallet) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => AddLiquidSheet(wallet: wallet),
     );
   }
@@ -151,10 +139,6 @@ class BudgetAllocationController extends PrjGetController {
   void _editInvestment(BuildContext context, WalletEntity wallet) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => AddInvestmentSheet(wallet: wallet),
     );
   }

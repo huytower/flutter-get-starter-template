@@ -1,6 +1,8 @@
+import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../../presentation/style/prj_colors.dart';
+import '../../presentation/style/prj_semantic_color_scheme.dart';
 import '../../presentation/style/prj_text_style.dart';
 
 /// Creates a `ColorScheme` based on the provided `brightness`.
@@ -41,12 +43,19 @@ ColorScheme createColorScheme(Brightness brightness) {
   );
 }
 
+/// The highlight every bottom sheet takes (see `CcSheetCard`).
+CcSheetTheme createSheetTheme(ColorScheme scheme) =>
+    CcSheetTheme(accent: scheme.spotlight, highlightText: scheme.spotlightText);
+
 /// Creates a light theme configuration
 ThemeData createLightTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: createColorScheme(Brightness.light),
-    extensions: <ThemeExtension<dynamic>>[PrjTextStyle.light()],
+    extensions: <ThemeExtension<dynamic>>[
+      PrjTextStyle.light(),
+      createSheetTheme(createColorScheme(Brightness.light)),
+    ],
   );
 }
 
@@ -55,6 +64,9 @@ ThemeData createDarkTheme() {
   return ThemeData.dark().copyWith(
     useMaterial3: true,
     colorScheme: createColorScheme(Brightness.dark),
-    extensions: <ThemeExtension<dynamic>>[PrjTextStyle.dark()],
+    extensions: <ThemeExtension<dynamic>>[
+      PrjTextStyle.dark(),
+      createSheetTheme(createColorScheme(Brightness.dark)),
+    ],
   );
 }

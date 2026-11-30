@@ -52,10 +52,10 @@ class CurrencySelectionContentSheet extends StatelessWidget {
 
     final scheme = context.ccColorScheme;
 
-    // The actions sit in the body (inline with the notice on tablets), so the
-    // frame's own action row is not used.
+    // The actions sit in the body, so the frame has no action row.
     return CcPickerSheetFrame(
       title: el.tr(PrjLocaleKeys.profile_currency),
+      icon: Icons.attach_money_rounded,
       body: Obx(() => _buildBody(context, scheme, controller)),
     );
   }

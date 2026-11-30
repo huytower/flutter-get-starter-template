@@ -24,6 +24,7 @@ class ReceiptSourceSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return CcPickerSheetFrame(
       title: el.tr(PrjLocaleKeys.quick_entry_scan_receipt),
+      icon: Icons.document_scanner_rounded,
       body: Padding(
         padding: EdgeInsets.only(
           top: context.respPadding(CcPaddingParams.SPACE_SM),

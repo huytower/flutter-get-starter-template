@@ -269,6 +269,11 @@ cycle.
 - **Sign-in methods**: Phone number (OTP), Google, Apple. Guest (no account) is the default starting state.
 - **Account Linkage**: phone, Google and Apple can be linked to the same user
 - **Profile Editing**: Edit display name
+- **Settings groups** (Profile tab): four cards, each collapsible from its header: *Personal setup* (categories,
+  birth year, weekly audit day), *Features & data* (unlock Invest / Liability / AI, share data with AI), *App
+  preferences* (language, currency, theme, reminder) and *Help & about* (tutorial, terms, privacy policy, rating).
+  All are open at first; which ones are collapsed is remembered on the device. A collapsed card that holds the
+  current guideline step shows the guideline dot on its header.
 - **Sync Status Indicator** (Profile tab, driven by `isOnline`, `isSyncing`, `pendingCount`):
   - Offline: cloud-off icon with a warning badge (not tappable) — data is safe locally but not backed up yet
   - Syncing: spinner (not tappable)
@@ -562,7 +567,10 @@ Notes carried from the original requirement:
     - **UX Pattern**: **Progressive Disclosure**. Advanced tabs are stacked behind the primary ones; tapping the card edge or toggle chip swaps depth with a slide animation. Locked tabs show a level-lock placeholder.
 - **Dynamic Header Behavior**: The page header (Wallet balance, Report shortcut, Submit action) collapses when the keypad is open.
 - **Amount Frame**: quick-amount chips plus the money keypad
-- **Date Frame**: quick date row, tap to open the calendar
+- **Bottom sheets**: one look everywhere: a floating card with a soft warm wash, faint dots and a highlighted
+  icon over the title and its explanation. Long forms and lists use a small icon beside the title; destructive
+  confirmations use a red wash.
+- **Date Frame**: quick date row (today, yesterday); the calendar icon opens the date wheels: month, day and year rows swiped horizontally, the centred value selected, confirmed with "Select". Entry dates reach from six months back to today; loan and lend due dates from today forward. A value outside the range moves to the nearest limit and says so. The birth year in Profile uses the same single wheel (ages 10–70, opening on 25 years ago until one is set), and so does the weekly audit day (Monday to Sunday, opening on the current choice), Both are floating highlighted sheets: warm orange wash, an icon (cake, calendar), title and explanation, the selected value in deep orange.
 
 ## 8. Level Progression System
 

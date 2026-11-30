@@ -34,6 +34,7 @@ class ReconciliationLockedSheet extends StatelessWidget {
     // The rows scroll when they do not fit; the title and actions stay.
     return CcPickerSheetFrame(
       title: el.tr(PrjLocaleKeys.reconciliation_locked_title),
+      icon: Icons.lock_clock_rounded,
       hasScrollableBody: true,
       cancelLabel: el.tr(PrjLocaleKeys.reconciliation_locked_view_history),
       onCancel: () => Navigator.of(context).pop(true),

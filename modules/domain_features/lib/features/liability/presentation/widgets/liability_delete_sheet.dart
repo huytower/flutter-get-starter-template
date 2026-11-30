@@ -34,12 +34,7 @@ class LiabilityDeleteSheet extends StatelessWidget {
   static Future<bool> show(BuildContext context) async {
     final confirmed = await CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) =>
-          const SingleChildScrollView(child: LiabilityDeleteSheet()),
+      builder: (_) => const LiabilityDeleteSheet(),
     );
     return confirmed ?? false;
   }

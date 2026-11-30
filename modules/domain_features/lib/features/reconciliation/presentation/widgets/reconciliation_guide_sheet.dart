@@ -26,7 +26,6 @@ class ReconciliationGuideSheet extends StatelessWidget {
             : null);
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: null,
       // Two columns of guide rows need more room than a plain list sheet.
       tabletMaxWidth: 840,
       builder: (context) => ReconciliationGuideSheet(cycle: shown),

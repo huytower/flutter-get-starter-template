@@ -37,6 +37,7 @@ class ReconciledTransactionSheet extends StatelessWidget {
     // The rows scroll when they do not fit; the title and OK stay in view.
     return CcPickerSheetFrame(
       title: tr(PrjLocaleKeys.transaction_reconciled_title),
+      icon: Icons.lock_outline_rounded,
       hasScrollableBody: true,
       hasCancel: false,
       onConfirm: () => Navigator.of(context).pop(),

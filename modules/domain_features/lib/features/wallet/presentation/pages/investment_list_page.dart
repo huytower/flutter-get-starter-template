@@ -203,10 +203,6 @@ class _InvestmentListView extends PrjGetView<WalletController> {
 void _showAddInvestmentSheet(BuildContext context, {dynamic wallet}) {
   CcAdaptiveBottomSheet.show<void>(
     context: context,
-    backgroundColor: context.ccColorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (_) => AddInvestmentSheet(wallet: wallet),
   );
 }

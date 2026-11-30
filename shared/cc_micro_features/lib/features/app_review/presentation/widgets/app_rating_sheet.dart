@@ -30,7 +30,6 @@ class AppRatingSheet extends StatefulWidget {
   }) {
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: null,
       builder: (_) =>
           AppRatingSheet(feedbackReporter: feedbackReporter, options: options),
     );
@@ -62,12 +61,7 @@ class _AppRatingSheetState extends State<AppRatingSheet> {
         top: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Material(
-            color: context.ccColorScheme.surface,
-            clipBehavior: Clip.antiAlias,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(context.respDim(28)),
-            ),
+          child: CcSheetCard(
             child: SingleChildScrollView(
               padding: EdgeInsets.only(
                 bottom:

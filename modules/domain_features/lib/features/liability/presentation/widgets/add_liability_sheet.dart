@@ -29,10 +29,6 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
   }) {
     return CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => AddLiabilitySheet(
         initialDirection: initialDirection,
         showDirectionToggle: showDirectionToggle,
@@ -52,33 +48,38 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
       builder: (controller) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Shrinks and scrolls when the window is short (landscape), so
-              // the rest of the sheet (e.g. the keypad) always fits.
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    left: context.respPadding(CcPaddingParams.SPACE_LG),
-                    right: context.respPadding(CcPaddingParams.SPACE_LG),
-                    top: context.respPadding(CcPaddingParams.SPACE_LG),
-                    bottom:
-                        MediaQuery.of(context).viewInsets.bottom +
-                        context.respPadding(CcPaddingParams.SPACE_MD),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shrinks and scrolls when the window is short (landscape), so
+                // the rest of the sheet (e.g. the keypad) always fits.
+                Flexible(
+                  child: CcSheetCard(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_MD),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: _buildSheetContent(context, controller),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -93,8 +94,6 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle(context, controller),
-        const CcSpaceMD(),
         if (controller.showDirectionToggle.value) ...[
           _buildDirectionPicker(context, controller),
           const CcSpaceMD(),
@@ -108,7 +107,7 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddLiabilitySheetController controller,
   ) {
@@ -117,9 +116,10 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
           ? PrjLocaleKeys.transaction_liability_direction_lend
           : PrjLocaleKeys.transaction_record_debt;
 
-      return CcFormLabel(
-        text: el.tr(titleKey),
-        color: context.ccColorScheme.primary,
+      return CcSheetHeader(
+        title: el.tr(titleKey),
+        icon: Icons.handshake_rounded,
+        compact: true,
       );
     });
   }

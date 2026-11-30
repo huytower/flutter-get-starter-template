@@ -32,10 +32,6 @@ class QuickEditTransactionSheet
 
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const QuickEditTransactionSheet(),
     ).whenComplete(() {
       Future.delayed(const Duration(milliseconds: 350), () {
@@ -60,32 +56,45 @@ class QuickEditTransactionSheet
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildHeader(context),
               Flexible(
-                fit: FlexFit.loose,
-                child: SingleChildScrollView(
+                child: CcSheetCard(
+                  hasBottomInset: !controller.showKeypad.value,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildCategorySelectionSection(context, accentColor),
-                      const CcSpaceSM(),
-                      _buildAmountSection(context, accentColor),
-                      const CcSpaceSM(),
-                      CcFormCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [_buildDateAndNoteSection(context)],
+                      _buildHeader(context, accentColor),
+                      Flexible(
+                        fit: FlexFit.loose,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildCategorySelectionSection(
+                                context,
+                                accentColor,
+                              ),
+                              const CcSpaceSM(),
+                              _buildAmountSection(context, accentColor),
+                              const CcSpaceSM(),
+                              CcFormCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [_buildDateAndNoteSection(context)],
+                                ),
+                              ),
+                              const CcSpaceSM(),
+                              CcSubmitButton(
+                                text: el.tr(PrjLocaleKeys.common_save),
+                                hasSubmitting: controller.hasSubmitting.value,
+                                hasEnabled: true,
+                                onTap: () => controller.save(context),
+                                activeColor: accentColor,
+                              ),
+                              const CcSpaceXS(),
+                            ],
+                          ),
                         ),
                       ),
-                      const CcSpaceSM(),
-                      CcSubmitButton(
-                        text: el.tr(PrjLocaleKeys.common_save),
-                        hasSubmitting: controller.hasSubmitting.value,
-                        hasEnabled: true,
-                        onTap: () => controller.save(context),
-                        activeColor: accentColor,
-                      ),
-                      const CcSpaceXS(),
                     ],
                   ),
                 ),
@@ -151,26 +160,15 @@ class QuickEditTransactionSheet
     });
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-        vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-      ),
-      child: Row(
-        children: [
-          CcText(
-            el.tr(PrjLocaleKeys.transaction_edit_title),
-            textStyle: context.ccTextTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
+  Widget _buildHeader(BuildContext context, Color accentColor) {
+    return CcSheetHeader(
+      title: el.tr(PrjLocaleKeys.transaction_edit_title),
+      icon: Icons.edit_rounded,
+      accent: accentColor,
+      compact: true,
+      trailing: IconButton(
+        icon: const Icon(Icons.close),
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

@@ -76,11 +76,11 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     final scheme = context.ccColorScheme;
 
     return CcPickerSheetFrame(
-      // "Lọc" would be better but using existing keys
       title: el.tr(PrjLocaleKeys.common_edit),
+      icon: Icons.tune_rounded,
       headerTrailing: CcTextButton(
         text: el.tr(PrjLocaleKeys.common_done),
-        textColor: scheme.onPrimary,
+        textColor: scheme.primary,
         onTap: () => Navigator.of(
           context,
         ).pop((type: _currentType, walletId: _currentWalletId)),

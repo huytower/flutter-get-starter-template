@@ -74,6 +74,7 @@ class _LanguagePickerSheetState extends State<LanguagePickerSheet> {
   Widget build(BuildContext context) {
     return CcPickerSheetFrame(
       title: el.tr(CcMfLocaleKeys.language_title),
+      icon: Icons.language_rounded,
       body: _buildLanguageList(context),
       onConfirm: () => Navigator.of(context).pop(_selectedLocale),
     );

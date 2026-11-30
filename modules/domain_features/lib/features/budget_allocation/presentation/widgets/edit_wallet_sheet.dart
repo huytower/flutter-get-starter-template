@@ -31,8 +31,6 @@ class EditWalletSheet extends StatelessWidget {
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
       hasScrollControlled: false,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
       builder: (_) =>
           EditWalletSheet(wallet: wallet, onEdit: onEdit, onDelete: onDelete),
     );
@@ -41,10 +39,16 @@ class EditWalletSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
-    return SafeArea(
+    return CcSheetCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          CcSheetHeader(
+            title: wallet.name,
+            titleMaxLines: 1,
+            icon: Icons.account_balance_wallet_rounded,
+            compact: true,
+          ),
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -86,6 +90,7 @@ class EditWalletSheet extends StatelessWidget {
               onDelete();
             },
           ),
+          const CcSpaceSM(),
         ],
       ),
     );

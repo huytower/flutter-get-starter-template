@@ -1,8 +1,11 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
+import 'package:message/export_message.dart';
 
 import '../../constant/currency_constants.dart';
 import '../../currency/money_formatter.dart';
+import 'date_wheel_labels.dart';
 
 /// Common helper functions for transaction forms.
 /// State-management agnostic - pure functions only.
@@ -15,24 +18,25 @@ class TransactionFormHelpers {
     return MoneyFormatter.formatInput(amount, currencyCode: currencyCode);
   }
 
-  /// Pick a date using the custom date picker dialog.
-  /// Returns the selected date or null if cancelled.
+  /// Picks a date on the month / day / year wheels, from six months back to
+  /// today unless a range is given. Returns null when dismissed.
   static Future<DateTime?> pickDate(
     BuildContext context,
     DateTime initialDate, {
     DateTime? firstDate,
     DateTime? lastDate,
-  }) async {
+  }) {
     final now = DateTime.now();
-    final picked = await CcDatePickerSheet.show(
+    return CcDateWheelSheet.show(
       context,
-      // The week starts on Monday, as before the SDK picker.
-      firstDayOfWeekIndex: DateTime.monday % DateTime.daysPerWeek,
       initialDate: initialDate,
       firstDate: firstDate ?? DateTime(now.year, now.month - 6, now.day),
       lastDate: lastDate ?? now,
+      monthLabelBuilder: DateWheelLabels.month,
+      titleBuilder: DateWheelLabels.title,
+      confirmLabel: el.tr(PrjLocaleKeys.common_select),
+      outOfRangeMessage: el.tr(PrjLocaleKeys.common_date_out_of_range),
     );
-    return picked;
   }
 
   /// Update date while preserving the time component.

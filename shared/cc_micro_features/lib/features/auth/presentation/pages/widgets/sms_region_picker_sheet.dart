@@ -53,6 +53,7 @@ class SmsRegionPickerSheet extends StatelessWidget {
       height: MediaQuery.sizeOf(context).height * sheetHeightFactor,
       child: CcPickerSheetFrame(
         title: el.tr(CcMfLocaleKeys.auth_phone_number),
+        icon: Icons.public_rounded,
         hasScrollableBody: true,
         body: _buildBody(context, scheme),
       ),

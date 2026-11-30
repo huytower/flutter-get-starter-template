@@ -49,6 +49,10 @@ class CodegenLoader extends AssetLoader {
     },
     "common": {
       "ok": "OK",
+      "select": "Select",
+      "month_short_names": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
+      "date_long": "{monthName} {day}, {year}",
+      "date_out_of_range": "That date is outside the allowed range",
       "cancel": "Cancel",
       "save": "Save",
       "name_suggestion_hint": "Pick a suggestion below",
@@ -914,6 +918,10 @@ class CodegenLoader extends AssetLoader {
       "reconciliation_streak_desc": "Audit day: {day}",
       "rate_app": "Rate app",
       "rate_app_subtitle": "Help us improve So Sach Xin",
+      "group_personal": "Personal setup",
+      "group_features": "Features & data",
+      "group_preferences": "App preferences",
+      "group_help": "Help & about",
       "customer_reviews": "Customer reviews",
       "feedback_praise_fast": "Lightning-fast entry",
       "feedback_praise_offline": "Works great offline",
@@ -1017,6 +1025,10 @@ class CodegenLoader extends AssetLoader {
     },
     "common": {
       "ok": "Đồng ý",
+      "select": "Chọn",
+      "month_short_names": "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
+      "date_long": "{day} tháng {month}, {year}",
+      "date_out_of_range": "Ngày này nằm ngoài khoảng được chọn",
       "cancel": "Hủy",
       "save": "Lưu",
       "name_suggestion_hint": "Chọn đề xuất như bên dưới",
@@ -1732,6 +1744,10 @@ class CodegenLoader extends AssetLoader {
       "reconciliation_streak_desc": "Ngày kiểm tra: {day}",
       "rate_app": "Đánh giá ứng dụng",
       "rate_app_subtitle": "Giúp chúng tôi cải thiện Sổ Sách Xịn",
+      "group_personal": "Thiết lập cá nhân",
+      "group_features": "Tính năng & dữ liệu",
+      "group_preferences": "Tùy chỉnh ứng dụng",
+      "group_help": "Hỗ trợ & thông tin",
       "customer_reviews": "Khách hàng đánh giá",
       "feedback_praise_fast": "Nhập liệu rất nhanh",
       "feedback_praise_offline": "Hoạt động tốt khi ngoại tuyến",
@@ -1980,6 +1996,10 @@ class CodegenLoader extends AssetLoader {
     },
     "common": {
       "ok": "확인",
+      "select": "선택",
+      "month_short_names": "1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월",
+      "date_long": "{year}년 {month}월 {day}일",
+      "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요",
       "cancel": "취소",
       "save": "저장",
       "name_suggestion_hint": "아래 추천에서 선택하세요",
@@ -2759,6 +2779,10 @@ class CodegenLoader extends AssetLoader {
       "reconciliation_streak_desc": "감사일: {day}",
       "rate_app": "앱 평가",
       "rate_app_subtitle": "So Sach Xin 개선에 도움을 주세요",
+      "group_personal": "개인 설정",
+      "group_features": "기능 및 데이터",
+      "group_preferences": "앱 환경설정",
+      "group_help": "도움말 및 정보",
       "customer_reviews": "고객 리뷰",
       "feedback_praise_fast": "빠른 입력",
       "feedback_praise_offline": "오프라인에서도 잘 작동",
@@ -2850,6 +2874,10 @@ class CodegenLoader extends AssetLoader {
     },
     "common": {
       "ok": "OK",
+      "select": "選択",
+      "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
+      "date_long": "{year}年{month}月{day}日",
+      "date_out_of_range": "選択できる期間外の日付です",
       "cancel": "キャンセル",
       "save": "保存",
       "name_suggestion_hint": "下の候補から選んでください",
@@ -3618,6 +3646,10 @@ class CodegenLoader extends AssetLoader {
       "reconciliation_streak_desc": "監査日: {day}",
       "rate_app": "アプリを評価",
       "rate_app_subtitle": "So Sach Xinの改善にご協力ください",
+      "group_personal": "個人設定",
+      "group_features": "機能とデータ",
+      "group_preferences": "アプリの設定",
+      "group_help": "サポートと情報",
       "customer_reviews": "カスタマーレビュー",
       "feedback_praise_fast": "入力が速い",
       "feedback_praise_offline": "オフラインでも快適",
@@ -3708,6 +3740,10 @@ class CodegenLoader extends AssetLoader {
     },
     "common": {
       "ok": "确定",
+      "select": "选择",
+      "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
+      "date_long": "{year}年{month}月{day}日",
+      "date_out_of_range": "该日期超出可选范围",
       "cancel": "取消",
       "save": "保存",
       "name_suggestion_hint": "从下方建议中选择",
@@ -4463,6 +4499,10 @@ class CodegenLoader extends AssetLoader {
       "reconciliation_streak_desc": "对账日: {day}",
       "rate_app": "评价应用",
       "rate_app_subtitle": "帮助我们改进 So Sach Xin",
+      "group_personal": "个人设置",
+      "group_features": "功能与数据",
+      "group_preferences": "应用偏好",
+      "group_help": "帮助与信息",
       "customer_reviews": "客户评价",
       "feedback_praise_fast": "输入快速",
       "feedback_praise_offline": "离线也能正常使用",
@@ -4566,6 +4606,10 @@ class PrjLocaleKeys {
 
   static const common = 'common';
   static const common_ok = 'common.ok';
+  static const common_select = 'common.select';
+  static const common_month_short_names = 'common.month_short_names';
+  static const common_date_long = 'common.date_long';
+  static const common_date_out_of_range = 'common.date_out_of_range';
   static const common_cancel = 'common.cancel';
   static const common_save = 'common.save';
   static const common_name_suggestion_hint = 'common.name_suggestion_hint';
@@ -5532,6 +5576,10 @@ class PrjLocaleKeys {
   static const profile_delete_success = 'profile.delete_success';
   static const profile_rate_app = 'profile.rate_app';
   static const profile_rate_app_subtitle = 'profile.rate_app_subtitle';
+  static const profile_group_personal = 'profile.group_personal';
+  static const profile_group_features = 'profile.group_features';
+  static const profile_group_preferences = 'profile.group_preferences';
+  static const profile_group_help = 'profile.group_help';
   static const profile_customer_reviews = 'profile.customer_reviews';
   static const profile_customer_ratings_count =
       'profile.customer_ratings_count';

@@ -28,33 +28,38 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
       builder: (controller) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Shrinks and scrolls when the window is short (landscape), so
-              // the rest of the sheet (e.g. the keypad) always fits.
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    left: context.respPadding(CcPaddingParams.SPACE_LG),
-                    right: context.respPadding(CcPaddingParams.SPACE_LG),
-                    top: context.respPadding(CcPaddingParams.SPACE_LG),
-                    bottom:
-                        MediaQuery.of(context).viewInsets.bottom +
-                        context.respPadding(CcPaddingParams.SPACE_MD),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shrinks and scrolls when the window is short (landscape), so
+                // the rest of the sheet (e.g. the keypad) always fits.
+                Flexible(
+                  child: CcSheetCard(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_MD),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: _buildSheetContent(context, controller),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -69,8 +74,6 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle(context, controller),
-        const CcSpaceMD(),
         if (!controller.hasVip.value && !controller.hasEditing) ...[
           const PrjVipLockBanner(),
           const CcSpaceMD(),
@@ -84,15 +87,16 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddInvestmentSheetController controller,
   ) {
-    return CcFormLabel(
-      text: controller.hasEditing
+    return CcSheetHeader(
+      title: controller.hasEditing
           ? el.tr(PrjLocaleKeys.wallet_investment_edit_title)
           : el.tr(PrjLocaleKeys.transaction_record_investment),
-      color: context.ccColorScheme.primary,
+      icon: Icons.trending_up_rounded,
+      compact: true,
     );
   }
 

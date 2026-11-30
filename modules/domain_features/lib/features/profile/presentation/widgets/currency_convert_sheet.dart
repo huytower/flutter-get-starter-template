@@ -58,6 +58,7 @@ class CurrencyConvertSheet extends StatelessWidget {
     // The rows scroll when they do not fit; the title and actions stay.
     return CcPickerSheetFrame(
       title: tr(PrjLocaleKeys.profile_currency_convert_title, namedArgs: args),
+      icon: Icons.currency_exchange_rounded,
       hasScrollableBody: true,
       onConfirm: () => Navigator.of(context).pop(true),
       body: SingleChildScrollView(

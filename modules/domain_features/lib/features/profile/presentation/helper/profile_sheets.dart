@@ -4,6 +4,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../category/export_category.dart';
 import '../widgets/currency_selection_sheet.dart';
@@ -19,9 +20,15 @@ abstract final class ProfileSheets {
     final year = DateTime.now().year;
     final minYear = year - 70;
     final maxYear = year - 10;
-    return CcYearPickerSheet.show(
+    return CcYearWheelSheet.show(
       context,
-      title: el.tr(PrjLocaleKeys.profile_birth_year_hint),
+      title: el.tr(PrjLocaleKeys.profile_birth_year),
+      spotlight: _spotlight(
+        context,
+        icon: Icons.cake_rounded,
+        description: el.tr(PrjLocaleKeys.profile_birth_year_hint),
+      ),
+      confirmLabel: el.tr(PrjLocaleKeys.common_select),
       initialYear: (current ?? year - 25).clamp(minYear, maxYear),
       firstYear: minYear,
       lastYear: maxYear,
@@ -35,12 +42,33 @@ abstract final class ProfileSheets {
   ) async {
     final weekday = await CcWeekdayPickerSheet.show(
       context,
-      title: el.tr(PrjLocaleKeys.profile_weekly_audit_day_hint),
+      title: el.tr(PrjLocaleKeys.profile_weekly_audit_day),
+      spotlight: _spotlight(
+        context,
+        icon: Icons.calendar_today_rounded,
+        description: el.tr(PrjLocaleKeys.profile_weekly_audit_day_hint),
+      ),
+      confirmLabel: el.tr(PrjLocaleKeys.common_select),
       // "Thứ Hai|Thứ Ba|...", Monday first.
       weekdayNames: el.tr(PrjLocaleKeys.common_weekday_names).split('|'),
       initialWeekday: currentIndex + DateTime.monday,
     );
     return weekday == null ? null : weekday - DateTime.monday;
+  }
+
+  /// The warm highlight shared by the profile's wheel sheets.
+  static CcSheetSpotlight _spotlight(
+    BuildContext context, {
+    required IconData icon,
+    required String description,
+  }) {
+    final scheme = context.ccColorScheme;
+    return CcSheetSpotlight(
+      icon: icon,
+      color: scheme.spotlight,
+      textColor: scheme.spotlightText,
+      description: description,
+    );
   }
 
   /// Returns the trimmed new name, or null when dismissed or left empty.

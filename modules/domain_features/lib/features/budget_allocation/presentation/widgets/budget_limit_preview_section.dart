@@ -125,10 +125,6 @@ class BudgetLimitPreviewSection extends StatelessWidget {
   void _openAddBudget(BuildContext context) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const AddBudgetLimitSheet(),
     );
   }

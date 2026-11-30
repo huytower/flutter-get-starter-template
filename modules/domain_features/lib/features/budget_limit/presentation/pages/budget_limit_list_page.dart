@@ -159,8 +159,6 @@ class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
   }) {
     CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
       builder: (_) => AddBudgetLimitSheet(editTarget: editTarget),
     );
   }

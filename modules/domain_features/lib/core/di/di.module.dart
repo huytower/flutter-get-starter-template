@@ -154,6 +154,8 @@ import 'package:domain_features/features/notification/notification_service.dart'
     as _i483;
 import 'package:domain_features/features/profile/data/datasources/account_settings_sync_datasource.dart'
     as _i902;
+import 'package:domain_features/features/profile/data/datasources/local/profile_group_preference_datasource.dart'
+    as _i950;
 import 'package:domain_features/features/profile/data/datasources/local/profile_local_datasource.dart'
     as _i755;
 import 'package:domain_features/features/profile/data/repositories/profile_repository_impl.dart'
@@ -178,6 +180,8 @@ import 'package:domain_features/features/profile/presentation/get_x/currency_sel
     as _i429;
 import 'package:domain_features/features/profile/presentation/get_x/profile_controller.dart'
     as _i920;
+import 'package:domain_features/features/profile/presentation/get_x/profile_groups_controller.dart'
+    as _i954;
 import 'package:domain_features/features/profile/user_level/domain/usecases/get_user_level_status_usecase.dart'
     as _i973;
 import 'package:domain_features/features/profile/user_level/presentation/get_x/user_level_controller.dart'
@@ -241,7 +245,7 @@ import 'package:domain_features/features/transaction/domain/usecases/create_tran
 import 'package:domain_features/features/transaction/domain/usecases/create_transaction_usecase.dart'
     as _i28;
 import 'package:domain_features/features/transaction/domain/usecases/create_wallet_transfer_usecase.dart'
-    as _i954;
+    as _i955;
 import 'package:domain_features/features/transaction/domain/usecases/delete_transaction_usecase.dart'
     as _i455;
 import 'package:domain_features/features/transaction/domain/usecases/get_monthly_cash_flow_usecase.dart'
@@ -332,6 +336,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i783.LiabilityLocalDatasource());
     gh.lazySingleton<_i483.NotificationService>(
         () => _i483.NotificationService());
+    gh.lazySingleton<_i950.ProfileGroupPreferenceDataSource>(
+        () => _i950.ProfileGroupPreferenceDataSource());
     gh.lazySingleton<_i896.ReconciliationLocalDataSource>(
         () => _i896.ReconciliationLocalDataSource());
     gh.lazySingleton<_i648.TransactionLocalDataSource>(
@@ -419,6 +425,9 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         ));
     gh.lazySingleton<_i755.ProfileLocalDataSource>(
         () => _i755.ProfileLocalDataSource(gh<_i54.CcLocationService>()));
+    gh.factory<_i954.ProfileGroupsController>(() =>
+        _i954.ProfileGroupsController(
+            gh<_i950.ProfileGroupPreferenceDataSource>()));
     gh.lazySingleton<_i473.CrashLogRepository>(
         () => _i689.CrashLogRepositoryImpl(gh<_i288.CrashLogRemote>()));
     gh.lazySingleton<_i892.UploadPendingCrashLogsUseCase>(() =>
@@ -687,8 +696,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i105.GetWalletBookBalanceUseCase>(),
               gh<_i195.CurrencyConversionService>(),
             ));
-    gh.lazySingleton<_i954.CreateWalletTransferUseCase>(
-        () => _i954.CreateWalletTransferUseCase(
+    gh.lazySingleton<_i955.CreateWalletTransferUseCase>(
+        () => _i955.CreateWalletTransferUseCase(
               gh<_i1027.TransactionRepository>(),
               gh<_i572.WalletRepository>(),
               gh<_i105.GetWalletBookBalanceUseCase>(),

@@ -72,8 +72,7 @@ file-size modules/domain_features/lib/core/constant/money_constants.dart 216
 file-size modules/domain_features/lib/core/exchange_rates/currency_conversion_service.dart 62
 file-size modules/domain_features/lib/core/quick_entry/quick_entry_alias_dataset.dart 138
 file-size modules/domain_features/lib/core/quick_entry/quick_entry_parser_helper.dart 340
-file-size modules/domain_features/lib/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart 46
-file-size modules/domain_features/lib/features/budget_limit/presentation/widgets/add_budget_limit_sheet.dart 8
+file-size modules/domain_features/lib/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart 30
 file-size modules/domain_features/lib/features/category/data/datasources/local/category_seed.dart 649
 file-size modules/domain_features/lib/features/category/presentation/pages/category_settings_page.dart 95
 file-size modules/domain_features/lib/features/firestore/financial_data_sync_service.dart 621
@@ -81,7 +80,7 @@ file-size modules/domain_features/lib/features/liability/presentation/get_x/borr
 file-size modules/domain_features/lib/features/liability/presentation/get_x/lend_form_controller.dart 213
 file-size modules/domain_features/lib/features/liability/presentation/widgets/borrow_form.dart 20
 file-size modules/domain_features/lib/features/profile/presentation/get_x/profile_controller.dart 87
-file-size modules/domain_features/lib/features/profile/presentation/pages/profile_page.dart 299
+file-size modules/domain_features/lib/features/profile/presentation/pages/profile_page.dart 101
 file-size modules/domain_features/lib/features/profile/presentation/widgets/currency_selection_content_sheet.dart 113
 file-size modules/domain_features/lib/features/profile/presentation/widgets/profile_info_card.dart 210
 file-size modules/domain_features/lib/features/reconciliation/presentation/get_x/reconciliation_controller.dart 41
@@ -98,7 +97,7 @@ file-size modules/domain_features/lib/features/transaction/presentation/widgets/
 file-size modules/domain_features/lib/features/transaction/presentation/widgets/transaction_tab_bar.dart 22
 file-size modules/domain_features/lib/features/wallet/presentation/get_x/add_liquid_sheet_controller.dart 70
 file-size modules/domain_features/lib/features/wallet/presentation/get_x/wallet_controller.dart 92
-file-size modules/domain_features/lib/features/wallet/presentation/widgets/add_liquid_sheet.dart 86
+file-size modules/domain_features/lib/features/wallet/presentation/widgets/add_liquid_sheet.dart 44
 file-size modules/theme/lib/presentation/style/prj_text_style.dart 3
 file-size shared/cc_core_sdk/cc_sdk_ui/lib/src/widgets/navigation/cc_navigation_rail.dart 21
 file-size shared/cc_micro_features/lib/features/auth/data/repositories/firebase_auth_repository_impl.dart 735

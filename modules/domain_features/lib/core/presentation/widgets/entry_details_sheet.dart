@@ -25,6 +25,7 @@ class EntryDetailsSheet extends StatelessWidget {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: CcPickerSheetFrame(
         title: el.tr(PrjLocaleKeys.transaction_more_details),
+        icon: Icons.notes_rounded,
         hasScrollableBody: true,
         hasCancel: false,
         onConfirm: () => Navigator.of(context).pop(),

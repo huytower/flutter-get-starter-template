@@ -38,14 +38,7 @@ class InvestmentDeleteSheet extends StatelessWidget {
   static Future<bool> show(BuildContext context) async {
     final confirmed = await CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      // Scroll-controlled with its own scroll view: the bullets may be taller
-      // than the default half-height sheet on small phones.
-      builder: (_) =>
-          const SingleChildScrollView(child: InvestmentDeleteSheet()),
+      builder: (_) => const InvestmentDeleteSheet(),
     );
     return confirmed ?? false;
   }

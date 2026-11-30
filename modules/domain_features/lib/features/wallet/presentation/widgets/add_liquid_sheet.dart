@@ -17,6 +17,7 @@ import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../../../guideline/export_guideline.dart';
 import '../get_x/add_liquid_sheet_controller.dart';
 import '../helper/wallet_name_suggestions.dart';
+import 'emergency_fund_locked_hint.dart';
 
 class AddLiquidSheet extends GetView<AddLiquidSheetController> {
   const AddLiquidSheet({super.key, this.wallet});
@@ -41,18 +42,24 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
                 // Shrinks and scrolls when the window is short (landscape), so
                 // the rest of the sheet (e.g. the keypad) always fits.
                 Flexible(
-                  child: Container(
-                    padding: EdgeInsets.all(
-                      context.respPadding(CcPaddingParams.SPACE_LG),
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.ccColorScheme.surface,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
-                    ),
+                  child: CcSheetCard(
+                    hasBottomInset: !controller.showKeypad.value,
                     child: SingleChildScrollView(
-                      child: _buildSheetContent(context, controller),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -84,13 +91,13 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle(context, controller),
-        const CcSpaceSM(),
         if (!controller.hasEditing) ...[
           _buildTypeSelector(context, controller),
           if (controller.showEmergencyFundLockedHint.value) ...[
             const CcSpaceXS(),
-            _buildEmergencyFundLockedHint(context, controller),
+            EmergencyFundLockedHint(
+              onViewEbook: () => controller.openEmergencyFundEbook(context),
+            ),
           ],
           const CcSpaceMD(),
         ],
@@ -106,15 +113,16 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddLiquidSheetController controller,
   ) {
-    return CcFormLabel(
-      text: controller.hasEditing
+    return CcSheetHeader(
+      title: controller.hasEditing
           ? el.tr(PrjLocaleKeys.wallet_edit_title)
           : el.tr(PrjLocaleKeys.wallet_add_title),
-      color: context.ccColorScheme.primary,
+      icon: Icons.account_balance_wallet_rounded,
+      compact: true,
     );
   }
 
@@ -255,56 +263,6 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildEmergencyFundLockedHint(
-    BuildContext context,
-    AddLiquidSheetController controller,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(12),
-        vertical: context.respPadding(10),
-      ),
-      decoration: BoxDecoration(
-        color: context.ccColorScheme.onSurface.withAlpha(10),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.lock_outline_rounded,
-            size: context.respIconSize(baseSize: 18),
-            color: context.ccColorScheme.primary,
-          ),
-          const CcSpaceXS(),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CcText(
-                  el.tr(PrjLocaleKeys.wallet_emergency_fund_locked_hint),
-                  textStyle: context.ccTextTheme.bodySmall,
-                ),
-                const CcSpaceXS(),
-                CcBouncing(
-                  onTap: () => controller.openEmergencyFundEbook(context),
-                  child: CcText(
-                    el.tr(PrjLocaleKeys.wallet_emergency_fund_view_ebook),
-                    textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                      color: context.ccColorScheme.primary,
-                      fontWeight: CcTypographyParams.bold,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 

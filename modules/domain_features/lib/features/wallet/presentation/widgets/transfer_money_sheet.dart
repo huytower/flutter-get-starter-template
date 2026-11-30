@@ -31,8 +31,6 @@ class TransferMoneySheet extends StatefulWidget {
   }) {
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
       builder: (_) =>
           TransferMoneySheet(sourceWallet: sourceWallet, transfer: transfer),
     );
@@ -156,88 +154,96 @@ class _TransferMoneySheetState extends State<TransferMoneySheet> {
             // Shrinks and scrolls when the window is short (landscape), so
             // the rest of the sheet (e.g. the keypad) always fits.
             Flexible(
-              child: Container(
-                padding: EdgeInsets.all(
-                  context.respPadding(CcPaddingParams.SPACE_LG),
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(context.respDim(24)),
-                  ),
-                ),
+              child: CcSheetCard(
+                hasBottomInset: !_showKeypad,
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: context.respPadding(CcPaddingParams.SPACE_LG),
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CcFormLabel(
-                        text: el.tr('transaction.transfer_money'),
-                        color: scheme.primary,
+                      CcSheetHeader(
+                        title: el.tr('transaction.transfer_money'),
+                        icon: Icons.swap_vert_rounded,
+                        compact: true,
                       ),
-                      const CcSpaceSM(),
-                      PrjAmountInputSection(
-                        label: el.tr(PrjLocaleKeys.transaction_amount),
-                        amountStr: _amount,
-                        quickAmounts: MoneyConstants.getWalletQuickAmounts(
-                          currencyCode: currencyCode,
-                        ),
-                        hasKeypadVisible: _showKeypad,
-                        activeColor: scheme.primary,
-                        currencyCode: currencyCode,
-                        onTap: () => setState(() => _showKeypad = true),
-                        onQuickAmountSelected: (value) =>
-                            setState(() => _amount = value.toString()),
-                        onClear: () => setState(() => _amount = '0'),
-                      ),
-                      const CcSpaceMD(),
-                      _buildWalletSelector(
-                        context,
-                        label: el.tr('transaction.transfer_from'),
-                        wallet: _sourceWallet,
-                        wallets: _walletController.liquidWallets,
-                        onSelected: (id) {
-                          final selected = _walletController.liquidWallets
-                              .firstWhere((item) => item.id == id);
-                          if (selected.id == _destinationWallet.id) {
-                            _swapWallets();
-                          } else {
-                            setState(() => _sourceWallet = selected);
-                          }
-                        },
-                      ),
-                      Center(
-                        child: CcIconButton.bouncing(
-                          icon: Icon(
-                            Icons.swap_vert_rounded,
-                            color: scheme.primary,
-                            size: context.respIconSize(baseSize: 24),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.respPadding(
+                            CcPaddingParams.SPACE_LG,
                           ),
-                          onTap: _swapWallets,
-                          tooltip: el.tr('transaction.transfer_swap'),
                         ),
-                      ),
-                      _buildWalletSelector(
-                        context,
-                        label: el.tr('transaction.transfer_to'),
-                        wallet: _destinationWallet,
-                        wallets: destinations,
-                        onSelected: (id) {
-                          final selected = destinations.firstWhere(
-                            (item) => item.id == id,
-                          );
-                          setState(() => _destinationWallet = selected);
-                        },
-                      ),
-                      const CcSpaceMD(),
-                      CcSubmitButton(
-                        text: el.tr('transaction.transfer_money'),
-                        hasSubmitting: _hasSubmitting,
-                        hasEnabled: canSubmit,
-                        onTap: _submit,
-                        activeColor: scheme.primary,
-                        widthFactor: 1,
-                        leadingIcon: Icons.swap_vert_rounded,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PrjAmountInputSection(
+                              label: el.tr(PrjLocaleKeys.transaction_amount),
+                              amountStr: _amount,
+                              quickAmounts:
+                                  MoneyConstants.getWalletQuickAmounts(
+                                    currencyCode: currencyCode,
+                                  ),
+                              hasKeypadVisible: _showKeypad,
+                              activeColor: scheme.primary,
+                              currencyCode: currencyCode,
+                              onTap: () => setState(() => _showKeypad = true),
+                              onQuickAmountSelected: (value) =>
+                                  setState(() => _amount = value.toString()),
+                              onClear: () => setState(() => _amount = '0'),
+                            ),
+                            const CcSpaceMD(),
+                            _buildWalletSelector(
+                              context,
+                              label: el.tr('transaction.transfer_from'),
+                              wallet: _sourceWallet,
+                              wallets: _walletController.liquidWallets,
+                              onSelected: (id) {
+                                final selected = _walletController.liquidWallets
+                                    .firstWhere((item) => item.id == id);
+                                if (selected.id == _destinationWallet.id) {
+                                  _swapWallets();
+                                } else {
+                                  setState(() => _sourceWallet = selected);
+                                }
+                              },
+                            ),
+                            Center(
+                              child: CcIconButton.bouncing(
+                                icon: Icon(
+                                  Icons.swap_vert_rounded,
+                                  color: scheme.primary,
+                                  size: context.respIconSize(baseSize: 24),
+                                ),
+                                onTap: _swapWallets,
+                                tooltip: el.tr('transaction.transfer_swap'),
+                              ),
+                            ),
+                            _buildWalletSelector(
+                              context,
+                              label: el.tr('transaction.transfer_to'),
+                              wallet: _destinationWallet,
+                              wallets: destinations,
+                              onSelected: (id) {
+                                final selected = destinations.firstWhere(
+                                  (item) => item.id == id,
+                                );
+                                setState(() => _destinationWallet = selected);
+                              },
+                            ),
+                            const CcSpaceMD(),
+                            CcSubmitButton(
+                              text: el.tr('transaction.transfer_money'),
+                              hasSubmitting: _hasSubmitting,
+                              hasEnabled: canSubmit,
+                              onTap: _submit,
+                              activeColor: scheme.primary,
+                              widthFactor: 1,
+                              leadingIcon: Icons.swap_vert_rounded,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
