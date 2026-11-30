@@ -3,6 +3,8 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
+import 'ticket/peeking_title_ticket.dart';
+
 class EntryAdditionalDetailsSection extends StatelessWidget {
   final bool hasExpanded;
   final VoidCallback? onToggle;
@@ -39,27 +41,15 @@ class EntryAdditionalDetailsSection extends StatelessWidget {
   }
 
   Widget _buildMoreDetailsToggle(BuildContext context) {
-    if (onToggle == null) return const SizedBox.shrink();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Icon(
-          hasExpanded ? Icons.expand_less : Icons.expand_more,
-          color: context.ccColorScheme.onSurfaceVariant,
-          size: context.respDim(24),
-        ),
-        const CcSpaceXS(),
-        CcBouncing(
-          onTap: onToggle,
-          child: CcText(
-            el.tr(PrjLocaleKeys.transaction_more_details),
-            textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-              color: context.ccColorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
+    return Align(
+      alignment: Alignment.centerRight,
+      child: PeekingTitleTicket(
+        title: el.tr(PrjLocaleKeys.transaction_more_details),
+        onTap: onToggle,
+        hasPulledOut: hasExpanded,
+        // Tucks the ticket at the edge of the form card around this section.
+        endOutset: context.respPadding(CcPaddingParams.SPACE_MD),
+      ),
     );
   }
 

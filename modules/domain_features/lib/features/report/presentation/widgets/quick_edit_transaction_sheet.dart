@@ -118,6 +118,7 @@ class QuickEditTransactionSheet
       return InvestmentAssetSelector(
         controller: controller.investmentController!,
         activeColor: accentColor,
+        hasTitleTicket: false,
       );
     }
 
@@ -125,6 +126,7 @@ class QuickEditTransactionSheet
       return BorrowAssetSelector(
         controller: controller.liabilityController!,
         activeColor: accentColor,
+        hasTitleTicket: false,
       );
     }
 
@@ -132,6 +134,7 @@ class QuickEditTransactionSheet
       return LendAssetSelector(
         controller: controller.lendController!,
         activeColor: accentColor,
+        hasTitleTicket: false,
       );
     }
 

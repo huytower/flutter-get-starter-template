@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/presentation/widgets/ticket/ticket_titled_content.dart';
 import '../get_x/lend_form_controller.dart';
 import '../pages/lend_list_page.dart';
 
@@ -14,14 +15,22 @@ class LendAssetSelector extends StatelessWidget {
   final LendFormController controller;
   final Color activeColor;
 
+  /// Titles the row with a ticket in front of it instead of a label above.
+  final bool hasTitleTicket;
+
   const LendAssetSelector({
     super.key,
     required this.controller,
     required this.activeColor,
+    this.hasTitleTicket = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final title = el.tr(PrjLocaleKeys.transaction_category);
+    if (hasTitleTicket) {
+      return TicketTitledContent(title: title, child: _buildContent(context));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -29,7 +38,7 @@ class LendAssetSelector extends StatelessWidget {
           child: CcSymmetricPadding(
             horizontal: CcPaddingParams.PAGE_XS,
             child: CcText(
-              el.tr(PrjLocaleKeys.transaction_category),
+              title,
               textStyle: context.ccTextTheme.labelMedium?.copyWith(
                 color: context.ccColorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.bold,
@@ -38,75 +47,79 @@ class LendAssetSelector extends StatelessWidget {
           ),
         ),
         const CcSpaceXS(),
-        Obx(() {
-          if (controller.hasLoadingMerged.value) {
-            return const CcContentPadding(
-              child: CcShimmerList(itemPadding: EdgeInsets.zero),
-            );
-          }
-
-          final items = controller.mergedItems;
-
-          // The customize cell is only offered while there is nothing to
-          // pick; it opens the lend list with the add sheet on top.
-          if (items.isEmpty) {
-            return CcContentPadding(
-              child: CategoryCustomizeEmptyState(
-                hint: el.tr(PrjLocaleKeys.liability_empty_state),
-                onCustomize: () => LendListPage.open(context, openAdd: true),
-              ),
-            );
-          }
-
-          return CcHorizontalFadeScrollView(
-            height: context.respDim(100),
-            scrollController: controller.assetRowScrollController,
-            builder: (scrollController) => ListView.separated(
-              scrollDirection: Axis.horizontal,
-              controller: scrollController,
-              // Starts aligned with the content, scrolls out to the screen edge.
-              padding: EdgeInsetsDirectional.only(
-                start:
-                    context.respPadding(CcPaddingParams.PAGE_XS) +
-                    CcContentInset.of(context),
-                end: context.respPadding(CcPaddingParams.PAGE_XS),
-                top: context.respDim(4),
-                bottom: context.respDim(4),
-              ),
-              itemCount: items.length,
-              separatorBuilder: (context, index) => const CcSpaceSM(),
-              itemBuilder: (context, index) {
-                final balance = items[index];
-                final liability = balance.liability;
-
-                return Obx(() {
-                  final hasSelected =
-                      controller.selectedLiabilityId.value == liability.id;
-
-                  final displayName = BudgetNameHelper.getDisplayName(
-                    name: liability.categoryLabel,
-                    categoryNameKey: liability.categoryNameKey,
-                  );
-
-                  return _buildItem(
-                    context,
-                    label: displayName,
-                    icon: iconDataFromCode(
-                      liability.categoryIconCode ?? 0,
-                      fontFamily: liability.categoryIconFamily,
-                    ),
-                    hasSelected: hasSelected,
-                    onTap: () {
-                      controller.selectLiability(balance);
-                    },
-                  );
-                });
-              },
-            ),
-          );
-        }),
+        _buildContent(context),
       ],
     );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    return Obx(() {
+      if (controller.hasLoadingMerged.value) {
+        return const CcContentPadding(
+          child: CcShimmerList(itemPadding: EdgeInsets.zero),
+        );
+      }
+
+      final items = controller.mergedItems;
+
+      // The customize cell is only offered while there is nothing to
+      // pick; it opens the lend list with the add sheet on top.
+      if (items.isEmpty) {
+        return CcContentPadding(
+          child: CategoryCustomizeEmptyState(
+            hint: el.tr(PrjLocaleKeys.liability_empty_state),
+            onCustomize: () => LendListPage.open(context, openAdd: true),
+          ),
+        );
+      }
+
+      return CcHorizontalFadeScrollView(
+        height: context.respDim(100),
+        scrollController: controller.assetRowScrollController,
+        builder: (scrollController) => ListView.separated(
+          scrollDirection: Axis.horizontal,
+          controller: scrollController,
+          // Starts aligned with the content, scrolls out to the screen edge.
+          padding: EdgeInsetsDirectional.only(
+            start:
+                context.respPadding(CcPaddingParams.PAGE_XS) +
+                CcContentInset.of(context),
+            end: context.respPadding(CcPaddingParams.PAGE_XS),
+            top: context.respDim(4),
+            bottom: context.respDim(4),
+          ),
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const CcSpaceSM(),
+          itemBuilder: (context, index) {
+            final balance = items[index];
+            final liability = balance.liability;
+
+            return Obx(() {
+              final hasSelected =
+                  controller.selectedLiabilityId.value == liability.id;
+
+              final displayName = BudgetNameHelper.getDisplayName(
+                name: liability.categoryLabel,
+                categoryNameKey: liability.categoryNameKey,
+              );
+
+              return _buildItem(
+                context,
+                label: displayName,
+                icon: iconDataFromCode(
+                  liability.categoryIconCode ?? 0,
+                  fontFamily: liability.categoryIconFamily,
+                ),
+                hasSelected: hasSelected,
+                onTap: () {
+                  controller.selectLiability(balance);
+                },
+              );
+            });
+          },
+        ),
+      );
+    });
   }
 
   Widget _buildItem(

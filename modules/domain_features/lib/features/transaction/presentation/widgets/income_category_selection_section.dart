@@ -1,7 +1,10 @@
 import 'package:domain_features/core/domain/entities/category_entity.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:message/export_message.dart';
 
+import '../../../../core/presentation/widgets/ticket/ticket_titled_content.dart';
 import '../../../category/presentation/pages/category_settings_page.dart';
 import '../get_x/income_form_controller.dart';
 import 'base/category_selection_layout.dart';
@@ -27,7 +30,7 @@ class IncomeCategorySelectionSection extends StatelessWidget {
       final items = controller.unifiedItems;
       final selectedCategory = controller.selectedCategory.value;
 
-      return CategorySelectionLayout(
+      final grid = CategorySelectionLayout(
         hasLoading: controller.hasLoadingUnified.value,
         items: items,
         scrollController: controller.categoryScrollController,
@@ -53,6 +56,11 @@ class IncomeCategorySelectionSection extends StatelessWidget {
             },
           );
         },
+      );
+
+      return TicketTitledContent(
+        title: el.tr(PrjLocaleKeys.transaction_category),
+        child: grid,
       );
     });
   }

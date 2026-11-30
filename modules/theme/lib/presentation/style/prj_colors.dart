@@ -112,6 +112,13 @@ abstract final class PrjColors {
   static const double formSecondaryAlpha = 1.0;
 
   // ===========================================================================
+  // TITLE TICKET (voucher-shaped section title)
+  // ===========================================================================
+  // The same pale green paper in light and dark, so it stands out on both.
+  static const Color titleTicket = Color(0xFFD4F2E8);
+  static const Color onTitleTicket = CcBaseColors.gray900;
+
+  // ===========================================================================
   // SURFACES & BACKGROUNDS
   // ===========================================================================
 

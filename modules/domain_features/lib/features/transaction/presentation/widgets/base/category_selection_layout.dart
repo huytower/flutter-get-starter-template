@@ -1,8 +1,6 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:message/export_message.dart';
 
 import '../../models/unified_category_item.dart';
 import 'category_customize_tile.dart';
@@ -116,34 +114,17 @@ class CategorySelectionLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeaderLabel(context),
-        const CcSpaceXS(),
-        hasLoading ? _buildShimmerGrid(context) : _buildGrid(context),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(
+        top: context.respPadding(CcPaddingParams.SPACE_XS),
+      ),
+      child: hasLoading ? _buildShimmerGrid(context) : _buildGrid(context),
     );
   }
 
   double _gridHeight(BuildContext context) =>
       CategoryGridMetrics.rows * context.respDim(categoryRowHeight) +
       (CategoryGridMetrics.rows - 1) * context.respDim(categoryItemGap);
-
-  Widget _buildHeaderLabel(BuildContext context) {
-    return CcContentPadding(
-      child: CcSymmetricPadding(
-        horizontal: CcPaddingParams.PAGE_SM,
-        child: CcText(
-          el.tr(PrjLocaleKeys.transaction_category),
-          textStyle: context.ccTextTheme.labelMedium?.copyWith(
-            color: context.ccColorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
 
   SliverGridDelegate _gridDelegate(CategoryGridMetrics metrics) {
     return SliverGridDelegateWithFixedCrossAxisCount(
