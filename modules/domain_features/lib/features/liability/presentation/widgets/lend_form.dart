@@ -103,8 +103,8 @@ class _LendFormState extends State<LendForm> {
         LendAssetSelector(controller: controller, activeColor: accentColor),
       ],
       details: EntryAdditionalDetailsSection(
-        hasExpanded: true,
-        selectedDate: controller.date.value,
+        hasInlineContent: true,
+        date: controller.date,
         onDateSelected: controller.setDate,
         onCalendarTap: () => controller.pickDate(context),
         noteController: controller.noteController,
@@ -148,9 +148,7 @@ class _LendFormState extends State<LendForm> {
               Obx(() => _buildWalletSection(context, controller, accentColor)),
               const CcSpaceSM(),
               EntryAdditionalDetailsSection(
-                hasExpanded: controller.showMoreDetails.value,
-                onToggle: controller.toggleMoreDetails,
-                selectedDate: controller.date.value,
+                date: controller.date,
                 onDateSelected: controller.setDate,
                 onCalendarTap: () => controller.pickDate(context),
                 noteController: controller.noteController,

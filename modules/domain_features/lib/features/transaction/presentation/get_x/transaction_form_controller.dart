@@ -32,7 +32,6 @@ abstract class TransactionFormController extends PrjGetController
   bool _hasChosenDate = false;
   final RxBool hasSubmitting = false.obs;
   final RxBool showKeypad = false.obs;
-  final RxBool showMoreDetails = false.obs;
   final RxBool hasNoteText = false.obs;
   final RxString currencyCode = CurrencyConstants.defaultCurrencyCode.obs;
 
@@ -185,10 +184,6 @@ abstract class TransactionFormController extends PrjGetController
     if (Get.isRegistered<TransactionController>()) {
       Get.find<TransactionController>().hasKeypadOpen.value = open;
     }
-  }
-
-  void toggleMoreDetails() {
-    showMoreDetails.value = !showMoreDetails.value;
   }
 
   void setDate(DateTime newDate) {

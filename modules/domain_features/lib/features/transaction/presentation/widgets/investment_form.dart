@@ -110,15 +110,13 @@ class _InvestmentFormState extends State<InvestmentForm> {
           activeColor: accentColor,
         ),
       ],
-      details: Obx(
-        () => EntryAdditionalDetailsSection(
-          hasExpanded: true,
-          selectedDate: controller.date.value,
-          onDateSelected: controller.setDate,
-          onCalendarTap: () => controller.pickDate(context),
-          noteController: controller.noteController,
-          activeColor: accentColor,
-        ),
+      details: EntryAdditionalDetailsSection(
+        hasInlineContent: true,
+        date: controller.date,
+        onDateSelected: controller.setDate,
+        onCalendarTap: () => controller.pickDate(context),
+        noteController: controller.noteController,
+        activeColor: accentColor,
       ),
       right: [
         _buildAmountSection(context, controller, accentColor),
@@ -176,16 +174,12 @@ class _InvestmentFormState extends State<InvestmentForm> {
           Obx(() => _buildWalletSection(context, controller, accentColor)),
           const CcSpaceSM(),
           _buildNewItemSection(context, controller, accentColor),
-          Obx(
-            () => EntryAdditionalDetailsSection(
-              hasExpanded: controller.showMoreDetails.value,
-              onToggle: controller.toggleMoreDetails,
-              selectedDate: controller.date.value,
-              onDateSelected: controller.setDate,
-              onCalendarTap: () => controller.pickDate(context),
-              noteController: controller.noteController,
-              activeColor: accentColor,
-            ),
+          EntryAdditionalDetailsSection(
+            date: controller.date,
+            onDateSelected: controller.setDate,
+            onCalendarTap: () => controller.pickDate(context),
+            noteController: controller.noteController,
+            activeColor: accentColor,
           ),
           const CcSpaceSM(),
           _buildSubmitButton(context, controller, accentColor),

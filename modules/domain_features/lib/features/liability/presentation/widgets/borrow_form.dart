@@ -113,8 +113,8 @@ class _BorrowFormState extends State<BorrowForm> {
         ),
       ],
       details: EntryAdditionalDetailsSection(
-        hasExpanded: true,
-        selectedDate: controller.date.value,
+        hasInlineContent: true,
+        date: controller.date,
         onDateSelected: controller.setDate,
         onCalendarTap: () => controller.pickDate(context),
         noteController: controller.noteController,
@@ -213,9 +213,7 @@ class _BorrowFormState extends State<BorrowForm> {
               const CcSpaceSM(),
               _buildRepaymentMethodSection(controller, accentColor),
               EntryAdditionalDetailsSection(
-                hasExpanded: controller.showMoreDetails.value,
-                onToggle: controller.toggleMoreDetails,
-                selectedDate: controller.date.value,
+                date: controller.date,
                 onDateSelected: controller.setDate,
                 onCalendarTap: () => controller.pickDate(context),
                 noteController: controller.noteController,

@@ -161,8 +161,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
   }) {
     if (controller.hasEditing) {
       return EntryAdditionalDetailsSection(
-        hasExpanded: true,
-        selectedDate: controller.date.value,
+        hasInlineContent: true,
+        date: controller.date,
         onDateSelected: controller.setDate,
         onCalendarTap: () => controller.pickDate(context),
         noteController: controller.noteController,
@@ -171,9 +171,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
       );
     }
     return EntryAdditionalDetailsSection(
-      hasExpanded: alwaysExpanded || controller.showMoreDetails.value,
-      onToggle: alwaysExpanded ? null : controller.toggleMoreDetails,
-      selectedDate: controller.date.value,
+      hasInlineContent: alwaysExpanded,
+      date: controller.date,
       onDateSelected: controller.setDate,
       onCalendarTap: () => controller.pickDate(context),
       noteController: controller.noteController,

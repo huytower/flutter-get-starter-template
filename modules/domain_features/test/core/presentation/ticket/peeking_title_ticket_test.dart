@@ -58,12 +58,12 @@ void main() {
     expect(visibleShare(tester), closeTo(0.3, 0.001));
   });
 
-  testWidgets('a tap shows 90%, a second tap tucks it back', (tester) async {
+  testWidgets('a tap shows 80%, a second tap tucks it back', (tester) async {
     await pump(tester);
 
     await tester.tapAt(onTicket(tester));
     await tester.pumpAndSettle();
-    expect(visibleShare(tester), closeTo(0.9, 0.001));
+    expect(visibleShare(tester), closeTo(0.8, 0.001));
 
     await tester.tapAt(onTicket(tester));
     await tester.pumpAndSettle();
@@ -98,7 +98,7 @@ void main() {
     expect(visibleShare(tester), closeTo(0.3, 0.001));
   });
 
-  testWidgets('hovering shows 90% and leaving tucks it back', (tester) async {
+  testWidgets('hovering shows 80% and leaving tucks it back', (tester) async {
     await pump(tester);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: const Offset(20, 20));
@@ -106,7 +106,7 @@ void main() {
 
     await mouse.moveTo(onTicket(tester));
     await tester.pumpAndSettle();
-    expect(visibleShare(tester), closeTo(0.9, 0.001));
+    expect(visibleShare(tester), closeTo(0.8, 0.001));
 
     await mouse.moveTo(const Offset(20, 20));
     await tester.pumpAndSettle();
@@ -155,12 +155,12 @@ void main() {
     await tester.tapAt(onTicket(tester));
     await tester.pumpAndSettle();
     expect(hasPulledOut, isTrue);
-    expect(visibleShare(tester), closeTo(0.9, 0.001));
+    expect(visibleShare(tester), closeTo(0.8, 0.001));
 
     // Working on the content it opened does not tuck it back.
     await tester.tapAt(const Offset(20, 400));
     await tester.pumpAndSettle();
-    expect(visibleShare(tester), closeTo(0.9, 0.001));
+    expect(visibleShare(tester), closeTo(0.8, 0.001));
 
     await tester.tapAt(onTicket(tester));
     await tester.pumpAndSettle();

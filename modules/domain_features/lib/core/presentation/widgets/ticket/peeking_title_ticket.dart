@@ -30,7 +30,7 @@ class PeekingTitleTicket extends StatefulWidget {
 
   /// Share of the ticket's width on screen when tucked away and when out.
   static const double collapsedVisibleShare = 0.3;
-  static const double expandedVisibleShare = 0.9;
+  static const double expandedVisibleShare = 0.8;
 
   static const double opacity = 0.7;
 
