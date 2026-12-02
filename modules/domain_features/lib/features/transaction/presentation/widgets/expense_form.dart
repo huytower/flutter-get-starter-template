@@ -1,5 +1,6 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/presentation/widgets/entry_additional_details_section.dart';
+import 'package:domain_features/core/presentation/widgets/entry_submit_section.dart';
 import 'package:domain_features/export_domain_features.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
@@ -228,17 +229,21 @@ class _ExpenseFormState extends State<ExpenseForm> {
             _buildWalletSection(context, controller, accentColor),
             const CcSpaceSM(),
           ],
-          // The "More details" ticket tucks at the screen edge; only the
-          // inline fields (editing) need to clear the status column.
-          if (controller.hasEditing)
-            CcContentPadding(
-              child: _buildDetailsSection(context, controller, accentColor),
-            )
-          else
-            _buildDetailsSection(context, controller, accentColor),
-          const CcSpaceSM(),
-          CcContentPadding(
-            child: _buildSubmitButton(
+          // The "More details" ticket tucks at the screen edge, over the
+          // submit row on a flip phone cover; only the inline fields (editing)
+          // need to clear the status column.
+          EntrySubmitSection(
+            hasTicket: !controller.hasEditing,
+            details: controller.hasEditing
+                ? CcContentPadding(
+                    child: _buildDetailsSection(
+                      context,
+                      controller,
+                      accentColor,
+                    ),
+                  )
+                : _buildDetailsSection(context, controller, accentColor),
+            submit: _buildSubmitButton(
               context,
               controller,
               guideline,

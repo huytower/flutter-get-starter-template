@@ -245,7 +245,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       Keep text and controls off a fold or hinge: `CcTwoColumn` splits along `MediaQuery.displayFeatures`.
     - **Floating layers never cover a value**: guideline hints, title tickets and tab bars that straddle a header
       are placed beside or under what they point at (e.g. the hint goes under its settings row, the header leaves
-      `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`).
+      `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`). On a flip cover the entry forms' "More details" ticket floats over the submit button's row (`EntrySubmitSection`) instead of taking a row of its own.
     - Check every new screen against the shared window matrix `CcReferenceWindows` (`cc_sdk_ui`: phones,
       foldables, a flip cover with a side cutout, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View,
       landscape, web desktop) — use `setTestDevice` from `modules/domain_features/test/adaptive/`, which also sets

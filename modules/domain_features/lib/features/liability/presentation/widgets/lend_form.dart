@@ -1,5 +1,6 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/presentation/widgets/entry_additional_details_section.dart';
+import 'package:domain_features/core/presentation/widgets/entry_submit_section.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -158,16 +159,15 @@ class _LendFormState extends State<LendForm> {
               const CcSpaceSM(),
               Obx(() => _buildWalletSection(context, controller, accentColor)),
               const CcSpaceSM(),
-              EntryAdditionalDetailsSection(
-                date: controller.date,
-                onDateSelected: controller.setDate,
-                onCalendarTap: () => controller.pickDate(context),
-                noteController: controller.noteController,
-                activeColor: accentColor,
-              ),
-              const CcSpaceSM(),
-              CcContentPadding(
-                child: _buildSubmitButton(context, controller, accentColor),
+              EntrySubmitSection(
+                details: EntryAdditionalDetailsSection(
+                  date: controller.date,
+                  onDateSelected: controller.setDate,
+                  onCalendarTap: () => controller.pickDate(context),
+                  noteController: controller.noteController,
+                  activeColor: accentColor,
+                ),
+                submit: _buildSubmitButton(context, controller, accentColor),
               ),
               const CcSpaceXS(),
             ],
