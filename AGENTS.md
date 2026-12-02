@@ -237,6 +237,12 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       content in `CcSideSafeArea`; `CcGradientAppBar` already does it. Header actions that may not fit a narrow
       cover go in a `Flexible` + `FittedBox(fit: BoxFit.scaleDown)` instead of a fixed row. Never detect the
       device: read the insets.
+    - **iPhone Duo / foldables (App Store)**: build with Xcode 27.1 or newer (CI pins 27.2), otherwise the app runs
+      in compatibility mode with a black bar. `ios/Runner/Info.plist` lists portrait **and** both landscapes for
+      iPhone: `CcOrientationPolicy` keeps phone-sized screens (covers, regular iPhones) in portrait at run time,
+      while the unfolded inner screen rotates. Lay out by window size class, never by orientation or device (the
+      inner screen may ignore the supported orientations). Leave `UIRequiresFullScreen` unset so Split View works.
+      Keep text and controls off a fold or hinge: `CcTwoColumn` splits along `MediaQuery.displayFeatures`.
     - **Floating layers never cover a value**: guideline hints, title tickets and tab bars that straddle a header
       are placed beside or under what they point at (e.g. the hint goes under its settings row, the header leaves
       `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`).

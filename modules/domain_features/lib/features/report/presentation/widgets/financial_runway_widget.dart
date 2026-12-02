@@ -11,10 +11,14 @@ class FinancialRunwayWidget extends StatelessWidget {
     super.key,
     required this.runway,
     this.showChevron = true,
+    this.hasDescription = true,
   });
 
   final FinancialRunwayEntity runway;
   final bool showChevron;
+
+  /// The line under the banner; left out where the header is short.
+  final bool hasDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +50,10 @@ class FinancialRunwayWidget extends StatelessWidget {
           suffixIcon: showChevron ? Icons.chevron_right : null,
           showChevron: false,
         ),
-        const CcSpaceSM(),
-        _buildDescription(context, el.tr(PrjLocaleKeys.report_runway_desc_2)),
+        if (hasDescription) ...[
+          const CcSpaceSM(),
+          _buildDescription(context, el.tr(PrjLocaleKeys.report_runway_desc_2)),
+        ],
       ],
     );
   }

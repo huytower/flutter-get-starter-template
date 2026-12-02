@@ -93,7 +93,9 @@ class ReportPageHeader extends StatelessWidget {
             child: _buildRunwaySection(context),
           ),
         ),
-        SizedBox(height: bottomReserve),
+        // Gives way first on a short window instead of overflowing.
+        if (bottomReserve > 0)
+          Flexible(flex: 6, child: SizedBox(height: bottomReserve)),
       ],
     );
   }
@@ -240,7 +242,22 @@ class ReportPageHeader extends StatelessWidget {
       final runway = controller.runway.value;
       if (runway == null) return const SizedBox.shrink();
 
-      return FinancialRunwayWidget(runway: runway, showChevron: false);
+      // A short window (a flip phone's cover) leaves little room: drop the
+      // line under the banner, and shrink rather than overflow.
+      return LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: box.maxWidth,
+            child: FinancialRunwayWidget(
+              runway: runway,
+              showChevron: false,
+              hasDescription: box.maxHeight >= context.respDim(120),
+            ),
+          ),
+        ),
+      );
     });
   }
 
