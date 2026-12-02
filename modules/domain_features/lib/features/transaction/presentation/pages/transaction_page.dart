@@ -202,6 +202,7 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
       // The page draws behind the system bars: keep the content clear of a
       // side cutout (a flip phone's cover screen).
       return CcSideSafeArea(
+        bleedCoverEnd: true,
         child: CcContentInset(
           child: Column(
             children: [

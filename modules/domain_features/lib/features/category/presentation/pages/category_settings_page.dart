@@ -134,6 +134,13 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
   bool get enableAppBar => true;
 
   @override
+  bool get useSafeArea => false;
+
+  @override
+  Widget onPageBodyWrapper(BuildContext context, Widget content) =>
+      CcSideSafeArea(bleedCoverEnd: true, padVertical: true, child: content);
+
+  @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
     return _buildAppBar(context);
   }
@@ -232,12 +239,7 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
           key: sectionKeys[CategoryType.expense],
         ),
       );
-      for (final group in groups) {
-        final groupWidget = _buildExpenseGroup(context, group);
-        if (groupWidget is! SizedBox) {
-          sections.add(groupWidget);
-        }
-      }
+      sections.addAll(_visible(groups, (g) => _buildExpenseGroup(context, g)));
 
       sections.add(
         _buildHeader(
@@ -247,12 +249,9 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
           topPadding: 24,
         ),
       );
-      for (final group in incomeGroups) {
-        final groupWidget = _buildIncomeGroup(context, group);
-        if (groupWidget is! SizedBox) {
-          sections.add(groupWidget);
-        }
-      }
+      sections.addAll(
+        _visible(incomeGroups, (g) => _buildIncomeGroup(context, g)),
+      );
 
       if (status.canUseInvestment) {
         sections.add(
@@ -263,12 +262,9 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
             topPadding: 24,
           ),
         );
-        for (final group in investmentGroups) {
-          final groupWidget = _buildInvestmentGroup(context, group);
-          if (groupWidget is! SizedBox) {
-            sections.add(groupWidget);
-          }
-        }
+        sections.addAll(
+          _visible(investmentGroups, (g) => _buildInvestmentGroup(context, g)),
+        );
       }
 
       if (status.canUseLiability) {
@@ -280,12 +276,9 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
             topPadding: 24,
           ),
         );
-        for (final group in liabilityGroups) {
-          final groupWidget = _buildLiabilityGroup(context, group);
-          if (groupWidget is! SizedBox) {
-            sections.add(groupWidget);
-          }
-        }
+        sections.addAll(
+          _visible(liabilityGroups, (g) => _buildLiabilityGroup(context, g)),
+        );
       }
 
       // Built eagerly (not a lazy ListView) so every section header is laid
@@ -299,6 +292,9 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
       );
     });
   }
+
+  Iterable<Widget> _visible<T>(Iterable<T> groups, Widget Function(T) build) =>
+      groups.map(build).where((widget) => widget is! SizedBox);
 
   Widget _buildExpenseGroup(BuildContext context, CategoryGroupEntity group) {
     final cats = controller.byGroup[group.id] ?? [];

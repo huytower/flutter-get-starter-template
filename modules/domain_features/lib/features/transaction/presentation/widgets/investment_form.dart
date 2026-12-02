@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/budget/budget_name_helper.dart';
 import '../../../guideline/presentation/widgets/prj_guideline_toggle_badge.dart';
 import '../../domain/entities/investment_direction.dart';
 import '../get_x/investment_form_controller.dart';
@@ -18,6 +17,7 @@ import 'form_keypad_panel.dart';
 import 'form_wallet_section.dart';
 import 'investment_asset_selector.dart';
 import 'investment_direction_toggle.dart';
+import 'investment_new_item_section.dart';
 
 class InvestmentForm extends StatefulWidget {
   const InvestmentForm({super.key});
@@ -80,7 +80,13 @@ class _InvestmentFormState extends State<InvestmentForm> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  buildInvestDirectionToggle(context, controller, accentColor),
+                  CcContentPadding(
+                    child: buildInvestDirectionToggle(
+                      context,
+                      controller,
+                      accentColor,
+                    ),
+                  ),
                   const CcSpaceSM(),
                   InvestmentAssetSelector(
                     controller: controller,
@@ -123,7 +129,7 @@ class _InvestmentFormState extends State<InvestmentForm> {
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
-        _buildNewItemSection(context, controller, accentColor),
+        InvestmentNewItemSection(controller),
         _buildSubmitButton(context, controller, accentColor),
         const CcSpaceXS(),
       ],
@@ -166,14 +172,19 @@ class _InvestmentFormState extends State<InvestmentForm> {
     Color accentColor,
   ) {
     return CcFormCard(
+      // On a flip phone cover the card and wallet carousel run to the
+      // screen edge; the rest clears the status column.
+      bleedCoverEnd: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildAmountSection(context, controller, accentColor),
+          CcContentPadding(
+            child: _buildAmountSection(context, controller, accentColor),
+          ),
           const CcSpaceSM(),
           Obx(() => _buildWalletSection(context, controller, accentColor)),
           const CcSpaceSM(),
-          _buildNewItemSection(context, controller, accentColor),
+          CcContentPadding(child: InvestmentNewItemSection(controller)),
           EntryAdditionalDetailsSection(
             date: controller.date,
             onDateSelected: controller.setDate,
@@ -182,30 +193,13 @@ class _InvestmentFormState extends State<InvestmentForm> {
             activeColor: accentColor,
           ),
           const CcSpaceSM(),
-          _buildSubmitButton(context, controller, accentColor),
+          CcContentPadding(
+            child: _buildSubmitButton(context, controller, accentColor),
+          ),
           const CcSpaceXS(),
         ],
       ),
     );
-  }
-
-  Widget _buildNewItemSection(
-    BuildContext context,
-    InvestmentFormController controller,
-    Color accentColor,
-  ) {
-    return Obx(() {
-      if (controller.hasAddingNewItem.value) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildNewItemNameField(context, controller, accentColor),
-            const CcSpaceSM(),
-          ],
-        );
-      }
-      return const SizedBox.shrink();
-    });
   }
 
   Widget _buildSubmitButton(
@@ -232,54 +226,6 @@ class _InvestmentFormState extends State<InvestmentForm> {
             : Icons.arrow_circle_up,
         leadingIconSize: 18,
       ),
-    );
-  }
-
-  Widget _buildNewItemNameField(
-    BuildContext context,
-    InvestmentFormController controller,
-    Color accentColor,
-  ) {
-    final selectedCat = controller.selectedCategory.value;
-    final categoryNameKey = selectedCat?.nameKey ?? '';
-    final categoryName = BudgetNameHelper.getDisplayName(
-      name: el.tr(categoryNameKey),
-      categoryNameKey: categoryNameKey.isNotEmpty ? categoryNameKey : null,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CcFormLabel(text: el.tr(PrjLocaleKeys.transaction_investment_item)),
-        const CcSpaceXS(),
-        TextField(
-          controller: controller.newItemNameController,
-          enabled: controller.quickEntry.hasVip.value,
-          onChanged: controller.setNewItemName,
-          style: context.ccTextTheme.bodyLarge,
-          decoration: InputDecoration(
-            hintText: el.tr(PrjLocaleKeys.transaction_new_investment_item_hint),
-            border: context.inputBorderTextField,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: context.respDim(12),
-              vertical: context.respDim(10),
-            ),
-            suffixIcon: !controller.quickEntry.hasVip.value
-                ? Tooltip(
-                    message: el.tr(
-                      PrjLocaleKeys.transaction_investment_item_vip_locked,
-                      namedArgs: {'name': categoryName},
-                    ),
-                    child: Icon(
-                      Icons.lock_outline,
-                      size: 16,
-                      color: context.ccColorScheme.outline,
-                    ),
-                  )
-                : null,
-          ),
-        ),
-      ],
     );
   }
 

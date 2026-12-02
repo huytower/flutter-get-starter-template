@@ -67,6 +67,7 @@ void revealCategoryGridItem({
     viewportWidth: viewport,
     itemCount: cellCount,
     inset: CcContentInset.read(context),
+    endExtra: CcContentInset.endExtraRead(context),
   );
   final start = metrics.columnOffset(metrics.columnOfItem(index));
   final end = start + metrics.itemWidth;
@@ -147,6 +148,7 @@ class CategorySelectionLayout extends StatelessWidget {
             viewportWidth: constraints.maxWidth,
             itemCount: cellCount,
             inset: CcContentInset.of(context),
+            endExtra: CcContentInset.endExtraOf(context),
           );
           return GridView.builder(
             scrollDirection: Axis.horizontal,
@@ -181,6 +183,7 @@ class CategorySelectionLayout extends StatelessWidget {
             viewportWidth: constraints.maxWidth,
             itemCount: 0,
             inset: CcContentInset.of(context),
+            endExtra: CcContentInset.endExtraOf(context),
           );
           return GridView.builder(
             scrollDirection: Axis.horizontal,

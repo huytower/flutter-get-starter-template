@@ -62,10 +62,12 @@ class _LendFormState extends State<LendForm> {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LendDirectionToggle(
-                            value: controller.action.value,
-                            activeColor: accentColor,
-                            onChanged: controller.setAction,
+                          CcContentPadding(
+                            child: LendDirectionToggle(
+                              value: controller.action.value,
+                              activeColor: accentColor,
+                              onChanged: controller.setAction,
+                            ),
                           ),
                           const CcSpaceSM(),
                           _buildInitiateSection(
@@ -135,13 +137,22 @@ class _LendFormState extends State<LendForm> {
         LendAssetSelector(controller: controller, activeColor: accentColor),
         const CcSpaceSM(),
         CcFormCard(
+          // On a flip phone cover the card and wallet carousel run to the
+          // screen edge; the rest clears the status column.
+          bleedCoverEnd: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Obx(() => _buildAmountSection(context, controller, accentColor)),
-              Obx(
-                () => OutstandingExceededHint(
-                  visible: controller.exceedsOutstanding,
+              CcContentPadding(
+                child: Obx(
+                  () => _buildAmountSection(context, controller, accentColor),
+                ),
+              ),
+              CcContentPadding(
+                child: Obx(
+                  () => OutstandingExceededHint(
+                    visible: controller.exceedsOutstanding,
+                  ),
                 ),
               ),
               const CcSpaceSM(),
@@ -155,7 +166,9 @@ class _LendFormState extends State<LendForm> {
                 activeColor: accentColor,
               ),
               const CcSpaceSM(),
-              _buildSubmitButton(context, controller, accentColor),
+              CcContentPadding(
+                child: _buildSubmitButton(context, controller, accentColor),
+              ),
               const CcSpaceXS(),
             ],
           ),

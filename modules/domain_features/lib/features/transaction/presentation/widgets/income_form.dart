@@ -211,18 +211,37 @@ class _IncomeFormState extends State<IncomeForm> {
     Color accentColor,
   ) {
     return CcFormCard(
+      // On a flip phone cover the card and the wallet carousel run to the
+      // screen edge; the rest stays clear of the status column.
+      bleedCoverEnd: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildAmountSection(context, controller, accentColor),
+          CcContentPadding(
+            child: _buildAmountSection(context, controller, accentColor),
+          ),
           const CcSpaceSM(),
           if (!controller.hasEditing) ...[
             _buildWalletSection(context, controller, accentColor),
             const CcSpaceSM(),
           ],
-          _buildDetailsSection(context, controller, accentColor),
+          // The "More details" ticket tucks at the screen edge; only the
+          // inline fields (editing) need to clear the status column.
+          if (controller.hasEditing)
+            CcContentPadding(
+              child: _buildDetailsSection(context, controller, accentColor),
+            )
+          else
+            _buildDetailsSection(context, controller, accentColor),
           const CcSpaceSM(),
-          _buildSubmitButton(context, controller, guideline, accentColor),
+          CcContentPadding(
+            child: _buildSubmitButton(
+              context,
+              controller,
+              guideline,
+              accentColor,
+            ),
+          ),
           const CcSpaceXS(),
         ],
       ),

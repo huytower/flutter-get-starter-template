@@ -23,11 +23,14 @@ class CategoryGridMetrics {
 
   /// [inset] is the content inset of a wide window ([CcContentInset]); 0 on
   /// phones and portrait tablets, where the metrics are unchanged.
+  /// [endExtra] is the flip phone cover's trailing inset: the first page stops
+  /// before it, and the next columns scroll under it.
   factory CategoryGridMetrics.of(
     BuildContext context, {
     required double viewportWidth,
     required int itemCount,
     double inset = 0,
+    double endExtra = 0,
   }) {
     final gap = context.respDim(categoryItemGap);
     final leading = context.respPadding(CcPaddingParams.PAGE_SM);
@@ -39,7 +42,7 @@ class CategoryGridMetrics {
 
     // Everything fits on one page of the content width: fill that width
     // exactly, centred like the rest of the content.
-    final contentWidth = viewportWidth - 2 * inset;
+    final contentWidth = viewportWidth - 2 * inset - endExtra;
     final contentColumns = columnsFor(contentWidth);
     if (itemCount <= contentColumns * rows) {
       return CategoryGridMetrics._(
@@ -51,14 +54,14 @@ class CategoryGridMetrics {
         ),
         gap: gap,
         start: leading + inset,
-        end: leading + inset,
+        end: leading + inset + endExtra,
       );
     }
 
     // It scrolls: start aligned with the content and run to the trailing edge
     // of the screen, leaving a sliver of the next column peeking under the
     // edge fade as a scroll affordance.
-    final scrollWidth = viewportWidth - inset;
+    final scrollWidth = viewportWidth - inset - endExtra;
     final columns = columnsFor(scrollWidth);
     return CategoryGridMetrics._(
       columns: columns,
@@ -113,4 +116,3 @@ class CategoryGridMetrics {
   /// Scroll offset of the leading edge of [column].
   double columnOffset(int column) => start + column * (itemWidth + gap);
 }
-

@@ -10,13 +10,14 @@ import 'package:theme/export_theme.dart';
 
 import '../../../guideline/presentation/widgets/prj_guideline_toggle_badge.dart';
 import '../../../transaction/presentation/get_x/transaction_controller.dart';
-import '../../../transaction/presentation/widgets/form_amount_section.dart';
 import '../../../transaction/presentation/widgets/form_keypad_panel.dart';
 import '../../../transaction/presentation/widgets/form_wallet_section.dart';
 import '../get_x/borrow_form_controller.dart';
 import '../get_x/liability_base_form_controller.dart';
+import 'borrow_amount_section.dart';
 import 'borrow_asset_selector.dart';
 import 'borrow_direction_toggle.dart';
+import 'borrow_submit_button.dart';
 import 'liability_repayment_method_section.dart';
 import 'outstanding_exceeded_hint.dart';
 
@@ -81,7 +82,13 @@ class _BorrowFormState extends State<BorrowForm> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildBorrowDirectionToggle(context, controller, accentColor),
+                  CcContentPadding(
+                    child: _buildBorrowDirectionToggle(
+                      context,
+                      controller,
+                      accentColor,
+                    ),
+                  ),
                   const CcSpaceSM(),
                   _buildInitiateSection(context, controller, accentColor),
                 ],
@@ -121,14 +128,14 @@ class _BorrowFormState extends State<BorrowForm> {
         activeColor: accentColor,
       ),
       right: [
-        Obx(() => _buildAmountSection(context, controller, accentColor)),
+        BorrowAmountSection(controller, accentColor, _amountFieldKey),
         Obx(
           () => OutstandingExceededHint(visible: controller.exceedsOutstanding),
         ),
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
-        _buildSubmitButton(context, controller, accentColor),
+        BorrowSubmitButton(controller, accentColor),
         const CcSpaceXS(),
       ],
     );
@@ -199,19 +206,32 @@ class _BorrowFormState extends State<BorrowForm> {
         BorrowAssetSelector(controller: controller, activeColor: accentColor),
         const CcSpaceSM(),
         CcFormCard(
+          // On a flip phone cover the card and wallet carousel run to the
+          // screen edge; the rest clears the status column.
+          bleedCoverEnd: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Obx(() => _buildAmountSection(context, controller, accentColor)),
-              Obx(
-                () => OutstandingExceededHint(
-                  visible: controller.exceedsOutstanding,
+              CcContentPadding(
+                child: BorrowAmountSection(
+                  controller,
+                  accentColor,
+                  _amountFieldKey,
+                ),
+              ),
+              CcContentPadding(
+                child: Obx(
+                  () => OutstandingExceededHint(
+                    visible: controller.exceedsOutstanding,
+                  ),
                 ),
               ),
               const CcSpaceSM(),
               Obx(() => _buildWalletSection(context, controller, accentColor)),
               const CcSpaceSM(),
-              _buildRepaymentMethodSection(controller, accentColor),
+              CcContentPadding(
+                child: _buildRepaymentMethodSection(controller, accentColor),
+              ),
               EntryAdditionalDetailsSection(
                 date: controller.date,
                 onDateSelected: controller.setDate,
@@ -220,38 +240,14 @@ class _BorrowFormState extends State<BorrowForm> {
                 activeColor: accentColor,
               ),
               const CcSpaceSM(),
-              _buildSubmitButton(context, controller, accentColor),
+              CcContentPadding(
+                child: BorrowSubmitButton(controller, accentColor),
+              ),
               const CcSpaceXS(),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildAmountSection(
-    BuildContext context,
-    BorrowFormController controller,
-    Color accentColor,
-  ) {
-    final liability = controller.mergedItems
-        .firstWhereOrNull(
-          (b) => b.liability.id == controller.selectedLiabilityId.value,
-        )
-        ?.liability;
-
-    final hasRepay = controller.action.value == LiabilityDirectionForm.decrease;
-
-    final label =
-        (hasRepay || (liability != null && liability.principalAmount > 0))
-        ? el.tr(PrjLocaleKeys.transaction_amount)
-        : el.tr(PrjLocaleKeys.transaction_liability_amount_borrow_label);
-
-    return FormAmountSection(
-      controller: controller,
-      label: label,
-      activeColor: accentColor,
-      fieldKey: _amountFieldKey,
     );
   }
 
@@ -269,44 +265,6 @@ class _BorrowFormState extends State<BorrowForm> {
       controller: controller,
       label: text,
       activeColor: accentColor,
-    );
-  }
-
-  Widget _buildSubmitButton(
-    BuildContext context,
-    BorrowFormController controller,
-    Color accentColor,
-  ) {
-    final hasRepay = controller.action.value == LiabilityDirectionForm.decrease;
-    final liability = controller.mergedItems
-        .firstWhereOrNull(
-          (b) => b.liability.id == controller.selectedLiabilityId.value,
-        )
-        ?.liability;
-
-    final String text;
-    final IconData icon;
-
-    if (hasRepay) {
-      text = el.tr(PrjLocaleKeys.transaction_record_repay);
-      icon = Icons.arrow_circle_down;
-    } else {
-      text = (liability != null && liability.principalAmount > 0)
-          ? el.tr(PrjLocaleKeys.transaction_record_liability) // Borrow more
-          : el.tr(
-              PrjLocaleKeys.transaction_liability_direction_borrow,
-            ); // Initiate
-      icon = Icons.arrow_circle_up;
-    }
-
-    return CcSubmitButton(
-      text: text,
-      hasSubmitting: controller.hasSubmitting.value,
-      hasEnabled: controller.canSubmit,
-      onTap: () => controller.submitForm(context),
-      activeColor: accentColor,
-      leadingIcon: icon,
-      leadingIconSize: 18,
     );
   }
 

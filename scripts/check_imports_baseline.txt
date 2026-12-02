@@ -74,11 +74,10 @@ file-size modules/domain_features/lib/core/quick_entry/quick_entry_alias_dataset
 file-size modules/domain_features/lib/core/quick_entry/quick_entry_parser_helper.dart 340
 file-size modules/domain_features/lib/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart 30
 file-size modules/domain_features/lib/features/category/data/datasources/local/category_seed.dart 649
-file-size modules/domain_features/lib/features/category/presentation/pages/category_settings_page.dart 95
+file-size modules/domain_features/lib/features/category/presentation/pages/category_settings_page.dart 91
 file-size modules/domain_features/lib/features/firestore/financial_data_sync_service.dart 621
 file-size modules/domain_features/lib/features/liability/presentation/get_x/borrow_form_controller.dart 183
 file-size modules/domain_features/lib/features/liability/presentation/get_x/lend_form_controller.dart 213
-file-size modules/domain_features/lib/features/liability/presentation/widgets/borrow_form.dart 20
 file-size modules/domain_features/lib/features/profile/presentation/get_x/profile_controller.dart 87
 file-size modules/domain_features/lib/features/profile/presentation/pages/profile_page.dart 101
 file-size modules/domain_features/lib/features/profile/presentation/widgets/currency_selection_content_sheet.dart 113
@@ -93,7 +92,6 @@ file-size modules/domain_features/lib/features/transaction/presentation/get_x/in
 file-size modules/domain_features/lib/features/transaction/presentation/get_x/investment_form_controller.dart 266
 file-size modules/domain_features/lib/features/transaction/presentation/get_x/quick_entry_session.dart 68
 file-size modules/domain_features/lib/features/transaction/presentation/get_x/transaction_controller.dart 28
-file-size modules/domain_features/lib/features/transaction/presentation/widgets/investment_form.dart 23
 file-size modules/domain_features/lib/features/transaction/presentation/widgets/transaction_tab_bar.dart 22
 file-size modules/domain_features/lib/features/wallet/presentation/get_x/add_liquid_sheet_controller.dart 70
 file-size modules/domain_features/lib/features/wallet/presentation/get_x/wallet_controller.dart 92
