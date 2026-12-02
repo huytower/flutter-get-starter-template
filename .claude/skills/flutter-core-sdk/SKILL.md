@@ -264,6 +264,8 @@ the parent repo.
 - Content cap: `CcMaxWidth.content` (840 dp); scroll views use `padding: CcMaxWidth.insetFor(width)`.
 - Landscape tablets: `CcTwoColumn` (check `CcTwoColumn.shouldUse(context)`: landscape and shortest side
   >= 600 dp, so never a phone held sideways); list pages: `CcMultiColumn`.
-- Reference windows for tests: `CcReferenceWindows` (phones, foldables, Android 7"/10", iPad mini / 11" / 13",
-  iPad Split View, landscape, desktop).
+- Reference windows for tests: `CcReferenceWindows` (phones, foldables, a flip cover with a side cutout, Android
+  7"/10", iPad mini / 11" / 13", iPad Split View, landscape, desktop); each carries its system insets
+  (`CcReferenceWindow.padding`), and `sideInsets` lists the ones with a side cutout.
+- Side insets: foregrounds drawn behind the system bars go in `CcSideSafeArea` (`CcGradientAppBar` does it).
 - Window classes: compact < 600, medium 600–840, expanded 840–1200, large 1200–1600, extraLarge ≥ 1600.

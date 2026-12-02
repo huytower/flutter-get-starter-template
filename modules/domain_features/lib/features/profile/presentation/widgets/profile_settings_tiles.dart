@@ -27,42 +27,34 @@ class ProfileSettingsTiles {
       };
 
   List<Widget> _personal(BuildContext context) {
-    final guideline = controller.guideline;
-
     return [
       Obx(
-        () => CcSettingsTile(
-          icon: Icons.tune_rounded,
-          label: el.tr(PrjLocaleKeys.category_settings_title),
-          subtitle: el.tr(PrjLocaleKeys.category_settings_subtitle),
-          onTap: () => controller.navigateToCategorySettings(context),
-          badge: guideline.hasTaskActive('categories')
-              ? PrjGuidelineBadge(
-                  size: context.respDim(8),
-                  label: guideline.bannerDescription,
-                  growRight: false,
-                  labelAbove: false,
-                )
-              : null,
+        () => _withGuidelineHint(
+          context,
+          'categories',
+          CcSettingsTile(
+            icon: Icons.tune_rounded,
+            label: el.tr(PrjLocaleKeys.category_settings_title),
+            subtitle: el.tr(PrjLocaleKeys.category_settings_subtitle),
+            onTap: () => controller.navigateToCategorySettings(context),
+            badge: _guidelineDot(context, 'categories'),
+          ),
         ),
       ),
       Obx(
-        () => CcSettingsTile(
-          icon: Icons.cake_rounded,
-          label: el.tr(PrjLocaleKeys.profile_birth_year),
-          subtitle: el.tr(PrjLocaleKeys.profile_birth_year_subtitle),
-          trailingLabel:
-              controller.settings.value.birthYear?.toString() ??
-              el.tr(PrjLocaleKeys.common_not_set),
-          onTap: () => controller.pickBirthYear(context),
-          badge: guideline.hasTaskActive('birth_year')
-              ? PrjGuidelineBadge(
-                  size: context.respDim(6),
-                  label: guideline.bannerDescription,
-                  growRight: false,
-                  labelAbove: false,
-                )
-              : null,
+        () => _withGuidelineHint(
+          context,
+          'birth_year',
+          CcSettingsTile(
+            icon: Icons.cake_rounded,
+            label: el.tr(PrjLocaleKeys.profile_birth_year),
+            subtitle: el.tr(PrjLocaleKeys.profile_birth_year_subtitle),
+            trailingLabel:
+                controller.settings.value.birthYear?.toString() ??
+                el.tr(PrjLocaleKeys.common_not_set),
+            onTap: () => controller.pickBirthYear(context),
+            badge: _guidelineDot(context, 'birth_year'),
+          ),
         ),
       ),
       Obx(
@@ -75,6 +67,38 @@ class ProfileSettingsTiles {
         ),
       ),
     ];
+  }
+
+  /// The pulsing dot of [taskId] on its row while it is the current step.
+  /// Its text goes under the row (see [_withGuidelineHint]).
+  Widget? _guidelineDot(BuildContext context, String taskId) =>
+      controller.guideline.hasTaskActive(taskId)
+      ? PrjGuidelineBadge(size: context.respDim(6), forceHideLabel: true)
+      : null;
+
+  /// [tile] with the hint of [taskId] under it, not on top of it, so the hint
+  /// never covers the row's value.
+  Widget _withGuidelineHint(BuildContext context, String taskId, Widget tile) {
+    final guideline = controller.guideline;
+    if (!guideline.hasTaskActive(taskId) || guideline.hasDescriptionHidden) {
+      return tile;
+    }
+    final side = context.respPadding(CcPaddingParams.SPACE_LG);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        tile,
+        Padding(
+          padding: EdgeInsets.fromLTRB(side, 0, side, side),
+          child: GuidelineHintBubble(
+            text: guideline.bannerDescription,
+            color: guideline.currentColor,
+            onClose: () => guideline.hasDescriptionHidden = true,
+          ),
+        ),
+      ],
+    );
   }
 
   List<Widget> _features(BuildContext context) {

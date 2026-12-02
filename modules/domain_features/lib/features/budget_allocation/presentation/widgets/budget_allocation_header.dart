@@ -21,29 +21,42 @@ PreferredSizeWidget buildBudgetAllocationHeader(
       ),
     ),
     actions: [
-      CcBouncing(
-        onTap: onReconcile,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CcText(
-              el.tr(PrjLocaleKeys.reconciliation_title),
-              textStyle: context.ccTextTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+      // Shrinks instead of running under a cutout on a narrow window (a flip
+      // phone's cover screen).
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CcBouncing(
+                onTap: onReconcile,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CcText(
+                      el.tr(PrjLocaleKeys.reconciliation_title),
+                      textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const CcSpaceXS(),
+                    Icon(
+                      Icons.fact_check_outlined,
+                      color: context.ccColorScheme.onPrimary,
+                      size: context.respIconSize(baseSize: 20),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const CcSpaceXS(),
-            Icon(
-              Icons.fact_check_outlined,
-              color: context.ccColorScheme.onPrimary,
-              size: context.respIconSize(baseSize: 20),
-            ),
-          ],
+              const CcSpaceSM(),
+              const ReportDailyDetailShortcut(color: Colors.white),
+            ],
+          ),
         ),
       ),
-      const CcSpaceSM(),
-      const ReportDailyDetailShortcut(color: Colors.white),
     ],
   );
 }

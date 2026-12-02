@@ -14,11 +14,16 @@ class ReportPageHeader extends StatelessWidget {
     required this.controller,
     required this.title,
     required this.onBackPressed,
+    this.bottomReserve = 0,
   });
 
   final ReportController controller;
   final String title;
   final VoidCallback onBackPressed;
+
+  /// Height at the bottom left empty, where the page's tab bar overlaps the
+  /// header, so the runway banner ends above it.
+  final double bottomReserve;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +57,9 @@ class ReportPageHeader extends StatelessWidget {
           children: [
             _buildHeroBackground(context),
             // Background full-bleed, foreground capped on wide windows.
-            CcMaxWidth.content(child: _buildHeroForeground(context)),
+            CcSideSafeArea(
+              child: CcMaxWidth.content(child: _buildHeroForeground(context)),
+            ),
           ],
         ),
       ),
@@ -86,6 +93,7 @@ class ReportPageHeader extends StatelessWidget {
             child: _buildRunwaySection(context),
           ),
         ),
+        SizedBox(height: bottomReserve),
       ],
     );
   }
@@ -141,6 +149,8 @@ class ReportPageHeader extends StatelessWidget {
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(context.respDim(16)),
                 boxShadow: hasDark
                     ? null
                     : [
@@ -153,33 +163,41 @@ class ReportPageHeader extends StatelessWidget {
                         ),
                       ],
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: context.respDim(100)),
-                    child: CcText(
-                      label,
-                      align: Alignment.centerRight,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimary.withValues(alpha: 0.85),
-                        fontWeight: hasActive
-                            ? CcTypographyParams.bold
-                            : CcTypographyParams.regular,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+                  vertical: context.respPadding(CcPaddingParams.SPACE_XS),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: context.respDim(100),
+                      ),
+                      child: CcText(
+                        label,
+                        align: Alignment.centerRight,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textStyle: context.ccTextTheme.labelMedium?.copyWith(
+                          color: scheme.onPrimary,
+                          fontWeight: hasActive
+                              ? CcTypographyParams.bold
+                              : CcTypographyParams.regular,
+                        ),
                       ),
                     ),
-                  ),
-                  const CcSpaceXS(),
-                  Icon(
-                    hasActive
-                        ? Icons.filter_alt_rounded
-                        : Icons.filter_alt_outlined,
-                    color: scheme.onPrimary,
-                    size: context.respIconSize(baseSize: 22),
-                  ),
-                ],
+                    const CcSpaceXS(),
+                    Icon(
+                      hasActive
+                          ? Icons.filter_alt_rounded
+                          : Icons.filter_alt_outlined,
+                      color: scheme.onPrimary,
+                      size: context.respIconSize(baseSize: 20),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

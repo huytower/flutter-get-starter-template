@@ -230,10 +230,21 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       or `context.windowSizeClass` only for whole-window decisions (the navigation shell, built on
       `CcAdaptiveNavigationScaffold`). Use `CcWindowHeightClass` for vertical-room decisions instead of fixed
       percentages of screen height. Never branch on device type or `Platform`.
+    - **Side insets (flip-phone covers, cutouts, landscape notches)**: a flip phone's outer screen (the
+      iPhone Duo kind) is short and keeps a camera cutout and the status column down its **right side**, reported
+      as `MediaQuery.padding.right`. Backgrounds and headers may run under side insets; text and controls must
+      not. Pages with `useSafeArea: false` (drawn behind the status bar) wrap their header foreground **and** their
+      content in `CcSideSafeArea`; `CcGradientAppBar` already does it. Header actions that may not fit a narrow
+      cover go in a `Flexible` + `FittedBox(fit: BoxFit.scaleDown)` instead of a fixed row. Never detect the
+      device: read the insets.
+    - **Floating layers never cover a value**: guideline hints, title tickets and tab bars that straddle a header
+      are placed beside or under what they point at (e.g. the hint goes under its settings row, the header leaves
+      `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`).
     - Check every new screen against the shared window matrix `CcReferenceWindows` (`cc_sdk_ui`: phones,
-      foldables, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View, landscape, web desktop) — use
-      `setTestDevice` from `modules/domain_features/test/adaptive/` — for touch-target size, text overflow and
-      layout overflow. "Web desktop" is a window size only: the app ships on Android and iOS, and has no web
+      foldables, a flip cover with a side cutout, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View,
+      landscape, web desktop) — use `setTestDevice` from `modules/domain_features/test/adaptive/`, which also sets
+      each window's system insets (`CcReferenceWindow.padding`) — for touch-target size, text overflow, layout
+      overflow and text under a cutout (`CcReferenceWindows.sideInsets`). "Web desktop" is a window size only: the app ships on Android and iOS, and has no web
       target yet.
 10. **Localization** — `el.tr(PrjLocaleKeys.key)`, never hardcoded strings. New strings require all three kept in
     sync (no build step enforces this — treat drift as a bug):

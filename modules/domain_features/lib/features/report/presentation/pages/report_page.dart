@@ -60,6 +60,11 @@ class _ReportView extends PrjGetView<ReportController> {
     final keyboardUp = MediaQuery.of(context).viewInsets.bottom > 0;
 
     final headerHeight = context.respHeaderHeight(0.26);
+    // Where the tab bar (half its height into the header) starts.
+    final tabBarTop = context.respHeaderHeight(0.29) - context.respDim(90) / 2;
+    final bottomReserve =
+        (headerHeight - tabBarTop).clamp(0, headerHeight).toDouble() +
+        context.respPadding(CcPaddingParams.SPACE_XS);
 
     return Obx(
       () => PopScope(
@@ -95,6 +100,7 @@ class _ReportView extends PrjGetView<ReportController> {
                             controller: controller,
                             title: el.tr(PrjLocaleKeys.report_title),
                             onBackPressed: () => controller.onBack(context),
+                            bottomReserve: bottomReserve,
                           ),
                         ),
                       ),
@@ -190,7 +196,10 @@ class _ReportView extends PrjGetView<ReportController> {
               ),
             ],
           );
-          return wide ? content : CcMaxWidth.content(child: content);
+          // Clear of a side cutout (the page draws behind the system bars).
+          return CcSideSafeArea(
+            child: wide ? content : CcMaxWidth.content(child: content),
+          );
         });
       },
     );

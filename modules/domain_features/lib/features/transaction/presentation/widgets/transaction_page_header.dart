@@ -67,11 +67,14 @@ class TransactionPageHeader extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        // Background full-bleed, foreground capped on wide windows.
-        child: CcMaxWidth.content(
-          child: useInlineLayout(context)
-              ? _buildInlineForeground(context)
-              : _buildHeroForeground(context),
+        // Background full-bleed, foreground capped on wide windows and clear
+        // of side cutouts.
+        child: CcSideSafeArea(
+          child: CcMaxWidth.content(
+            child: useInlineLayout(context)
+                ? _buildInlineForeground(context)
+                : _buildHeroForeground(context),
+          ),
         ),
       ),
     );

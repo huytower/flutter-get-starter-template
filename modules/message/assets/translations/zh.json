@@ -839,6 +839,6 @@
     "task_reconciliation_streak": "对账纪律 {current}/{total} 周",
     "task_fixed_budgets": "设置 {current}/{total} 个固定预算",
     "task_positive_cash_flow": "本月正向现金流",
-    "progress_archived": "{progress}% 经验已归档"
+    "progress_archived": "已达成 {percent}% 经验"
   }
 }

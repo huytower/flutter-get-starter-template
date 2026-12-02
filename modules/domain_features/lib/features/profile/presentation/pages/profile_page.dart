@@ -48,19 +48,19 @@ class ProfilePage extends PrjGetView<ProfileController> {
                 ? Brightness.light
                 : Brightness.dark,
           ),
-      // Scrolls across the full width; content centred and capped at the
-      // content width on wide windows.
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            // Two-column mode centres and caps itself (CcTwoColumn).
-            horizontal: CcTwoColumn.shouldUse(context)
-                ? 0
-                : CcMaxWidth.insetFor(constraints.maxWidth),
+      child: CcSideSafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              // Two-column mode centres and caps itself (CcTwoColumn).
+              horizontal: CcTwoColumn.shouldUse(context)
+                  ? 0
+                  : CcMaxWidth.insetFor(constraints.maxWidth),
+            ),
+            child: CcTwoColumn.shouldUse(context)
+                ? _buildTwoColumnContent(context, topPadding)
+                : _buildScrollContent(context, topPadding),
           ),
-          child: CcTwoColumn.shouldUse(context)
-              ? _buildTwoColumnContent(context, topPadding)
-              : _buildScrollContent(context, topPadding),
         ),
       ),
     );

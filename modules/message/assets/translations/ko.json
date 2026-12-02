@@ -839,6 +839,6 @@
     "task_reconciliation_streak": "감사 규율 {current}/{total}주",
     "task_fixed_budgets": "고정 예산 {current}/{total}개 설정",
     "task_positive_cash_flow": "이번 달 양의 현금 흐름",
-    "progress_archived": "{progress}% 경험 보관됨"
+    "progress_archived": "경험치 {percent}% 달성"
   }
 }

@@ -851,6 +851,6 @@
     "task_reconciliation_streak": "Audit discipline {current}/{total} weeks",
     "task_fixed_budgets": "Setup {current}/{total} fixed budgets",
     "task_positive_cash_flow": "Positive cash flow this month",
-    "progress_archived": "{percent}% exp archived"
+    "progress_archived": "{percent}% XP achieved"
   }
 }

@@ -32,7 +32,10 @@ class PeekingTitleTicket extends StatefulWidget {
   static const double collapsedVisibleShare = 0.3;
   static const double expandedVisibleShare = 0.8;
 
-  static const double opacity = 0.7;
+  /// Fainter while tucked away, so what it covers still reads; solid when
+  /// pulled out.
+  static const double collapsedOpacity = 0.45;
+  static const double expandedOpacity = 0.95;
 
   @override
   State<PeekingTitleTicket> createState() => _PeekingTitleTicketState();
@@ -78,8 +81,12 @@ class _PeekingTitleTicketState extends State<PeekingTitleTicket> {
                 child: GestureDetector(
                   onTap:
                       onTap ?? () => setState(() => _hasPinned = !_hasPinned),
-                  child: Opacity(
-                    opacity: PeekingTitleTicket.opacity,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 220),
+                    opacity:
+                        visibleShare == PeekingTitleTicket.collapsedVisibleShare
+                        ? PeekingTitleTicket.collapsedOpacity
+                        : PeekingTitleTicket.expandedOpacity,
                     child: CcTicketLabel(
                       backgroundColor: PrjColors.titleTicket,
                       foregroundColor: PrjColors.onTitleTicket,

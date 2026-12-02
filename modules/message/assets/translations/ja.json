@@ -839,6 +839,6 @@
     "task_reconciliation_streak": "監査規律{current}/{total}週",
     "task_fixed_budgets": "固定予算{current}/{total}個を設定",
     "task_positive_cash_flow": "今月プラスのキャッシュフロー",
-    "progress_archived": "{progress}%経験がアーカイブされました"
+    "progress_archived": "経験値 {percent}% 達成"
   }
 }

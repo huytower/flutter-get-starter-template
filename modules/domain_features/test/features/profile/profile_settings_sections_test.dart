@@ -31,6 +31,17 @@ class _FakeGuideline extends Fake implements GuidelineProvider {
 
   @override
   String get bannerDescription => 'next step';
+
+  final RxBool hidden = false.obs;
+
+  @override
+  bool get hasDescriptionHidden => hidden.value;
+
+  @override
+  set hasDescriptionHidden(bool value) => hidden.value = value;
+
+  @override
+  Color get currentColor => const Color(0xFF7C3AED);
 }
 
 /// Only what the rows read while building.
@@ -211,6 +222,30 @@ void main() {
         expect((map!['profile'] as Map)[key], expected, reason: '$code $key');
       }
     }
+  });
+
+  testWidgets('the guideline hint sits under its row, not over its value', (
+    tester,
+  ) async {
+    tall(tester);
+    await pump(tester);
+    controller.guideline.active.value = 'birth_year';
+    await tester.pump();
+
+    final hint = tester.getRect(find.byType(GuidelineHintBubble));
+    final value = tester.getRect(text('Chưa đặt'));
+    expect(hint.top, greaterThanOrEqualTo(value.bottom));
+
+    // Closing the hint keeps the dot on the row.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GuidelineHintBubble),
+        matching: find.byIcon(Icons.close_outlined),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(GuidelineHintBubble), findsNothing);
+    expect(find.byType(PrjGuidelineBadge), findsOneWidget);
   });
 
   group('every window', () {

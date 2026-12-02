@@ -245,7 +245,7 @@ class PrjLevelLockPlaceholder extends StatelessWidget {
             namedArgs: {'percent': '$progress'},
           ),
           textStyle: context.ccTextTheme.labelSmall?.copyWith(
-            color: scheme.onSurfaceVariant.withOpacity(0.6),
+            color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
           ),
         ),
         const CcSpaceSM(),

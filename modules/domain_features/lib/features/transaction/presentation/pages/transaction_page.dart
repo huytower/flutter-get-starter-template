@@ -199,29 +199,33 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
       // cards stop at the content width, while the category / asset
       // carousels start aligned with them and scroll out to the screen edge
       // (CcContentInset). Phones and portrait tablets: inset 0, unchanged.
-      return CcContentInset(
-        child: Column(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: hidden ? 0 : headerHeight - overlap,
-            ),
-            CcContentPadding(
-              child: TransactionTabBar(
-                controller: controller,
-                tabController: _tabController,
-                showInvestmentBadge: showInvestmentBadge,
-                showLiabilityBadge: controller.showLiabilityBadge,
-                showLendBadge: controller.showLendBadge,
+      // The page draws behind the system bars: keep the content clear of a
+      // side cutout (a flip phone's cover screen).
+      return CcSideSafeArea(
+        child: CcContentInset(
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: hidden ? 0 : headerHeight - overlap,
               ),
-            ),
-            Expanded(
-              child: TransactionTabBarView(
-                controller: controller,
-                tabController: _tabController,
+              CcContentPadding(
+                child: TransactionTabBar(
+                  controller: controller,
+                  tabController: _tabController,
+                  showInvestmentBadge: showInvestmentBadge,
+                  showLiabilityBadge: controller.showLiabilityBadge,
+                  showLendBadge: controller.showLendBadge,
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: TransactionTabBarView(
+                  controller: controller,
+                  tabController: _tabController,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     });

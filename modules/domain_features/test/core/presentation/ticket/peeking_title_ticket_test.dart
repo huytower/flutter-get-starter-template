@@ -113,16 +113,22 @@ void main() {
     expect(visibleShare(tester), closeTo(0.3, 0.001));
   });
 
-  testWidgets('is drawn at 70% opacity', (tester) async {
+  testWidgets('faint while tucked away, solid when pulled out', (tester) async {
     await pump(tester);
 
-    final opacity = tester.widget<Opacity>(
-      find.ancestor(
-        of: find.byType(CcTicketLabel),
-        matching: find.byType(Opacity),
-      ),
-    );
-    expect(opacity.opacity, 0.7);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byType(CcTicketLabel),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    expect(opacity(), PeekingTitleTicket.collapsedOpacity);
+    await tester.tapAt(onTicket(tester));
+    await tester.pumpAndSettle();
+    expect(opacity(), PeekingTitleTicket.expandedOpacity);
   });
 
   testWidgets('with an action, a tap runs it and the caller keeps it out', (

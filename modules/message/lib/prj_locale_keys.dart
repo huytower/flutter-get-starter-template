@@ -986,7 +986,7 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "Audit discipline {current}/{total} weeks",
       "task_fixed_budgets": "Setup {current}/{total} fixed budgets",
       "task_positive_cash_flow": "Positive cash flow this month",
-      "progress_archived": "{percent}% exp archived",
+      "progress_archived": "{percent}% XP achieved",
     },
   };
 
@@ -2840,7 +2840,7 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "감사 규율 {current}/{total}주",
       "task_fixed_budgets": "고정 예산 {current}/{total}개 설정",
       "task_positive_cash_flow": "이번 달 양의 현금 흐름",
-      "progress_archived": "{progress}% 경험 보관됨",
+      "progress_archived": "경험치 {percent}% 달성",
     },
   };
   static const Map<String, dynamic> _ja = {
@@ -3706,7 +3706,7 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "監査規律{current}/{total}週",
       "task_fixed_budgets": "固定予算{current}/{total}個を設定",
       "task_positive_cash_flow": "今月プラスのキャッシュフロー",
-      "progress_archived": "{progress}%経験がアーカイブされました",
+      "progress_archived": "経験値 {percent}% 達成",
     },
   };
   static const Map<String, dynamic> _zh = {
@@ -4559,7 +4559,7 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "对账纪律 {current}/{total} 周",
       "task_fixed_budgets": "设置 {current}/{total} 个固定预算",
       "task_positive_cash_flow": "本月正向现金流",
-      "progress_archived": "{progress}% 经验已归档",
+      "progress_archived": "已达成 {percent}% 经验",
     },
   };
 
