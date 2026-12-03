@@ -19,6 +19,8 @@ import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../domain/usecases/create_liability_usecase.dart';
 import '../../domain/usecases/get_liability_balances_usecase.dart';
+import '../../domain/usecases/get_liability_categories_usecase.dart';
+import '../../domain/usecases/update_liability_category_usecase.dart';
 import '../helper/liability_name_suggestions.dart';
 import 'borrow_form_controller.dart';
 import 'lend_form_controller.dart';
@@ -27,19 +29,21 @@ import 'liability_list_controller.dart';
 @injectable
 class AddLiabilitySheetController extends PrjGetController {
   AddLiabilitySheetController(
-    this._getCategories,
+    this._getLiabilityCategories,
     this._getProfileSettings,
     this._createLiability,
     this._walletController,
     this._getLiabilityBalances,
     this._refresh,
     this._guidelineProvider,
+    this._updateCategory,
   );
 
+  final UpdateLiabilityCategoryUseCase _updateCategory;
   final FinancialRefreshProvider _refresh;
   final GuidelineProvider _guidelineProvider;
 
-  final GetCategoriesUseCase _getCategories;
+  final GetLiabilityCategoriesUseCase _getLiabilityCategories;
   final GetProfileSettingsUseCase _getProfileSettings;
   final CreateLiabilityUseCase _createLiability;
   final WalletController _walletController;
@@ -57,12 +61,19 @@ class AddLiabilitySheetController extends PrjGetController {
 
   final RxBool showDirectionToggle = false.obs;
 
+  /// The stored liability whose type and icon are being changed; null when
+  /// the sheet adds a new one. Its name is fixed (see
+  /// [UpdateLiabilityCategoryUseCase]).
+  final Rxn<LiabilityEntity> editing = Rxn<LiabilityEntity>();
+
   void prepareForm({
     String initialDirection = LiabilityDirection.borrow,
     bool showDirectionToggle = false,
+    LiabilityEntity? editing,
   }) {
     this.showDirectionToggle.value = showDirectionToggle;
-    direction.value = initialDirection;
+    this.editing.value = editing;
+    direction.value = editing?.direction ?? initialDirection;
     selectedLiabilityCategory.value = null;
     nameController.text = '';
     nameController.removeListener(_onNameChanged);
@@ -72,6 +83,7 @@ class AddLiabilitySheetController extends PrjGetController {
         nameError.value = null;
       }
     });
+    if (editing != null) nameController.text = editing.categoryLabel;
     _loadLiabilityCategories();
     _loadVipStatus();
   }
@@ -89,42 +101,23 @@ class AddLiabilitySheetController extends PrjGetController {
   }
 
   Future<void> _loadLiabilityCategories() async {
-    final result = await _getCategories.call();
-    result.when((categories) {
-      final groupId = direction.value == LiabilityDirection.borrow
-          ? CategorySeed.liabilityBorrowGroupId
-          : CategorySeed.debtLoanLendGroupId;
-
-      final filtered = categories
-          .where(
-            (c) =>
-                c.type == CategoryType.liability &&
-                c.hasEnabled &&
-                c.groupId == groupId,
-          )
-          .toList();
-
-      final seedIndexMap = <String, int>{};
-      for (int i = 0; i < CategorySeed.categories.length; i++) {
-        seedIndexMap[CategorySeed.categories[i].id] = i;
-      }
-
-      filtered.sort((a, b) {
-        final hasOtherA = a.nameKey.contains('other');
-        final hasOtherB = b.nameKey.contains('other');
-        if (hasOtherA && !hasOtherB) return 1;
-        if (!hasOtherA && hasOtherB) return -1;
-        final indexA = seedIndexMap[a.id] ?? 999;
-        final indexB = seedIndexMap[b.id] ?? 999;
-        return indexA.compareTo(indexB);
-      });
-
+    final result = await _getLiabilityCategories(direction.value);
+    result.when((filtered) {
       liabilityCategories.assignAll(filtered);
 
+      // Editing starts from the current type (none if it was turned off).
+      final current = editing.value;
+      if (current != null) {
+        selectedLiabilityCategory.value = filtered.firstWhereOrNull(
+          (c) => c.id == current.categoryId,
+        );
+        return;
+      }
+
       // Automatically pre-select the first category for the active direction
+      final selected = selectedLiabilityCategory.value;
       if (filtered.isNotEmpty &&
-          (selectedLiabilityCategory.value == null ||
-              selectedLiabilityCategory.value!.groupId != groupId)) {
+          (selected == null || filtered.every((c) => c.id != selected.id))) {
         selectLiabilityCategory(filtered.first);
       }
     }, (_) {});
@@ -151,11 +144,65 @@ class AddLiabilitySheetController extends PrjGetController {
     LiabilityNameSuggestions.keyFor(selectedLiabilityCategory.value?.id),
   );
 
+  /// Saves the new type and icon of the liability being [editing].
+  Future<void> _saveCategory(
+    BuildContext context,
+    LiabilityEntity target,
+  ) async {
+    final category = selectedLiabilityCategory.value;
+    if (category == null) return;
+
+    final result = await _updateCategory(
+      UpdateLiabilityCategoryParams(
+        liabilityId: target.id,
+        categoryId: category.id,
+        categoryIconCode: category.iconCode,
+        categoryIconFamily: category.iconFamily,
+      ),
+    );
+    if (!context.mounted) return;
+
+    result.when((_) {
+      _refreshLists();
+      Navigator.pop(context);
+      CcSnackBarHelper.showSuccessSnackBar(
+        context: context,
+        message: el.tr(PrjLocaleKeys.common_done),
+      );
+    }, (error) => _showError(context, error.message));
+  }
+
+  void _showError(BuildContext context, String message) =>
+      CcSnackBarHelper.showErrorSnackBar(
+        context: context,
+        message: el.tr(message),
+      );
+
+  /// Reloads what shows liabilities: the dashboard, the list and the forms.
+  void _refreshLists() {
+    _refresh.refreshBudgetAllocation();
+    if (Get.isRegistered<LiabilityListController>()) {
+      Get.find<LiabilityListController>().load();
+    }
+    if (Get.isRegistered<BorrowFormController>()) {
+      Get.find<BorrowFormController>().loadLiabilities();
+    }
+    if (Get.isRegistered<LendFormController>()) {
+      Get.find<LendFormController>().loadLiabilities();
+    }
+  }
+
   Future<void> save(BuildContext context) async {
     if (hasSubmitting.value) return;
     hasSubmitting.value = true;
 
     try {
+      final target = editing.value;
+      if (target != null) {
+        await _saveCategory(context, target);
+        return;
+      }
+
       final name = nameController.text.trim();
       final category = selectedLiabilityCategory.value;
       if (category == null) {
@@ -211,16 +258,7 @@ class AddLiabilitySheetController extends PrjGetController {
             nameError.value = null;
 
             // Refresh related lists immediately
-            _refresh.refreshBudgetAllocation();
-            if (Get.isRegistered<LiabilityListController>()) {
-              Get.find<LiabilityListController>().load();
-            }
-            if (Get.isRegistered<BorrowFormController>()) {
-              Get.find<BorrowFormController>().loadLiabilities();
-            }
-            if (Get.isRegistered<LendFormController>()) {
-              Get.find<LendFormController>().loadLiabilities();
-            }
+            _refreshLists();
 
             Navigator.pop(context);
             CcSnackBarHelper.showSuccessSnackBar(
@@ -236,12 +274,7 @@ class AddLiabilitySheetController extends PrjGetController {
           }
         },
         (error) {
-          if (context.mounted) {
-            CcSnackBarHelper.showErrorSnackBar(
-              context: context,
-              message: el.tr(error.message),
-            );
-          }
+          if (context.mounted) _showError(context, error.message);
         },
       );
     } finally {

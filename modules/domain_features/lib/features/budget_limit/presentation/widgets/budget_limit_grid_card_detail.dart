@@ -8,8 +8,8 @@ import '../../domain/entities/budget_limit_stats_entity.dart';
 
 /// Back-side detail widget for a budget limit item shown upon card flip.
 ///
-/// Designed to match the card UI style of [LiabilityWalletGridCard] /
-/// [LendWalletListItem] while fitting the exact same bounds as [BudgetLimitGridCard].
+/// Designed to match the card UI style of [LiabilityBalanceCard]
+/// while fitting the exact same bounds as [BudgetLimitGridCard].
 class BudgetLimitGridCardDetail extends StatelessWidget {
   final BudgetLimitStatsEntity stats;
   final bool hasEditMode;

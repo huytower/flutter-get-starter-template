@@ -38,6 +38,16 @@ class LiabilityListController extends PrjGetController {
   List<LiabilityBalanceEntity> get lendBalances =>
       liabilities.where((b) => b.liability.hasLend).toList();
 
+  /// The currency the balances were converted to in [load].
+  String get currencyCode => Get.isRegistered<WalletController>()
+      ? Get.find<WalletController>().currencyCode.value
+      : CurrencyConstants.defaultCurrencyCode;
+
+  /// False while the user hides balances (read inside an `Obx`).
+  bool get hasBalanceVisible =>
+      !Get.isRegistered<WalletController>() ||
+      Get.find<WalletController>().hasBalanceVisible.value;
+
   final RxBool hasEditMode = false.obs;
   final RxBool hasVip = false.obs;
 

@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 /// The tail of an entry form: the [details] (the "More details" ticket) and
 /// the [submit] button.
 ///
-/// On a flip phone cover the ticket would only add an empty row, so it is laid
-/// over the trailing side of the button's row instead (a [Stack]): the button
-/// moves up, and the ticket still tucks at the card's edge, in line with the
-/// other tickets of the form. Everywhere else, and when the details are inline
-/// fields ([hasTicket] false), they keep their own row above the button.
+/// The ticket would only add an empty row above the button, so it is laid over
+/// the trailing side of the button's row (a [Stack]): the button moves up, and
+/// the ticket still tucks at the card's edge, in line with the other tickets of
+/// the form. When the details are inline fields ([hasTicket] false), they keep
+/// their own row above the button.
 ///
 /// ```dart
 /// EntrySubmitSection(details: detailsSection, submit: submitButton)
@@ -35,8 +35,7 @@ class EntrySubmitSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasOverlay = hasTicket && CcSideSafeArea.coverEndInsetOf(context) > 0;
-    if (!hasOverlay) {
+    if (!hasTicket) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

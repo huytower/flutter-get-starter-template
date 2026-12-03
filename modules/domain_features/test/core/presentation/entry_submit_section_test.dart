@@ -8,8 +8,7 @@ import '../../adaptive/adaptive_test_devices.dart';
 
 const _submit = Key('submit');
 
-// The ticket of an entry form: on a flip phone cover it floats over the submit
-// row (no row of its own); on every other window it keeps its row.
+// The ticket of an entry form floats over the submit row (no row of its own).
 void main() {
   Future<void> pump(
     WidgetTester tester,
@@ -60,44 +59,38 @@ void main() {
 
   Rect submit(WidgetTester tester) => tester.getRect(find.byKey(_submit));
 
-  testWidgets('flip cover: the ticket shares the row of the button', (
-    tester,
-  ) async {
-    await pump(tester, CcReferenceWindows.flipCover);
-
-    final button = submit(tester);
-    final tag = ticket(tester);
-    expect(tag.center.dy, closeTo(button.center.dy, 1));
-    // Beside the button, not over it, and never under the status column.
-    expect(visibleLeft(tester), greaterThan(button.right));
-    final card = tester.getRect(find.byType(CcFormCard));
-    expect(tag.right, lessThanOrEqualTo(card.right + 24));
-  });
-
-  testWidgets('flip cover: no empty row above the button', (tester) async {
-    await pump(tester, CcReferenceWindows.flipCover);
-    final overlaid =
-        submit(tester).top - tester.getRect(find.byType(CcFormCard)).top;
-
-    await pump(tester, CcReferenceWindows.phone);
-    final stacked =
-        submit(tester).top - tester.getRect(find.byType(CcFormCard)).top;
-
-    // The button is higher in its card than when the ticket has its own row.
-    expect(overlaid, lessThan(stacked));
-  });
-
-  testWidgets('other windows: the ticket keeps its own row above', (
+  testWidgets('the ticket shares the row of the button on every window', (
     tester,
   ) async {
     for (final window in [
+      CcReferenceWindows.flipCover,
       CcReferenceWindows.phone,
       CcReferenceWindows.tablet10,
       CcReferenceWindows.foldInner,
     ]) {
       await pump(tester, window);
-      expect(ticket(tester).bottom, lessThanOrEqualTo(submit(tester).top));
+
+      final button = submit(tester);
+      final tag = ticket(tester);
+      expect(tag.center.dy, closeTo(button.center.dy, 1));
+      // Beside the button, not over it, and never under the status column.
+      expect(visibleLeft(tester), greaterThan(button.right));
+      final card = tester.getRect(find.byType(CcFormCard));
+      expect(tag.right, lessThanOrEqualTo(card.right + 24));
     }
+  });
+
+  testWidgets('no empty row above the button', (tester) async {
+    await pump(tester, CcReferenceWindows.phone);
+    final overlaid =
+        submit(tester).top - tester.getRect(find.byType(CcFormCard)).top;
+
+    await pump(tester, CcReferenceWindows.phone, hasTicket: false);
+    final stacked =
+        submit(tester).top - tester.getRect(find.byType(CcFormCard)).top;
+
+    // The button is higher in its card than when the details have a row.
+    expect(overlaid, lessThan(stacked));
   });
 
   testWidgets('inline fields always keep their row, even on a cover', (
