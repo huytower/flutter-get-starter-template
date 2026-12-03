@@ -1,4 +1,5 @@
 import 'package:cc_micro_features/l10n/cc_mf_locale_keys.dart';
+import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
@@ -27,6 +28,9 @@ abstract final class DeleteAccountConfirmSheet {
       highlight: accountLabel,
       message: el.tr(CcMfLocaleKeys.auth_delete_confirm_desc),
       confirmLabel: el.tr(CcMfLocaleKeys.auth_delete_account),
+    );
+    '[DeleteAccount] confirm sheet: confirmed=$confirmed'.Log(
+      'DeleteAccountConfirmSheet',
     );
     if (confirmed) onConfirm();
     return confirmed;

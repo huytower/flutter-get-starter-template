@@ -22,7 +22,6 @@ import '../../features/category/data/datasources/category_sync_datasource.dart';
 import '../../features/category/data/models/category_model.dart';
 import '../../features/liability/data/datasources/liability_sync_datasource.dart';
 import '../../features/liability/data/models/liability_model.dart';
-import '../../features/profile/data/datasources/account_settings_sync_datasource.dart';
 import '../../features/profile/data/services/account_settings_sync.dart';
 import '../../features/reconciliation/data/datasources/reconciliation_sync_datasource.dart';
 import '../../features/reconciliation/data/models/reconciliation_model.dart';
@@ -32,6 +31,7 @@ import '../../features/wallet/data/datasources/wallet_sync_datasource.dart';
 import '../../features/wallet/data/models/wallet_hive_model.dart';
 import 'pending_cloud_deletes.dart';
 import 'pending_record_counter.dart';
+import 'synced_collections.dart';
 import 'upload_write_back.dart';
 
 export 'enum/logout_block.dart';
@@ -293,7 +293,8 @@ class FinancialDataSyncService {
   Future<void> _wipeBox<T>(String boxName) async {
     try {
       if (Hive.isBoxOpen(boxName)) {
-        await Hive.box<T>(boxName).clear();
+        final cleared = await Hive.box<T>(boxName).clear();
+        '[CacheWipe] $boxName: $cleared records'.Log(_tag);
       } else {
         await Hive.deleteBoxFromDisk(boxName);
       }
@@ -392,48 +393,45 @@ class FinancialDataSyncService {
     return LogoutResult.success;
   }
 
-  /// Every Firestore collection the app syncs under `users/{uid}/`.
-  static const List<String> syncedCollections = [
-    'wallets',
-    'transactions',
-    'budgets',
-    'reconciliations',
-    'categories',
-    'loans',
-    AccountSettingsSyncDataSource.collectionName,
-  ];
-
-  /// Deletes the signed-in user's synced financial data from Firestore. Runs
-  /// right before the Firebase account is deleted (afterwards the client no
-  /// longer has permission). Throws when the data could not be deleted, so
-  /// the account deletion stops and the user can retry.
+  /// Deletes the user's cloud data right before the account (throws to stop
+  /// it); pushes stay paused until [resumePushes] so none re-creates a record.
   Future<void> deleteCloudData() async {
     final userId = _userId;
+    '[DeleteAccount] cloud data: pausing pushes, user=${userId != null}'.Log();
     if (userId == null) return;
+    _hasPushesPaused = true;
+    await _pushLoop;
     await _syncService.deleteAllUserData(
       userId: userId,
-      collectionNames: syncedCollections,
+      collectionNames: SyncedCollections.all,
     );
   }
 
-  /// Clears local financial data, wipes Hive boxes, and resets all in-memory
-  /// state after account deletion, matching the post-logout reset behavior.
-  Future<void> handleAccountDeleted() async {
-    await _enqueueTransition(_resetAfterLogout);
+  bool _hasPushesPaused = false;
+  void resumePushes() => _hasPushesPaused = false;
+
+  /// After account deletion: the same full local reset as a completed logout.
+  Future<void> handleAccountDeleted() => _enqueueTransition(_resetAfterLogout);
+
+  /// Blanks local state: memory (no frame shows old data), boxes, then the
+  /// screens re-read the empty boxes. Every step runs even if one fails.
+  Future<void> _resetAfterLogout() async {
+    Future<void> step(String name, Future<void> Function() run) async {
+      try {
+        await run();
+        '[LocalReset] $name ok'.Log(_tag);
+      } catch (e) {
+        '[LocalReset] $name FAILED: $e'.Log(_tag);
+      }
+    }
+
+    await step('release screens', _refresh.releaseAllLoaded);
+    await step('wipe boxes', _clearFinancialCache);
+    await step('flags', getIt<GuestLoginPromptService>().resetPromptFlags);
+    await step('reload screens', _refresh.refreshAllLoaded);
   }
 
-  /// Blanks the device's financial state after a completed sign-out.
-  ///
-  /// In-memory release runs first so no frame is ever painted with the
-  /// outgoing account's data, then the boxes are wiped, then the controllers
-  /// are re-read from the now-empty boxes so the UI the user is looking at
-  /// settles on a consistent logged-out state instead of a full-screen loader.
-  Future<void> _resetAfterLogout() async {
-    await _refresh.releaseAllLoaded();
-    await _clearFinancialCache();
-    await getIt<GuestLoginPromptService>().resetPromptFlags();
-    await _refresh.refreshAllLoaded();
-  }
+  static const String _tag = 'FinancialDataSyncService';
 
   /// Pushes every pending/failed record to the cloud.
   ///
@@ -448,6 +446,7 @@ class FinancialDataSyncService {
   /// in flight, one extra pass runs afterwards so records written after their
   /// collection was already scanned are not missed.
   Future<void> syncAll() {
+    if (_hasPushesPaused) return Future<void>.value();
     if (_pushInFlight) {
       _pushQueued = true;
       return _pushLoop ?? Future<void>.value();

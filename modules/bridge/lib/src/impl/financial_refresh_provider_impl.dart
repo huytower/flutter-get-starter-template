@@ -1,3 +1,4 @@
+import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:domain_features/export_domain_features.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
@@ -104,56 +105,90 @@ class FinancialRefreshProviderImpl implements FinancialRefreshProvider {
   /// [TransactionController.loadWallets] is a different controller with its
   /// own `RxList` and no loading flag, so it is always refreshed alongside
   /// [TransactionController.refreshWalletTotal].
+  ///
+  /// Every screen holding financial state is reloaded, each on its own: one
+  /// failing reload must not leave the others showing the previous account.
   @override
   Future<void> refreshAllLoaded() async {
-    if (Get.isRegistered<WalletController>()) {
-      final walletController = Get.find<WalletController>();
-      walletController.markDirty();
+    await _step('reload wallets', () async {
+      if (!Get.isRegistered<WalletController>()) return;
+      final walletController = Get.find<WalletController>()..markDirty();
       await walletController.loadWallets(
         showLoading: false,
         forceRefresh: true,
       );
-    }
-
-    if (Get.isRegistered<TransactionController>()) {
+    });
+    await _step('reload transactions', () async {
+      if (!Get.isRegistered<TransactionController>()) return;
       final transaction = Get.find<TransactionController>();
       await Future.wait([
         transaction.refreshWalletTotal(),
         transaction.loadWallets(),
       ]);
-    }
-
-    await refreshBudgetAllocation(showLoading: false);
-
-    if (Get.isRegistered<LendFormController>()) {
-      await Get.find<LendFormController>().loadLiabilities();
-    }
-
-    await refreshBorrowForm();
-    await refreshLiabilityList();
+    });
+    await _step(
+      'reload budget allocation',
+      () => refreshBudgetAllocation(showLoading: false),
+    );
+    await _step('reload budget limits', refreshBudgetLimits);
+    await _step('reload lend form', () async {
+      if (Get.isRegistered<LendFormController>()) {
+        await Get.find<LendFormController>().loadLiabilities();
+      }
+    });
+    await _step('reload borrow form', refreshBorrowForm);
+    await _step('reload liability list', refreshLiabilityList);
+    await _step('reload report', () => refreshReport(showLoading: false));
+    await _step('reload reconciliation', refreshReconciliationBalances);
+    await _step('reload category settings', refreshCategorySettings);
   }
 
   /// The GetX controllers are `@lazySingleton` and never disposed, so without
-  /// this the previous user's records stay live in their `RxList`s.
+  /// this the previous user's records stay live in their `Rx` fields.
   @override
   Future<void> releaseAllLoaded() async {
-    try {
+    await _step('release wallets', () async {
       if (Get.isRegistered<WalletController>()) {
         Get.find<WalletController>().wallets.clear();
       }
-      if (Get.isRegistered<BudgetAllocationController>()) {
-        Get.find<BudgetAllocationController>().liabilityBalances.clear();
+    });
+    await _step('release budget allocation', () async {
+      if (!Get.isRegistered<BudgetAllocationController>()) return;
+      // The totals behind the investment / debt banners, not only the list.
+      Get.find<BudgetAllocationController>()
+        ..liabilityBalances.clear()
+        ..liabilityBalance.value = 0
+        ..borrowBalance.value = 0
+        ..lendBalance.value = 0
+        ..insights.value = null;
+    });
+    await _step('release budget limits', () async {
+      if (Get.isRegistered<BudgetLimitController>()) {
+        Get.find<BudgetLimitController>().budgets.clear();
       }
+    });
+    await _step('release lend / borrow forms', () async {
       if (Get.isRegistered<LendFormController>()) {
         Get.find<LendFormController>().clearFormOnLogout();
       }
       if (Get.isRegistered<BorrowFormController>()) {
         Get.find<BorrowFormController>().clearFormOnLogout();
       }
+    });
+    await _step('release liability list', () async {
       if (Get.isRegistered<LiabilityListController>()) {
         Get.find<LiabilityListController>().liabilities.clear();
       }
-    } catch (_) {}
+    });
+  }
+
+  Future<void> _step(String name, Future<void> Function() run) async {
+    try {
+      await run();
+      '[LocalReset] $name ok'.Log('FinancialRefreshProvider');
+    } catch (e) {
+      '[LocalReset] $name FAILED: $e'.Log('FinancialRefreshProvider');
+    }
   }
 
   /// The profile screen keeps a full copy of the settings in memory and saves

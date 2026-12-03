@@ -1,3 +1,4 @@
+import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:injectable/injectable.dart';
 
@@ -115,31 +116,44 @@ class FirestoreSyncService {
   /// Deletes every document in [collectionNames] under the user's path, for
   /// account deletion. Works in batches (Firestore caps a batch at 500
   /// writes) and repeats until each collection is empty.
+  ///
+  /// Reads from the server only: the default read falls back to the local
+  /// cache when the server is unreachable, which would delete just the cached
+  /// documents and leave the rest in the cloud. Offline therefore throws, and
+  /// each collection is read back afterwards to prove it is empty.
   Future<void> deleteAllUserData({
     required String userId,
     required List<String> collectionNames,
   }) async {
     const batchSize = 400;
+    const fromServer = GetOptions(source: Source.server);
     try {
       for (final name in collectionNames) {
         final collection = _firestore.collection(
           getUserCollectionPath(userId, name),
         );
+        var deleted = 0;
         while (true) {
-          final snapshot = await collection.limit(batchSize).get();
+          final snapshot = await collection.limit(batchSize).get(fromServer);
           if (snapshot.docs.isEmpty) break;
           final batch = _firestore.batch();
           for (final doc in snapshot.docs) {
             batch.delete(doc.reference);
           }
           await batch.commit();
-          if (snapshot.docs.length < batchSize) break;
+          deleted += snapshot.docs.length;
         }
+        final left = (await collection.limit(1).get(fromServer)).docs.length;
+        '[DeleteAccount] cloud $name: deleted $deleted, left $left'.Log(_tag);
+        if (left > 0) throw SyncException('$name still has documents');
       }
     } catch (e) {
+      '[DeleteAccount] cloud delete failed: $e'.Log(_tag);
       throw SyncException('Failed to delete user data from Firestore: $e');
     }
   }
+
+  static const String _tag = 'FirestoreSyncService';
 
   /// Listens to real-time updates from Firestore.
   Stream<List<Map<String, dynamic>>> streamFromFirestore({
