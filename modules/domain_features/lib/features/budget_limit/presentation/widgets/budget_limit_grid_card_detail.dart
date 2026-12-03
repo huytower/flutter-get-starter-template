@@ -98,7 +98,7 @@ class BudgetLimitGridCardDetail extends StatelessWidget {
   Widget _buildSpentRow(BuildContext context) {
     return _buildMetricRow(
       context,
-      assetPath: 'assets/icon/ic_repay.webp',
+      assetPath: 'assets/icon/ic_lend.webp',
       prefix: el.tr(PrjLocaleKeys.budget_spent_prefix),
       amount: stats.spent,
     );
@@ -125,7 +125,6 @@ class BudgetLimitGridCardDetail extends StatelessWidget {
       children: [
         Image.asset(
           assetPath,
-          color: scheme.primary,
           width: context.respIconSize(baseSize: 18),
           height: context.respIconSize(baseSize: 18),
         ),

@@ -14,7 +14,6 @@ import '../get_x/liability_list_controller.dart';
 import 'add_liability_sheet.dart';
 import 'liability_balance_card.dart';
 import 'liability_delete_sheet.dart';
-import 'liability_list_hero.dart';
 
 /// The page shared by the borrow and the lend lists: a hero with the total, a
 /// title ticket over the seam under it, and the cards in one, two or three
@@ -149,10 +148,7 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
         child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: context.respDim(100)),
           child: SeamTicketSection(
-            hero: LiabilityListHero(
-              direction: direction,
-              formattedValue: _formatTotal(balances),
-            ),
+            hero: const SizedBox(),
             title: el.tr(
               _isLend
                   ? PrjLocaleKeys.liability_lend

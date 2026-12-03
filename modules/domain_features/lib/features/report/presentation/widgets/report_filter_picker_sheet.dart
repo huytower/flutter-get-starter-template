@@ -240,7 +240,6 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                 iconAsset,
                 width: context.respIconSize(baseSize: 16),
                 height: context.respIconSize(baseSize: 16),
-                color: accentColor,
               )
             else
               CcIconToken(

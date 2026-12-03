@@ -83,8 +83,8 @@ class LiabilityBalanceCard extends StatelessWidget {
               _buildStatRow(
                 context,
                 asset: _isLend
-                    ? 'assets/icon/ic_collect.webp'
-                    : 'assets/icon/ic_repay.webp',
+                    ? 'assets/icon/ic_borrow.webp'
+                    : 'assets/icon/ic_lend.webp',
                 label: _isLend
                     ? '${el.tr(PrjLocaleKeys.liability_received)}: '
                     : el.tr(PrjLocaleKeys.liability_repaid_prefix),
@@ -207,7 +207,6 @@ class LiabilityBalanceCard extends StatelessWidget {
       children: [
         Image.asset(
           asset,
-          color: scheme.primary,
           width: context.respIconSize(baseSize: 18),
           height: context.respIconSize(baseSize: 18),
         ),

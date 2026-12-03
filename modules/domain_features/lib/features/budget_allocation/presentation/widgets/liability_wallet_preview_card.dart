@@ -23,7 +23,9 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     final liability = balance.liability;
-    final directionColor = context.liabilityAccent;
+    final directionColor = liability.hasLend
+        ? context.lendAccent
+        : context.borrowAccent;
 
     return CcBouncing(
       onTap: onTap,
@@ -92,10 +94,10 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
                 ),
                 _buildCompactStat(
                   context,
+                  color: directionColor,
                   iconAsset: liability.hasBorrow
                       ? 'assets/icon/ic_borrow.webp'
                       : 'assets/icon/ic_lend.webp',
-                  color: context.ccColorScheme.onSurface,
                   value: liability.principalAmount,
                 ),
               ],
@@ -119,7 +121,6 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
       children: [
         Image.asset(
           iconAsset,
-          color: color.withOpacity(0.8),
           width: context.respIconSize(baseSize: 24),
           height: context.respIconSize(baseSize: 24),
         ),
