@@ -88,12 +88,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
   Widget _buildLiquidGroup(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildLiquidHeroBanner(context),
-        const CcSpaceSM(),
-        _buildLiquidWalletsSection(context),
-        const CcSpaceLG(),
-      ],
+      children: [_buildLiquidWalletsSection(context), const CcSpaceLG()],
     );
   }
 
@@ -122,7 +117,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
                 ? getIt<GuidelineProvider>().currentColor
                 : null,
           ),
-          const CcSpaceXL(),
+          const CcSpaceLG(),
         ],
       );
     });
@@ -136,14 +131,13 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LiabilityHeroBanner(
-            walletController: controller.walletController,
-            borrowBalance: controller.borrowBalance,
-            lendBalance: controller.lendBalance,
-            totalBalance: controller.liabilityBalance,
-          ),
-          const CcSpaceXL(),
           LiabilityWalletsSection(
+            hero: LiabilityHeroBanner(
+              walletController: controller.walletController,
+              borrowBalance: controller.borrowBalance,
+              lendBalance: controller.lendBalance,
+              totalBalance: controller.liabilityBalance,
+            ),
             borrowBalances: controller.borrowBalances,
             lendBalances: controller.lendBalances,
             onAddLiability: () => controller.openAddLiability(
@@ -199,6 +193,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       final totalBal = controller.walletController.totalBalance.value;
       assert(walletCount >= 0 && totalBal >= 0);
       return LiquidWalletsSection(
+        hero: _buildLiquidHeroBanner(context),
         wallets: controller.walletController.recentLiquidWallets,
         onAddWallet: () => controller.openAddWallet(context),
         showGuidelineBadge: getIt<GuidelineProvider>().hasAvailable

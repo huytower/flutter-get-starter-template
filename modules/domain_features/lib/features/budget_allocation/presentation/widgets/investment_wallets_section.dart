@@ -5,20 +5,16 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/presentation/widgets/ticket/peeking_title_ticket.dart';
+import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../wallet/export_wallet.dart';
 import 'investment_wallet_preview_card.dart';
 
 /// The investment group of the Budget Allocation page: the [hero] banner, then
-/// the investment wallets in a horizontal list.
-///
-/// There is no title row: the title and the actions (add, see all) sit in one
-/// [PeekingTitleTicket], laid in front of the seam between the banner and the
-/// list and tucked at the right edge, so the two stay close together. The
-/// ticket only covers the banner's bottom padding and the cards' top padding.
+/// the investment wallets in a horizontal list, titled by a ticket over the
+/// seam between them ([SeamTicketSection]).
 class InvestmentWalletsSection extends StatelessWidget {
-  InvestmentWalletsSection({
+  const InvestmentWalletsSection({
     required this.hero,
     required this.wallets,
     required this.onAddInvestment,
@@ -36,81 +32,36 @@ class InvestmentWalletsSection extends StatelessWidget {
   final bool showGuidelineBadge;
   final Color? badgeColor;
 
-  /// Ties the ticket to the bottom of [hero], wherever the list ends up.
-  final LayerLink _heroBottom = LayerLink();
-
   /// Height of the list, as tall as an investment preview card.
   static const double listHeight = 95;
 
   @override
   Widget build(BuildContext context) {
-    final gap = context.respPadding(CcPaddingParams.SPACE_SM);
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          // Stretched: the ticket lines up with the section's right edge.
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CompositedTransformTarget(link: _heroBottom, child: hero),
-            SizedBox(height: gap),
-            if (wallets.isEmpty)
-              _buildEmptyState(context)
-            else
-              _buildHorizontalList(context),
-          ],
-        ),
-        // Painted last, so it is in front of both the banner and the list;
-        // centred on the gap between them, at the right edge.
-        Positioned(
-          top: 0,
-          right: 0,
-          child: CompositedTransformFollower(
-            link: _heroBottom,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.bottomRight,
-            followerAnchor: Alignment.centerRight,
-            offset: Offset(0, gap / 2),
-            child: _buildTicket(context),
-          ),
-        ),
-      ],
+    return SeamTicketSection(
+      hero: hero,
+      title: el.tr(PrjLocaleKeys.wallet_investments),
+      actions: _buildActions(context),
+      badge: showGuidelineBadge ? _buildBadge(context) : null,
+      body: wallets.isEmpty
+          ? _buildEmptyState(context)
+          : _buildHorizontalList(context),
     );
   }
 
-  Widget _buildTicket(BuildContext context) {
-    final ticket = PeekingTitleTicket(
-      title: el.tr(PrjLocaleKeys.wallet_investments),
-      trailing: _buildTicketActions(context),
-    );
-    if (!showGuidelineBadge) return ticket;
-
+  Widget _buildBadge(BuildContext context) {
     final guideline = getIt<GuidelineProvider>();
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ticket,
-        // On the part of the ticket that shows while it is tucked away.
-        Positioned(
-          top: context.respPadding(CcPaddingParams.SPACE_XS),
-          right: context.respDim(48),
-          child: PrjGuidelineBadge(
-            size: context.respDim(6),
-            label: guideline.bannerDescription,
-            labelAbove: false,
-            growRight: false,
-            onTap: () => guideline.hasDescriptionHidden = true,
-            onLabelTap: () => guideline.hasDescriptionHidden = true,
-          ),
-        ),
-      ],
+    return PrjGuidelineBadge(
+      size: context.respDim(6),
+      label: guideline.bannerDescription,
+      labelAbove: false,
+      growRight: false,
+      onTap: () => guideline.hasDescriptionHidden = true,
+      onLabelTap: () => guideline.hasDescriptionHidden = true,
     );
   }
 
   /// [trend icon] [SM] [add] [see all], after the title.
-  Widget _buildTicketActions(BuildContext context) {
+  Widget _buildActions(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

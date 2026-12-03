@@ -46,29 +46,50 @@ class LiabilityHeroBanner extends StatelessWidget {
         onTap: () => controller.navigateToLendList(context),
       );
 
-      return SizedBox(
-        height: context.respDim(85),
-        child: Stack(
-          alignment: Alignment.topCenter,
-          clipBehavior: Clip.none,
-          children: [
-            // Back Card
-            _buildAnimatedCard(
-              context: context,
-              hasFront: false,
-              child: hasLendFront ? borrowCard : lendCard,
+      final frontCard = hasLendFront ? lendCard : borrowCard;
+      final horizontal = context.respPadding(CcPaddingParams.SPACE_LG);
+
+      return Stack(
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        children: [
+          // Invisible copy of the front card: gives the stack the card's real
+          // height (and room above it for the back card), so nothing hangs out
+          // of it and the section below can tie to its bottom edge.
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              horizontal,
+              context.respDim(backCardRise),
+              horizontal,
+              0,
             ),
-            // Front Card
-            _buildAnimatedCard(
-              context: context,
-              hasFront: true,
-              child: hasLendFront ? lendCard : borrowCard,
+            child: Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: frontCard,
             ),
-          ],
-        ),
+          ),
+          // Back Card
+          _buildAnimatedCard(
+            context: context,
+            hasFront: false,
+            child: hasLendFront ? borrowCard : lendCard,
+          ),
+          // Front Card
+          _buildAnimatedCard(
+            context: context,
+            hasFront: true,
+            child: frontCard,
+          ),
+        ],
       );
     });
   }
+
+  /// How far the back card shows above the front one.
+  static const double backCardRise = 15;
 
   Widget _buildAnimatedCard({
     required BuildContext context,
@@ -78,7 +99,8 @@ class LiabilityHeroBanner extends StatelessWidget {
     // Premium animation values matching TransactionTabBar pattern
     final double scale = hasFront ? 1.0 : 0.94;
     final double opacity = hasFront ? 1.0 : 0.9;
-    final double yOffset = hasFront ? 0 : -context.respDim(15);
+    // The front card sits `backCardRise` down, the back one at the top.
+    final double yOffset = hasFront ? context.respDim(backCardRise) : 0;
 
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 400),
