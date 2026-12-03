@@ -174,6 +174,70 @@ void main() {
     expect(visibleShare(tester), closeTo(0.3, 0.001));
   });
 
+  group('with trailing actions', () {
+    var actionTaps = 0;
+
+    Future<void> pumpWithActions(WidgetTester tester) {
+      actionTaps = 0;
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 360,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: PeekingTitleTicket(
+                    title: 'Investments',
+                    trailing: GestureDetector(
+                      key: const Key('action'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => actionTaps++,
+                      child: const SizedBox(width: 60, height: 20),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('tucked away, the actions ignore taps; a tap pulls it out', (
+      tester,
+    ) async {
+      await pumpWithActions(tester);
+      expect(visibleShare(tester), closeTo(0.3, 0.001));
+
+      await tester.tapAt(onTicket(tester));
+      await tester.pumpAndSettle();
+
+      expect(actionTaps, 0);
+      final ticket = tester.getRect(find.byType(CcTicketLabel));
+      // Out all the way but the end stub (26 dp before scaling).
+      final hidden = ticket.right - 360;
+      expect(hidden, greaterThan(0));
+      expect(hidden, lessThan(ticket.width * (1 - 0.8)));
+    });
+
+    testWidgets('pulled out, the actions are on screen and run', (
+      tester,
+    ) async {
+      await pumpWithActions(tester);
+      await tester.tapAt(onTicket(tester));
+      await tester.pumpAndSettle();
+
+      final action = tester.getRect(find.byKey(const Key('action')));
+      expect(action.right, lessThanOrEqualTo(360));
+      await tester.tapAt(action.center);
+      await tester.pumpAndSettle();
+
+      expect(actionTaps, 1);
+    });
+  });
+
   testWidgets('sits at the right edge, past it by the outset, of any content', (
     tester,
   ) async {

@@ -5,14 +5,21 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
+import '../../../../core/presentation/widgets/ticket/peeking_title_ticket.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../wallet/export_wallet.dart';
 import 'investment_wallet_preview_card.dart';
 
-/// Section displaying investment wallets in a grid layout, following the
-/// Budget Allocation design pattern.
+/// The investment group of the Budget Allocation page: the [hero] banner, then
+/// the investment wallets in a horizontal list.
+///
+/// There is no title row: the title and the actions (add, see all) sit in one
+/// [PeekingTitleTicket], laid in front of the seam between the banner and the
+/// list and tucked at the right edge, so the two stay close together. The
+/// ticket only covers the banner's bottom padding and the cards' top padding.
 class InvestmentWalletsSection extends StatelessWidget {
-  const InvestmentWalletsSection({
+  InvestmentWalletsSection({
+    required this.hero,
     required this.wallets,
     required this.onAddInvestment,
     required this.onSeeAll,
@@ -21,67 +28,106 @@ class InvestmentWalletsSection extends StatelessWidget {
     super.key,
   });
 
+  /// The banner above the list; the ticket overlaps its bottom edge.
+  final Widget hero;
   final List<WalletEntity> wallets;
   final VoidCallback onAddInvestment;
   final VoidCallback onSeeAll;
   final bool showGuidelineBadge;
   final Color? badgeColor;
 
+  /// Ties the ticket to the bottom of [hero], wherever the list ends up.
+  final LayerLink _heroBottom = LayerLink();
+
+  /// Height of the list, as tall as an investment preview card.
+  static const double listHeight = 95;
+
   @override
   Widget build(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
+    final gap = context.respPadding(CcPaddingParams.SPACE_SM);
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          // Stretched: the ticket lines up with the section's right edge.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CcPadding(
-              CcSectionHeader(
-                title: el.tr(PrjLocaleKeys.wallet_investments),
-                icon: Icons.trending_up_outlined,
-                actions: [
-                  CcBouncing(
-                    onTap: onAddInvestment,
-                    child: const CcIconToken(
-                      Icons.add_circle_outline_rounded,
-                      size: 20,
-                    ),
-                  ),
-                  if (wallets.isNotEmpty) ...[
-                    const CcSpaceSM(),
-                    CcTextButton(
-                      text: el.tr(PrjLocaleKeys.wallet_see_all),
-                      onTap: onSeeAll,
-                    ),
-                  ],
-                ],
-              ),
-              0, // bottom
-              CcPaddingParams.SPACE_LG, // left
-              CcPaddingParams.SPACE_MD, // right
-              0, // top
-            ),
+            CompositedTransformTarget(link: _heroBottom, child: hero),
+            SizedBox(height: gap),
             if (wallets.isEmpty)
               _buildEmptyState(context)
             else
               _buildHorizontalList(context),
           ],
         ),
-        if (showGuidelineBadge)
-          Positioned(
-            right: context.respDim(70),
-            top: 0,
-            child: PrjGuidelineBadge(
-              size: context.respDim(6),
-              label: guideline.bannerDescription,
-              labelAbove: false,
-              growRight: false,
-              onTap: () => guideline.hasDescriptionHidden = true,
-              onLabelTap: () => guideline.hasDescriptionHidden = true,
-            ),
+        // Painted last, so it is in front of both the banner and the list;
+        // centred on the gap between them, at the right edge.
+        Positioned(
+          top: 0,
+          right: 0,
+          child: CompositedTransformFollower(
+            link: _heroBottom,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.bottomRight,
+            followerAnchor: Alignment.centerRight,
+            offset: Offset(0, gap / 2),
+            child: _buildTicket(context),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTicket(BuildContext context) {
+    final ticket = PeekingTitleTicket(
+      title: el.tr(PrjLocaleKeys.wallet_investments),
+      trailing: _buildTicketActions(context),
+    );
+    if (!showGuidelineBadge) return ticket;
+
+    final guideline = getIt<GuidelineProvider>();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        ticket,
+        // On the part of the ticket that shows while it is tucked away.
+        Positioned(
+          top: context.respPadding(CcPaddingParams.SPACE_XS),
+          right: context.respDim(48),
+          child: PrjGuidelineBadge(
+            size: context.respDim(6),
+            label: guideline.bannerDescription,
+            labelAbove: false,
+            growRight: false,
+            onTap: () => guideline.hasDescriptionHidden = true,
+            onLabelTap: () => guideline.hasDescriptionHidden = true,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// [trend icon] [SM] [add] [see all], after the title.
+  Widget _buildTicketActions(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CcSpaceXS(),
+        const CcIconToken(Icons.trending_up_outlined, size: 16),
+        const CcSpaceSM(),
+        CcBouncing(
+          onTap: onAddInvestment,
+          child: const CcIconToken(Icons.add_circle_outline_rounded, size: 20),
+        ),
+        if (wallets.isNotEmpty) ...[
+          const CcSpaceXS(),
+          CcTextButton(
+            text: el.tr(PrjLocaleKeys.wallet_see_all),
+            onTap: onSeeAll,
+          ),
+        ],
       ],
     );
   }
@@ -96,7 +142,7 @@ class InvestmentWalletsSection extends StatelessWidget {
 
   Widget _buildHorizontalList(BuildContext context) {
     return CcHorizontalFadeScrollView(
-      height: context.respDim(95),
+      height: context.respDim(listHeight),
       builder: (scrollController) => ListView.builder(
         scrollDirection: Axis.horizontal,
         controller: scrollController,
@@ -109,14 +155,7 @@ class InvestmentWalletsSection extends StatelessWidget {
           final wallet = wallets[index];
           return Padding(
             padding: EdgeInsets.only(right: context.respDim(12)),
-            child: Builder(
-              builder: (context) {
-                return InvestmentWalletPreviewCard(
-                  wallet: wallet,
-                  onTap: onSeeAll,
-                );
-              },
-            ),
+            child: InvestmentWalletPreviewCard(wallet: wallet, onTap: onSeeAll),
           );
         },
       ),

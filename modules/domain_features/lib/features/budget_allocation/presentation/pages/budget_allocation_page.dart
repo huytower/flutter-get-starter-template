@@ -105,9 +105,12 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          InvestHeroBanner(walletController: controller.walletController),
-          const CcSpaceSM(),
+          // The banner sits inside the section, so the section's title ticket
+          // can lie over the seam between the banner and the list.
           InvestmentWalletsSection(
+            hero: InvestHeroBanner(
+              walletController: controller.walletController,
+            ),
             wallets: controller.walletController.recentInvestmentWallets,
             onAddInvestment: () => controller.openAddInvestment(context),
             onSeeAll: () => controller.navigateToInvestmentList(context),
