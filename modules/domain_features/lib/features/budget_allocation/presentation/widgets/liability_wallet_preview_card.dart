@@ -89,8 +89,11 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
                 _buildCompactStat(
                   context,
                   color: directionColor,
-                  iconAsset: 'assets/icon/ic_remain.webp',
-                  value: balance.remainingToShow,
+                  // Repaid / received, same icon as the list card's first row.
+                  iconAsset: liability.hasBorrow
+                      ? 'assets/icon/ic_lend.webp'
+                      : 'assets/icon/ic_borrow.webp',
+                  value: balance.effectiveRepaidAmount,
                 ),
                 _buildCompactStat(
                   context,
@@ -140,10 +143,13 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
     );
   }
 
+  /// Short amount without a fraction: 261.83K reads as 261K, so the compact
+  /// card keeps to whole numbers.
   String _formatStatValue(int value, String currencyCode) {
-    return TransactionFormHelpers.formatShortWithSymbol(
+    final text = TransactionFormHelpers.formatShortWithSymbol(
       value,
       currencyCode: currencyCode,
     );
+    return text.replaceFirst(RegExp(r'[.,]\d+(?=\D*$)'), '');
   }
 }

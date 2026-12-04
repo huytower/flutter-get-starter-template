@@ -21,6 +21,7 @@ class PeekingTitleTicket extends StatefulWidget {
     this.onTap,
     this.hasPulledOut = false,
     this.endOutset = 0,
+    this.minWidth = 0,
   });
 
   final String title;
@@ -36,6 +37,13 @@ class PeekingTitleTicket extends StatefulWidget {
   /// How far past the right edge of its space the ticket is tucked, e.g. the
   /// padding of the card around it, so it hides at the card's edge.
   final double endOutset;
+
+  /// The least width of the ticket's content, scaled with `respDim`, so
+  /// sibling tickets with titles of different lengths show the same width.
+  final double minWidth;
+
+  /// The shared width of the section tickets on the allocation page.
+  static const double sectionWidth = 250;
 
   /// Share of the ticket's width on screen when tucked away and when out.
   static const double collapsedVisibleShare = 0.3;
@@ -120,18 +128,23 @@ class _PeekingTitleTicketState extends State<PeekingTitleTicket> {
                       child: CcTicketLabel(
                         backgroundColor: PrjColors.titleTicket,
                         foregroundColor: PrjColors.onTitleTicket,
-                        child: trailing == null
-                            ? Text(widget.title)
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(widget.title),
-                                  IgnorePointer(
-                                    ignoring: !hasOut,
-                                    child: trailing,
-                                  ),
-                                ],
-                              ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: context.respDim(widget.minWidth),
+                          ),
+                          child: trailing == null
+                              ? Text(widget.title)
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(widget.title),
+                                    IgnorePointer(
+                                      ignoring: !hasOut,
+                                      child: trailing,
+                                    ),
+                                  ],
+                                ),
+                        ),
                       ),
                     ),
                   ),

@@ -83,7 +83,6 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
   PreferredSizeWidget buildAppBar(BuildContext context) {
     final onPrimary = context.ccColorScheme.onPrimary;
 
-    // The title lives on the ticket under the hero, not in the bar.
     return CcGradientAppBar.create(
       context,
       leading: Obx(
@@ -98,7 +97,17 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
           onTap: () => controller.onCloseEditMode(context),
         ),
       ),
-      title: const SizedBox.shrink(),
+      title: CcText(
+        el.tr(
+          _isLend
+              ? PrjLocaleKeys.liability_lend
+              : PrjLocaleKeys.liability_list_title,
+        ),
+        textStyle: context.ccTextTheme.titleLarge?.copyWith(
+          color: onPrimary,
+          fontWeight: CcTypographyParams.bold,
+        ),
+      ),
       actions: [
         CcIconButton.bouncing(
           icon: Icon(

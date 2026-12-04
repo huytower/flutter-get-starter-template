@@ -11,6 +11,8 @@ import 'package:theme/export_theme.dart';
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
+import '../../../../core/presentation/widgets/ticket/peeking_title_ticket.dart';
+import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
 import '../get_x/budget_allocation_controller.dart';
 import 'budget_insight_card.dart';
@@ -42,17 +44,29 @@ class BudgetInsightsSection extends StatelessWidget {
           ? cards.take(4).toList()
           : cards;
 
+      final hasOthers = visibleCards.length > 1 || hasMore;
+
+      // The title is a ticket over the gap between the first and second card.
       return CcSymmetricPadding(
-        horizontal: CcPaddingParams.PAGE_SM,
         vertical: CcPaddingParams.SPACE_XS,
-        child: Column(
-          children: [
-            ...visibleCards,
-            if (hasMore) ...[
-              const CcSpaceXS(),
-              const BudgetInsightsSeeMoreShortcut(),
-            ],
-          ],
+        child: SeamTicketSection(
+          hero: CcSymmetricPadding(horizontal: 0, child: visibleCards.first),
+          body: hasOthers
+              ? CcSymmetricPadding(
+                  horizontal: CcPaddingParams.PAGE_SM,
+                  child: Column(
+                    children: [
+                      ...visibleCards.skip(1),
+                      if (hasMore) ...[
+                        const CcSpaceXS(),
+                        const BudgetInsightsSeeMoreShortcut(),
+                      ],
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
+          actions: const SizedBox.shrink(),
         ),
       );
     });
