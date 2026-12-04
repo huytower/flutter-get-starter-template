@@ -28,6 +28,9 @@ class LanguagePickerSheet extends StatefulWidget {
   }) {
     return CcAdaptiveBottomSheet.show<Locale>(
       context: context,
+      // Two-column layout from small tablet / Duo up needs the wider 640 dp cap
+      // so full language names fit without ellipsis truncation.
+      tabletMaxWidth: 640,
       builder: (_) => LanguagePickerSheet(locales: locales),
     );
   }

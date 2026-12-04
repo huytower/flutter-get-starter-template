@@ -138,16 +138,19 @@ class ReviewsSummaryCard extends StatelessWidget {
 
   Widget _buildRatingPill() {
     return Center(
-      child: CcRatingPill(
-        averageRating: averageRating,
-        ratingLabel: (rating) => el.tr(
-          CcMfLocaleKeys.app_review_out_of_5,
-          namedArgs: {'rating': '$rating.0'},
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: CcRatingPill(
+          averageRating: averageRating,
+          ratingLabel: (rating) => el.tr(
+            CcMfLocaleKeys.app_review_out_of_5,
+            namedArgs: {'rating': '$rating.0'},
+          ),
+          onRatingSelected: (rating) {
+            onRatingSelected?.call(rating);
+            onRateTap?.call();
+          },
         ),
-        onRatingSelected: (rating) {
-          onRatingSelected?.call(rating);
-          onRateTap?.call();
-        },
       ),
     );
   }

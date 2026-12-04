@@ -104,25 +104,30 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('three wheels; the picked day is returned', (tester) async {
-      final today = DateUtils.dateOnly(DateTime.now());
+    testWidgets('wheels match year span; the picked day is returned', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final today = DateUtils.dateOnly(now);
+      final first = DateTime(now.year, now.month - 3, now.day);
+      final expectedWheels = first.year == now.year ? 2 : 3;
       await open(tester, today);
 
-      expect(find.byType(CcHorizontalWheel), findsNWidgets(3));
+      expect(find.byType(CcHorizontalWheel), findsNWidgets(expectedWheels));
       expect(find.byType(CcDatePickerSheet), findsNothing);
       await select(tester);
 
       expect(picked, today);
     });
 
-    testWidgets('an entry date older than six months moves to the limit', (
+    testWidgets('an entry date older than three months moves to the limit', (
       tester,
     ) async {
       final now = DateTime.now();
       await open(tester, DateTime(now.year - 2));
       await select(tester);
 
-      expect(picked, DateTime(now.year, now.month - 6, now.day));
+      expect(picked, DateTime(now.year, now.month - 3, now.day));
     });
 
     testWidgets('a due date range reaches into the future', (tester) async {

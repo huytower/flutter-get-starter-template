@@ -18,8 +18,8 @@ class TransactionFormHelpers {
     return MoneyFormatter.formatInput(amount, currencyCode: currencyCode);
   }
 
-  /// Picks a date on the month / day / year wheels, from six months back to
-  /// today unless a range is given. Returns null when dismissed.
+  /// Picks a date on the month / day (/ year) wheels, from three months back
+  /// to today unless a range is given. Returns null when dismissed.
   static Future<DateTime?> pickDate(
     BuildContext context,
     DateTime initialDate, {
@@ -30,7 +30,7 @@ class TransactionFormHelpers {
     return CcDateWheelSheet.show(
       context,
       initialDate: initialDate,
-      firstDate: firstDate ?? DateTime(now.year, now.month - 6, now.day),
+      firstDate: firstDate ?? DateTime(now.year, now.month - 3, now.day),
       lastDate: lastDate ?? now,
       monthLabelBuilder: DateWheelLabels.month,
       titleBuilder: DateWheelLabels.title,
