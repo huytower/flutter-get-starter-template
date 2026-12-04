@@ -25,6 +25,11 @@ void main() {
       );
     });
 
+    test('an international currency is global, wherever the device is', () {
+      expect(_resolve(currency: 'USD', country: 'VN'), SuggestionRegion.global);
+      expect(_resolve(currency: 'EUR', country: 'KR'), SuggestionRegion.global);
+    });
+
     test('without a choice, the detected country decides', () {
       expect(_resolve(currency: 'VND', country: 'JP'), SuggestionRegion.jp);
       expect(_resolve(currency: 'VND', country: 'cn'), SuggestionRegion.cn);
