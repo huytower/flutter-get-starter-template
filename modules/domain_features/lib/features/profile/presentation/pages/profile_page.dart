@@ -49,7 +49,6 @@ class ProfilePage extends PrjGetView<ProfileController> {
                 : Brightness.dark,
           ),
       child: CcSideSafeArea(
-        // The settings cards run to the screen edge on a flip phone cover.
         bleedCoverEnd: true,
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -158,9 +157,8 @@ class ProfilePage extends PrjGetView<ProfileController> {
     );
   }
 
-  /// Landscape tablet, three columns: the profile card, sign-in reminder,
-  /// account actions and footer on the left; the settings groups across the
-  /// other two.
+  /// Landscape tablet, three columns: the profile card, reminder, account
+  /// actions and footer on the left; the settings groups across the other two.
   Widget _buildTwoColumnContent(BuildContext context, double topPadding) {
     // Small (~7") tablet: two even columns, the groups stay in one. Larger
     // tablets flow them over two, for three columns.
