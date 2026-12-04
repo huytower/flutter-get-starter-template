@@ -116,8 +116,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
     );
   }
 
-  /// Left: category + date/note details. Right: amount, source of expense
-  /// and the submit button.
+  /// Left: category. Right: amount, source of expense and the submit row
+  /// (with the "More details" ticket).
   Widget _buildTwoColumnContent(
     BuildContext context,
     ExpenseFormController controller,
@@ -132,12 +132,6 @@ class _ExpenseFormState extends State<ExpenseForm> {
             activeColor: accentColor,
           ),
         ],
-        details: _buildDetailsSection(
-          context,
-          controller,
-          accentColor,
-          alwaysExpanded: true,
-        ),
         right: [
           _buildAmountSection(context, controller, accentColor),
           if (!controller.hasEditing) ...[
@@ -145,21 +139,36 @@ class _ExpenseFormState extends State<ExpenseForm> {
             _buildWalletSection(context, controller, accentColor),
           ],
           const CcSpaceSM(),
-          _buildSubmitButton(context, controller, guideline, accentColor),
+          EntrySubmitSection(
+            hasTicket: !controller.hasEditing,
+            details: controller.hasEditing
+                ? CcContentPadding(
+                    child: _buildDetailsSection(
+                      context,
+                      controller,
+                      accentColor,
+                    ),
+                  )
+                : _buildDetailsSection(context, controller, accentColor),
+            submit: _buildSubmitButton(
+              context,
+              controller,
+              guideline,
+              accentColor,
+            ),
+          ),
           const CcSpaceXS(),
         ],
       ),
     );
   }
 
-  /// Date + note. In the two-column layout it is always open (there is room
-  /// for it); in the single column it keeps its "More details" toggle.
+  /// Date + note ("More details" ticket, or inline note when editing).
   Widget _buildDetailsSection(
     BuildContext context,
     ExpenseFormController controller,
-    Color accentColor, {
-    bool alwaysExpanded = false,
-  }) {
+    Color accentColor,
+  ) {
     if (controller.hasEditing) {
       return EntryAdditionalDetailsSection(
         hasInlineContent: true,
@@ -172,7 +181,6 @@ class _ExpenseFormState extends State<ExpenseForm> {
       );
     }
     return EntryAdditionalDetailsSection(
-      hasInlineContent: alwaysExpanded,
       date: controller.date,
       onDateSelected: controller.setDate,
       onCalendarTap: () => controller.pickDate(context),

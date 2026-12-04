@@ -665,11 +665,7 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
       if (!hasAppleReauthenticated) {
         final hasRecentLogin = await _hasRecentLogin(user);
         _trace('recent login: $hasRecentLogin');
-        if (!hasRecentLogin) {
-          if (!hasGoogle) {
-            _trace('stop | no Google to re-authenticate, must log in again');
-            return const Error(RecentLoginRequiredFailure());
-          }
+        if (!hasRecentLogin && hasGoogle) {
           final reauth = await _reauthenticateWithGoogle(user);
           if (reauth != null) return Error(reauth);
         }
@@ -745,15 +741,19 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
   }
 
   /// Whether [user] signed in recently enough for Firebase to allow deleting
-  /// the account (Firebase's limit is about 5 minutes; 4 leaves a margin).
+  /// the account (Firebase's limit is about 5 minutes; 5 leaves a margin).
   /// When the sign-in time cannot be read, re-authenticating is the safe
   /// answer.
   Future<bool> _hasRecentLogin(firebase_auth.User user) async {
     try {
-      final authTime = (await user.getIdTokenResult()).authTime;
+      final tokenResult = await user.getIdTokenResult(true);
+      final authTime = tokenResult.authTime;
       if (authTime == null) return false;
-      return DateTime.now().difference(authTime) < const Duration(minutes: 4);
-    } catch (_) {
+      final nowUtc = DateTime.now().toUtc();
+      final authTimeUtc = authTime.toUtc();
+      return nowUtc.difference(authTimeUtc).abs() < const Duration(minutes: 5);
+    } catch (e) {
+      _trace('error checking recent login: $e');
       return false;
     }
   }

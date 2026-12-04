@@ -101,8 +101,9 @@ class _InvestmentFormState extends State<InvestmentForm> {
     );
   }
 
-  /// Landscape tablet: direction toggle, asset selector and date/note on the
-  /// left; amount, wallet, new-item name and submit on the right.
+  /// Landscape tablet: direction toggle and asset selector on the left;
+  /// amount, wallet, new-item name and submit (with the "More details" ticket)
+  /// on the right.
   Widget _buildTwoColumnContent(
     BuildContext context,
     InvestmentFormController controller,
@@ -117,21 +118,22 @@ class _InvestmentFormState extends State<InvestmentForm> {
           activeColor: accentColor,
         ),
       ],
-      details: EntryAdditionalDetailsSection(
-        hasInlineContent: true,
-        date: controller.date,
-        onDateSelected: controller.setDate,
-        onCalendarTap: () => controller.pickDate(context),
-        noteController: controller.noteController,
-        activeColor: accentColor,
-      ),
       right: [
         _buildAmountSection(context, controller, accentColor),
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
         InvestmentNewItemSection(controller),
-        _buildSubmitButton(context, controller, accentColor),
+        EntrySubmitSection(
+          details: EntryAdditionalDetailsSection(
+            date: controller.date,
+            onDateSelected: controller.setDate,
+            onCalendarTap: () => controller.pickDate(context),
+            noteController: controller.noteController,
+            activeColor: accentColor,
+          ),
+          submit: _buildSubmitButton(context, controller, accentColor),
+        ),
         const CcSpaceXS(),
       ],
     );

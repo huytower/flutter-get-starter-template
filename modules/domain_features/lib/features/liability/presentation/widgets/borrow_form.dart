@@ -98,8 +98,9 @@ class _BorrowFormState extends State<BorrowForm> {
     );
   }
 
-  /// Landscape tablet: direction toggle, liability selector and date/note on
-  /// the left; amount, wallet, repayment method and submit on the right.
+  /// Landscape tablet: direction toggle, liability selector and repayment
+  /// method on the left; amount, wallet and submit (with the "More details"
+  /// ticket) on the right.
   Widget _buildTwoColumnContent(
     BuildContext context,
     BorrowFormController controller,
@@ -111,7 +112,7 @@ class _BorrowFormState extends State<BorrowForm> {
         const CcSpaceSM(),
         BorrowAssetSelector(controller: controller, activeColor: accentColor),
         // Repayment method + due date sit in the wide left column, between
-        // the category and the time section, so they never overflow.
+        // the category and the bottom edge, so they never overflow.
         Padding(
           padding: EdgeInsets.only(
             left: context.respPadding(CcPaddingParams.PAGE_SM),
@@ -120,14 +121,6 @@ class _BorrowFormState extends State<BorrowForm> {
           child: _buildRepaymentMethodSection(controller, accentColor),
         ),
       ],
-      details: EntryAdditionalDetailsSection(
-        hasInlineContent: true,
-        date: controller.date,
-        onDateSelected: controller.setDate,
-        onCalendarTap: () => controller.pickDate(context),
-        noteController: controller.noteController,
-        activeColor: accentColor,
-      ),
       right: [
         BorrowAmountSection(controller, accentColor, _amountFieldKey),
         Obx(
@@ -136,7 +129,16 @@ class _BorrowFormState extends State<BorrowForm> {
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
-        BorrowSubmitButton(controller, accentColor),
+        EntrySubmitSection(
+          details: EntryAdditionalDetailsSection(
+            date: controller.date,
+            onDateSelected: controller.setDate,
+            onCalendarTap: () => controller.pickDate(context),
+            noteController: controller.noteController,
+            activeColor: accentColor,
+          ),
+          submit: BorrowSubmitButton(controller, accentColor),
+        ),
         const CcSpaceXS(),
       ],
     );

@@ -88,8 +88,8 @@ class _LendFormState extends State<LendForm> {
     });
   }
 
-  /// Landscape tablet: direction toggle, lend selector and date/note on the
-  /// left; amount, wallet and submit on the right.
+  /// Landscape tablet: direction toggle and lend selector on the left; amount,
+  /// wallet and submit (with the "More details" ticket) on the right.
   Widget _buildTwoColumnContent(
     BuildContext context,
     LendFormController controller,
@@ -105,14 +105,6 @@ class _LendFormState extends State<LendForm> {
         const CcSpaceSM(),
         LendAssetSelector(controller: controller, activeColor: accentColor),
       ],
-      details: EntryAdditionalDetailsSection(
-        hasInlineContent: true,
-        date: controller.date,
-        onDateSelected: controller.setDate,
-        onCalendarTap: () => controller.pickDate(context),
-        noteController: controller.noteController,
-        activeColor: accentColor,
-      ),
       right: [
         Obx(() => _buildAmountSection(context, controller, accentColor)),
         Obx(
@@ -121,7 +113,16 @@ class _LendFormState extends State<LendForm> {
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
-        _buildSubmitButton(context, controller, accentColor),
+        EntrySubmitSection(
+          details: EntryAdditionalDetailsSection(
+            date: controller.date,
+            onDateSelected: controller.setDate,
+            onCalendarTap: () => controller.pickDate(context),
+            noteController: controller.noteController,
+            activeColor: accentColor,
+          ),
+          submit: _buildSubmitButton(context, controller, accentColor),
+        ),
         const CcSpaceXS(),
       ],
     );

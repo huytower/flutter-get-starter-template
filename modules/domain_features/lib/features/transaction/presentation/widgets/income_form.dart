@@ -116,8 +116,8 @@ class _IncomeFormState extends State<IncomeForm> {
     );
   }
 
-  /// Landscape tablet: category + date/note on the left; amount, source of
-  /// income and submit on the right.
+  /// Landscape tablet: category on the left; amount, source of income and
+  /// submit (with the "More details" ticket) on the right.
   Widget _buildTwoColumnContent(
     BuildContext context,
     IncomeFormController controller,
@@ -131,12 +131,6 @@ class _IncomeFormState extends State<IncomeForm> {
           activeColor: accentColor,
         ),
       ],
-      details: _buildDetailsSection(
-        context,
-        controller,
-        accentColor,
-        alwaysExpanded: true,
-      ),
       right: [
         _buildAmountSection(context, controller, accentColor),
         if (!controller.hasEditing) ...[
@@ -144,20 +138,31 @@ class _IncomeFormState extends State<IncomeForm> {
           _buildWalletSection(context, controller, accentColor),
         ],
         const CcSpaceSM(),
-        _buildSubmitButton(context, controller, guideline, accentColor),
+        EntrySubmitSection(
+          hasTicket: !controller.hasEditing,
+          details: controller.hasEditing
+              ? CcContentPadding(
+                  child: _buildDetailsSection(context, controller, accentColor),
+                )
+              : _buildDetailsSection(context, controller, accentColor),
+          submit: _buildSubmitButton(
+            context,
+            controller,
+            guideline,
+            accentColor,
+          ),
+        ),
         const CcSpaceXS(),
       ],
     );
   }
 
-  /// Date + note. In the two-column layout it is always open (there is room
-  /// for it); in the single column it keeps its "More details" toggle.
+  /// Date + note ("More details" ticket, or inline note when editing).
   Widget _buildDetailsSection(
     BuildContext context,
     IncomeFormController controller,
-    Color accentColor, {
-    bool alwaysExpanded = false,
-  }) {
+    Color accentColor,
+  ) {
     if (controller.hasEditing) {
       return EntryAdditionalDetailsSection(
         hasInlineContent: true,
@@ -170,7 +175,6 @@ class _IncomeFormState extends State<IncomeForm> {
       );
     }
     return EntryAdditionalDetailsSection(
-      hasInlineContent: alwaysExpanded,
       date: controller.date,
       onDateSelected: controller.setDate,
       onCalendarTap: () => controller.pickDate(context),

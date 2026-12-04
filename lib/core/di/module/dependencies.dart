@@ -40,9 +40,13 @@ abstract class Dependencies {
 }
 
 /// Errors that stay out of the #crash channel (Crashlytics still records
-/// them). App Check answers "Too many attempts" when a device asks for tokens
-/// too often (emulators, repeated launches): it throttles, and clears by
-/// itself, so it is no bug to chase.
+/// them). App Check answers "Too many attempts" or "App attestation failed" when a device
+/// asks for tokens in debug/emulator mode, and Phone Auth session expiration/resend
+/// are normal auth retry flows, so they are not bugs to chase.
 final List<Pattern> _slackIgnoredErrors = [
   RegExp('firebase_app_check.*Too many attempts', caseSensitive: false),
+  RegExp('App attestation failed', caseSensitive: false),
+  RegExp('Failed to exchange debug token', caseSensitive: false),
+  RegExp('Verification session expired or missing', caseSensitive: false),
+  RegExp('No Recaptcha Enterprise siteKey configured', caseSensitive: false),
 ];
