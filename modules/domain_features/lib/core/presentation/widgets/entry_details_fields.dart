@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-/// The extra fields of an entry: its date and its note. Follows [date] and
+/// The extra fields of an entry: its date, [extra] and its note. Follows [date] and
 /// [noteController] by itself, so it stays current in a sheet over the form.
 class EntryDetailsFields extends StatelessWidget {
   const EntryDetailsFields({
@@ -16,6 +16,7 @@ class EntryDetailsFields extends StatelessWidget {
     this.onNoteTap,
     required this.activeColor,
     this.hideDate = false,
+    this.extra,
   });
 
   final Rx<DateTime> date;
@@ -26,6 +27,9 @@ class EntryDetailsFields extends StatelessWidget {
   final Color activeColor;
   final bool hideDate;
 
+  /// A form's own field, between the date and the note.
+  final Widget? extra;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -35,6 +39,7 @@ class EntryDetailsFields extends StatelessWidget {
           Obx(() => _buildDateRow(date.value)),
           const CcSpaceSM(),
         ],
+        if (extra != null) ...[extra!, const CcSpaceSM()],
         // Rebuilt on typing: the copy and clear buttons depend on the text.
         ValueListenableBuilder(
           valueListenable: noteController,

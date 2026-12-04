@@ -55,6 +55,7 @@ class LiabilityWalletsSection extends StatelessWidget {
           );
 
     return SeamTicketSection(
+      hasHeroBleed: true,
       hero: hero,
       title: hasLendFront
           ? el.tr(PrjLocaleKeys.liability_lend)

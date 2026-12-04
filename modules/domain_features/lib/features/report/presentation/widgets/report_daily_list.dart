@@ -29,8 +29,10 @@ class ReportDailyList extends StatelessWidget {
       return tx.amount != 0;
     }).toList();
     if (filtered.isEmpty) {
-      return CcSectionEmptyState(
-        message: el.tr(PrjLocaleKeys.report_no_expense),
+      return CcContentPadding(
+        child: CcSectionEmptyState(
+          message: el.tr(PrjLocaleKeys.report_no_expense),
+        ),
       );
     }
 
@@ -43,14 +45,17 @@ class ReportDailyList extends StatelessWidget {
     final sortedDates = groups.keys.toList()..sort((a, b) => b.compareTo(a));
 
     final dayGroups = [
-      for (final date in sortedDates)
-        ReportDailyGroup(
-          key: ValueKey(date.toIso8601String()),
-          date: date,
-          transactions: groups[date]!,
-          includeInvestmentAndLiability: includeInvestmentAndLiability,
-          hasEditMode: hasEditMode,
-          reconciledUntil: reconciledUntil,
+      for (final (index, date) in sortedDates.indexed)
+        _clearStatusColumn(
+          index == 0,
+          ReportDailyGroup(
+            key: ValueKey(date.toIso8601String()),
+            date: date,
+            transactions: groups[date]!,
+            includeInvestmentAndLiability: includeInvestmentAndLiability,
+            hasEditMode: hasEditMode,
+            reconciledUntil: reconciledUntil,
+          ),
         ),
     ];
 
@@ -70,4 +75,9 @@ class ReportDailyList extends StatelessWidget {
       ],
     );
   }
+
+  /// The first day stays clear of a flip cover's status column; the days after
+  /// it run to the screen edge.
+  Widget _clearStatusColumn(bool hasClear, Widget group) =>
+      hasClear ? CcContentPadding(child: group) : group;
 }

@@ -29,6 +29,11 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
   @override
   bool get enableAppBar => true;
 
+  // The tickets run to the screen edge on a flip phone cover: the page keeps
+  // the side inset itself (CcSideSafeArea) instead of SafeArea padding it.
+  @override
+  bool get useSafeArea => false;
+
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
     return buildBudgetAllocationHeader(
@@ -42,43 +47,47 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
     return CcFadePageWrapper(
       // The list scrolls across the full width; its content is centred and
       // capped at the content width on wide windows.
-      child: LayoutBuilder(
-        builder: (context, constraints) => buildPullToRefresh(
-          context: context,
-          onRefresh: controller.refreshFromCloud,
-          child: ListView(
-            padding: EdgeInsets.symmetric(
-              vertical: context.respPadding(CcPaddingParams.SPACE_MD),
-              // Two-column mode centres and caps itself (CcTwoColumn).
-              horizontal: CcTwoColumn.shouldUse(context)
-                  ? 0
-                  : CcMaxWidth.insetFor(constraints.maxWidth),
+      child: CcSideSafeArea(
+        bleedCoverEnd: true,
+        padVertical: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) => buildPullToRefresh(
+            context: context,
+            onRefresh: controller.refreshFromCloud,
+            child: ListView(
+              padding: EdgeInsets.symmetric(
+                vertical: context.respPadding(CcPaddingParams.SPACE_MD),
+                // Two-column mode centres and caps itself (CcTwoColumn).
+                horizontal: CcTwoColumn.shouldUse(context)
+                    ? 0
+                    : CcMaxWidth.insetFor(constraints.maxWidth),
+              ),
+              children: CcTwoColumn.shouldUse(context)
+                  ? [
+                      // Landscape tablet: cash and investments on the left,
+                      // debts, budget limits and insights on the right. The
+                      // sections carry their own horizontal padding, so no gap.
+                      CcTwoColumn(
+                        gap: 0,
+                        left: [
+                          _buildLiquidGroup(context),
+                          _buildInvestmentGroup(context),
+                        ],
+                        right: [
+                          _buildLiabilityGroup(context),
+                          _buildBudgetLimitGroup(context),
+                          _buildInsightsGroup(context),
+                        ],
+                      ),
+                    ]
+                  : [
+                      _buildLiquidGroup(context),
+                      _buildInvestmentGroup(context),
+                      _buildLiabilityGroup(context),
+                      _buildBudgetLimitGroup(context),
+                      _buildInsightsGroup(context),
+                    ],
             ),
-            children: CcTwoColumn.shouldUse(context)
-                ? [
-                    // Landscape tablet: cash and investments on the left,
-                    // debts, budget limits and insights on the right. The
-                    // sections carry their own horizontal padding, so no gap.
-                    CcTwoColumn(
-                      gap: 0,
-                      left: [
-                        _buildLiquidGroup(context),
-                        _buildInvestmentGroup(context),
-                      ],
-                      right: [
-                        _buildLiabilityGroup(context),
-                        _buildBudgetLimitGroup(context),
-                        _buildInsightsGroup(context),
-                      ],
-                    ),
-                  ]
-                : [
-                    _buildLiquidGroup(context),
-                    _buildInvestmentGroup(context),
-                    _buildLiabilityGroup(context),
-                    _buildBudgetLimitGroup(context),
-                    _buildInsightsGroup(context),
-                  ],
           ),
         ),
       ),

@@ -34,20 +34,24 @@ class MoneyKeypadPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CcKeypadPanel<int>(
-      onKeyPress: onKeyPress,
-      onDelete: onDelete,
-      onClear: onClear,
-      onCopy: onCopy,
-      onDone: onDone,
-      activeColor: activeColor,
-      labels: CcKeypadLabels(
-        clear: el.tr(PrjLocaleKeys.common_clear),
-        copy: el.tr(PrjLocaleKeys.common_copy),
-        done: el.tr(PrjLocaleKeys.common_done),
+    // Runs the full width: the cover's status column sits above the keys.
+    return CcContentInset(
+      endExtra: 0,
+      child: CcKeypadPanel<int>(
+        onKeyPress: onKeyPress,
+        onDelete: onDelete,
+        onClear: onClear,
+        onCopy: onCopy,
+        onDone: onDone,
+        activeColor: activeColor,
+        labels: CcKeypadLabels(
+          clear: el.tr(PrjLocaleKeys.common_clear),
+          copy: el.tr(PrjLocaleKeys.common_copy),
+          done: el.tr(PrjLocaleKeys.common_done),
+        ),
+        suggestions: QuickAmountValues.from(suggestions),
+        onSuggestion: onSuggestion,
       ),
-      suggestions: QuickAmountValues.from(suggestions),
-      onSuggestion: onSuggestion,
     );
   }
 }

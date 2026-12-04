@@ -1,6 +1,7 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/di/di.dart';
+import 'package:domain_features/core/domain/entities/liability_repayment_method.dart';
 import 'package:domain_features/core/presentation/widgets/entry_additional_details_section.dart';
 import 'package:domain_features/core/presentation/widgets/entry_submit_section.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
@@ -19,6 +20,7 @@ import 'borrow_amount_section.dart';
 import 'borrow_asset_selector.dart';
 import 'borrow_direction_toggle.dart';
 import 'borrow_submit_button.dart';
+import 'liability_final_due_date_section.dart';
 import 'liability_repayment_method_section.dart';
 import 'outstanding_exceeded_hint.dart';
 
@@ -136,11 +138,30 @@ class _BorrowFormState extends State<BorrowForm> {
             onCalendarTap: () => controller.pickDate(context),
             noteController: controller.noteController,
             activeColor: accentColor,
+            extra: _buildDueDateDetails(controller, accentColor),
           ),
           submit: BorrowSubmitButton(controller, accentColor),
         ),
         const CcSpaceXS(),
       ],
+    );
+  }
+
+  /// Final due date and reminder of a lump sum, in the "More details" sheet.
+  Widget _buildDueDateDetails(
+    BorrowFormController controller,
+    Color accentColor,
+  ) {
+    return Obx(
+      () =>
+          controller.action.value == LiabilityDirectionForm.decrease ||
+              controller.repaymentMethod.value !=
+                  LiabilityRepaymentMethod.lumpSum
+          ? const SizedBox.shrink()
+          : LiabilityFinalDueDateSection(
+              controller: controller,
+              accentColor: accentColor,
+            ),
     );
   }
 
@@ -215,13 +236,7 @@ class _BorrowFormState extends State<BorrowForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CcContentPadding(
-                child: BorrowAmountSection(
-                  controller,
-                  accentColor,
-                  _amountFieldKey,
-                ),
-              ),
+              BorrowAmountSection(controller, accentColor, _amountFieldKey),
               CcContentPadding(
                 child: Obx(
                   () => OutstandingExceededHint(
@@ -242,6 +257,7 @@ class _BorrowFormState extends State<BorrowForm> {
                   onCalendarTap: () => controller.pickDate(context),
                   noteController: controller.noteController,
                   activeColor: accentColor,
+                  extra: _buildDueDateDetails(controller, accentColor),
                 ),
                 submit: BorrowSubmitButton(controller, accentColor),
               ),

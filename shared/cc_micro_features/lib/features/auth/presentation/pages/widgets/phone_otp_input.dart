@@ -19,6 +19,9 @@ class PhoneOtpInput extends StatefulWidget {
 }
 
 class _PhoneOtpInputState extends State<PhoneOtpInput> {
+  /// Space around each box (4 on each side).
+  static const double _boxGap = 8;
+
   final FocusNode _focusNode = FocusNode();
 
   @override
@@ -62,43 +65,56 @@ class _PhoneOtpInputState extends State<PhoneOtpInput> {
           child: ValueListenableBuilder<TextEditingValue>(
             valueListenable: widget.controller,
             builder: (context, value, child) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(widget.length, (index) {
-                  final char = value.text.length > index
-                      ? value.text[index]
-                      : '';
-                  final hasFocused =
-                      value.text.length == index ||
-                      (value.text.length == widget.length &&
-                          index == widget.length - 1);
+              // Boxes shrink to fit a narrow card (a flip phone cover).
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final fitted =
+                      (constraints.maxWidth - widget.length * _boxGap) /
+                      widget.length;
+                  final boxWidth = fitted < context.respDim(27)
+                      ? fitted
+                      : context.respDim(27);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(widget.length, (index) {
+                      final char = value.text.length > index
+                          ? value.text[index]
+                          : '';
+                      final hasFocused =
+                          value.text.length == index ||
+                          (value.text.length == widget.length &&
+                              index == widget.length - 1);
 
-                  return Container(
-                    width: context.respDim(27),
-                    height: context.respDim(32),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: context.ccColorScheme.surface,
-                      borderRadius: context.brInput,
-                      border: Border.all(
-                        color: hasFocused
-                            ? context.ccColorScheme.primary
-                            : context.ccColorScheme.outline.withAlpha(70),
-                        width: hasFocused ? 2 : 0.5,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: CcText(
-                      char,
-                      align: Alignment.center,
-                      textAlign: TextAlign.center,
-                      textStyle: context.ccTextTheme.titleLarge?.copyWith(
-                        fontWeight: CcTypographyParams.bold,
-                        color: context.ccColorScheme.onSurface,
-                      ),
-                    ),
+                      return Container(
+                        width: boxWidth,
+                        height: context.respDim(32),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: _boxGap / 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.ccColorScheme.surface,
+                          borderRadius: context.brInput,
+                          border: Border.all(
+                            color: hasFocused
+                                ? context.ccColorScheme.primary
+                                : context.ccColorScheme.outline.withAlpha(70),
+                            width: hasFocused ? 2 : 0.5,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: CcText(
+                          char,
+                          align: Alignment.center,
+                          textAlign: TextAlign.center,
+                          textStyle: context.ccTextTheme.titleLarge?.copyWith(
+                            fontWeight: CcTypographyParams.bold,
+                            color: context.ccColorScheme.onSurface,
+                          ),
+                        ),
+                      );
+                    }),
                   );
-                }),
+                },
               );
             },
           ),

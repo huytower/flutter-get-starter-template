@@ -24,7 +24,7 @@ class EntrySubmitSection extends StatelessWidget {
   /// Wrapped in [CcContentPadding] by the caller when it is not a ticket.
   final Widget details;
 
-  /// Padded here to stay clear of the cover's status column.
+  /// Runs the full width of the card, under a flip cover's status column.
   final Widget submit;
 
   /// False when [details] are fields rather than a ticket: they need a row.
@@ -39,11 +39,7 @@ class EntrySubmitSection extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          details,
-          const CcSpaceSM(),
-          CcContentPadding(child: submit),
-        ],
+        children: [details, const CcSpaceSM(), submit],
       );
     }
     return ConstrainedBox(
@@ -53,7 +49,7 @@ class EntrySubmitSection extends StatelessWidget {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          CcContentPadding(child: submit),
+          submit,
           Positioned(top: 0, bottom: 0, right: 0, child: details),
         ],
       ),

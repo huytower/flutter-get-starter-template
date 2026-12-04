@@ -38,6 +38,7 @@ class InvestmentWalletsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SeamTicketSection(
+      hasHeroBleed: true,
       hero: hero,
       title: el.tr(PrjLocaleKeys.wallet_investments),
       actions: _buildActions(context),

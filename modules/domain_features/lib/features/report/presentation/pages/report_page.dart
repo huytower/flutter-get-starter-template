@@ -198,6 +198,7 @@ class _ReportView extends PrjGetView<ReportController> {
           );
           // Clear of a side cutout (the page draws behind the system bars).
           return CcSideSafeArea(
+            bleedCoverEnd: true,
             child: wide ? content : CcMaxWidth.content(child: content),
           );
         });

@@ -91,6 +91,11 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
     );
   }
 
+  // The cards run to the screen edge on a flip phone cover: the page keeps the
+  // side inset itself (CcSideSafeArea) instead of SafeArea padding it.
+  @override
+  bool get useSafeArea => false;
+
   @override
   Widget? buildContent(BuildContext context) {
     return Obx(
@@ -101,12 +106,16 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
             controller.hasEditMode.value = false;
           }
         },
-        child: ListView(
-          controller: controller.scrollController,
-          padding: EdgeInsets.symmetric(
-            horizontal: context.respPadding(CcPaddingParams.PAGE_XS),
+        child: CcSideSafeArea(
+          bleedCoverEnd: true,
+          padVertical: true,
+          child: ListView(
+            controller: controller.scrollController,
+            padding: EdgeInsets.symmetric(
+              horizontal: context.respPadding(CcPaddingParams.PAGE_XS),
+            ),
+            children: [ReportDailyDetailSection(controller: controller)],
           ),
-          children: [ReportDailyDetailSection(controller: controller)],
         ),
       ),
     );

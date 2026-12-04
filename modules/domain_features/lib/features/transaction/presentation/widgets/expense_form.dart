@@ -229,9 +229,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CcContentPadding(
-            child: _buildAmountSection(context, controller, accentColor),
-          ),
+          _buildAmountSection(context, controller, accentColor),
           const CcSpaceSM(),
           if (!controller.hasEditing) ...[
             _buildWalletSection(context, controller, accentColor),

@@ -66,7 +66,12 @@ class AuthSecurityWarningCard extends StatelessWidget {
             borderRadius: context.brMd,
             child: Container(
               width: double.infinity,
-              height: context.respDim(40),
+              // Grows when the label wraps on a narrow card.
+              constraints: BoxConstraints(minHeight: context.respDim(40)),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respDim(8),
+                vertical: context.respDim(4),
+              ),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: scheme.surface,
@@ -86,11 +91,15 @@ class AuthSecurityWarningCard extends StatelessWidget {
                     color: scheme.primary,
                   ),
                   const CcSpaceXS(),
-                  CcText(
-                    otherLoginText,
-                    textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                      fontWeight: CcTypographyParams.bold,
-                      color: scheme.primary,
+                  Flexible(
+                    child: CcText(
+                      otherLoginText,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      textStyle: context.ccTextTheme.labelMedium?.copyWith(
+                        fontWeight: CcTypographyParams.bold,
+                        color: scheme.primary,
+                      ),
                     ),
                   ),
                 ],

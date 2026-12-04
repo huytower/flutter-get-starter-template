@@ -49,6 +49,8 @@ class ProfilePage extends PrjGetView<ProfileController> {
                 : Brightness.dark,
           ),
       child: CcSideSafeArea(
+        // The settings cards run to the screen edge on a flip phone cover.
+        bleedCoverEnd: true,
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             padding: EdgeInsets.symmetric(
@@ -135,14 +137,14 @@ class ProfilePage extends PrjGetView<ProfileController> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: topPadding + context.respDim(12)),
-        _buildProfileHeader(context),
+        CcContentPadding(child: _buildProfileHeader(context)),
         CcSymmetricPadding(
           horizontal: CcPaddingParams.PAGE_SM,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const CcSpaceMD(),
-              _buildSignInReminder(context),
+              CcContentPadding(child: _buildSignInReminder(context)),
               ProfileSettingsSections(controller: controller, groups: _groups),
               const CcSpaceXL(),
               _buildAccountActions(context),

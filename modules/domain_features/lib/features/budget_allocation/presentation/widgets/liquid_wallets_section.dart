@@ -40,6 +40,7 @@ class LiquidWalletsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SeamTicketSection(
+      hasHeroBleed: true,
       hero: hero,
       title: el.tr(titleKey),
       actions: _buildActions(context),

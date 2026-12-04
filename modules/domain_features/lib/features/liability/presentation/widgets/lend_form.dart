@@ -145,11 +145,7 @@ class _LendFormState extends State<LendForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CcContentPadding(
-                child: Obx(
-                  () => _buildAmountSection(context, controller, accentColor),
-                ),
-              ),
+              Obx(() => _buildAmountSection(context, controller, accentColor)),
               CcContentPadding(
                 child: Obx(
                   () => OutstandingExceededHint(

@@ -65,18 +65,15 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
               ),
             ),
           ),
-          const CcSpaceSM(),
+          // The due date of a lump sum is in the form's "More details" sheet.
           if (controller.repaymentMethod.value ==
-              LiabilityRepaymentMethod.installment)
+              LiabilityRepaymentMethod.installment) ...[
+            const CcSpaceSM(),
             LiabilityInstallmentScheduleSection(
               controller: controller,
               accentColor: accentColor,
-            )
-          else
-            LiabilityFinalDueDateSection(
-              controller: controller,
-              accentColor: accentColor,
             ),
+          ],
         ],
       );
     });
@@ -90,15 +87,22 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
     required Widget label,
     required Widget Function(double width) toggle,
   }) {
-    if (!CcTwoColumn.hasSmallTablet(context)) {
-      return Row(
-        children: [label, const Spacer(), toggle(context.respDim(220))],
-      );
-    }
-    final fullWidth = toggle(double.infinity);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [label, const CcSpaceSM(), fullWidth],
+    // Too narrow for both (a small tablet, a flip phone cover): stack them.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasRoom =
+            !CcTwoColumn.hasSmallTablet(context) &&
+            constraints.maxWidth >= context.respDim(300);
+        if (hasRoom) {
+          return Row(
+            children: [label, const Spacer(), toggle(context.respDim(220))],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [label, const CcSpaceSM(), toggle(double.infinity)],
+        );
+      },
     );
   }
 }
