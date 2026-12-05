@@ -60,6 +60,31 @@ class ReconciliationController extends PrjGetController {
 
   int get difference => actualTotal.value - systemTotal.value;
 
+  // What the user has actually entered. [systemTotal] / [actualTotal] above
+  // treat an uncounted wallet as matching (that is how it is recorded), so the
+  // screen reads these instead: nothing typed means nothing counted, matched
+  // or summed.
+  Iterable<WalletBalanceEntity> get _counted =>
+      balances.where((b) => _actuals.containsKey(b.wallet.id));
+
+  /// Wallets the user has entered an amount for.
+  int get countedCount => _counted.length;
+
+  /// Counted wallets whose amount equals the book balance or whose
+  /// difference was acknowledged.
+  int get matchedCount => _counted
+      .where(
+        (b) =>
+            _actuals[b.wallet.id] == b.bookBalance ||
+            _acknowledged.contains(b.wallet.id),
+      )
+      .length;
+
+  int get countedBookTotal => _counted.fold(0, (sum, b) => sum + b.bookBalance);
+
+  int get countedActualTotal =>
+      _counted.fold(0, (sum, b) => sum + _actuals[b.wallet.id]!);
+
   /// Reconciliation is only permitted when there is wallet activity, at
   /// least one wallet has been counted, no difference is left unacknowledged,
   /// and nothing is being submitted. Uncounted wallets are taken as matching

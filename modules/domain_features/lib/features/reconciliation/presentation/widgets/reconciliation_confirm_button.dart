@@ -13,20 +13,30 @@ class ReconciliationConfirmButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ReconciliationController>();
+    final scheme = context.ccColorScheme;
     return Obx(() {
       final busy = controller.hasSubmitting.value;
+      final hasEnabled = controller.canReconcile;
 
+      // Sits on the dark floating card: a light mint button when it can be
+      // pressed, a muted one while a wallet is still unmatched.
       return CcSubmitButton(
         text: el.tr(PrjLocaleKeys.reconciliation_confirm),
         hasSubmitting: busy,
-        hasEnabled: controller.canReconcile,
+        hasEnabled: hasEnabled,
         onTap: () => _confirm(context, controller),
-        activeColor: context.ccColorScheme.primary,
-        widthFactor: 0.5,
-        height: context.respDim(40),
-        textStyle: context.ccTextTheme.bodyMedium,
-        leadingIcon: Icons.handshake_outlined,
-        leadingIconSize: 16,
+        activeColor: scheme.onPrimary.withValues(alpha: 0.18),
+        widthFactor: 1,
+        height: context.respDim(44),
+        textStyle: context.ccTextTheme.titleSmall?.copyWith(
+          fontWeight: CcTypographyParams.bold,
+        ),
+        leadingIcon: hasEnabled ? Icons.handshake_outlined : Icons.lock_outline,
+        leadingIconSize: 18,
+        gradient: LinearGradient(
+          colors: [scheme.primaryContainer, scheme.primaryContainer],
+        ),
+        gradientForegroundColor: scheme.onPrimaryContainer,
       );
     });
   }

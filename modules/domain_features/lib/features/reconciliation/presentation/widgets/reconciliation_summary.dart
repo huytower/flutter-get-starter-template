@@ -10,7 +10,18 @@ import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../get_x/reconciliation_controller.dart';
 
 class ReconciliationSummary extends StatelessWidget {
-  const ReconciliationSummary({super.key});
+  /// Colors for the rows; null keeps the page's own text / primary / error.
+  /// The floating card passes light ones because it sits on a dark fill.
+  final Color? labelColor;
+  final Color? balancedColor;
+  final Color? mismatchColor;
+
+  const ReconciliationSummary({
+    super.key,
+    this.labelColor,
+    this.balancedColor,
+    this.mismatchColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +33,15 @@ class ReconciliationSummary extends StatelessWidget {
 
     return Obx(() {
       final currencyCode = walletController.currencyCode.value;
-      final diff = controller.difference;
-      final diffText = diff == 0
+      // Book total covers every wallet; the actual total only what was typed.
+      final hasCounted = controller.countedCount > 0;
+      final bookTotal = controller.systemTotal.value;
+      final actualTotal = controller.countedActualTotal;
+      // Off-by amount of the counted wallets only (not total vs partial sum).
+      final diff = actualTotal - controller.countedBookTotal;
+      final diffText = !hasCounted
+          ? '-'
+          : diff == 0
           ? el.tr(PrjLocaleKeys.reconciliation_balanced)
           : '${diff < 0 ? '-' : '+'}${formatCurrencyWithSymbol(diff.abs(), currencyCode: currencyCode)}';
       return Column(
@@ -31,25 +49,24 @@ class ReconciliationSummary extends StatelessWidget {
           _summaryRow(
             context,
             el.tr(PrjLocaleKeys.reconciliation_book_total),
-            formatCurrencyWithSymbol(
-              controller.systemTotal.value,
-              currencyCode: currencyCode,
-            ),
+            formatCurrencyWithSymbol(bookTotal, currencyCode: currencyCode),
           ),
           _summaryRow(
             context,
             el.tr(PrjLocaleKeys.reconciliation_actual_total),
-            formatCurrencyWithSymbol(
-              controller.actualTotal.value,
-              currencyCode: currencyCode,
-            ),
+            formatCurrencyWithSymbol(actualTotal, currencyCode: currencyCode),
           ),
           const CcSpaceXS(),
           _summaryRow(
             context,
             el.tr(PrjLocaleKeys.reconciliation_difference),
             diffText,
-            color: diff == 0 ? scheme.primary : scheme.error,
+            color: !hasCounted
+                ? labelColor
+                : diff == 0
+                ? balancedColor ?? scheme.primary
+                : mismatchColor ?? scheme.error,
+            isLarge: true,
           ),
         ],
       );
@@ -61,23 +78,22 @@ class ReconciliationSummary extends StatelessWidget {
     String label,
     String value, {
     Color? color,
+    bool isLarge = false,
   }) {
+    final style = isLarge
+        ? context.ccTextTheme.titleMedium
+        : context.ccTextTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CcText(
-            label,
-            textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          CcText(label, textStyle: style?.copyWith(color: labelColor)),
           CcText(
             value,
-            textStyle: context.ccTextTheme.bodyMedium?.copyWith(
+            textStyle: style?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              color: color ?? labelColor,
             ),
           ),
         ],

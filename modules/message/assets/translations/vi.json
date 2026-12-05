@@ -443,6 +443,7 @@
     "guide_compare": "**Bước 2 - So khớp:** ứng dụng so số thực tế với số sách của từng ví. Ví khớp được đánh dấu **\"Đã khớp\"**; ví lệch hiện số tiền chênh.",
     "guide_record": "**Bước 3 - Ghi sổ:** với ví bị lệch, chọn **\"Tạo điều chỉnh\"** để đồng ý ghi bút toán bù phần chênh, rồi bấm **\"Xác nhận đối soát\"** để lưu.",
     "mismatch_warning": "{count} ví chưa khớp, hãy xử lý trước khi xác nhận",
+    "progress": "{matched}/{total} ví đã khớp",
     "create_adjustment": "Tạo điều chỉnh",
     "matched": "Đã khớp",
     "not_counted": "Chưa đếm",

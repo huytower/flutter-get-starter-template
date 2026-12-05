@@ -14,11 +14,10 @@ import '../../../report/presentation/get_x/report_controller.dart';
 import '../../../wallet/presentation/widgets/wallet_display_name.dart';
 import '../get_x/reconciliation_controller.dart';
 import '../widgets/reconciliation_closed_cycle_body.dart';
-import '../widgets/reconciliation_confirm_button.dart';
 import '../widgets/reconciliation_description_banner.dart';
+import '../widgets/reconciliation_floating_card.dart';
 import '../widgets/reconciliation_history_section.dart';
-import '../widgets/reconciliation_mismatch_warning.dart';
-import '../widgets/reconciliation_summary.dart';
+import '../widgets/reconciliation_progress_bar.dart';
 import '../widgets/wallet_reconcile_tile.dart';
 
 @RoutePage()
@@ -44,8 +43,14 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
           fontWeight: CcTypographyParams.bold,
         ),
       ),
-      // No confirm action here: the inline ReconciliationConfirmButton under
-      // the summary is the single place to confirm.
+      // Progress only matters while reconciling; a closed cycle (history
+      // view) has nothing left to match. Read inside the base class's Obx, so
+      // the bar goes away as soon as the cycle closes.
+      actions: controller.cycle.value?.hasReconciledThisCycle ?? false
+          ? null
+          : const [ReconciliationProgressBar()],
+      // No confirm action here: the button on the floating card is the single
+      // place to confirm.
     );
   }
 
@@ -128,11 +133,6 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
                   const ReconciliationDescriptionBanner(),
                   _buildInstructionText(context),
                   _buildWalletTiles(context),
-                  const ReconciliationMismatchWarning(),
-                  const CcSpaceXS(),
-                  const ReconciliationSummary(),
-                  const CcSpaceXS(),
-                  const ReconciliationConfirmButton(),
                   const ReconciliationHistorySection(),
                 ],
         );
@@ -165,21 +165,7 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
               ),
             ),
             SizedBox(width: context.respPadding(CcPaddingParams.SPACE_MD)),
-            const Expanded(
-              flex: 3,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ReconciliationMismatchWarning(),
-                  CcSpaceXS(),
-                  ReconciliationSummary(),
-                  CcSpaceXS(),
-                  ReconciliationConfirmButton(),
-                  ReconciliationHistorySection(),
-                ],
-              ),
-            ),
+            const Expanded(flex: 3, child: ReconciliationHistorySection()),
           ],
         ),
       ),
@@ -222,15 +208,12 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
     return Column(children: tiles);
   }
 
-  /// Shows the money keypad while a wallet amount is being edited.
-  ///
-  /// The confirm button lives inline under the summary rows, so when the
-  /// keypad is hidden this slot only reserves the system safe area — a
-  /// device-dependent inset, not a spacing token, hence the raw [SizedBox].
+  /// The money keypad while a wallet amount is being edited, otherwise the
+  /// floating totals + confirm card (which also keeps the safe area clear).
   Widget _buildBottomSlot(BuildContext context) {
     return Obx(() {
       if (controller.editingWalletId.value == null) {
-        return const SizedBox.shrink();
+        return const ReconciliationFloatingCard();
       }
 
       return SafeArea(top: false, child: _buildKeypad(context));

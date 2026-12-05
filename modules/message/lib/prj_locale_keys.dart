@@ -593,6 +593,7 @@ class CodegenLoader extends AssetLoader {
           "**Step 3 - Record:** for a wallet that differs, tap **\"Create adjustment\"** to accept an entry covering the gap, then tap **\"Confirm Reconciliation\"** to save.",
       "mismatch_warning":
           "{count} wallet(s) unmatched, handle before confirming",
+      "progress": "{matched}/{total} wallets matched",
       "create_adjustment": "Create adjustment",
       "matched": "Balanced",
       "not_counted": "Not counted",
@@ -1499,6 +1500,7 @@ class CodegenLoader extends AssetLoader {
       "guide_record":
           "**Bước 3 - Ghi sổ:** với ví bị lệch, chọn **\"Tạo điều chỉnh\"** để đồng ý ghi bút toán bù phần chênh, rồi bấm **\"Xác nhận đối soát\"** để lưu.",
       "mismatch_warning": "{count} ví chưa khớp, hãy xử lý trước khi xác nhận",
+      "progress": "{matched}/{total} ví đã khớp",
       "create_adjustment": "Tạo điều chỉnh",
       "matched": "Đã khớp",
       "not_counted": "Chưa đếm",
@@ -2483,6 +2485,7 @@ class CodegenLoader extends AssetLoader {
       "guide_record":
           "**3단계 - 기록:** 차이가 나는 지갑은 **\"조정 생성\"**을 눌러 차액을 메우는 항목을 승인한 뒤 **\"조정 확인\"**을 눌러 저장하세요.",
       "mismatch_warning": "{count}개 지갑이 일치하지 않습니다. 확인하기 전에 처리하세요",
+      "progress": "{matched}/{total}개 지갑 일치",
       "create_adjustment": "조정 생성",
       "matched": "일치함",
       "not_counted": "아직 확인 안 함",
@@ -3357,6 +3360,7 @@ class CodegenLoader extends AssetLoader {
       "guide_record":
           "**ステップ3 - 記録:** 差額のあるウォレットは**「調整を作成」**をタップして差額を埋める記帳を承認し、**「調整を確認」**をタップして保存します。",
       "mismatch_warning": "{count}個のウォレットが一致しません。確認する前に処理してください",
+      "progress": "{matched}/{total}個のウォレットが一致",
       "create_adjustment": "調整を作成",
       "matched": "一致",
       "not_counted": "未確認",
@@ -4215,6 +4219,7 @@ class CodegenLoader extends AssetLoader {
       "guide_record":
           "**第 3 步 - 记账：**对有差额的钱包，点按**“创建调整”**以同意生成补足差额的条目，然后点按**“确认对账”**保存。",
       "mismatch_warning": "{count} 个钱包不匹配，确认前请处理",
+      "progress": "{matched}/{total} 个钱包已匹配",
       "create_adjustment": "创建调整",
       "matched": "已匹配",
       "not_counted": "未清点",
@@ -5266,6 +5271,7 @@ class PrjLocaleKeys {
   static const reconciliation_guide_record = 'reconciliation.guide_record';
   static const reconciliation_mismatch_warning =
       'reconciliation.mismatch_warning';
+  static const reconciliation_progress = 'reconciliation.progress';
   static const reconciliation_create_adjustment =
       'reconciliation.create_adjustment';
   static const reconciliation_matched = 'reconciliation.matched';

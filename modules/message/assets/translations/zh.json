@@ -493,6 +493,7 @@
     "guide_compare": "**第 2 步 - 比对：**应用会将每个钱包的实际金额与账面余额进行比较。相符的钱包标记为**“已匹配”**，其余显示差额。",
     "guide_record": "**第 3 步 - 记账：**对有差额的钱包，点按**“创建调整”**以同意生成补足差额的条目，然后点按**“确认对账”**保存。",
     "mismatch_warning": "{count} 个钱包不匹配，确认前请处理",
+    "progress": "{matched}/{total} 个钱包已匹配",
     "create_adjustment": "创建调整",
     "matched": "已匹配",
     "not_counted": "未清点",

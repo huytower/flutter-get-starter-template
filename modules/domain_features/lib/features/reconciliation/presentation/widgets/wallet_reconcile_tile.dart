@@ -11,8 +11,12 @@ import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../../wallet/presentation/widgets/wallet_display_name.dart';
 import '../get_x/reconciliation_controller.dart';
 import 'wallet_actual_balance_input.dart';
+import 'wallet_reconcile_status_chip.dart';
 import 'wallet_reconcile_status_row.dart';
 
+/// One wallet being reconciled. The header row mirrors the Wallet list card
+/// (icon, name, balance) so both pages read the same; under it the counted
+/// amount and the wallet's status.
 class WalletReconcileTile extends StatelessWidget {
   final WalletBalanceEntity balance;
   final ValueChanged<int> onActualChanged;
@@ -47,28 +51,19 @@ class WalletReconcileTile extends StatelessWidget {
       final hasResolved = hasBalanced || hasAcknowledged;
       final hasEditing = controller.editingWalletId.value == balance.wallet.id;
       final scheme = context.ccColorScheme;
+      final hasMismatch = hasCounted && !hasResolved;
+      final toneColor = hasMismatch ? scheme.error : scheme.primary;
 
-      Widget actualInput() => WalletActualBalanceInput(
-        actual: counted,
-        hasEditing: hasEditing,
+      final statusChip = WalletReconcileStatusChip(
+        hasCounted: hasCounted,
+        hasBalanced: hasBalanced,
+        hasAcknowledged: hasAcknowledged,
+        diff: diff,
         currencyCode: currencyCode,
-        onTap: () => controller.startEditing(balance.wallet.id),
-        onClear: () {
-          if (hasEditing) {
-            controller.clearAmount();
-          } else {
-            controller.resetActual(balance.wallet.id);
-          }
-        },
       );
-
-      // Not counted yet: neutral, never an error — the wallet is assumed to
-      // match its book balance until the user enters a counted amount.
-      final statusColor = !hasCounted
-          ? scheme.onSurfaceVariant
-          : hasResolved
-          ? scheme.primary
-          : scheme.error;
+      // Off by an amount (or the narrow two-column tile): the chip moves to its
+      // own row, next to the wallet's actions.
+      final hasStatusRow = stacked || (hasCounted && !hasBalanced);
 
       // Keeps the tile above the money keypad while its amount is edited.
       return CcScrollIntoView(
@@ -78,71 +73,65 @@ class WalletReconcileTile extends StatelessWidget {
             bottom: context.respDim(CcPaddingParams.SPACE_MD),
           ),
           padding: EdgeInsets.all(
-            context.respPadding(CcPaddingParams.SPACE_LG),
+            context.respPadding(CcPaddingParams.SPACE_MD),
           ),
           decoration: BoxDecoration(
-            color: scheme.surface,
+            color: Color.alphaBlend(
+              toneColor.withValues(alpha: hasMismatch ? 0.06 : 0.05),
+              scheme.surface,
+            ),
             borderRadius: context.brLg,
             border: Border.all(
               color: hasEditing
                   ? scheme.primary
-                  : scheme.outlineVariant.withValues(alpha: 0.4),
+                  : toneColor.withValues(alpha: hasMismatch ? 0.4 : 0.25),
               width: hasEditing ? 2 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: scheme.primary.withValues(alpha: 0.10),
-                blurRadius: context.respDim(12),
+                color: scheme.onSurface.withValues(alpha: 0.04),
+                blurRadius: context.respDim(10),
                 offset: Offset(0, context.respDim(4)),
               ),
             ],
           ),
-          child: Stack(
-            clipBehavior: Clip.none,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              _buildHeader(context, scheme, currencyCode, toneColor),
+              const CcSpaceSM(),
+              Row(
                 children: [
-                  CcText(
-                    balance.wallet.displayName(context),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textStyle: context.ccTextTheme.bodyLarge?.copyWith(
-                      fontWeight: CcTypographyParams.bold,
-                      color: scheme.onSurface,
+                  Expanded(
+                    child: WalletActualBalanceInput(
+                      actual: counted,
+                      hasEditing: hasEditing,
+                      currencyCode: currencyCode,
+                      onTap: () => controller.startEditing(balance.wallet.id),
+                      onClear: () {
+                        if (hasEditing) {
+                          controller.clearAmount();
+                        } else {
+                          controller.resetActual(balance.wallet.id);
+                        }
+                      },
                     ),
                   ),
-                  const CcSpaceSM(),
-                  if (stacked) ...[
-                    // Landscape tablet: two rows — "Book" + amount, then
-                    // "Actual" + amount — so each amount has the full width.
-                    _buildBookColumn(context, scheme, currencyCode),
-                    const CcSpaceSM(),
-                    actualInput(),
-                  ] else
-                    IntrinsicHeight(
-                      child: Row(
-                        children: [
-                          _buildBookColumn(context, scheme, currencyCode),
-                          const CcSpaceSM(),
-                          Expanded(child: actualInput()),
-                        ],
-                      ),
-                    ),
-                  const CcSpaceSM(),
-                  WalletReconcileStatusRow(
-                    hasCounted: hasCounted,
-                    hasBalanced: hasBalanced,
-                    hasAcknowledged: hasAcknowledged,
-                    diff: diff,
-                    currencyCode: currencyCode,
-                    statusColor: statusColor,
-                    onAcknowledge: onAcknowledge,
-                    onReview: onReview,
-                    stacked: stacked,
-                  ),
+                  if (!hasStatusRow) ...[const CcSpaceSM(), statusChip],
                 ],
               ),
+              if (hasStatusRow) ...[
+                const CcSpaceSM(),
+                WalletReconcileStatusRow(
+                  hasCounted: hasCounted,
+                  hasBalanced: hasBalanced,
+                  hasAcknowledged: hasAcknowledged,
+                  diff: diff,
+                  currencyCode: currencyCode,
+                  onAcknowledge: onAcknowledge,
+                  onReview: onReview,
+                ),
+              ],
             ],
           ),
         ),
@@ -150,35 +139,67 @@ class WalletReconcileTile extends StatelessWidget {
     });
   }
 
-  /// Left half of the comparison row: the book balance.
-  Widget _buildBookColumn(
+  /// `[icon] [wallet name] [Book / amount]` — same order as the Wallet list.
+  Widget _buildHeader(
     BuildContext context,
     ColorScheme scheme,
     String currencyCode,
+    Color toneColor,
   ) {
     return Row(
       children: [
-        CcText(
-          el.tr(PrjLocaleKeys.reconciliation_book),
-          textStyle: context.ccTextTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
+        Container(
+          padding: EdgeInsets.all(context.respDim(6)),
+          decoration: BoxDecoration(
+            color: toneColor.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: CcIconToken(
+            iconDataFromCode(balance.wallet.iconCode),
+            size: 22,
+          ),
+        ),
+        SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),
+        Expanded(
+          child: CcText(
+            balance.wallet.displayName(context),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            align: Alignment.centerLeft,
+            textAlign: TextAlign.start,
+            textStyle: context.ccTextTheme.titleSmall?.copyWith(
+              fontWeight: CcTypographyParams.bold,
+            ),
           ),
         ),
         const CcSpaceSM(),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerRight,
-          child: CcText(
-            formatCurrencyWithSymbol(
-              balance.bookBalance,
-              currencyCode: currencyCode,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            CcText(
+              el.tr(PrjLocaleKeys.reconciliation_book),
+              textStyle: context.ccTextTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
-            maxLines: 1,
-            textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-              fontWeight: CcTypographyParams.bold,
-              color: scheme.onSurface,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: CcText(
+                formatCurrencyWithSymbol(
+                  balance.bookBalance,
+                  currencyCode: currencyCode,
+                ),
+                maxLines: 1,
+                textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                  fontWeight: CcTypographyParams.bold,
+                  color: balance.bookBalance >= 0
+                      ? scheme.onSurface
+                      : scheme.error,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );

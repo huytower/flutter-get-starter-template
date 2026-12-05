@@ -505,6 +505,7 @@
     "guide_compare": "**Step 2 - Compare:** the app checks each actual amount against its book balance. Matching wallets are marked **\"Balanced\"**; the others show the difference.",
     "guide_record": "**Step 3 - Record:** for a wallet that differs, tap **\"Create adjustment\"** to accept an entry covering the gap, then tap **\"Confirm Reconciliation\"** to save.",
     "mismatch_warning": "{count} wallet(s) unmatched, handle before confirming",
+    "progress": "{matched}/{total} wallets matched",
     "create_adjustment": "Create adjustment",
     "matched": "Balanced",
     "not_counted": "Not counted",

@@ -12,6 +12,15 @@ class PrjAmountInputSection extends StatelessWidget {
   final String label;
   final String amountStr;
   final List<int> quickAmounts;
+
+  /// Slimmer box with a smaller amount, for a field inside a list item.
+  final bool compact;
+
+  /// Shows the quick-amount chips under the box.
+  final bool hasQuickChips;
+
+  /// Leaves the amount blank (only the label shows) until a value is set.
+  final bool isEmpty;
   final bool hasKeypadVisible;
   final Color? activeColor;
   final String currencyCode;
@@ -25,10 +34,13 @@ class PrjAmountInputSection extends StatelessWidget {
     super.key,
     required this.label,
     required this.amountStr,
-    required this.quickAmounts,
+    this.quickAmounts = const [],
+    this.compact = false,
+    this.hasQuickChips = true,
+    this.isEmpty = false,
     required this.hasKeypadVisible,
     required this.onTap,
-    required this.onQuickAmountSelected,
+    this.onQuickAmountSelected = _ignoreQuickAmount,
     this.currencyCode = CurrencyConstants.defaultCurrencyCode,
     this.activeColor,
     this.onClear,
@@ -46,6 +58,8 @@ class PrjAmountInputSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = _getAccent(context);
 
+    if (!hasQuickChips) return _buildInputBox(context, accent);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,6 +69,8 @@ class PrjAmountInputSection extends StatelessWidget {
       ],
     );
   }
+
+  static void _ignoreQuickAmount(int _) {}
 
   Widget _buildInputBox(BuildContext context, Color accent) {
     return CcBouncing(
@@ -66,7 +82,7 @@ class PrjAmountInputSection extends StatelessWidget {
           horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
           vertical: context.respPadding(CcPaddingParams.SPACE_XS),
         ),
-        height: context.respDim(45),
+        height: context.respDim(compact ? 36 : 45),
         decoration: BoxDecoration(
           color: context.ccColorScheme.surfaceVariant.withAlpha(80),
           borderRadius: context.brMd,
@@ -98,6 +114,7 @@ class PrjAmountInputSection extends StatelessWidget {
   }
 
   Widget _buildFormattedAmount(BuildContext context, Color accent) {
+    if (isEmpty) return const SizedBox.shrink();
     return Align(
       alignment: Alignment.center,
       child: CcText(
@@ -107,10 +124,11 @@ class PrjAmountInputSection extends StatelessWidget {
         ),
         align: Alignment.center,
         textAlign: TextAlign.center,
-        textStyle: context.ccTextTheme.headlineMedium?.copyWith(
-          fontWeight: CcTypographyParams.bold,
-          color: accent,
-        ),
+        textStyle:
+            (compact
+                    ? context.ccTextTheme.titleSmall
+                    : context.ccTextTheme.headlineMedium)
+                ?.copyWith(fontWeight: CcTypographyParams.bold, color: accent),
       ),
     );
   }

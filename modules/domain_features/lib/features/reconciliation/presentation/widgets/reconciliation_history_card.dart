@@ -9,7 +9,9 @@ import '../../../../core/di/di.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../domain/entities/reconciliation_entity.dart';
 
-/// Summary card for a past reconciliation in the history list.
+/// Summary card for a past reconciliation in the history list. Same look as
+/// the wallet tiles: tinted by outcome (green balanced, red off), icon + title
+/// header, then the totals and a status pill.
 class ReconciliationHistoryCard extends StatelessWidget {
   final ReconciliationEntity reconciliation;
 
@@ -28,8 +30,9 @@ class ReconciliationHistoryCard extends StatelessWidget {
         ? Get.find<WalletController>()
         : Get.put(getIt<WalletController>());
     final scheme = context.ccColorScheme;
-    final balanced = reconciliation.hasBalanced;
-    final diff = reconciliation.difference;
+    final toneColor = reconciliation.hasBalanced
+        ? scheme.primary
+        : scheme.error;
 
     return Obx(() {
       final currencyCode = walletController.currencyCode.value;
@@ -37,77 +40,60 @@ class ReconciliationHistoryCard extends StatelessWidget {
         margin: EdgeInsets.only(bottom: context.respDim(12)),
         padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_MD)),
         decoration: BoxDecoration(
-          color: scheme.surface,
+          color: Color.alphaBlend(
+            toneColor.withValues(alpha: 0.05),
+            scheme.surface,
+          ),
           borderRadius: context.brLg,
-          border: Border.all(color: scheme.outlineVariant),
+          border: Border.all(color: toneColor.withValues(alpha: 0.25)),
+          boxShadow: [
+            BoxShadow(
+              color: scheme.onSurface.withValues(alpha: 0.04),
+              blurRadius: context.respDim(10),
+              offset: Offset(0, context.respDim(4)),
+            ),
+          ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _buildHeader(context, scheme, toneColor),
+            const CcSpaceSM(),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
+                vertical: context.respPadding(CcPaddingParams.SPACE_SM),
+              ),
+              decoration: BoxDecoration(
+                color: scheme.surface.withValues(alpha: 0.7),
+                borderRadius: context.brMd,
+              ),
+              child: Column(
+                children: [
+                  _row(
+                    context,
+                    el.tr(PrjLocaleKeys.reconciliation_book),
+                    formatShortCurrencyWithSymbol(
+                      reconciliation.systemTotal,
+                      currencyCode: currencyCode,
+                    ),
+                  ),
+                  _row(
+                    context,
+                    el.tr(PrjLocaleKeys.reconciliation_actual),
+                    formatShortCurrencyWithSymbol(
+                      reconciliation.actualTotal,
+                      currencyCode: currencyCode,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const CcSpaceSM(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CcText(
-                  el.tr(
-                    PrjLocaleKeys.reconciliation_week,
-                    namedArgs: {
-                      'week': reconciliation.week.toString(),
-                      'year': reconciliation.year.toString(),
-                    },
-                  ),
-                  textStyle: context.ccTextTheme.titleSmall?.copyWith(
-                    fontWeight: CcTypographyParams.bold,
-                  ),
-                ),
-                CcText(
-                  '${reconciliation.date.day}/${reconciliation.date.month}/${reconciliation.date.year}',
-                  textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            const CcSpaceSM(),
-            _row(
-              context,
-              el.tr(PrjLocaleKeys.reconciliation_book),
-              formatShortCurrencyWithSymbol(
-                reconciliation.systemTotal,
-                currencyCode: currencyCode,
-              ),
-            ),
-            _row(
-              context,
-              el.tr(PrjLocaleKeys.reconciliation_actual),
-              formatShortCurrencyWithSymbol(
-                reconciliation.actualTotal,
-                currencyCode: currencyCode,
-              ),
-            ),
-            const CcSpaceXS(),
-            Row(
-              children: [
-                Expanded(
-                  child: CcText(
-                    balanced
-                        ? el.tr(PrjLocaleKeys.reconciliation_balanced)
-                        : el.tr(
-                            diff > 0
-                                ? PrjLocaleKeys.reconciliation_surplus
-                                : PrjLocaleKeys.reconciliation_deficit,
-                            namedArgs: {
-                              'amount': formatShortCurrencyWithSymbol(
-                                diff.abs(),
-                                currencyCode: currencyCode,
-                              ),
-                            },
-                          ),
-                    textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                      color: balanced ? scheme.primary : scheme.error,
-                      fontWeight: CcTypographyParams.bold,
-                    ),
-                  ),
-                ),
+                Flexible(child: _statusChip(context, toneColor, currencyCode)),
                 if (onUndo != null) _undoButton(context),
               ],
             ),
@@ -117,20 +103,128 @@ class ReconciliationHistoryCard extends StatelessWidget {
     });
   }
 
+  Widget _buildHeader(
+    BuildContext context,
+    ColorScheme scheme,
+    Color toneColor,
+  ) {
+    return Row(
+      children: [
+        Container(
+          padding: EdgeInsets.all(context.respDim(6)),
+          decoration: BoxDecoration(
+            color: toneColor.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: const CcIconToken(Icons.event_available_rounded, size: 22),
+        ),
+        SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),
+        Expanded(
+          child: CcText(
+            el.tr(
+              PrjLocaleKeys.reconciliation_week,
+              namedArgs: {
+                'week': reconciliation.week.toString(),
+                'year': reconciliation.year.toString(),
+              },
+            ),
+            align: Alignment.centerLeft,
+            textAlign: TextAlign.start,
+            textStyle: context.ccTextTheme.titleSmall?.copyWith(
+              fontWeight: CcTypographyParams.bold,
+            ),
+          ),
+        ),
+        CcText(
+          '${reconciliation.date.day}/${reconciliation.date.month}/${reconciliation.date.year}',
+          textStyle: context.ccTextTheme.bodySmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _statusChip(BuildContext context, Color color, String currencyCode) {
+    final diff = reconciliation.difference;
+    final hasBalanced = reconciliation.hasBalanced;
+    final label = hasBalanced
+        ? el.tr(PrjLocaleKeys.reconciliation_balanced)
+        : el.tr(
+            diff > 0
+                ? PrjLocaleKeys.reconciliation_surplus
+                : PrjLocaleKeys.reconciliation_deficit,
+            namedArgs: {
+              'amount': formatShortCurrencyWithSymbol(
+                diff.abs(),
+                currencyCode: currencyCode,
+              ),
+            },
+          );
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+        vertical: context.respPadding(CcPaddingParams.SPACE_XS),
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(context.respDim(999)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            hasBalanced ? Icons.check_circle_rounded : Icons.error_rounded,
+            size: context.respIconSize(baseSize: 14),
+            color: color,
+          ),
+          const CcSpaceXS(),
+          Flexible(
+            child: CcText(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: CcTypographyParams.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _undoButton(BuildContext context) {
     final color = context.ccColorScheme.error;
-    return TextButton.icon(
-      onPressed: onUndo,
-      icon: Icon(
-        Icons.undo_rounded,
-        size: context.respIconSize(baseSize: 18),
-        color: color,
-      ),
-      label: Text(
-        el.tr(PrjLocaleKeys.reconciliation_undo),
-        style: context.ccTextTheme.labelLarge?.copyWith(
-          color: color,
-          fontWeight: CcTypographyParams.bold,
+    return CcBouncing(
+      onTap: onUndo,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+          vertical: context.respPadding(CcPaddingParams.SPACE_XS),
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.respDim(999)),
+          border: Border.all(color: color.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.undo_rounded,
+              size: context.respIconSize(baseSize: 14),
+              color: color,
+            ),
+            const CcSpaceXS(),
+            CcText(
+              el.tr(PrjLocaleKeys.reconciliation_undo),
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: CcTypographyParams.bold,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -142,8 +236,13 @@ class ReconciliationHistoryCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CcText(label, textStyle: context.ccTextTheme.bodySmall?.copyWith()),
-          CcText(value, textStyle: context.ccTextTheme.bodySmall?.copyWith()),
+          CcText(label, textStyle: context.ccTextTheme.bodySmall),
+          CcText(
+            value,
+            textStyle: context.ccTextTheme.bodySmall?.copyWith(
+              fontWeight: CcTypographyParams.bold,
+            ),
+          ),
         ],
       ),
     );
