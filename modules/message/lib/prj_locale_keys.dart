@@ -53,6 +53,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
       "date_long": "{monthName} {day}, {year}",
       "date_out_of_range": "That date is outside the allowed range",
+      "date_invalid": "This date does not exist",
       "cancel": "Cancel",
       "save": "Save",
       "name_suggestion_hint": "Pick a suggestion below",
@@ -1029,6 +1030,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names": "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
       "date_long": "{day} tháng {month}, {year}",
       "date_out_of_range": "Ngày này nằm ngoài khoảng được chọn",
+      "date_invalid": "Ngày này không tồn tại",
       "cancel": "Hủy",
       "save": "Lưu",
       "name_suggestion_hint": "Chọn đề xuất như bên dưới",
@@ -2000,6 +2002,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names": "1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월",
       "date_long": "{year}년 {month}월 {day}일",
       "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요",
+      "date_invalid": "존재하지 않는 날짜예요",
       "cancel": "취소",
       "save": "저장",
       "name_suggestion_hint": "아래 추천에서 선택하세요",
@@ -2878,6 +2881,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
       "date_long": "{year}年{month}月{day}日",
       "date_out_of_range": "選択できる期間外の日付です",
+      "date_invalid": "存在しない日付です",
       "cancel": "キャンセル",
       "save": "保存",
       "name_suggestion_hint": "下の候補から選んでください",
@@ -3744,6 +3748,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
       "date_long": "{year}年{month}月{day}日",
       "date_out_of_range": "该日期超出可选范围",
+      "date_invalid": "该日期不存在",
       "cancel": "取消",
       "save": "保存",
       "name_suggestion_hint": "从下方建议中选择",
@@ -4610,6 +4615,7 @@ class PrjLocaleKeys {
   static const common_month_short_names = 'common.month_short_names';
   static const common_date_long = 'common.date_long';
   static const common_date_out_of_range = 'common.date_out_of_range';
+  static const common_date_invalid = 'common.date_invalid';
   static const common_cancel = 'common.cancel';
   static const common_save = 'common.save';
   static const common_name_suggestion_hint = 'common.name_suggestion_hint';

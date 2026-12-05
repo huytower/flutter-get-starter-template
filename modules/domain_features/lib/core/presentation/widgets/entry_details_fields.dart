@@ -41,6 +41,7 @@ class EntryDetailsFields extends StatelessWidget {
       children: [
         if (hasExtraFirst && extra != null) ...[extra!, const CcSpaceSM()],
         if (!hideDate) ...[
+          const CcSpaceSM(),
           Obx(() => _buildDateRow(date.value)),
           const CcSpaceSM(),
         ],

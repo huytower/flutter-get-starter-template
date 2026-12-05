@@ -25,7 +25,7 @@ class LiabilityFinalDueDateSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildDueDateRow(context),
-        const CcSpaceSM(),
+        const CcSpaceMD(),
         LiabilityReminderToggle(
           controller: controller,
           accentColor: accentColor,
@@ -41,7 +41,7 @@ class LiabilityFinalDueDateSection extends StatelessWidget {
         CcFormLabel(
           text: el.tr(PrjLocaleKeys.transaction_liability_final_due_date_label),
         ),
-        const CcSpaceSM(),
+        const Spacer(),
         Expanded(
           child: CcBouncing(
             onTap: () => controller.pickFinalDueDate(context),

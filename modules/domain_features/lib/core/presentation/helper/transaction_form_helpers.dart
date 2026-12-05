@@ -36,6 +36,7 @@ class TransactionFormHelpers {
       titleBuilder: DateWheelLabels.title,
       confirmLabel: el.tr(PrjLocaleKeys.common_select),
       outOfRangeMessage: el.tr(PrjLocaleKeys.common_date_out_of_range),
+      invalidDateMessage: el.tr(PrjLocaleKeys.common_date_invalid),
     );
   }
 
