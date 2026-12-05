@@ -49,7 +49,10 @@ class BudgetInsightsSection extends StatelessWidget {
       return CcSymmetricPadding(
         vertical: CcPaddingParams.SPACE_XS,
         child: SeamTicketSection(
-          hero: CcSymmetricPadding(horizontal: 0, child: visibleCards.first),
+          hero: CcSymmetricPadding(
+            horizontal: CcPaddingParams.PAGE_SM,
+            child: visibleCards.first,
+          ),
           body: hasOthers
               ? CcSymmetricPadding(
                   horizontal: CcPaddingParams.PAGE_SM,
