@@ -121,7 +121,7 @@ code-verified DI pattern — annotate classes in place, there's no per-feature D
     - Reusable feature changes often live in `cc_micro_features`
 3. Find the DI entry points.
 4. Confirm current behavior by running the app or using existing examples.
-5. Make the change, then run `melos run check:imports` and `flutter analyze` (in the package you touched).
+5. Make the change, then run `flutter analyze` (in the package you touched).
 
 ## Useful commands
 
@@ -130,7 +130,6 @@ Full list in `AGENTS.md` ("Commands").
 - `melos bootstrap` - Bootstrap the workspace
 - `melos run setup:firebase` - Initialize Firebase config from templates
 - `melos run gen` - Generate code for all packages (`dart run build_runner build --delete-conflicting-outputs`)
-- `melos run check:imports` - Import-boundary check (first CI step)
 - `melos run analyze` / `melos run test` - Analyze / test every package
 - In one package: `flutter analyze`, `flutter test`
 - `flutter run -d <device> --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` - run the

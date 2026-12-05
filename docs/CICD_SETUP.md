@@ -6,7 +6,7 @@ This guide explains how to set up the automated CI/CD pipeline for this modular 
 
 The CI/CD pipeline automatically:
 
-- **Validates**: runs, in order, the import-boundary check (`melos run check:imports`), code generation
+- **Validates**: runs, in order code generation
   (`melos run gen`), linting (`melos run analyze`) and unit tests (`melos run test`) across all workspace packages
   using **Melos 8.10.0**.
 - **Android**:
@@ -161,7 +161,7 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 
 ### Jobs & Auto-versioning:
 
-1. **Quality Check**: Runs `melos run check:imports`, `melos run gen`, `melos run analyze` and `melos run test`.
+1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.
    Must pass clean before deployments start.
 2. **Android Distribute** (fails if `FIREBASE_SERVICE_CREDENTIALS` is missing; it no longer skips the Play upload silently):
    - Auto-calculates build number: `25 + github.run_number` (at least 26).

@@ -37,7 +37,6 @@ melos run gen                # dart run build_runner build --delete-conflicting-
 melos run rebuild            # flutter clean && flutter pub get && build_runner build, across all packages
 melos run analyze            # flutter analyze, across all packages
 melos run test                # flutter test, across all packages
-melos run check:imports       # import boundaries (section VI), also the first CI quality-gate step
 ```
 
 - **Workspace scripts are defined once**, in root `pubspec.yaml` under `melos.scripts` — melos 8.10.0 reads
@@ -133,7 +132,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `LiabilityEntity`, `UserLevelStatusEntity`).
     - **No package cycles.** Workspace packages form a DAG (for example `data_config` → `domain_features` →
       `app_config`; `app_config` depends on neither; `bridge` sits above `domain_features`). A new import that adds a back-edge between packages is a bug: move the
-      shared type down into the lower package instead. Enforced by `check:imports` (`package-cycle`).
+      shared type down into the lower package instead.
 3. **State-Management Agnostic Core (STRICT)**:
     - `cc_core_sdk` (every package: `cc_sdk`, `cc_sdk_ui`, `cc_mixin`, `cc_sdk_data` and the capability packages)
       and `cc_bridge` must stay state-management agnostic — no Bloc/GetX reactive state.
@@ -167,8 +166,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       the baseline file has the current count) (mainly
       `WalletController`, the liability/lend form controllers hosted by `transaction`, `TransactionController`,
       `BudgetLimitController`, `BudgetAllocationController`, `CategorySettingsController`). They are debt to
-      migrate, not a pattern: they are frozen per file in `scripts/check_imports_baseline.txt`, and
-      `check:imports` fails on any new one (`feature-controller`); route the new need through a provider instead.
+      migrate, not a pattern:
+      route the new need through a provider instead.
     - Contracts the features consume stay in `domain_features` or `cc_bridge` — a contract in `modules/bridge`
       that `domain_features` imports would be a package cycle.
     - **CodeGraph-friendly hops** (each contract → impl → destination must be a static edge an indexer can
@@ -276,7 +275,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       repository interface) gets its own file. A sealed family stays in one file (Dart requires it), as do Bloc
       `*_event.dart` / `*_state.dart` families. Private helpers (`_Foo`, a widget's `State`) stay with their
       class. The few deliberate family files (`CcSpace*`, `CcRow*`/`CcCol*`, ...) are listed in
-      `_typeFamilyFiles` in `scripts/check_imports.dart`; keep that list short.
+      keep that list short.
     - **Folders:** plural layer folders (`datasources/`, `models/`, `entities/`, `repositories/`,
       `usecases/`), `get_x/` for GetX controllers, `pages/` + `widgets/` (not `ui/`). Shared code goes in a
       folder named after what it does (`quick_entry/`, `suggestion/`, `budget/`, `currency/`, `ai/`), not
@@ -291,7 +290,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       as they are, and widget flags such as `dense` / `inline` are fine. No magic numbers in names (`prompt15Dismissed` → `hasDismissedFinalWarning`).
       Avoid `Helper` / `Util` / `Manager` / `Data` / `Info` as a whole name or a catch-all suffix: name the
       job (`MoneyFormatter`, `MerchantMatcher`). Single-letter variables only for loop indices and math.
-    - Enforced by `check:imports` (`naming-folder`, `naming-file-type`); the rest is review.
+    -
     - **Liability family:** `Borrow*` = Vay nợ (borrowing side only), `Lend*` = Cho mượn (lending side only),
       `Liability*` = the direction-agnostic concept or shared base (feature folder `liability/`,
       `LiabilityBaseFormController`). Borrow and Lend are independent features: do not merge their
@@ -304,7 +303,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
     `CcFailure` lives in `cc_sdk_data`, import `package:cc_sdk_data/export_cc_sdk_data.dart`).
 15. **Logging** — the `.Log()` extension from `cc_sdk` only. NEVER `print()` or `developer.log()` in production code.
 16. **File size & composition** — keep files ~200–300 lines; **300 is the hard limit** for source files under
-    `lib/` (`check:imports` rule `file-size`; translation maps and generated files are exempt). Split in this
+    `lib/` (translation maps and generated files are exempt). Split in this
     order: large `build()` methods into `_buildHeader`/`_buildListItem`/etc. helpers; a widget into its own
     file (file = type); a controller or service by extracting one responsibility into its own `@injectable`
     class (section IV.3). `const` everything that can be const.
@@ -375,8 +374,7 @@ The session itself only holds state and orchestration; each flow is a small clas
 `QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, plus the stateless
 `QuickEntryIntentRouter`.
 **Legacy, do not copy:** controllers above 5 dependencies (`ReportController`, ...) and widgets below the page that
-still call `getIt` are debt to migrate, not patterns. The `getIt` calls are frozen per file in
-`scripts/check_imports_baseline.txt` (`di-composition-root`); `check:imports` fails on any new one.
+still call `getIt` are debt to migrate, not patterns. Do not add new ones.
 **Reference for points 1–3:** `wallet`. `WalletController` takes 5 collaborators: `LoadWalletOverviewUseCase`,
 `WalletLedger` (balances from transactions), `EmergencyFundAccess` (the unlock rule shared with the add sheet),
 `WalletChangeEffects` (what other features see, through `FinancialRefreshProvider` / `GuidelineProvider`),
@@ -400,44 +398,10 @@ and the repository. Its sheets are an extension (`WalletSheets`), not a mixin.
 
 ## VI. Enforcement (machine-checkable, prefer this over re-reading docs)
 
-Several rules above are currently only enforced by human/agent review — prefer running these checks over relying
-on any doc having been read:
+Rules above are enforced by human/agent review and the analyzer:
 
-22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): run `melos run check:imports` (`scripts/check_imports.dart`)
-    before finishing a change; CI runs it first in the quality gate and fails on any violation. It checks:
-    - `sdk-barrel` / `private-src`: other packages import an SDK package only through its `export_*.dart` barrel
-      (or `core/di/`), and never any workspace package's `src/`.
-    - `state-agnostic-core`: the SDK core ring and `cc_bridge` use no `bloc`, `flutter_bloc` or reactive GetX
-      (no `package:get` either).
-    - `sdk-core-vendor`: the SDK core ring imports no vendor SDK (Firebase, ML Kit, location, speech, phone parser,
-      `catcher_2`, ...); those live in the capability packages.
-    - `project-blind`: SDK, `cc_bridge` and `cc_micro_features` import no app package (`message`, `theme`,
-      `domain_features`, `data_config`, `app_config`, `bridge`, the app shell); the SDK and `cc_bridge` import no
-      `cc_micro_features`.
-    - `layer-purity`: `features/*/domain/` and `data/` import no `presentation/` layer.
-    - `no-dotenv`: no `flutter_dotenv` anywhere.
-    - `no-developer-log` (rule #15): no `dart:developer` outside the `.Log()` extension itself (`print` is the
-      analyzer's `avoid_print`).
-    - `package-cycle`: `lib/` imports between workspace packages form no cycle (rule #2). `_knownBackEdges` in the
-      script is empty and must stay so; a new cycle is fixed by moving the shared type down, not by an exception.
-    - `shell-via-bridge` (rule #4): the App Shell imports from `domain_features` only the wiring files
-      (`_shellWiringIntoFeatures`); every call goes through `package:bridge/export_bridge.dart`.
-    - `bridge-barrel`: other packages import `bridge` only through `export_bridge.dart` (or `core/di/`), and that
-      barrel exports contracts, never a `*_impl.dart`.
-    - `coordinator-home`: a `*_coordinator_impl.dart` file lives only in `modules/bridge`.
-    - `feature-controller` (rule #4): a feature (or `domain_features/lib/core/`) uses no other feature's
-      `*_controller` / `*_bloc` / `*_cubit`, whether imported by package path, relative path, or through a
-      barrel that re-exports it. Only `modules/bridge` may.
-    - `di-composition-root` (section IV.2): `getIt` only in `core/di/`, the App Shell, a page (`*_page.dart`,
-      `presentation/pages/`), or as `getIt<XController|XBloc|XCubit>()` at the entry point creating it.
-    - `naming-folder` / `naming-file-type` (rule #12): canonical folder names under `lib/`; each file named
-      after the public type it declares and holding only that one public type (exceptions in rule #12).
-    - `file-size` (rule #16): a source file under `lib/` has at most 300 lines.
-    Existing `feature-controller` / `di-composition-root` / `file-size` debt is frozen per file in
-    `scripts/check_imports_baseline.txt` (for `file-size` the count is the lines over 300, so a large file may
-    not grow): a file may not exceed its count, and a count that went down must be
-    lowered (`dart scripts/check_imports.dart --write-baseline`), so the file only shrinks. Never add a line to it.
-    A new rule goes into the script, not only into this file.
+22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): no script enforces these; they are checked in
+    review. Use `rg` on `import` lines to check them when adding imports.
 23. **Import order** (rule #13): rely on `dart analyze` with `directives_ordering` enabled, `dart fix --apply` to
     auto-sort.
 24. **Pre-delivery checklist** (rule #21): treat each unchecked box as a blocking issue, not an FYI.

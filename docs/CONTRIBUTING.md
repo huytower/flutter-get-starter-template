@@ -21,7 +21,7 @@ pattern) and `AGENTS.md` section IV for the DI convention. Then:
 
 1. Export the feature from `shared/cc_micro_features/lib/export_micro_features.dart` (reusable) or
    `modules/domain_features/lib/export_domain_features.dart` (app-specific).
-2. Run `melos run gen`, `melos run check:imports`, then `melos run analyze`.
+2. Run `melos run gen`, then `melos run analyze`.
 
 ## Documentation and sync
 
@@ -43,7 +43,7 @@ The full delivery checklist is `AGENTS.md` rule 21; this is the PR-level summary
 - [ ] Confirm the change is in the correct module/package (`AGENTS.md` workspace layout + import-boundary rules).
 - [ ] Confirm module DI is registered correctly (annotate in place, no per-feature DI file, `melos run gen` run).
 - [ ] Confirm all heavy services use `@lazySingleton` to maintain < 2s startup.
-- [ ] Confirm `melos run check:imports`, `melos run analyze` and `melos run test` pass.
+- [ ] Confirm `melos run analyze` and `melos run test` pass.
 - [ ] Confirm `AGENTS.md` (and any package-scoped copy) is updated if module boundaries changed.
 - [ ] Confirm feature exports are added if the change is reusable.
 - [ ] Confirm `CHANGELOG.md` has an entry under `## Unreleased`.

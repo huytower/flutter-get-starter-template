@@ -11,7 +11,6 @@ import 'package:theme/export_theme.dart';
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
-import '../../../../core/presentation/widgets/ticket/peeking_title_ticket.dart';
 import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
 import '../get_x/budget_allocation_controller.dart';

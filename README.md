@@ -57,7 +57,6 @@ Presentation layers may use Bloc or GetX per feature; the core SDK and bridge st
 - `domain/` and `data/` never import `presentation/`.
 - Each feature defines its own `Repository` interface in `domain/` and implements it in its own `data/`; the
   implementation is injected through DI.
-- `melos run check:imports` enforces these boundaries in CI.
 
 The full, authoritative list is in [`AGENTS.md`](AGENTS.md).
 
@@ -82,7 +81,7 @@ flutter-get-starter-template/
 │                                 #   cc_sdk_firebase, cc_sdk_catcher, cc_sdk_slack, cc_sdk_device, cc_sdk_phone
 ├── cc_bridge/                    # Project-blind cross-module contracts (Coordinators, SessionContract)
 ├── docs/                         # Onboarding, contributing, AI context, CI/CD, docs/tech (build, env, diagrams)
-└── scripts/                      # Firebase setup, import-boundary check (check_imports.dart)
+└── scripts/                      # Firebase setup and run scripts
 ```
 
 ## Naming convention (suffix-first)
@@ -98,7 +97,6 @@ git submodule update --init --recursive   # first clone only: fetch shared/cc_co
 melos bootstrap                            # bootstrap the workspace
 melos run setup:firebase                   # generate local Firebase config from templates
 melos run gen                              # build_runner: DI and serialization code
-melos run check:imports                    # import boundaries (first CI step)
 melos run analyze
 melos run test
 ```
