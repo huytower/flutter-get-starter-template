@@ -57,7 +57,13 @@ class _CategorySettingsPageState extends State<CategorySettingsPage> {
     if (!Get.isRegistered<CategorySettingsController>()) {
       controller = Get.put(getIt<CategorySettingsController>());
     } else {
-      controller = Get.find<CategorySettingsController>()..load();
+      controller = Get.find<CategorySettingsController>();
+      // load() sets Rx state synchronously; running it inside initState
+      // (during the build phase) marks live Obx widgets dirty mid-build and
+      // throws. Defer it to after the frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) controller.load();
+      });
     }
 
     // The list only exists once loading finishes, so try now and again on

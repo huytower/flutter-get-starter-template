@@ -6,7 +6,9 @@ import 'package:message/export_message.dart';
 
 import '../get_x/liability_base_form_controller.dart';
 import 'liability_date_row.dart';
+import 'liability_reminder_toggle.dart';
 
+/// The final due date of a lump sum, then its reminder on a row of its own.
 class LiabilityFinalDueDateSection extends StatelessWidget {
   final LiabilityBaseFormController controller;
   final Color accentColor;
@@ -19,13 +21,27 @@ class LiabilityFinalDueDateSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildDueDateRow(context),
+        const CcSpaceSM(),
+        LiabilityReminderToggle(
+          controller: controller,
+          accentColor: accentColor,
+          label: el.tr(PrjLocaleKeys.transaction_liability_reminder_once_label),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDueDateRow(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         CcFormLabel(
           text: el.tr(PrjLocaleKeys.transaction_liability_final_due_date_label),
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcBouncing(
             onTap: () => controller.pickFinalDueDate(context),
@@ -51,35 +67,6 @@ class LiabilityFinalDueDateSection extends StatelessWidget {
                   iconColor: accentColor,
                 ),
               ),
-            ),
-          ),
-        ),
-        const CcSpaceXS(),
-        Icon(
-          Icons.notifications_active_outlined,
-          size: context.respIconSize(baseSize: 18),
-          color: accentColor,
-        ),
-        const CcSpaceXS(),
-        CcBouncing(
-          onTap: () => controller.setReminderBeforeDueDate(
-            !controller.reminderBeforeDueDate.value,
-          ),
-          child: CcText(
-            el.tr(PrjLocaleKeys.transaction_liability_reminder_once_label),
-            maxLines: 2,
-            textStyle: context.ccTextTheme.bodySmall,
-          ),
-        ),
-        const CcSpaceXS(),
-        Obx(
-          () => Transform.scale(
-            scale: 0.7,
-            child: CcCheckBox(
-              hasChecked: controller.reminderBeforeDueDate.value,
-              onChanged: (value) => controller.setReminderBeforeDueDate(value),
-              checkedColor: accentColor,
-              uncheckedBorderColor: context.ccColorScheme.outline,
             ),
           ),
         ),

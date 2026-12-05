@@ -6,7 +6,6 @@ import 'package:message/export_message.dart';
 
 import '../get_x/liability_base_form_controller.dart';
 import 'liability_installment_schedule_editor.dart';
-import 'liability_reminder_toggle.dart';
 
 class LiabilityInstallmentScheduleSection extends StatelessWidget {
   final LiabilityBaseFormController controller;
@@ -33,14 +32,6 @@ class LiabilityInstallmentScheduleSection extends StatelessWidget {
         LiabilityInstallmentScheduleEditor(
           controller: controller,
           activeColor: accentColor,
-        ),
-        const CcSpaceSM(),
-        LiabilityReminderToggle(
-          controller: controller,
-          accentColor: accentColor,
-          label: el.tr(
-            PrjLocaleKeys.transaction_liability_reminder_recurring_label,
-          ),
         ),
       ],
     );

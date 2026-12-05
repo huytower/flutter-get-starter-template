@@ -23,6 +23,7 @@ class EntryAdditionalDetailsSection extends StatefulWidget {
     this.hasInlineContent = false,
     this.hideDate = false,
     this.extra,
+    this.hasExtraFirst = false,
   });
 
   final Rx<DateTime> date;
@@ -36,6 +37,9 @@ class EntryAdditionalDetailsSection extends StatefulWidget {
 
   /// See [EntryDetailsFields.extra].
   final Widget? extra;
+
+  /// See [EntryDetailsFields.hasExtraFirst].
+  final bool hasExtraFirst;
 
   @override
   State<EntryAdditionalDetailsSection> createState() =>
@@ -56,6 +60,7 @@ class _EntryAdditionalDetailsSectionState
     activeColor: widget.activeColor,
     hideDate: widget.hideDate,
     extra: widget.extra,
+    hasExtraFirst: widget.hasExtraFirst,
   );
 
   Future<void> _openSheet() async {

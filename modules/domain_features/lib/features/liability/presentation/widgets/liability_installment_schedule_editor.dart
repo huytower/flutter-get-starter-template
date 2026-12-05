@@ -143,23 +143,45 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
 
   Widget _buildAddButton(BuildContext context) {
     return Obx(() {
+      // Nothing left to schedule: the periods already add up to the amount.
+      final hasFullySplit =
+          controller.principalAmount > 0 &&
+          controller.installmentsTotal >= controller.principalAmount;
+      if (hasFullySplit) return const SizedBox.shrink();
+
       final hasEnabled = controller.canAddInstallment;
       final color = hasEnabled ? activeColor : context.ccColorScheme.outline;
 
-      return TextButton.icon(
-        onPressed: hasEnabled ? controller.addInstallmentPeriod : null,
-        icon: Icon(
-          Icons.add,
-          size: context.respIconSize(baseSize: 18),
-          color: color,
-        ),
-        label: CcText(
-          el.tr(PrjLocaleKeys.transaction_liability_add_period),
-          textStyle: context.ccTextTheme.labelMedium?.copyWith(
+      return Builder(
+        builder: (buttonContext) => TextButton.icon(
+          onPressed: hasEnabled ? () => _addPeriod(buttonContext) : null,
+          icon: Icon(
+            Icons.add,
+            size: context.respIconSize(baseSize: 18),
             color: color,
-            fontWeight: FontWeight.bold,
+          ),
+          label: CcText(
+            el.tr(PrjLocaleKeys.transaction_liability_add_period),
+            textStyle: context.ccTextTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
+      );
+    });
+  }
+
+  /// Adds a period, then scrolls so the new row (just above the button) is not
+  /// left below the fold of the form.
+  void _addPeriod(BuildContext buttonContext) {
+    controller.addInstallmentPeriod();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!buttonContext.mounted) return;
+      Scrollable.ensureVisible(
+        buttonContext,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
       );
     });
   }

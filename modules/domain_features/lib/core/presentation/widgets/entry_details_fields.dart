@@ -17,6 +17,7 @@ class EntryDetailsFields extends StatelessWidget {
     required this.activeColor,
     this.hideDate = false,
     this.extra,
+    this.hasExtraFirst = false,
   });
 
   final Rx<DateTime> date;
@@ -30,16 +31,20 @@ class EntryDetailsFields extends StatelessWidget {
   /// A form's own field, between the date and the note.
   final Widget? extra;
 
+  /// Puts [extra] above the date row instead of below it.
+  final bool hasExtraFirst;
+
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (hasExtraFirst && extra != null) ...[extra!, const CcSpaceSM()],
         if (!hideDate) ...[
           Obx(() => _buildDateRow(date.value)),
           const CcSpaceSM(),
         ],
-        if (extra != null) ...[extra!, const CcSpaceSM()],
+        if (!hasExtraFirst && extra != null) ...[extra!, const CcSpaceSM()],
         // Rebuilt on typing: the copy and clear buttons depend on the text.
         ValueListenableBuilder(
           valueListenable: noteController,
