@@ -109,6 +109,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
               ),
               child: ProfileSignInReminder(
                 onDismiss: controller.dismissSignInReminder,
+                onTap: () => controller.handleLinkAccountTap(context),
               ),
             )
           : const SizedBox.shrink(),
