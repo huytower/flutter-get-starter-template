@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'peeking_title_ticket.dart';
 
@@ -9,8 +12,9 @@ import 'peeking_title_ticket.dart';
 /// The ticket carries the [title] and the [actions] (the buttons that used to
 /// sit on the title row), and is tucked at the right edge: it only covers the
 /// banner's bottom padding and the top of the body, so the two stay
-/// [CcPaddingParams.SPACE_SM] apart. It is tied to the bottom edge of [hero]
-/// with a [LayerLink], wherever the body ends up, and painted in front of both.
+/// [CcPaddingParams.SPACE_SM] apart. Painted in front of both, with the
+/// section's height expanded when needed so [badge] (and any hint bubble below
+/// it) stays inside hit-testable bounds.
 ///
 /// ```dart
 /// SeamTicketSection(
@@ -20,7 +24,7 @@ import 'peeking_title_ticket.dart';
 ///   actions: Row(children: [addButton, seeAllButton]),
 /// )
 /// ```
-class SeamTicketSection extends StatefulWidget {
+class SeamTicketSection extends StatelessWidget {
   const SeamTicketSection({
     super.key,
     required this.hero,
@@ -52,71 +56,196 @@ class SeamTicketSection extends StatefulWidget {
   final bool hasHeroBleed;
 
   @override
-  State<SeamTicketSection> createState() => _SeamTicketSectionState();
-}
-
-class _SeamTicketSectionState extends State<SeamTicketSection> {
-  final LayerLink _heroBottom = LayerLink();
-
-  @override
   Widget build(BuildContext context) {
     final gap = context.respPadding(CcPaddingParams.SPACE_SM);
+    final badge = this.badge;
 
-    return Stack(
-      clipBehavior: Clip.none,
+    return _SeamTicketLayout(
+      gap: gap,
+      badgeTopInset: context.respPadding(CcPaddingParams.SPACE_XS),
+      badgeRightInset: context.respDim(48),
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          // Stretched: the ticket lines up with the section's right edge.
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CompositedTransformTarget(
-              link: _heroBottom,
-              // Clears a flip cover's status column; the ticket does not.
-              child: widget.hasHeroBleed
-                  ? widget.hero
-                  : CcContentPadding(child: widget.hero),
-            ),
-            SizedBox(height: gap),
-            widget.body,
-          ],
+        _SeamSlotWidget(
+          slot: _SeamSlot.hero,
+          // Clears a flip cover's status column; the ticket does not.
+          child: hasHeroBleed ? hero : CcContentPadding(child: hero),
         ),
-        // Painted last, so it is in front of both the banner and the body;
-        // centred on the gap between them, at the right edge.
-        Positioned(
-          top: 0,
-          right: 0,
-          child: CompositedTransformFollower(
-            link: _heroBottom,
-            showWhenUnlinked: false,
-            targetAnchor: Alignment.bottomRight,
-            followerAnchor: Alignment.centerRight,
-            offset: Offset(0, gap / 2),
-            child: _buildTicket(context),
-          ),
+        _SeamSlotWidget(slot: _SeamSlot.body, child: body),
+        _SeamSlotWidget(
+          slot: _SeamSlot.ticket,
+          child: PeekingTitleTicket(title: title, trailing: actions),
         ),
+        if (badge != null) _SeamSlotWidget(slot: _SeamSlot.badge, child: badge),
       ],
     );
   }
+}
 
-  Widget _buildTicket(BuildContext context) {
-    final ticket = PeekingTitleTicket(
-      title: widget.title,
-      trailing: widget.actions,
-    );
-    final badge = widget.badge;
-    if (badge == null) return ticket;
+enum _SeamSlot { hero, body, ticket, badge }
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ticket,
-        Positioned(
-          top: context.respPadding(CcPaddingParams.SPACE_XS),
-          right: context.respDim(48),
-          child: badge,
-        ),
-      ],
+class _SeamParentData extends ContainerBoxParentData<RenderBox> {
+  _SeamSlot? slot;
+}
+
+class _SeamSlotWidget extends ParentDataWidget<_SeamParentData> {
+  const _SeamSlotWidget({required this.slot, required super.child});
+
+  final _SeamSlot slot;
+
+  @override
+  void applyParentData(RenderObject renderObject) {
+    final parentData = renderObject.parentData! as _SeamParentData;
+    if (parentData.slot != slot) {
+      parentData.slot = slot;
+      final targetParent = renderObject.parent;
+      if (targetParent is RenderObject) targetParent.markNeedsLayout();
+    }
+  }
+
+  @override
+  Type get debugTypicalAncestorWidgetClass => _SeamTicketLayout;
+}
+
+class _SeamTicketLayout extends MultiChildRenderObjectWidget {
+  const _SeamTicketLayout({
+    required this.gap,
+    required this.badgeTopInset,
+    required this.badgeRightInset,
+    required super.children,
+  });
+
+  final double gap;
+  final double badgeTopInset;
+  final double badgeRightInset;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderSeamTicketLayout(
+      gap: gap,
+      badgeTopInset: badgeTopInset,
+      badgeRightInset: badgeRightInset,
     );
+  }
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSeamTicketLayout renderObject,
+  ) {
+    renderObject
+      ..gap = gap
+      ..badgeTopInset = badgeTopInset
+      ..badgeRightInset = badgeRightInset;
+  }
+}
+
+class _RenderSeamTicketLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _SeamParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _SeamParentData> {
+  _RenderSeamTicketLayout({
+    required double gap,
+    required double badgeTopInset,
+    required double badgeRightInset,
+  }) : _gap = gap,
+       _badgeTopInset = badgeTopInset,
+       _badgeRightInset = badgeRightInset;
+
+  double _gap;
+  set gap(double value) {
+    if (_gap == value) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double _badgeTopInset;
+  set badgeTopInset(double value) {
+    if (_badgeTopInset == value) return;
+    _badgeTopInset = value;
+    markNeedsLayout();
+  }
+
+  double _badgeRightInset;
+  set badgeRightInset(double value) {
+    if (_badgeRightInset == value) return;
+    _badgeRightInset = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SeamParentData) {
+      child.parentData = _SeamParentData();
+    }
+  }
+
+  RenderBox? _childFor(_SeamSlot slot) {
+    var child = firstChild;
+    while (child != null) {
+      final data = child.parentData! as _SeamParentData;
+      if (data.slot == slot) return child;
+      child = data.nextSibling;
+    }
+    return null;
+  }
+
+  @override
+  void performLayout() {
+    final tightWidth = BoxConstraints.tightFor(width: constraints.maxWidth);
+    final loose = constraints.loosen();
+
+    final hero = _childFor(_SeamSlot.hero)!;
+    final body = _childFor(_SeamSlot.body)!;
+    final ticket = _childFor(_SeamSlot.ticket)!;
+    final badge = _childFor(_SeamSlot.badge);
+
+    hero.layout(tightWidth, parentUsesSize: true);
+    body.layout(tightWidth, parentUsesSize: true);
+    ticket.layout(loose, parentUsesSize: true);
+
+    final heroHeight = hero.size.height;
+    final ticketY = math.max(
+      0.0,
+      heroHeight + _gap / 2 - ticket.size.height / 2,
+    );
+    final ticketX = constraints.maxWidth - ticket.size.width;
+
+    (hero.parentData! as _SeamParentData).offset = Offset.zero;
+    (body.parentData! as _SeamParentData).offset = Offset(0, heroHeight + _gap);
+    (ticket.parentData! as _SeamParentData).offset = Offset(ticketX, ticketY);
+
+    var maxBottom = math.max(
+      heroHeight + _gap + body.size.height,
+      ticketY + ticket.size.height,
+    );
+
+    if (badge != null) {
+      final badgeMaxWidth = (constraints.maxWidth - _badgeRightInset).clamp(
+        0.0,
+        constraints.maxWidth,
+      );
+      badge.layout(
+        BoxConstraints(maxWidth: badgeMaxWidth),
+        parentUsesSize: true,
+      );
+      final badgeX =
+          constraints.maxWidth - _badgeRightInset - badge.size.width;
+      final badgeY = ticketY + _badgeTopInset;
+      (badge.parentData! as _SeamParentData).offset = Offset(badgeX, badgeY);
+
+      maxBottom = math.max(maxBottom, badgeY + badge.size.height);
+    }
+
+    size = constraints.constrain(Size(constraints.maxWidth, maxBottom));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    return defaultHitTestChildren(result, position: position);
   }
 }

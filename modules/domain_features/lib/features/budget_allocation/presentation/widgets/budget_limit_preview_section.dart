@@ -31,26 +31,38 @@ class BudgetLimitPreviewSection extends StatelessWidget {
       );
       final firstRow = budgets.take(_columns).toList();
       final otherRows = budgets.skip(_columns).toList();
+      final hasUnderThree = budgets.length < 3;
 
       guideline.bounceTrigger;
       final hasBadge =
           guideline.hasTaskActive('budget_limit') ||
           guideline.hasTaskActive('min_living');
 
+      final Widget hero;
+      final Widget body;
+      if (hasUnderThree) {
+        hero = const SizedBox.shrink();
+        body = Padding(
+          padding: EdgeInsets.only(top: context.respDim(16)),
+          child: budgets.isEmpty
+              ? CcSectionEmptyState(
+                  message: el.tr(PrjLocaleKeys.budget_empty),
+                  verticalPadding: 12,
+                  horizontalPadding: CcPaddingParams.SPACE_LG,
+                )
+              : _buildFirstRow(context, firstRow),
+        );
+      } else {
+        hero = _buildFirstRow(context, firstRow);
+        body = _buildOtherRows(context, otherRows);
+      }
+
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SeamTicketSection(
-            hero: budgets.isEmpty
-                ? CcSectionEmptyState(
-                    message: el.tr(PrjLocaleKeys.budget_empty),
-                    verticalPadding: 12,
-                    horizontalPadding: CcPaddingParams.SPACE_LG,
-                  )
-                : _buildFirstRow(context, firstRow),
-            body: otherRows.isEmpty
-                ? const SizedBox.shrink()
-                : _buildOtherRows(context, otherRows),
+            hero: hero,
+            body: body,
             title: el.tr(PrjLocaleKeys.budget_this_month),
             actions: _buildTicketActions(context),
             badge: hasBadge
