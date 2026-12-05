@@ -555,6 +555,7 @@
     "liability_in": "Borrowed from",
     "liability_out": "Lend",
     "daily_detail": "Daily Detail",
+    "daily_detail_by_range": "Daily Detail by {range}",
     "income_short": "Inc",
     "expense_short": "Exp",
     "uncategorized": "Uncategorized",

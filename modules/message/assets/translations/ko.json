@@ -543,6 +543,7 @@
     "liability_in": "차용",
     "liability_out": "대여",
     "daily_detail": "일별 세부정보",
+    "daily_detail_by_range": "일별 세부정보 ({range})",
     "income_short": "수입",
     "expense_short": "지출",
     "uncategorized": "분류되지 않음",

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/get_x/prj_get_view.dart';
+import '../../domain/report_range.dart';
 import '../get_x/report_controller.dart';
 import '../widgets/report_daily_detail_section.dart';
 
@@ -22,6 +23,19 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
 
   @override
   bool get enableBottomNavigationBar => false;
+
+  /// "Báo cáo ngày theo tuần / 3 tháng / năm": follows the report's tab.
+  String _title(ReportRange range) {
+    final label = switch (range) {
+      ReportRange.weekly => PrjLocaleKeys.report_weekly,
+      ReportRange.monthly => PrjLocaleKeys.report_three_months,
+      ReportRange.yearly => PrjLocaleKeys.report_yearly,
+    };
+    return el.tr(
+      PrjLocaleKeys.report_daily_detail_by_range,
+      namedArgs: {'range': el.tr(label).toLowerCase()},
+    );
+  }
 
   @override
   PreferredSizeWidget buildAppBar(BuildContext context) {
@@ -40,11 +54,13 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
         ),
       ),
       title: Center(
-        child: CcText(
-          el.tr(PrjLocaleKeys.report_daily_detail),
-          textStyle: context.ccTextTheme.titleMedium?.copyWith(
-            color: context.ccColorScheme.onPrimary,
-            fontWeight: CcTypographyParams.bold,
+        child: Obx(
+          () => CcText(
+            _title(controller.range.value),
+            textStyle: context.ccTextTheme.titleMedium?.copyWith(
+              color: context.ccColorScheme.onPrimary,
+              fontWeight: CcTypographyParams.bold,
+            ),
           ),
         ),
       ),

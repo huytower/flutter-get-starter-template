@@ -543,6 +543,7 @@
     "liability_in": "借り入れ",
     "liability_out": "貸付",
     "daily_detail": "日次詳細",
+    "daily_detail_by_range": "日次詳細（{range}）",
     "income_short": "収入",
     "expense_short": "支出",
     "uncategorized": "未分類",

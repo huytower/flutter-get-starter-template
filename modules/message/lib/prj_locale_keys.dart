@@ -649,6 +649,7 @@ class CodegenLoader extends AssetLoader {
       "liability_in": "Borrowed from",
       "liability_out": "Lend",
       "daily_detail": "Daily Detail",
+      "daily_detail_by_range": "Daily Detail by {range}",
       "income_short": "Inc",
       "expense_short": "Exp",
       "uncategorized": "Uncategorized",
@@ -1575,6 +1576,7 @@ class CodegenLoader extends AssetLoader {
       "liability_in": "Đi vay từ",
       "liability_out": "Cho mượn",
       "daily_detail": "Báo cáo ngày",
+      "daily_detail_by_range": "Báo cáo ngày theo {range}",
       "income_short": "Thu",
       "expense_short": "Chi",
       "uncategorized": "Chưa phân loại",
@@ -2533,6 +2535,7 @@ class CodegenLoader extends AssetLoader {
       "liability_in": "차용",
       "liability_out": "대여",
       "daily_detail": "일별 세부정보",
+      "daily_detail_by_range": "일별 세부정보 ({range})",
       "income_short": "수입",
       "expense_short": "지출",
       "uncategorized": "분류되지 않음",
@@ -3405,6 +3408,7 @@ class CodegenLoader extends AssetLoader {
       "liability_in": "借り入れ",
       "liability_out": "貸付",
       "daily_detail": "日次詳細",
+      "daily_detail_by_range": "日次詳細（{range}）",
       "income_short": "収入",
       "expense_short": "支出",
       "uncategorized": "未分類",
@@ -4261,6 +4265,7 @@ class CodegenLoader extends AssetLoader {
       "liability_in": "借入",
       "liability_out": "借出",
       "daily_detail": "每日详情",
+      "daily_detail_by_range": "每日详情（{range}）",
       "income_short": "收入",
       "expense_short": "支出",
       "uncategorized": "未分类",
@@ -5318,6 +5323,7 @@ class PrjLocaleKeys {
   static const report_liability_in = 'report.liability_in';
   static const report_liability_out = 'report.liability_out';
   static const report_daily_detail = 'report.daily_detail';
+  static const report_daily_detail_by_range = 'report.daily_detail_by_range';
   static const report_income_short = 'report.income_short';
   static const report_expense_short = 'report.expense_short';
   static const report_uncategorized = 'report.uncategorized';
