@@ -125,6 +125,13 @@ Future<void> _loadRealFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root == null) return;
   final dir = '$root/bin/cache/artifacts/material_fonts';
+  // CI caches may not ship these fonts; the tests then run with the test font.
+  const fontFiles = [
+    'roboto-regular.ttf',
+    'roboto-bold.ttf',
+    'materialicons-regular.otf',
+  ];
+  if (!fontFiles.every((name) => File('$dir/$name').existsSync())) return;
   Future<ByteData> bytes(String name) async =>
       ByteData.sublistView(await File('$dir/$name').readAsBytes());
   final roboto = FontLoader('Roboto')

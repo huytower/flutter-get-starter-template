@@ -201,7 +201,13 @@ class _RenderSeamTicketLayout extends RenderBox
 
     hero.layout(tightWidth, parentUsesSize: true);
     body.layout(tightWidth, parentUsesSize: true);
-    ticket.layout(loose, parentUsesSize: true);
+    // Unbounded width: the ticket is wider than the section on a narrow phone
+    // and is slid mostly out of view, so it must not be squeezed into the
+    // section's width (that overflows its title and actions row).
+    ticket.layout(
+      BoxConstraints(maxHeight: loose.maxHeight),
+      parentUsesSize: true,
+    );
 
     final heroHeight = hero.size.height;
     final ticketY = math.max(
