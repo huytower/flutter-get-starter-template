@@ -39,9 +39,7 @@ class WalletReconcileStatusChip extends StatelessWidget {
       color = scheme.primary;
       label = el.tr(PrjLocaleKeys.reconciliation_matched);
     } else {
-      icon = hasAcknowledged
-          ? Icons.check_circle_rounded
-          : Icons.error_rounded;
+      icon = hasAcknowledged ? Icons.check_circle_rounded : Icons.error_rounded;
       color = hasAcknowledged ? scheme.primary : scheme.error;
       label = el.tr(
         PrjLocaleKeys.reconciliation_lech,

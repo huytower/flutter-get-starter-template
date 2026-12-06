@@ -86,14 +86,30 @@ class ReconciliationSummary extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CcText(label, textStyle: style?.copyWith(color: labelColor)),
-          CcText(
-            value,
-            textStyle: style?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: color ?? labelColor,
+          // A narrow window (flip cover, split view) shortens the label before
+          // it can push the amount out, and shrinks a long amount to fit.
+          Flexible(
+            child: CcText(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textStyle: style?.copyWith(color: labelColor),
+            ),
+          ),
+          const CcSpaceSM(),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: CcText(
+                value,
+                maxLines: 1,
+                textStyle: style?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: color ?? labelColor,
+                ),
+              ),
             ),
           ),
         ],

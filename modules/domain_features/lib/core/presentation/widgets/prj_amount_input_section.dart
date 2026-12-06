@@ -90,14 +90,35 @@ class PrjAmountInputSection extends StatelessWidget {
               ? Border.all(color: accent, width: 1)
               : context.borderTextField,
         ),
-        child: Stack(
-          children: [
-            _buildLabelPrefix(context),
-            _buildFormattedAmount(context, accent),
-            _buildActionButtons(context),
-          ],
-        ),
+        child: compact
+            ? _buildCompactRow(context, accent)
+            : Stack(
+                children: [
+                  _buildLabelPrefix(context),
+                  _buildFormattedAmount(context, accent),
+                  _buildActionButtons(context),
+                ],
+              ),
       ),
+    );
+  }
+
+  /// Compact box: the amount sits between the label and the buttons instead
+  /// of being centered over them, so a narrow list item never overlaps them.
+  Widget _buildCompactRow(BuildContext context, Color accent) {
+    return Row(
+      children: [
+        _buildLabelPrefix(context),
+        const CcSpaceSM(),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: _buildFormattedAmount(context, accent),
+          ),
+        ),
+        _buildActionButtons(context),
+      ],
     );
   }
 

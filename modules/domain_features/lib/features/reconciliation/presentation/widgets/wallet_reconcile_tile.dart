@@ -161,6 +161,7 @@ class WalletReconcileTile extends StatelessWidget {
         ),
         SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),
         Expanded(
+          flex: 3,
           child: CcText(
             balance.wallet.displayName(context),
             maxLines: 1,
@@ -173,33 +174,43 @@ class WalletReconcileTile extends StatelessWidget {
           ),
         ),
         const CcSpaceSM(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            CcText(
-              el.tr(PrjLocaleKeys.reconciliation_book),
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            FittedBox(
+        Flexible(
+          flex: 2,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: CcText(
-                formatCurrencyWithSymbol(
-                  balance.bookBalance,
-                  currencyCode: currencyCode,
-                ),
-                maxLines: 1,
-                textStyle: context.ccTextTheme.titleSmall?.copyWith(
-                  fontWeight: CcTypographyParams.bold,
-                  color: balance.bookBalance >= 0
-                      ? scheme.onSurface
-                      : scheme.error,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  CcText(
+                    el.tr(PrjLocaleKeys.reconciliation_book),
+                    textStyle: context.ccTextTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: CcText(
+                      formatCurrencyWithSymbol(
+                        balance.bookBalance,
+                        currencyCode: currencyCode,
+                      ),
+                      maxLines: 1,
+                      textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                        fontWeight: CcTypographyParams.bold,
+                        color: balance.bookBalance >= 0
+                            ? scheme.onSurface
+                            : scheme.error,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ],
     );

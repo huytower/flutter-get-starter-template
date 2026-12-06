@@ -125,51 +125,70 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
             _floatingKeypad(context) && controller.editingWalletId.value != null
             ? _floatingKeypadReserve
             : 0.0;
+        final padding = EdgeInsets.fromLTRB(base, base, base, base + reserve);
+        if (CcTwoColumn.shouldUse(context)) {
+          return _buildTwoColumnBody(context, padding);
+        }
         return ListView(
-          padding: EdgeInsets.fromLTRB(base, base, base, base + reserve),
-          children: CcTwoColumn.shouldUse(context)
-              ? _buildTwoColumnChildren(context)
-              : [
-                  const ReconciliationDescriptionBanner(),
-                  _buildInstructionText(context),
-                  _buildWalletTiles(context),
-                  const ReconciliationHistorySection(),
-                ],
+          padding: padding,
+          children: [
+            const ReconciliationDescriptionBanner(),
+            _buildInstructionText(context),
+            _buildWalletTiles(context),
+            const ReconciliationHistorySection(),
+          ],
         );
       }),
     );
   }
 
   /// Landscape tablet, two columns (3.5:1.5): the wallet tiles (the thing being
-  /// counted) flow across two sub-columns on the left; the totals, mismatch
-  /// warning, confirm button and history fill the right.
-  List<Widget> _buildTwoColumnChildren(BuildContext context) {
-    return [
-      const ReconciliationDescriptionBanner(),
-      // Own Row instead of CcTwoColumn: that widget forces a 1:1 split on small
-      // tablets, but this page always wants 3.5:1.5 (flex 7:3).
-      CcMaxWidth(
-        maxWidth: CcTwoColumn.defaultMaxWidth,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 7,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildInstructionText(context),
-                  _buildWalletTiles(context, columns: 2),
-                ],
+  /// counted) flow across two sub-columns on the left; the totals card with the
+  /// confirm button, and the history, sit in the right column. Each column
+  /// scrolls on its own, so the totals stay in view while the tiles scroll.
+  // Own Row instead of CcTwoColumn: that widget forces a 1:1 split on small
+  // tablets, but this page always wants 3.5:1.5 (flex 7:3).
+  Widget _buildTwoColumnBody(BuildContext context, EdgeInsets padding) {
+    final gap = context.respPadding(CcPaddingParams.SPACE_MD);
+    return CcMaxWidth(
+      maxWidth: CcTwoColumn.defaultMaxWidth,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Under ~900 dp (an unfolded foldable on its side, a small tablet) the
+          // tiles stay one per row and the totals get a wider column, so the
+          // card never squeezes its numbers.
+          final hasRoom = constraints.maxWidth >= 900;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: hasRoom ? 7 : 6,
+                child: ListView(
+                  padding: padding.copyWith(right: 0),
+                  children: [
+                    const ReconciliationDescriptionBanner(),
+                    _buildInstructionText(context),
+                    _buildWalletTiles(context, columns: hasRoom ? 2 : 1),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: context.respPadding(CcPaddingParams.SPACE_MD)),
-            const Expanded(flex: 3, child: ReconciliationHistorySection()),
-          ],
-        ),
+              SizedBox(width: gap),
+              Expanded(
+                flex: hasRoom ? 3 : 4,
+                child: ListView(
+                  padding: padding.copyWith(left: 0),
+                  children: [
+                    const ReconciliationFloatingCard(isDocked: true),
+                    SizedBox(height: gap),
+                    const ReconciliationHistorySection(),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
-    ];
+    );
   }
 
   Widget _buildInstructionText(BuildContext context) {
@@ -210,13 +229,24 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
 
   /// The money keypad while a wallet amount is being edited, otherwise the
   /// floating totals + confirm card (which also keeps the safe area clear).
+  /// On a landscape tablet that card is docked in the right column instead.
   Widget _buildBottomSlot(BuildContext context) {
     return Obx(() {
       if (controller.editingWalletId.value == null) {
-        return const ReconciliationFloatingCard();
+        return CcTwoColumn.shouldUse(context)
+            ? const SizedBox.shrink()
+            : const ReconciliationFloatingCard();
       }
 
-      return SafeArea(top: false, child: _buildKeypad(context));
+      // Full width like the entry forms: the keypad runs under a flip cover's
+      // status column (MoneyKeypadPanel insets itself); only the bottom is kept
+      // clear.
+      return SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        child: _buildKeypad(context),
+      );
     });
   }
 }

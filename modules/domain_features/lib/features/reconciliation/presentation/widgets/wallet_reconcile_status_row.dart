@@ -80,13 +80,12 @@ class WalletReconcileStatusRow extends StatelessWidget {
       ],
     );
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(child: chip),
-        const CcSpaceSM(),
-        actions,
-      ],
+    // Wraps under the chip on a narrow tile instead of overflowing.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: context.respPadding(CcPaddingParams.SPACE_SM),
+      children: [chip, actions],
     );
   }
 }
