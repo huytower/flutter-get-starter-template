@@ -19,8 +19,9 @@ extension PrjFormAccent on BuildContext {
       _hasDarkForm ? PrjColors.darkExpenseAccent : PrjColors.expenseAccent;
 
   /// Investment — metallic gold, solid accent for text, icons and tints.
-  Color get investmentAccent =>
-      _hasDarkForm ? PrjColors.darkInvestmentAccent : PrjColors.investmentAccent;
+  Color get investmentAccent => _hasDarkForm
+      ? PrjColors.darkInvestmentAccent
+      : PrjColors.investmentAccent;
 
   /// Foreground (label / icon) drawn on top of [investmentGoldGradient].
   Color get onInvestmentGold => PrjColors.onInvestmentGold;

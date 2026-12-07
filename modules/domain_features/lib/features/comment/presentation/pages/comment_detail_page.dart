@@ -76,7 +76,7 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
           ),
           decoration: BoxDecoration(
             color: context.ccColorScheme.secondaryContainer,
-            borderRadius: CcWidgetHelper.getBorderRoundedLG(),
+            borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

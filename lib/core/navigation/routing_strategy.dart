@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 import 'package:provider/provider.dart';
-import 'package:theme/presentation/provider/theme_provider.dart';
+import 'package:theme/export_theme.dart';
 
 /// A strategy that builds the app shell and router widget.
 ///

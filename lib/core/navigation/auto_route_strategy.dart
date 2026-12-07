@@ -4,8 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/core/helper/theme_helper.dart';
-import 'package:theme/presentation/provider/theme_provider.dart';
+import 'package:theme/export_theme.dart';
 
 import 'config/auto_route/app_router.dart';
 import 'routing_strategy.dart';

@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:message/export_message.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:theme/core/helper/theme_helper.dart';
+import 'package:theme/export_theme.dart';
 
 import 'core/di/di.dart';
 import 'core/di/hive_registrar.dart';

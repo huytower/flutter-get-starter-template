@@ -15,7 +15,7 @@ class ShimmerCommentCard extends StatelessWidget {
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
       decoration: BoxDecoration(
         color: context.ccColorScheme.surface,
-        borderRadius: CcWidgetHelper.getBorderRoundedLG(),
+        borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
         boxShadow: CcWidgetHelper.getBoxShadows(context),
       ),
       child: Column(

@@ -301,4 +301,3 @@ class PrjTextStyle extends ThemeExtension<PrjTextStyle> {
     );
   }
 }
-

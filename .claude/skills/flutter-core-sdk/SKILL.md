@@ -261,6 +261,9 @@ the parent repo.
 - Uncaught errors: `CcCatcherBootstrap` (`cc_sdk_catcher`) → `CcCrashReporter`; caught ones: `recordError`.
 - Paged lists: `CcPaginationMixin` (`cc_mixin`) + `CcLoadMoreList` / `CcLoadMoreMixin` (`cc_sdk_ui`).
 - Spacing tokens: `CcSpaceXS/SM/MD/LG/XL` (4/8/12/16/24).
+- Themable tokens (visual styles): `CcShapeTheme`, `CcSurfaceTheme`, `CcMotionTheme`, `CcStatusColors` —
+  `ThemeExtension`s with a `standard` fallback; widgets read `X.of(context)`, never `CcBaseColors` directly
+  (brand marks and illustrations excepted). The app registers them in `createThemeExtensions` (`modules/theme`).
 - Content cap: `CcMaxWidth.content` (840 dp); scroll views use `padding: CcMaxWidth.insetFor(width)`.
 - Landscape tablets: `CcTwoColumn` (check `CcTwoColumn.shouldUse(context)`: landscape and shortest side
   >= 600 dp, so never a phone held sideways); list pages: `CcMultiColumn`.

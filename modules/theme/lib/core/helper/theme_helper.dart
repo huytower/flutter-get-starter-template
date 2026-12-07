@@ -47,15 +47,48 @@ ColorScheme createColorScheme(Brightness brightness) {
 CcSheetTheme createSheetTheme(ColorScheme scheme) =>
     CcSheetTheme(accent: scheme.spotlight, highlightText: scheme.spotlightText);
 
+/// The branded page gradient (`CcGradientBackground`) for [brightness].
+CcGradientColors createGradientColors(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? CcGradientColors.dark(
+        top: PrjColors.darkGradientTop,
+        bottom: PrjColors.darkGradientBottom,
+      )
+    : CcGradientColors.light(
+        top: PrjColors.gradientTop,
+        bottom: PrjColors.gradientBottom,
+      );
+
+/// Every design-system extension of the theme for [brightness]: typography,
+/// sheet highlight, page gradient, and the themable shape, surface, motion
+/// and status tokens of `cc_sdk_ui`.
+///
+/// A visual style is a different set of these values; today the app has one
+/// style, so shape, surface, motion and status use the SDK's `standard`.
+List<ThemeExtension<dynamic>> createThemeExtensions(Brightness brightness) {
+  final scheme = createColorScheme(brightness);
+  return <ThemeExtension<dynamic>>[
+    brightness == Brightness.dark ? PrjTextStyle.dark() : PrjTextStyle.light(),
+    createSheetTheme(scheme),
+    createGradientColors(brightness),
+    CcShapeTheme.standard,
+    CcSurfaceTheme.standard,
+    CcMotionTheme.standard,
+    const CcStatusColors(
+      success: PrjColors.success,
+      warning: PrjColors.warning,
+      error: PrjColors.error,
+      info: PrjColors.info,
+    ),
+  ];
+}
+
 /// Creates a light theme configuration
 ThemeData createLightTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: createColorScheme(Brightness.light),
-    extensions: <ThemeExtension<dynamic>>[
-      PrjTextStyle.light(),
-      createSheetTheme(createColorScheme(Brightness.light)),
-    ],
+    extensions: createThemeExtensions(Brightness.light),
   );
 }
 
@@ -64,9 +97,6 @@ ThemeData createDarkTheme() {
   return ThemeData.dark().copyWith(
     useMaterial3: true,
     colorScheme: createColorScheme(Brightness.dark),
-    extensions: <ThemeExtension<dynamic>>[
-      PrjTextStyle.dark(),
-      createSheetTheme(createColorScheme(Brightness.dark)),
-    ],
+    extensions: createThemeExtensions(Brightness.dark),
   );
 }

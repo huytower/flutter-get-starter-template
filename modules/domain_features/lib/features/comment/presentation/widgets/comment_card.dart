@@ -14,7 +14,7 @@ class CommentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CcBouncing(
       onTap: () => context.pushRoute(CommentDetailRoute(comment: comment)),
-      borderRadius: CcWidgetHelper.getBorderRoundedLG(),
+      borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
       child: Container(
         height: context.respDim(160),
         margin: EdgeInsets.symmetric(
@@ -24,7 +24,7 @@ class CommentCard extends StatelessWidget {
         padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
         decoration: BoxDecoration(
           color: context.ccColorScheme.surface,
-          borderRadius: CcWidgetHelper.getBorderRoundedLG(),
+          borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
           boxShadow: CcWidgetHelper.getBoxShadows(context),
         ),
         child: Column(

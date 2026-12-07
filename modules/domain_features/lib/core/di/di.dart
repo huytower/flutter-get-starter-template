@@ -7,7 +7,7 @@ import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
-import 'package:theme/presentation/provider/theme_provider.dart';
+import 'package:theme/export_theme.dart';
 
 final GetIt getIt = GetIt.instance;
 

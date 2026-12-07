@@ -1,7 +1,7 @@
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:theme/presentation/provider/theme_provider.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../notification/notification_service.dart';
 import '../../domain/entities/profile_settings_entity.dart';

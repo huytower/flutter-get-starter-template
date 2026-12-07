@@ -4,7 +4,7 @@ import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_firebase/export_cc_sdk_firebase.dart';
 import 'package:cc_sdk_slack/export_cc_sdk_slack.dart';
 import 'package:injectable/injectable.dart';
-import 'package:theme/presentation/provider/theme_provider.dart';
+import 'package:theme/export_theme.dart';
 
 /// Provides app-level dependencies built from external packages.
 @module
