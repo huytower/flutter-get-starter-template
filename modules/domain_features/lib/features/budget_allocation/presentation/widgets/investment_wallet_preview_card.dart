@@ -90,7 +90,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                CcDividerLine(color: scheme.onSurface.withOpacity(0.06)),
+                CcDividerLine(color: scheme.onSurface.withValues(alpha: 0.06)),
                 Obx(() {
                   final stats = controller.investmentStatsOf(wallet.id);
                   return Row(
@@ -99,7 +99,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
                       _buildCompactStat(
                         context,
                         icon: Icons.auto_graph_rounded,
-                        color: PrjColors.success,
+                        color: context.ccStatusColors.success,
                         value: stats.returned,
                       ),
                       _buildCompactStat(
@@ -134,7 +134,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
           Icon(
             icon,
             size: context.respIconSize(baseSize: 12),
-            color: color.withOpacity(0.8),
+            color: color.withValues(alpha: 0.8),
           ),
           const SizedBox(width: 4),
           CcText(
@@ -142,7 +142,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
                 ? _formatStatValue(value, controller.currencyCode.value)
                 : '*****',
             textStyle: context.ccTextTheme.labelSmall?.copyWith(
-              color: color.withOpacity(0.8),
+              color: color.withValues(alpha: 0.8),
               fontWeight: CcTypographyParams.semiBold,
             ),
           ),

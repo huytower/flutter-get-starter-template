@@ -197,7 +197,11 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 ## II. Design system & UI (non-negotiable)
 
 7. **Colors & Typography (SSOT)**: `CcBaseColors` → `PrjColors` → `context.ccColorScheme`. NEVER hardcode hex or
-   use `Colors.*`. Typography via `context.ccTextTheme` (Plus Jakarta Sans) — never hardcode font size/weight/family.
+   use `Colors.*` (`Colors.transparent` is fine). Status colours via `context.ccStatusColors`; app-specific ones via the
+   `PrjSemanticColorScheme` / `PrjFormAccent` accessors. Corner radii via `context.br*`; shadows via
+   `context.softShadow` / `raisedShadow` / `glowShadow(color)` / `themedShadow(token)`, never a hand-built `BoxShadow`
+   — so a visual style can restyle the whole app. Typography via `context.ccTextTheme` (Plus Jakarta Sans) — never
+   hardcode font size/weight/family.
 8. **Spacing** — use `CcSpace*` (XS=4, SM=8, MD=12, LG=16, XL=24) instead of raw `SizedBox(height: context.respDim(N))`
    for token values. Raw `SizedBox` is fine only for non-token gaps or sizing shapes/icons/charts.
 9. **Responsiveness (Adaptive-First)** — two separate concerns, never mixed:

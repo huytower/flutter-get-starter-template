@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:theme/export_theme.dart';
 
 import '../budget_allocation/presentation/get_x/budget_allocation_controller.dart';
 import '../wallet/presentation/get_x/wallet_controller.dart';
@@ -33,14 +34,14 @@ class GuidelineController extends GetxController {
   ];
 
   final Map<String, Color> taskColors = {
-    'birth_year': Colors.purple,
-    'categories': Colors.deepOrange,
-    'wallet_balance': Colors.indigo,
-    'budget_limit': Colors.cyan,
-    'min_living': Colors.amber,
-    'first_transaction': Colors.pink,
-    'investment': Colors.green,
-    'liability': Colors.deepPurple,
+    'birth_year': PrjColors.guidelineBirthYear,
+    'categories': PrjColors.guidelineCategories,
+    'wallet_balance': PrjColors.guidelineWalletBalance,
+    'budget_limit': PrjColors.guidelineBudgetLimit,
+    'min_living': PrjColors.guidelineMinLiving,
+    'first_transaction': PrjColors.guidelineFirstTransaction,
+    'investment': PrjColors.guidelineInvestment,
+    'liability': PrjColors.guidelineLiability,
   };
 
   final RxList<String> completedTasks = <String>[].obs;
@@ -156,8 +157,8 @@ class GuidelineController extends GetxController {
 
   Color get currentColor {
     final activeId = currentTaskId;
-    if (activeId == null) return Colors.green;
-    return taskColors[activeId] ?? Colors.green;
+    if (activeId == null) return PrjColors.guidelineInvestment;
+    return taskColors[activeId] ?? PrjColors.guidelineInvestment;
   }
 
   int get currentStep {

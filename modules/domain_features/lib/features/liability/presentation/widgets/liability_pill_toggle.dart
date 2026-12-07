@@ -64,13 +64,7 @@ class _LiabilityPillToggleState extends State<LiabilityPillToggle>
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: context.brLg,
-        boxShadow: [
-          BoxShadow(
-            color: scheme.onSurface.withOpacity(0.12),
-            blurRadius: context.respDim(12),
-            offset: Offset(0, context.respDim(6)),
-          ),
-        ],
+        boxShadow: context.raisedShadow,
       ),
       padding: EdgeInsets.all(context.respDim(4)),
       child: TabBar(

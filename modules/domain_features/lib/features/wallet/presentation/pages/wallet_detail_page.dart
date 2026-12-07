@@ -85,7 +85,7 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
             context.ccColorScheme.primary.withOpacity(0.8),
           ],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: context.brXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

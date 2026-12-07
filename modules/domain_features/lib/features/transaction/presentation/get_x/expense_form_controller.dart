@@ -979,10 +979,7 @@ class ExpenseFormController extends TransactionFormController
                 'count': '${overLimit.count}',
               },
             ),
-            textColor: budgetOverLimitColor(
-              overLimit.count,
-              context.ccColorScheme,
-            ),
+            textColor: budgetOverLimitColor(overLimit.count, context),
           );
         } else {
           CcSnackBarHelper.showSuccessSnackBar(

@@ -14,7 +14,9 @@ extension TransactionTabKindStyle on TransactionTabKind {
   String label(BuildContext context) => switch (this) {
     TransactionTabKind.expense => el.tr(PrjLocaleKeys.transaction_expense_slip),
     TransactionTabKind.income => el.tr(PrjLocaleKeys.transaction_income_slip),
-    TransactionTabKind.investment => el.tr(PrjLocaleKeys.transaction_investment),
+    TransactionTabKind.investment => el.tr(
+      PrjLocaleKeys.transaction_investment,
+    ),
     TransactionTabKind.borrow => el.tr(PrjLocaleKeys.liability_title),
     TransactionTabKind.lend => el.tr(PrjLocaleKeys.liability_lend),
   };
@@ -153,15 +155,15 @@ class TransactionTabBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: scheme.surface,
                     borderRadius: context.brLg,
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.onSurface.withOpacity(
-                          hasFront ? 0.12 : 0.05,
-                        ),
-                        blurRadius: context.respDim(12),
-                        offset: Offset(0, context.respDim(hasFront ? 6 : 2)),
-                      ),
-                    ],
+                    boxShadow: hasFront
+                        ? context.raisedShadow
+                        : context.themedShadow(
+                            const CcShadowToken(
+                              opacity: 0.05,
+                              blur: 12,
+                              offset: Offset(0, 2),
+                            ),
+                          ),
                   ),
                   padding: EdgeInsets.all(context.respDim(4)),
                   child: _buildActualTabBar(context, tabs, scheme),
@@ -257,7 +259,9 @@ class TransactionTabBar extends StatelessWidget {
                 showLiabilityBadge &&
                 !hasSelected)
               _buildBadge(context),
-            if (kind == TransactionTabKind.lend && showLendBadge && !hasSelected)
+            if (kind == TransactionTabKind.lend &&
+                showLendBadge &&
+                !hasSelected)
               _buildBadge(context),
           ],
         ),

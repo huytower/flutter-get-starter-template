@@ -37,13 +37,10 @@ class ProfileSignInReminder extends StatelessWidget {
             colors: [scheme.primary, scheme.primaryContainer],
           ),
           borderRadius: context.brLg,
-          boxShadow: [
-            BoxShadow(
-              color: scheme.primary.withOpacity(0.2),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          boxShadow: context.themedShadow(
+            const CcShadowToken(opacity: 0.2, blur: 10, offset: Offset(0, 4)),
+            color: scheme.primary,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

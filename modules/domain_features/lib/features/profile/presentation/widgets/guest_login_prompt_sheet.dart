@@ -2,7 +2,6 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../firestore/guest_login_prompt_service.dart';
 
@@ -87,7 +86,7 @@ class GuestLoginPromptSheet extends StatelessWidget {
                         icon: hasFinal
                             ? Icons.stars_outlined
                             : Icons.thumb_up_alt_outlined,
-                        color: PrjColors.info,
+                        color: context.ccStatusColors.info,
                         scheme: scheme,
                       ),
                       _buildInsightCard(
@@ -101,7 +100,7 @@ class GuestLoginPromptSheet extends StatelessWidget {
                         context: context,
                         textKey: bullet3Key,
                         icon: Icons.info_outline_rounded,
-                        color: PrjColors.info,
+                        color: context.ccStatusColors.info,
                         scheme: scheme,
                       ),
                     ],
@@ -112,17 +111,13 @@ class GuestLoginPromptSheet extends StatelessWidget {
                       Expanded(
                         child: CcBouncing(
                           onTap: onCancel,
-                          borderRadius: BorderRadius.circular(
-                            context.respDim(12),
-                          ),
+                          borderRadius: context.brMd,
                           child: Container(
                             height: context.respDim(48),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: scheme.onSurface.withOpacity(0.06),
-                              borderRadius: BorderRadius.circular(
-                                context.respDim(12),
-                              ),
+                              color: scheme.onSurface.withValues(alpha: 0.06),
+                              borderRadius: context.brMd,
                             ),
                             child: CcText(
                               el.tr(
@@ -147,17 +142,13 @@ class GuestLoginPromptSheet extends StatelessWidget {
                       Expanded(
                         child: CcBouncing(
                           onTap: onLogin,
-                          borderRadius: BorderRadius.circular(
-                            context.respDim(12),
-                          ),
+                          borderRadius: context.brMd,
                           child: Container(
                             height: context.respDim(48),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: scheme.primary,
-                              borderRadius: BorderRadius.circular(
-                                context.respDim(12),
-                              ),
+                              borderRadius: context.brMd,
                             ),
                             child: CcText(
                               el.tr(PrjLocaleKeys.common_guest_login_action),
@@ -195,9 +186,9 @@ class GuestLoginPromptSheet extends StatelessWidget {
       margin: EdgeInsets.only(bottom: context.respDim(10)),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: color.withValues(alpha: 0.05),
         borderRadius: context.brLg,
-        border: Border.all(color: color.withOpacity(0.12)),
+        border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
       child: Stack(
         children: [
@@ -215,7 +206,7 @@ class GuestLoginPromptSheet extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(context.respDim(8)),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

@@ -38,13 +38,10 @@ class ReconciliationFloatingCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Color.lerp(scheme.primary, scheme.onSurface, 0.8),
         borderRadius: context.brLg,
-        boxShadow: [
-          BoxShadow(
-            color: scheme.onSurface.withValues(alpha: 0.25),
-            blurRadius: context.respDim(16),
-            offset: Offset(0, context.respDim(6)),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.25, blur: 16, offset: Offset(0, 6)),
+          color: scheme.onSurface,
+        ),
       ),
       child: hasShortWindow
           ? Row(

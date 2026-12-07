@@ -5,7 +5,6 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
@@ -14,7 +13,9 @@ import 'base/category_selection_layout.dart';
 
 class CategorySelectionSection extends StatelessWidget {
   final Function(CategoryEntity)? onCategorySelected;
-  final Color activeColor;
+
+  /// The selection accent; null takes the scheme's primary.
+  final Color? activeColor;
 
   /// Which categories to offer: [CategoryType.expense] or
   /// [CategoryType.income].
@@ -44,7 +45,7 @@ class CategorySelectionSection extends StatelessWidget {
   const CategorySelectionSection({
     super.key,
     this.onCategorySelected,
-    this.activeColor = PrjColors.primary,
+    this.activeColor,
     this.type = CategoryType.expense,
     this.groupIds,
     this.categoryIds,
@@ -52,6 +53,9 @@ class CategorySelectionSection extends StatelessWidget {
     this.title,
     this.initialSelectedCategoryId,
   });
+
+  Color _activeColorOf(BuildContext context) =>
+      activeColor ?? context.ccColorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +167,7 @@ class CategorySelectionSection extends StatelessWidget {
               iconFamily: category.iconFamily,
               label: el.tr(category.nameKey),
               hasSelected: hasSelected,
-              activeColor: activeColor,
+              activeColor: _activeColorOf(context),
               onTap: () {
                 controller.selectCategory(category);
                 onCategorySelected?.call(category);

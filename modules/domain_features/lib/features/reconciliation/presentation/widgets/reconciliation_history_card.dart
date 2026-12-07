@@ -46,13 +46,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
           ),
           borderRadius: context.brLg,
           border: Border.all(color: toneColor.withValues(alpha: 0.25)),
-          boxShadow: [
-            BoxShadow(
-              color: scheme.onSurface.withValues(alpha: 0.04),
-              blurRadius: context.respDim(10),
-              offset: Offset(0, context.respDim(4)),
-            ),
-          ],
+          boxShadow: context.softShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

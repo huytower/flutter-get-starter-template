@@ -54,7 +54,7 @@ class InvestmentWalletListItem extends StatelessWidget {
         AssetStatItem(
           label: el.tr(PrjLocaleKeys.report_investment_returned),
           value: returned,
-          color: PrjColors.success,
+          color: context.ccStatusColors.success,
           icon: const Icon(Icons.auto_graph_rounded),
           currencyCode: Get.isRegistered<WalletController>()
               ? Get.find<WalletController>().currencyCode.value
@@ -62,7 +62,7 @@ class InvestmentWalletListItem extends StatelessWidget {
         ),
         const CcSpaceXS(),
         Divider(
-          color: context.ccColorScheme.onSurface.withOpacity(0.06),
+          color: context.ccColorScheme.onSurface.withValues(alpha: 0.06),
           height: 1,
         ),
         const CcSpaceXS(),

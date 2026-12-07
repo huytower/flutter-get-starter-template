@@ -66,13 +66,7 @@ class LiquidWalletListItem extends StatelessWidget {
         color: scheme.primaryContainer.withValues(alpha: 0.1),
         borderRadius: context.brLg,
         border: context.borderSubtle,
-        boxShadow: [
-          BoxShadow(
-            color: scheme.onSurface.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: context.softShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.max,

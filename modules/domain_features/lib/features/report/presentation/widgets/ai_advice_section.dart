@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/ai/ai_advice_highlight_helper.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
@@ -59,7 +58,7 @@ class AiAdviceSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.respDim(12)),
       decoration: BoxDecoration(
-        color: PrjColors.info.withOpacity(0.1),
+        color: context.ccStatusColors.info.withValues(alpha: 0.1),
         borderRadius: context.brLg,
       ),
       child: Column(
@@ -93,14 +92,14 @@ class AiAdviceSection extends StatelessWidget {
         Icon(
           Icons.auto_awesome,
           size: context.respIconSize(baseSize: 16),
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
         ),
         const CcSpaceXS(),
         CcText(
           el.tr(PrjLocaleKeys.report_ai_advice_title),
           textStyle: context.ccTextTheme.titleSmall?.copyWith(
             fontWeight: CcTypographyParams.bold,
-            color: PrjColors.info,
+            color: context.ccStatusColors.info,
           ),
         ),
       ],
@@ -122,9 +121,7 @@ class AiAdviceSection extends StatelessWidget {
           onPressed: () => controller.generateAiAdvice(context),
           style: ElevatedButton.styleFrom(
             backgroundColor: context.ccColorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: context.brMd),
           ),
           icon: Icon(
             Icons.auto_awesome,
@@ -149,9 +146,11 @@ class AiAdviceSection extends StatelessWidget {
         SizedBox(
           width: context.respDim(16),
           height: context.respDim(16),
-          child: const CircularProgressIndicator(
+          child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(PrjColors.info),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              context.ccStatusColors.info,
+            ),
           ),
         ),
         const CcSpaceXS(),
@@ -185,9 +184,9 @@ class AiAdviceSection extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(context.respDim(10)),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: context.brMd,
-        border: Border.all(color: color.withOpacity(0.15)),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,9 +231,9 @@ class AiAdviceSection extends StatelessWidget {
   Color _statusColor(BuildContext context, AiAdviceSectionStatus status) {
     switch (status) {
       case AiAdviceSectionStatus.good:
-        return PrjColors.success;
+        return context.ccStatusColors.success;
       case AiAdviceSectionStatus.normal:
-        return PrjColors.info;
+        return context.ccStatusColors.info;
       case AiAdviceSectionStatus.bad:
         return context.ccColorScheme.error;
     }

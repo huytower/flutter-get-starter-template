@@ -121,7 +121,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
         Icon(
           Icons.check_circle_rounded,
           size: context.respIconSize(baseSize: 16),
-          color: CcBaseColors.successGreen,
+          color: context.ccStatusColors.success,
         ),
         const CcSpaceXS(),
         Expanded(

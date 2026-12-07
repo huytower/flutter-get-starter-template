@@ -126,8 +126,8 @@ class _PeekingTitleTicketState extends State<PeekingTitleTicket> {
                           ? PeekingTitleTicket.expandedOpacity
                           : PeekingTitleTicket.collapsedOpacity,
                       child: CcTicketLabel(
-                        backgroundColor: PrjColors.titleTicket,
-                        foregroundColor: PrjColors.onTitleTicket,
+                        backgroundColor: context.ccColorScheme.titleTicket,
+                        foregroundColor: context.ccColorScheme.onTitleTicket,
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minWidth: context.respDim(widget.minWidth),

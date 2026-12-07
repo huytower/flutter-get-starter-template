@@ -45,7 +45,7 @@ class ReconciliationProgressBar extends StatelessWidget {
             ),
             const CcSpaceXS(),
             ClipRRect(
-              borderRadius: BorderRadius.circular(context.respDim(4)),
+              borderRadius: context.brXs,
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: progress),
                 duration: const Duration(milliseconds: 300),

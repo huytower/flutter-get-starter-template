@@ -87,13 +87,7 @@ class WalletReconcileTile extends StatelessWidget {
                   : toneColor.withValues(alpha: hasMismatch ? 0.4 : 0.25),
               width: hasEditing ? 2 : 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.onSurface.withValues(alpha: 0.04),
-                blurRadius: context.respDim(10),
-                offset: Offset(0, context.respDim(4)),
-              ),
-            ],
+            boxShadow: context.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

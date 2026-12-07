@@ -264,6 +264,8 @@ the parent repo.
 - Themable tokens (visual styles): `CcShapeTheme`, `CcSurfaceTheme`, `CcMotionTheme`, `CcStatusColors` —
   `ThemeExtension`s with a `standard` fallback; widgets read `X.of(context)`, never `CcBaseColors` directly
   (brand marks and illustrations excepted). The app registers them in `createThemeExtensions` (`modules/theme`).
+  Shadows: `context.softShadow` / `raisedShadow` / `glowShadow(color)`, or `context.themedShadow(const CcShadowToken(...))`
+  for a one-off; never a hand-built `BoxShadow` (`shadowStrength: 0` must turn every shadow off).
 - Content cap: `CcMaxWidth.content` (840 dp); scroll views use `padding: CcMaxWidth.insetFor(width)`.
 - Landscape tablets: `CcTwoColumn` (check `CcTwoColumn.shouldUse(context)`: landscape and shortest side
   >= 600 dp, so never a phone held sideways); list pages: `CcMultiColumn`.

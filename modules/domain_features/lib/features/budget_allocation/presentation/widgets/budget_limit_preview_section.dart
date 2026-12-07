@@ -83,7 +83,7 @@ class BudgetLimitPreviewSection extends StatelessWidget {
   Widget _buildCard(BuildContext context, BudgetLimitStatsEntity stats) {
     return CcBouncing(
       onTap: () => context.router.push(const BudgetLimitListRoute()),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.brMd,
       child: BudgetLimitGridCard(stats: stats, showDragHandle: false),
     );
   }

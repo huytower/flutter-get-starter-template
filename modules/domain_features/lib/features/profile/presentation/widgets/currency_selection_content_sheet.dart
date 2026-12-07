@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
@@ -155,7 +154,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
               text:
                   'Primary currency is ${controller.primaryCurrencyCode.value}, ',
               style: context.ccTextTheme.bodySmall?.copyWith(
-                color: scheme.onSurface.withOpacity(0.7),
+                color: scheme.onSurface.withValues(alpha: 0.7),
               ),
               children: [
                 WidgetSpan(
@@ -189,7 +188,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
       align: inline ? Alignment.centerLeft : Alignment.center,
       textAlign: inline ? TextAlign.start : TextAlign.center,
       textStyle: context.ccTextTheme.labelSmall?.copyWith(
-        color: scheme.onSurface.withOpacity(0.5),
+        color: scheme.onSurface.withValues(alpha: 0.5),
       ),
     );
   }
@@ -238,7 +237,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
                 border: Border.all(
                   color: hasSelected
                       ? scheme.primary
-                      : scheme.outline.withOpacity(0.3),
+                      : scheme.outline.withValues(alpha: 0.3),
                   width: hasSelected ? 1.5 : 1,
                 ),
                 borderRadius: context.brMd,
@@ -352,7 +351,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
         overline: code,
         title: el.tr(definition.nameKey),
         trailingText: displayAmount,
-        trailingColor: PrjColors.success,
+        trailingColor: context.ccStatusColors.success,
         hasSelected: hasSelected,
         onTap: () => controller.setPrimaryCurrency(code),
       ),

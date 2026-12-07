@@ -24,33 +24,25 @@ class ShimmerCommentCard extends StatelessWidget {
           CcShimmer(
             width: double.infinity,
             height: context.respPadding(20),
-            borderRadius: BorderRadius.circular(
-              context.respPadding(CcPaddingParams.SPACE_XS),
-            ),
+            borderRadius: context.brXs,
           ),
           const CcSpaceSM(),
           CcShimmer(
             width: context.respPadding(200),
             height: context.respPadding(14),
-            borderRadius: BorderRadius.circular(
-              context.respPadding(CcPaddingParams.SPACE_XS),
-            ),
+            borderRadius: context.brXs,
           ),
           const CcSpaceSM(),
           CcShimmer(
             width: double.infinity,
             height: context.respPadding(14),
-            borderRadius: BorderRadius.circular(
-              context.respPadding(CcPaddingParams.SPACE_XS),
-            ),
+            borderRadius: context.brXs,
           ),
           const CcSpaceXS(),
           CcShimmer(
             width: double.infinity,
             height: context.respPadding(14),
-            borderRadius: BorderRadius.circular(
-              context.respPadding(CcPaddingParams.SPACE_XS),
-            ),
+            borderRadius: context.brXs,
           ),
         ],
       ),

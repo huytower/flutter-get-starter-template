@@ -70,13 +70,10 @@ class GuidelineHintBubble extends StatelessWidget {
           color: context.ccColorScheme.onSurface.withValues(alpha: 0.08),
           width: 0.5,
         ),
-        boxShadow: [
-          const BoxShadow(
-            color: CcBaseColors.neutral40,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.4, blur: 12, offset: Offset(0, 4)),
+          color: context.ccColorScheme.shadow,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

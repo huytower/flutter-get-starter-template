@@ -48,8 +48,8 @@ class ReportPageHeader extends StatelessWidget {
         height: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(context.respDim(16)),
-            bottomRight: Radius.circular(context.respDim(16)),
+            bottomLeft: context.brLg.topLeft,
+            bottomRight: context.brLg.topLeft,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -142,7 +142,7 @@ class ReportPageHeader extends StatelessWidget {
       return Tooltip(
         message: el.tr(PrjLocaleKeys.report_filter_by_wallet),
         child: CcBouncing(
-          borderRadius: BorderRadius.circular(context.respDim(8)),
+          borderRadius: context.brSm,
           onTap: () => controller.openFilterPicker(context),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -152,18 +152,17 @@ class ReportPageHeader extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.85),
-                borderRadius: BorderRadius.circular(context.respDim(16)),
+                borderRadius: context.brLg,
                 boxShadow: hasDark
                     ? null
-                    : [
-                        BoxShadow(
-                          color: Theme.of(
-                            context,
-                          ).shadowColor.withValues(alpha: 0.10),
-                          blurRadius: 20,
-                          offset: const Offset(0, 1),
+                    : context.themedShadow(
+                        const CcShadowToken(
+                          opacity: 0.1,
+                          blur: 20,
+                          offset: Offset(0, 1),
                         ),
-                      ],
+                        color: Theme.of(context).shadowColor,
+                      ),
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(

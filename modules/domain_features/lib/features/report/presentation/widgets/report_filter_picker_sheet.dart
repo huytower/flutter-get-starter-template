@@ -123,7 +123,7 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                     ReportFilterType.income,
                     icon: Icons.north_east,
                     label: el.tr(PrjLocaleKeys.common_income),
-                    color: PrjColors.success,
+                    color: context.ccStatusColors.success,
                   ),
                   _buildTypeRow(
                     context,

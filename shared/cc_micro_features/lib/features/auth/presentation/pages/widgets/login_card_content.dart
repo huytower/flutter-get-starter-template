@@ -109,7 +109,7 @@ class _LoginCardContentState extends State<LoginCardContent> {
                       context.ccColorScheme.primary,
                       context.ccColorScheme.primary,
                     ],
-                    textColor: CcBaseColors.white100,
+                    textColor: context.ccColorScheme.onPrimary,
                   ),
                 ),
               ],
@@ -145,7 +145,10 @@ class _LoginCardContentState extends State<LoginCardContent> {
     setState(() => _showAgreeHint = true);
   }
 
-  Widget _buildTermsCheckbox(BuildContext context, {required bool hasDisabled}) {
+  Widget _buildTermsCheckbox(
+    BuildContext context, {
+    required bool hasDisabled,
+  }) {
     final bool highlight = _showAgreeHint && !_hasAgreed;
     final Color? hintColor = highlight ? context.ccColorScheme.error : null;
 
@@ -177,7 +180,9 @@ class _LoginCardContentState extends State<LoginCardContent> {
                       ? null
                       : () => getIt<AuthCoordinator>().navigateToTerms(context),
                 ),
-                TextSpan(text: el.tr(CcMfLocaleKeys.auth_terms_privacy_connector)),
+                TextSpan(
+                  text: el.tr(CcMfLocaleKeys.auth_terms_privacy_connector),
+                ),
                 // Separate link so the Privacy Policy is one tap away before
                 // sign-in (App Store guideline 5.1.1(i)).
                 _buildLegalLink(

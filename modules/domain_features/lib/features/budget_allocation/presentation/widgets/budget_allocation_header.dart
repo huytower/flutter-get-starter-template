@@ -39,7 +39,7 @@ PreferredSizeWidget buildBudgetAllocationHeader(
                       el.tr(PrjLocaleKeys.reconciliation_title),
                       textStyle: context.ccTextTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: context.ccColorScheme.onPrimary,
                       ),
                     ),
                     const CcSpaceXS(),
@@ -52,7 +52,7 @@ PreferredSizeWidget buildBudgetAllocationHeader(
                 ),
               ),
               const CcSpaceSM(),
-              const ReportDailyDetailShortcut(color: Colors.white),
+              ReportDailyDetailShortcut(color: context.ccColorScheme.onPrimary),
             ],
           ),
         ),

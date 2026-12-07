@@ -58,8 +58,8 @@ class TransactionPageHeader extends StatelessWidget {
             // as one surface with the rail instead of a floating card.
             bottomLeft: CcNavigationRailScope.railVisibleOf(context)
                 ? Radius.zero
-                : Radius.circular(context.respDim(16)),
-            bottomRight: Radius.circular(context.respDim(16)),
+                : context.brLg.topLeft,
+            bottomRight: context.brLg.topLeft,
           ),
           image: DecorationImage(
             image: AssetImage(assetPath),

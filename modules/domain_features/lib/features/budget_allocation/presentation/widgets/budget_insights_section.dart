@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/currency/money_formatter.dart';
@@ -131,7 +130,7 @@ class BudgetInsightsSection extends StatelessWidget {
             },
           ),
           icon: Icons.account_balance_outlined,
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
           onTap: () => context.router.push(const ReportRoute()),
         ),
       );
@@ -181,7 +180,7 @@ class BudgetInsightsSection extends StatelessWidget {
                 },
               ),
               icon: Icons.info_outline_rounded,
-              color: PrjColors.info,
+              color: context.ccStatusColors.info,
               onTap: () => context.router.push(const ReportRoute()),
             );
           },
@@ -198,7 +197,7 @@ class BudgetInsightsSection extends StatelessWidget {
             namedArgs: {'count': '${insights.anomalyCount}'},
           ),
           icon: Icons.auto_awesome_outlined,
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
           onTap: () => context.router.push(const ReportRoute()),
         ),
       );

@@ -58,13 +58,14 @@ class ProfileInfoCard extends StatelessWidget {
                   ],
                 ),
                 borderRadius: context.brLg,
-                boxShadow: [
-                  BoxShadow(
-                    color: context.ccColorScheme.primary.withOpacity(0.2),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                boxShadow: context.themedShadow(
+                  const CcShadowToken(
+                    opacity: 0.2,
+                    blur: 10,
+                    offset: Offset(0, 4),
                   ),
-                ],
+                  color: context.ccColorScheme.primary,
+                ),
               ),
         child: CcSymmetricPadding(
           horizontal: CcPaddingParams.PAGE_SM,
@@ -115,17 +116,17 @@ class ProfileInfoCard extends StatelessWidget {
   CcBouncing buildUserAvatar(BuildContext context) {
     return CcBouncing(
       onTap: onAvatarTap,
-      borderRadius: BorderRadius.circular(context.respDim(12)),
+      borderRadius: context.brMd,
       child: Container(
         width: context.respDim(56),
         height: context.respDim(56),
         decoration: BoxDecoration(
           color: context.ccColorScheme.onPrimary,
-          borderRadius: BorderRadius.circular(context.respDim(12)),
+          borderRadius: context.brMd,
         ),
         child: user?.avatarUrl != null
             ? ClipRRect(
-                borderRadius: BorderRadius.circular(context.respDim(12)),
+                borderRadius: context.brMd,
                 child: Image.network(
                   user!.avatarUrl!,
                   width: context.respDim(56),

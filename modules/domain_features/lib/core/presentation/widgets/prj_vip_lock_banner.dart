@@ -14,7 +14,7 @@ class PrjVipLockBanner extends StatelessWidget {
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_MD)),
       decoration: BoxDecoration(
         color: context.ccColorScheme.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.brMd,
         border: Border.all(
           color: context.ccColorScheme.primary.withOpacity(0.2),
         ),

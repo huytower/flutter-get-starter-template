@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 class ProfileExperienceCard extends StatelessWidget {
   final int level;
@@ -24,7 +25,7 @@ class ProfileExperienceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasVip = levelStatus.hasVip;
     final themeColor = hasVip
-        ? const Color(0xFFF59E0B)
+        ? context.ccColorScheme.vipAccent
         : context.ccColorScheme.primary;
 
     return CcBouncing(
@@ -37,13 +38,14 @@ class ProfileExperienceCard extends StatelessWidget {
             : BoxDecoration(
                 color: context.ccColorScheme.surface,
                 borderRadius: context.brLg,
-                boxShadow: [
-                  BoxShadow(
-                    color: context.ccColorScheme.onSurface.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                boxShadow: context.themedShadow(
+                  const CcShadowToken(
+                    opacity: 0.1,
+                    blur: 10,
+                    offset: Offset(0, 4),
                   ),
-                ],
+                  color: context.ccColorScheme.onSurface,
+                ),
               ),
         child: ClipRRect(
           borderRadius: context.brLg,
@@ -200,7 +202,7 @@ class ProfileExperienceCard extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: context.ccColorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: context.brXs,
           ),
           child: TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 1200),
@@ -213,17 +215,20 @@ class ProfileExperienceCard extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [themeColor, themeColor.withOpacity(0.7)],
+                      colors: [themeColor, themeColor.withValues(alpha: 0.7)],
                     ),
-                    borderRadius: BorderRadius.circular(4),
-                    boxShadow: [
-                      if (value > 0)
-                        BoxShadow(
-                          color: themeColor.withOpacity(0.3),
-                          blurRadius: 4,
-                          spreadRadius: 1,
-                        ),
-                    ],
+                    borderRadius: context.brXs,
+                    boxShadow: value > 0
+                        ? context.themedShadow(
+                            const CcShadowToken(
+                              opacity: 0.3,
+                              blur: 4,
+                              offset: Offset.zero,
+                              spread: 1,
+                            ),
+                            color: themeColor,
+                          )
+                        : null,
                   ),
                 ),
               );

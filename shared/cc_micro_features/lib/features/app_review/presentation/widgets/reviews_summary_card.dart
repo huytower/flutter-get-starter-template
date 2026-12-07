@@ -92,13 +92,10 @@ class ReviewsSummaryCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: scheme.primary.withAlpha(50),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 32,
-            offset: const Offset(0, 16),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.05, blur: 32, offset: Offset(0, 16)),
+          color: scheme.shadow,
+        ),
       ),
       child: Stack(
         children: [

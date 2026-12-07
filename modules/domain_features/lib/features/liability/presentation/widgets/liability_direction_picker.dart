@@ -57,7 +57,7 @@ class LiabilityDirectionPicker extends StatelessWidget {
 
     return CcBouncing(
       onTap: () => onChanged(direction),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.brMd,
       child: Container(
         padding: EdgeInsets.symmetric(
           vertical: context.respPadding(CcPaddingParams.SPACE_MD),
@@ -66,7 +66,7 @@ class LiabilityDirectionPicker extends StatelessWidget {
           color: hasSelected
               ? scheme.primaryContainer.withValues(alpha: 0.2)
               : scheme.onSurface.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.brMd,
           border: Border.all(
             color: hasSelected
                 ? scheme.primary.withValues(alpha: 0.3)

@@ -2,7 +2,6 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
@@ -58,7 +57,7 @@ class BudgetLimitGridCard extends StatelessWidget {
     final iconColor = stats.color ?? scheme.primary;
     final accent = switch (stats.status) {
       BudgetLimitStatus.over => scheme.error,
-      BudgetLimitStatus.nearLimit => PrjColors.warning,
+      BudgetLimitStatus.nearLimit => context.ccStatusColors.warning,
       BudgetLimitStatus.safe => iconColor,
     };
     final pct = (stats.percentUsed * 100).round();
@@ -108,7 +107,7 @@ class BudgetLimitGridCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _buildHeader(context, iconColor, iconData),
-          CcDividerLine(color: scheme.onSurface.withOpacity(0.06)),
+          CcDividerLine(color: scheme.onSurface.withValues(alpha: 0.06)),
           _buildFooter(context, pct, accent),
         ],
       ),
@@ -128,7 +127,7 @@ class BudgetLimitGridCard extends StatelessWidget {
           width: context.respDim(35),
           height: context.respDim(35),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.12),
+            color: iconColor.withValues(alpha: 0.12),
             borderRadius: context.brLg,
           ),
           child: Stack(
@@ -169,7 +168,7 @@ class BudgetLimitGridCard extends StatelessWidget {
                     currencyCode: stats.budget.currencyCode,
                   ),
                   textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant.withOpacity(0.6),
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -202,7 +201,7 @@ class BudgetLimitGridCard extends StatelessWidget {
           textStyle: context.ccTextTheme.labelSmall?.copyWith(
             color: inPenalty
                 ? scheme.error
-                : scheme.onSurfaceVariant.withOpacity(0.6),
+                : scheme.onSurfaceVariant.withValues(alpha: 0.6),
             fontWeight: inPenalty ? FontWeight.bold : null,
           ),
         ),
@@ -236,7 +235,7 @@ class BudgetLimitGridCard extends StatelessWidget {
                   : Icons.warning_amber_rounded,
               color: stats.status == BudgetLimitStatus.over
                   ? context.ccColorScheme.error
-                  : PrjColors.warning,
+                  : context.ccStatusColors.warning,
               size: context.respIconSize(baseSize: 14),
             ),
             const CcSpaceXS(),
@@ -252,7 +251,9 @@ class BudgetLimitGridCard extends StatelessWidget {
           if (showDragHandle)
             Icon(
               Icons.drag_indicator,
-              color: context.ccColorScheme.onSurfaceVariant.withOpacity(0.2),
+              color: context.ccColorScheme.onSurfaceVariant.withValues(
+                alpha: 0.2,
+              ),
               size: context.respIconSize(baseSize: 12),
             ),
         ],

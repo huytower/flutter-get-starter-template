@@ -37,13 +37,7 @@ class InvestHeroBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: context.brXl,
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.25),
-                blurRadius: context.respDim(20),
-                offset: Offset(0, context.respDim(10)),
-              ),
-            ],
+            boxShadow: context.glowShadow(color),
           ),
           padding: EdgeInsets.symmetric(
             horizontal: context.respPadding(CcPaddingParams.SPACE_LG),

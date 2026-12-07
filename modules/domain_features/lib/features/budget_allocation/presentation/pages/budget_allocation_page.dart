@@ -5,7 +5,6 @@ import 'package:domain_features/core/di/di.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:message/prj_locale_keys.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/get_x/prj_get_view.dart';
 import '../../../liability/export_liability.dart';
@@ -192,7 +191,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       balance: controller.walletController.liquidBalance,
       subtitleKey: PrjLocaleKeys.wallet_liquid_assets_desc,
       icon: Icons.account_balance_wallet_outlined,
-      color: PrjColors.primary,
+      color: context.ccColorScheme.primary,
     );
   }
 

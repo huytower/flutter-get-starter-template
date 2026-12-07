@@ -6,7 +6,6 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import 'logic/navigation_logic_mixin.dart';
 
@@ -117,9 +116,9 @@ class _NavigationBarState extends State<NavigationBar>
             onSelect: _setIndex,
             primaryIndex: _indexEntry,
             hasNavigation: !showSplash,
-            activeColor: PrjColors.primary,
-            activeIconColor: PrjColors.onPrimary,
-            fabColor: PrjColors.primary,
+            activeColor: context.ccColorScheme.primary,
+            activeIconColor: context.ccColorScheme.onPrimary,
+            fabColor: context.ccColorScheme.primary,
             barHeight: context.respDim(64),
             body: CcFadePageWrapper(child: _buildContent()),
           ),

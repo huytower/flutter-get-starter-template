@@ -237,7 +237,7 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
           height: 54,
           decoration: BoxDecoration(
             color: context.ccColorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.brMd,
             border: Border.all(
               color: context.ccColorScheme.outlineVariant.withOpacity(0.2),
             ),

@@ -5,7 +5,6 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
@@ -19,7 +18,9 @@ import 'wallet_display_name.dart';
 class WalletStripCard extends StatelessWidget {
   final List<WalletEntity> wallets;
   final String? selectedWalletId;
-  final Color activeColor;
+
+  /// The selection accent; null takes the scheme's primary.
+  final Color? activeColor;
   final LinearGradient? defaultBackgroundColor;
   final ValueChanged<String>? onWalletSelected;
   final VoidCallback? onAddNew;
@@ -30,13 +31,16 @@ class WalletStripCard extends StatelessWidget {
     super.key,
     required this.wallets,
     this.selectedWalletId,
-    this.activeColor = PrjColors.primary,
+    this.activeColor,
     this.defaultBackgroundColor,
     this.onWalletSelected,
     this.onAddNew,
     this.addNewLabel,
     this.emptyMessageKey,
   });
+
+  Color _activeColorOf(BuildContext context) =>
+      activeColor ?? context.ccColorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +106,7 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         hasSelected: hasSelected,
-        activeColor: activeColor,
+        activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,
         onTap: () => _handleWalletTap(context, wallet.id),
         balanceText: TransactionFormHelpers.formatShortWithSymbol(
@@ -125,7 +129,7 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         hasSelected: hasSelected,
-        activeColor: activeColor,
+        activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,
         onTap: () => _handleWalletTap(context, wallet.id),
         balanceText: balance != null
@@ -159,7 +163,7 @@ class WalletStripCard extends StatelessWidget {
           color: scheme.onSurface.withValues(alpha: 0.1),
           borderRadius: context.brLg,
           border: Border.all(
-            color: activeColor.withValues(alpha: 0.6),
+            color: _activeColorOf(context).withValues(alpha: 0.6),
             width: context.respDim(1),
           ),
         ),
@@ -168,7 +172,7 @@ class WalletStripCard extends StatelessWidget {
             Icon(
               Icons.add_rounded,
               size: context.respIconSize(baseSize: 20),
-              color: activeColor,
+              color: _activeColorOf(context),
             ),
             const CcSpaceXS(),
             Expanded(
@@ -177,7 +181,7 @@ class WalletStripCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                  color: activeColor,
+                  color: _activeColorOf(context),
                   fontWeight: FontWeight.bold,
                 ),
               ),

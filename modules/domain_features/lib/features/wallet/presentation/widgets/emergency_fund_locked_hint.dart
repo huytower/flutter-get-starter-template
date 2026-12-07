@@ -18,7 +18,7 @@ class EmergencyFundLockedHint extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: context.ccColorScheme.onSurface.withAlpha(10),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.brMd,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -112,6 +112,18 @@ abstract final class PrjColors {
   static const double formSecondaryAlpha = 1.0;
 
   // ===========================================================================
+  // GUIDELINE TASKS (one fixed identity colour per onboarding task)
+  // ===========================================================================
+  static const Color guidelineBirthYear = Color(0xFF9C27B0);
+  static const Color guidelineCategories = Color(0xFFFF5722);
+  static const Color guidelineWalletBalance = Color(0xFF3F51B5);
+  static const Color guidelineBudgetLimit = Color(0xFF00BCD4);
+  static const Color guidelineMinLiving = Color(0xFFFFC107);
+  static const Color guidelineFirstTransaction = Color(0xFFE91E63);
+  static const Color guidelineInvestment = Color(0xFF4CAF50);
+  static const Color guidelineLiability = Color(0xFF673AB7);
+
+  // ===========================================================================
   // TITLE TICKET (voucher-shaped section title)
   // ===========================================================================
   // The same pale green paper in light and dark, so it stands out on both.

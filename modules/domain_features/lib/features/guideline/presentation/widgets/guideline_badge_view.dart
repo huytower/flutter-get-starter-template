@@ -196,13 +196,15 @@ class _GuidelineBadgeViewState extends State<GuidelineBadgeView>
       decoration: BoxDecoration(
         color: badgeColor,
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: badgeColor.withAlpha(100),
-            blurRadius: 4,
-            spreadRadius: 1,
+        boxShadow: context.themedShadow(
+          const CcShadowToken(
+            opacity: 0.4,
+            blur: 4,
+            offset: Offset.zero,
+            spread: 1,
           ),
-        ],
+          color: badgeColor,
+        ),
       ),
       child: widget.icon != null
           ? Icon(
