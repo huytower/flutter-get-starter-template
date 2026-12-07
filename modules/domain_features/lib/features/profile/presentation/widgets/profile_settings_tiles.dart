@@ -11,6 +11,7 @@ import '../../domain/entities/profile_settings_group.dart';
 import '../get_x/profile_controller.dart';
 import '../helper/profile_review_options.dart';
 import 'profile_switch_tile.dart';
+import 'theme_mode_picker_sheet.dart';
 
 /// The settings rows of each group on the profile page.
 class ProfileSettingsTiles {
@@ -142,21 +143,18 @@ class ProfileSettingsTiles {
           onTap: () => controller.pickCurrency(context),
         ),
       ),
-      Obx(() {
-        final saved = controller.settings.value.hasDarkMode;
-        final hasDarkMode =
-            saved ??
-            (MediaQuery.platformBrightnessOf(context) == Brightness.dark);
-        return ProfileSwitchTile(
-          icon: Icons.palette_rounded,
-          label: hasDarkMode
-              ? el.tr(PrjLocaleKeys.settings_theme_dark)
-              : el.tr(PrjLocaleKeys.settings_theme_light),
+      ListenableBuilder(
+        listenable: controller.theme,
+        builder: (context, _) => CcSettingsTile(
+          icon: ThemeModePickerSheet.iconOf(controller.theme.themeMode),
+          label: el.tr(PrjLocaleKeys.settings_theme),
           subtitle: el.tr(PrjLocaleKeys.profile_theme_subtitle),
-          value: hasDarkMode,
-          onChanged: controller.setThemeMode,
-        );
-      }),
+          trailingLabel: ThemeModePickerSheet.labelOf(
+            controller.theme.themeMode,
+          ),
+          onTap: () => controller.pickThemeMode(context),
+        ),
+      ),
       Obx(
         () => ProfileSwitchTile(
           icon: Icons.notifications_rounded,

@@ -22,7 +22,7 @@ part 'prj_app_storage.g.dart';
 ///   Installs keep records written by older app versions, so a record may lack
 ///   any field. Every field is nullable and defaulted where it is read; a new
 ///   field takes the next unused number; a number is never reused or renumbered
-///   (15 is retired). This is what lets a forced app update load old data.
+///   (15 is retired; 10 is only read to migrate). This is what lets a forced app update load old data.
 ///
 
 @JsonSerializable()
@@ -76,8 +76,11 @@ class PrjAppStorage extends HiveObject {
   @HiveField(9)
   int? birthYear;
 
+  /// Retired: the theme mode is [themeMode]. Older installs saved true = dark,
+  /// false = light, null = system here; it is read once to migrate, then
+  /// cleared and never written again.
   @HiveField(10)
-  bool? hasDarkMode;
+  bool? legacyHasDarkMode;
 
   /// Ids of qltc's guideline onboarding tasks (birth_year, categories,
   /// wallet_balance, ...) already completed by the user.
@@ -199,6 +202,12 @@ class PrjAppStorage extends HiveObject {
   @HiveField(34)
   String? lastEntryWalletId;
 
+  /// The theme mode the user picked, as a `ThemeMode` name (`system`,
+  /// `light`, `dark`); null until they pick one. Device-local, not synced.
+  /// Its only reader and writer is the App Shell's theme mode store.
+  @HiveField(35)
+  String? themeMode;
+
   PrjAppStorage({
     this.accessToken,
     this.fcmToken,
@@ -210,7 +219,7 @@ class PrjAppStorage extends HiveObject {
     this.weeklyAuditDayIndex,
     this.currencyCode,
     this.birthYear,
-    this.hasDarkMode,
+    this.legacyHasDarkMode,
     this.completedGuidelineTaskIds,
     this.weeklyAuditDayChangedAt,
     this.levelFeatureAnchorAt,
@@ -234,5 +243,6 @@ class PrjAppStorage extends HiveObject {
     this.hasPaidVip,
     this.pendingCloudDeletes,
     this.lastEntryWalletId,
+    this.themeMode,
   });
 }

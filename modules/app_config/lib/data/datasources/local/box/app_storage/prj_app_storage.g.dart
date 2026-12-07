@@ -27,7 +27,7 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       weeklyAuditDayIndex: (fields[7] as num?)?.toInt(),
       currencyCode: fields[8] as String?,
       birthYear: (fields[9] as num?)?.toInt(),
-      hasDarkMode: fields[10] as bool?,
+      legacyHasDarkMode: fields[10] as bool?,
       completedGuidelineTaskIds: (fields[11] as List?)?.cast<String>(),
       weeklyAuditDayChangedAt: fields[12] as DateTime?,
       levelFeatureAnchorAt: fields[13] as DateTime?,
@@ -51,13 +51,14 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       hasPaidVip: fields[32] as bool?,
       pendingCloudDeletes: (fields[33] as List?)?.cast<String>(),
       lastEntryWalletId: fields[34] as String?,
+      themeMode: fields[35] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PrjAppStorage obj) {
     writer
-      ..writeByte(34)
+      ..writeByte(35)
       ..writeByte(0)
       ..write(obj.accessToken)
       ..writeByte(1)
@@ -79,7 +80,7 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       ..writeByte(9)
       ..write(obj.birthYear)
       ..writeByte(10)
-      ..write(obj.hasDarkMode)
+      ..write(obj.legacyHasDarkMode)
       ..writeByte(11)
       ..write(obj.completedGuidelineTaskIds)
       ..writeByte(12)
@@ -125,7 +126,9 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       ..writeByte(33)
       ..write(obj.pendingCloudDeletes)
       ..writeByte(34)
-      ..write(obj.lastEntryWalletId);
+      ..write(obj.lastEntryWalletId)
+      ..writeByte(35)
+      ..write(obj.themeMode);
   }
 
   @override
@@ -158,7 +161,7 @@ PrjAppStorage _$PrjAppStorageFromJson(
   weeklyAuditDayIndex: (json['weeklyAuditDayIndex'] as num?)?.toInt(),
   currencyCode: json['currencyCode'] as String?,
   birthYear: (json['birthYear'] as num?)?.toInt(),
-  hasDarkMode: json['hasDarkMode'] as bool?,
+  legacyHasDarkMode: json['legacyHasDarkMode'] as bool?,
   completedGuidelineTaskIds:
       (json['completedGuidelineTaskIds'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -198,6 +201,7 @@ PrjAppStorage _$PrjAppStorageFromJson(
       ?.map((e) => e as String)
       .toList(),
   lastEntryWalletId: json['lastEntryWalletId'] as String?,
+  themeMode: json['themeMode'] as String?,
 );
 
 Map<String, dynamic> _$PrjAppStorageToJson(
@@ -213,7 +217,7 @@ Map<String, dynamic> _$PrjAppStorageToJson(
   'weeklyAuditDayIndex': instance.weeklyAuditDayIndex,
   'currencyCode': instance.currencyCode,
   'birthYear': instance.birthYear,
-  'hasDarkMode': instance.hasDarkMode,
+  'legacyHasDarkMode': instance.legacyHasDarkMode,
   'completedGuidelineTaskIds': instance.completedGuidelineTaskIds,
   'weeklyAuditDayChangedAt': instance.weeklyAuditDayChangedAt
       ?.toIso8601String(),
@@ -241,4 +245,5 @@ Map<String, dynamic> _$PrjAppStorageToJson(
   'hasPaidVip': instance.hasPaidVip,
   'pendingCloudDeletes': instance.pendingCloudDeletes,
   'lastEntryWalletId': instance.lastEntryWalletId,
+  'themeMode': instance.themeMode,
 };

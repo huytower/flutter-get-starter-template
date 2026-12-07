@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Translations;
 import 'package:message/export_message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../adaptive/adaptive_test_devices.dart';
 
@@ -61,6 +62,17 @@ class _FakeProfileController extends Fake implements ProfileController {
 
   @override
   String currentLanguageName(BuildContext context) => 'Tiếng Việt';
+
+  @override
+  final ThemeProvider theme = ThemeProvider(_FakeThemeModeStore());
+}
+
+class _FakeThemeModeStore implements ThemeModeStore {
+  @override
+  ThemeMode read() => ThemeMode.system;
+
+  @override
+  Future<void> write(ThemeMode mode) async {}
 }
 
 void main() {
@@ -75,7 +87,7 @@ void main() {
       'Mở khóa Đầu tư, Vay nợ, AI (thử nghiệm)',
       'Chia sẻ dữ liệu với AI',
     ],
-    'Tùy chỉnh ứng dụng': ['Đơn vị tiền tệ', 'Nhắc nhở'],
+    'Tùy chỉnh ứng dụng': ['Đơn vị tiền tệ', 'Giao diện', 'Nhắc nhở'],
     'Hỗ trợ & thông tin': [
       'Xem hướng dẫn lại',
       'Điều khoản sử dụng',

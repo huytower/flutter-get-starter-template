@@ -8,7 +8,6 @@ class ProfileSettingsEntity {
     this.currencySelectionSource,
     this.currencyDetectionCountryCode,
     this.birthYear,
-    this.hasDarkMode,
     this.weeklyAuditDayChangedAt,
     this.levelFeatureAnchorAt,
     this.hasVipSwitch = false,
@@ -34,9 +33,6 @@ class ProfileSettingsEntity {
 
   /// Used to pick age-appropriate income suggestions; null until set.
   final int? birthYear;
-
-  /// Theme mode preference: true for dark, false for light, null for system default
-  final bool? hasDarkMode;
 
   /// Last time the user changed [weeklyAuditDayIndex]; null if never changed.
   /// User-level reconciliation-streak progress only counts data from this
@@ -105,7 +101,6 @@ class ProfileSettingsEntity {
     String? currencySelectionSource,
     String? currencyDetectionCountryCode,
     int? birthYear,
-    bool? hasDarkMode,
     DateTime? weeklyAuditDayChangedAt,
     DateTime? levelFeatureAnchorAt,
     bool? hasVipSwitch,
@@ -127,7 +122,6 @@ class ProfileSettingsEntity {
     currencyDetectionCountryCode:
         currencyDetectionCountryCode ?? this.currencyDetectionCountryCode,
     birthYear: birthYear ?? this.birthYear,
-    hasDarkMode: hasDarkMode ?? this.hasDarkMode,
     weeklyAuditDayChangedAt:
         weeklyAuditDayChangedAt ?? this.weeklyAuditDayChangedAt,
     levelFeatureAnchorAt: levelFeatureAnchorAt ?? this.levelFeatureAnchorAt,

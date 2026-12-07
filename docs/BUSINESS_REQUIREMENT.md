@@ -282,7 +282,9 @@ cycle.
   - Fully synced: cloud-done icon (not tappable)
 
 ### Theme Options
-- **Light/Dark Mode**: follows the system until the user sets it in Profile
+- **Theme mode**: *Follow system* (default), *Light* or *Dark*, picked in Profile (App preferences → Theme). One
+  device-local setting with a single owner (`ThemeProvider`); choosing *Follow system* again returns to the device's
+  brightness. Installs that saved light or dark before keep it.
 - [Planned] **Style Variants**: Minimal Style / Game Style
 
 ### Localization

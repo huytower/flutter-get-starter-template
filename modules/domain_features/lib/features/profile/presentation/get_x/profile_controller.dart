@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/contracts/guideline_provider.dart';
@@ -233,9 +234,12 @@ class ProfileController extends PrjGetController {
     _onboarding.refreshCategorySettings();
   }
 
-  Future<void> setThemeMode(bool hasDarkMode) async {
-    _settingsActions.applyTheme(hasDarkMode: hasDarkMode);
-    await _save(settings.value.copyWith(hasDarkMode: hasDarkMode));
+  /// The app's theme mode (system / light / dark); listen to it to rebuild.
+  ThemeProvider get theme => _settingsActions.theme;
+
+  Future<void> pickThemeMode(BuildContext context) async {
+    final picked = await ProfileSheets.themeMode(context, theme.themeMode);
+    if (picked != null) await theme.setThemeMode(picked);
   }
 
   Future<void> setHeaderFlipped(bool hasFlipped) async {

@@ -23,7 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Translations;
 import 'package:message/export_message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:theme/core/helper/theme_helper.dart';
+import 'package:theme/export_theme.dart';
 
 import 'adaptive_test_devices.dart';
 
@@ -70,6 +70,15 @@ class _Profile extends Fake implements ProfileController {
       settings.value.weeklyAuditDayIndex < 0 ? '' : 'Sun';
   @override
   String currentLanguageName(BuildContext context) => 'English';
+  @override
+  final ThemeProvider theme = ThemeProvider(_SystemThemeModeStore());
+}
+
+class _SystemThemeModeStore implements ThemeModeStore {
+  @override
+  ThemeMode read() => ThemeMode.system;
+  @override
+  Future<void> write(ThemeMode mode) async {}
 }
 
 class _Report extends Fake implements ReportController {

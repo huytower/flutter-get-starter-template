@@ -1,5 +1,4 @@
 import 'package:app_config/core/config/app/prj_env.dart';
-import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_firebase/export_cc_sdk_firebase.dart';
 import 'package:cc_sdk_slack/export_cc_sdk_slack.dart';
@@ -9,10 +8,11 @@ import 'package:theme/export_theme.dart';
 /// Provides app-level dependencies built from external packages.
 @module
 abstract class Dependencies {
-  /// Single [ThemeProvider] instance shared across all routing strategies.
+  /// The one owner of the theme mode, shared by the routing strategies (which
+  /// build `MaterialApp`) and the Profile screen (which changes it).
   @lazySingleton
-  ThemeProvider provideThemeProvider() =>
-      ThemeProvider(initialDarkMode: PrjAppStorage.instance.hasDarkMode);
+  ThemeProvider provideThemeProvider(ThemeModeStore store) =>
+      ThemeProvider(store);
 
   /// User feedback goes to the team's Slack channel. To send it through a
   /// backend instead, return another [CcFeedbackReporter] here.

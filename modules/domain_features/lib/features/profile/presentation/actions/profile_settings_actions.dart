@@ -35,8 +35,9 @@ class ProfileSettingsActions {
   Future<bool> requestReminderPermission() =>
       _notificationService.requestPermission();
 
-  void applyTheme({required bool hasDarkMode}) =>
-      _themeProvider.toggleTheme(hasDarkMode);
+  /// The app's single theme-mode owner; the Profile reads and changes the
+  /// mode through it only (it is not part of [ProfileSettingsEntity]).
+  ThemeProvider get theme => _themeProvider;
 
   Future<String> appVersion() => _deviceInfo.getAppVersion();
 

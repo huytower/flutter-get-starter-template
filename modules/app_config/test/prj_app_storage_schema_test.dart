@@ -8,10 +8,13 @@ import 'package:hive_ce/hive_ce.dart';
 /// A record as an older app version wrote it: only the fields that version
 /// knew about. [hasVip] null means the version predates the VIP switch.
 class _OldStorage {
-  _OldStorage({this.currencyCode, this.hasVip});
+  _OldStorage({this.currencyCode, this.hasVip, this.hasDarkMode});
 
   final String? currencyCode;
   final bool? hasVip;
+
+  /// Field 10 as versions before the tri-state theme mode wrote it.
+  final bool? hasDarkMode;
 }
 
 class _OldStorageAdapter extends TypeAdapter<_OldStorage> {
@@ -25,6 +28,7 @@ class _OldStorageAdapter extends TypeAdapter<_OldStorage> {
   void write(BinaryWriter writer, _OldStorage obj) {
     final fields = <int, Object?>{
       8: obj.currencyCode,
+      if (obj.hasDarkMode != null) 10: obj.hasDarkMode,
       if (obj.hasVip != null) 14: obj.hasVip,
     };
     writer.writeByte(fields.length);
@@ -84,6 +88,16 @@ void main() {
       expect(storage.currencyCode, 'USD');
       expect(storage.hasVip, isNull);
       expect(storage.hasPaidVip, isNull);
+    },
+  );
+
+  test(
+    'a record from before the tri-state theme keeps its dark flag to migrate',
+    () async {
+      final storage = await _upgrade(_OldStorage(hasDarkMode: true));
+
+      expect(storage.legacyHasDarkMode, isTrue);
+      expect(storage.themeMode, isNull, reason: 'field 35 is new');
     },
   );
 }

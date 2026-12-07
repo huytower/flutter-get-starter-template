@@ -152,6 +152,7 @@ class CodegenLoader extends AssetLoader {
       "theme_static": "Static",
       "theme_light": "Light Mode",
       "theme_dark": "Dark Mode",
+      "theme_system": "Follow system",
       "notifications": "Notifications",
       "privacy": "Privacy",
       "help": "Help & Support",
@@ -862,7 +863,7 @@ class CodegenLoader extends AssetLoader {
       "audit_shortcut": "Audit",
       "reminder": "Reminders",
       "reminder_subtitle": "Get notified to record your reconcile",
-      "theme_subtitle": "Switch between light and dark mode",
+      "theme_subtitle": "Light, dark, or follow the device",
       "language_subtitle": "Select your preferred language",
       "currency": "Currency unit",
       "currency_subtitle": "Change your primary currency unit",
@@ -1134,6 +1135,7 @@ class CodegenLoader extends AssetLoader {
       "theme_static": "Tĩnh",
       "theme_light": "Chế độ sáng",
       "theme_dark": "Chế độ tối",
+      "theme_system": "Theo hệ thống",
       "notifications": "Thông báo",
       "privacy": "Bảo mật",
       "help": "Trợ giúp & Hỗ trợ",
@@ -1691,7 +1693,7 @@ class CodegenLoader extends AssetLoader {
       "audit_shortcut": "Kiểm toán",
       "reminder": "Nhắc nhở",
       "reminder_subtitle": "Nhận thông báo để ghi nhận đối soát",
-      "theme_subtitle": "Chuyển đổi giữa chế độ sáng và tối",
+      "theme_subtitle": "Sáng, tối hoặc theo thiết bị",
       "language_subtitle": "Chọn ngôn ngữ ưa thích của bạn",
       "currency": "Đơn vị tiền tệ",
       "currency_subtitle": "Thay đổi đơn vị tiền tệ chính",
@@ -2103,6 +2105,7 @@ class CodegenLoader extends AssetLoader {
       "theme_static": "고정",
       "theme_light": "라이트 모드",
       "theme_dark": "다크 모드",
+      "theme_system": "시스템 설정 따름",
       "notifications": "알림",
       "privacy": "개인정보 보호",
       "help": "도움말 및 지원",
@@ -2735,7 +2738,7 @@ class CodegenLoader extends AssetLoader {
       "audit_shortcut": "감사",
       "reminder": "알림",
       "reminder_subtitle": "조정 기록 알림 수신",
-      "theme_subtitle": "라이트 및 다크 모드 전환",
+      "theme_subtitle": "라이트, 다크 또는 기기 설정 따름",
       "language_subtitle": "선호하는 언어 선택",
       "currency": "통화 단위",
       "currency_subtitle": "기본 통화 단위 변경",
@@ -2984,6 +2987,7 @@ class CodegenLoader extends AssetLoader {
       "theme_static": "固定",
       "theme_light": "ライトモード",
       "theme_dark": "ダークモード",
+      "theme_system": "システムに従う",
       "notifications": "通知",
       "privacy": "プライバシー",
       "help": "ヘルプとサポート",
@@ -3606,7 +3610,7 @@ class CodegenLoader extends AssetLoader {
       "audit_shortcut": "監査",
       "reminder": "通知",
       "reminder_subtitle": "調整記録の通知を受信",
-      "theme_subtitle": "ライトモードとダークモードの切り替え",
+      "theme_subtitle": "ライト、ダーク、または端末の設定に従う",
       "language_subtitle": "希望する言語を選択",
       "currency": "通貨単位",
       "currency_subtitle": "主な通貨単位を変更",
@@ -3853,6 +3857,7 @@ class CodegenLoader extends AssetLoader {
       "theme_static": "静态",
       "theme_light": "浅色模式",
       "theme_dark": "深色模式",
+      "theme_system": "跟随系统",
       "notifications": "通知",
       "privacy": "隐私",
       "help": "帮助与支持",
@@ -4463,7 +4468,7 @@ class CodegenLoader extends AssetLoader {
       "audit_shortcut": "审计",
       "reminder": "提醒",
       "reminder_subtitle": "收到记录对账的通知",
-      "theme_subtitle": "在浅色和深色模式之间切换",
+      "theme_subtitle": "浅色、深色或跟随设备",
       "language_subtitle": "选择您的首选语言",
       "currency": "货币单位",
       "currency_subtitle": "更改您的主要货币单位",
@@ -4731,6 +4736,7 @@ class PrjLocaleKeys {
   static const settings_theme_static = 'settings.theme_static';
   static const settings_theme_light = 'settings.theme_light';
   static const settings_theme_dark = 'settings.theme_dark';
+  static const settings_theme_system = 'settings.theme_system';
   static const settings_notifications = 'settings.notifications';
   static const settings_privacy = 'settings.privacy';
   static const settings_help = 'settings.help';

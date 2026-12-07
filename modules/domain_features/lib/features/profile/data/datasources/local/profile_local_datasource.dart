@@ -94,8 +94,6 @@ class ProfileLocalDataSource {
       }
     }
 
-    // Don't default isDarkMode to false - keep it null if not set
-    // This allows the system theme to be used as default
     return ProfileSettingsEntity(
       reminderEnabled: storage.reminderEnabled ?? false,
       weeklyAuditDayIndex: storage.weeklyAuditDayIndex ?? 6,
@@ -104,7 +102,6 @@ class ProfileLocalDataSource {
       currencySelectionSource: storage.currencySelectionSource,
       currencyDetectionCountryCode: storage.currencyDetectionCountryCode,
       birthYear: storage.birthYear,
-      hasDarkMode: storage.hasDarkMode,
       weeklyAuditDayChangedAt: storage.weeklyAuditDayChangedAt,
       levelFeatureAnchorAt: storage.levelFeatureAnchorAt,
       hasVipSwitch: storage.hasVip ?? PrjFeatureFlags.hasVipModeEnabled,
@@ -213,7 +210,6 @@ class ProfileLocalDataSource {
     );
     storage.currencyDetectionCountryCode = entity.currencyDetectionCountryCode;
     storage.birthYear = entity.birthYear;
-    storage.hasDarkMode = entity.hasDarkMode;
     storage.weeklyAuditDayChangedAt = entity.weeklyAuditDayChangedAt;
     storage.levelFeatureAnchorAt = entity.levelFeatureAnchorAt;
     storage.hasVip = entity.hasVipSwitch;
