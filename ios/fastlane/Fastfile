@@ -97,7 +97,21 @@ platform :ios do
     # Swift Package Manager must be ON: google_mlkit_* >= 1.0 ship SPM only.
     # Plugins with SPM support resolve through SPM (Flutter migrates the Xcode
     # project on the fly); the rest still come from `pod install` below.
-    sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons")
+    # This step also resolves the Swift packages over the network (Flutter's SPM
+    # migration runs xcodebuild), so retry it like `pod install` below. Flutter
+    # restores the Xcode project when a migration fails, so a rerun starts clean.
+    config_attempts = 3
+    config_attempts.times do |attempt|
+      begin
+        sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons")
+        break
+      rescue => e
+        raise e if attempt == config_attempts - 1
+        wait_seconds = 30 * (attempt + 1)
+        UI.important("flutter build ios --config-only failed (attempt #{attempt + 1}/#{config_attempts}); retrying in #{wait_seconds}s")
+        sleep(wait_seconds)
+      end
+    end
 
     # 3.0 Install pods, retrying on failure. Some pods (e.g. BoringSSL-GRPC) are
     # fetched with a full anonymous `git clone` from GitHub; when GitHub throttles
