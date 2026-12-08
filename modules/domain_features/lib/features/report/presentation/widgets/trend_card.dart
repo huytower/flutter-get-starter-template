@@ -71,7 +71,7 @@ class TrendCard extends StatelessWidget {
             color: color.withValues(alpha: 0.15),
             borderRadius: context.brMd,
           ),
-          child: Icon(
+          child: CcPackIcon(
             icon ??
                 (hasIncome ? Icons.arrow_circle_up : Icons.arrow_circle_down),
             color: color,

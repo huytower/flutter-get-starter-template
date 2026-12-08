@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// its only caller; the App Shell supplies the implementation (device-local
 /// storage, never synced).
 abstract interface class ThemeModeStore {
-  /// The saved mode; [ThemeMode.system] when the user never chose one.
+  /// The saved mode, light or dark; light when the user never chose one.
   ThemeMode read();
 
   /// Saves [mode].

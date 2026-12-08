@@ -21,7 +21,7 @@ class LiabilityReminderToggle extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Icon(
+        CcPackIcon(
           Icons.notifications_active_outlined,
           size: context.respIconSize(baseSize: 14),
           color: accentColor,

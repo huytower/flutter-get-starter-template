@@ -10,8 +10,8 @@ import '../get_x/profile_controller.dart';
 import '../get_x/profile_groups_controller.dart';
 import 'profile_settings_tiles.dart';
 
-/// The profile settings as one collapsible card per group, in one column or
-/// flowing across [columns].
+/// The profile settings as one collapsible card per group, then the single
+/// "view more" row, in one column or flowing across [columns].
 class ProfileSettingsSections extends StatelessWidget {
   const ProfileSettingsSections({
     super.key,
@@ -38,6 +38,11 @@ class ProfileSettingsSections extends StatelessWidget {
         rowGap: context.respPadding(CcPaddingParams.SPACE_MD),
         children: [
           for (final group in ProfileSettingsGroup.values) _buildGroup(group),
+          Builder(
+            builder: (context) => CcSettingsGroup(
+              items: [ProfileSettingsTiles(controller).viewMore(context)],
+            ),
+          ),
         ],
       );
     });
@@ -77,6 +82,5 @@ class ProfileSettingsSections extends StatelessWidget {
     ProfileSettingsGroup.personal => PrjLocaleKeys.profile_group_personal,
     ProfileSettingsGroup.features => PrjLocaleKeys.profile_group_features,
     ProfileSettingsGroup.preferences => PrjLocaleKeys.profile_group_preferences,
-    ProfileSettingsGroup.help => PrjLocaleKeys.profile_group_help,
   });
 }

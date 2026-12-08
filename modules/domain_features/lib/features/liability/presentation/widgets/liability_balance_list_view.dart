@@ -87,7 +87,7 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
@@ -110,7 +110,7 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
       ),
       actions: [
         CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.add_circle_outline_rounded,
             color: onPrimary,
             size: context.respIconSize(baseSize: 24),
@@ -125,7 +125,7 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
                 : el.tr(PrjLocaleKeys.common_edit),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(
+              child: CcPackIcon(
                 controller.hasEditMode.value
                     ? Icons.check_circle_outline_rounded
                     : Icons.tune_rounded,

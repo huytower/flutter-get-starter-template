@@ -64,8 +64,8 @@ class InvestHeroBanner extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Row(
                           children: [
-                            CcIcon(
-                              icon: Icons.eco,
+                            CcPackIcon(
+                              Icons.eco,
                               size: context.respIconSize(baseSize: 18),
                               color: scheme.onPrimary.withOpacity(0.8),
                             ),
@@ -86,7 +86,7 @@ class InvestHeroBanner extends StatelessWidget {
                                   ),
                             ),
                             const CcSpaceSM(),
-                            Icon(
+                            CcPackIcon(
                               Icons.auto_graph_rounded,
                               color: scheme.onPrimary.withOpacity(0.8),
                               size: context.respIconSize(baseSize: 16),

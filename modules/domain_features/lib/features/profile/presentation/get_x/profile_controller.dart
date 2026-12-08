@@ -46,6 +46,18 @@ class ProfileController extends PrjGetController {
   /// For the guideline badges on the settings tiles.
   GuidelineProvider get guideline => _onboarding.guideline;
 
+  /// Takes the user straight to where the onboarding step [taskId] is done.
+  Future<void> openGuidelineTask(BuildContext context, String taskId) async {
+    switch (taskId) {
+      case 'birth_year':
+        await pickBirthYear(context);
+      case 'categories':
+        navigateToCategorySettings(context);
+      default:
+        await _onboarding.openTask(context, taskId);
+    }
+  }
+
   /// For the sync indicator on the profile card.
   FinancialDataSyncService get syncService => _account.syncService;
 
@@ -234,17 +246,19 @@ class ProfileController extends PrjGetController {
     _onboarding.refreshCategorySettings();
   }
 
-  /// The app's theme mode (system / light / dark); listen to it to rebuild.
+  /// The app's theme mode (light / dark); listen to it to rebuild.
   ThemeProvider get theme => _settingsActions.theme;
 
-  Future<void> pickThemeMode(BuildContext context) async {
-    final picked = await ProfileSheets.themeMode(context, theme.themeMode);
-    if (picked != null) await theme.setThemeMode(picked);
-  }
-
-  Future<void> pickAppStyle(BuildContext context) async {
-    final picked = await ProfileSheets.appStyle(context, theme.style);
-    if (picked != null) await theme.setStyle(picked);
+  /// Theme mode and app style, picked together.
+  Future<void> pickAppearance(BuildContext context) async {
+    final picked = await ProfileSheets.appearance(
+      context,
+      mode: theme.themeMode,
+      style: theme.style,
+    );
+    if (picked == null) return;
+    await theme.setThemeMode(picked.mode);
+    await theme.setStyle(picked.style);
   }
 
   Future<void> setHeaderFlipped(bool hasFlipped) async {

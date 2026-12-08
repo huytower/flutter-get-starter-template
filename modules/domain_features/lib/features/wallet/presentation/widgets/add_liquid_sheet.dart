@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
@@ -17,6 +18,7 @@ import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../../../guideline/export_guideline.dart';
 import '../get_x/add_liquid_sheet_controller.dart';
 import '../helper/wallet_name_suggestions.dart';
+import '../helper/wallet_pop_icons.dart';
 import 'emergency_fund_locked_hint.dart';
 
 class AddLiquidSheet extends GetView<AddLiquidSheetController> {
@@ -313,12 +315,16 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      walletIconFor(type),
-                      size: context.respIconSize(baseSize: 16),
-                      color: hasSelected
-                          ? context.ccColorScheme.onPrimary
-                          : context.ccColorScheme.onSurfaceVariant,
+                    PrjStyleIcon(
+                      popIcon: WalletPopIcons.of(type),
+                      popSize: context.respIconSize(baseSize: 19),
+                      child: CcPackIcon(
+                        walletIconFor(type),
+                        size: context.respIconSize(baseSize: 16),
+                        color: hasSelected
+                            ? context.ccColorScheme.onPrimary
+                            : context.ccColorScheme.onSurfaceVariant,
+                      ),
                     ),
                     SizedBox(width: context.respDim(6)),
                     CcText(

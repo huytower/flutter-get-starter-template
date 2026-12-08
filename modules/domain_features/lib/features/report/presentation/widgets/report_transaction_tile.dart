@@ -49,7 +49,7 @@ class ReportTransactionTile extends StatelessWidget {
         return PrjStyleIcon(
           popIcon: CategoryPopIcons.ofCode(transaction.categoryIconCode),
           popSize: context.respDim(24),
-          child: Icon(
+          child: CcPackIcon(
             iconDataFromCode(
               transaction.categoryIconCode!,
               fontFamily: transaction.categoryIconFamily,
@@ -59,7 +59,7 @@ class ReportTransactionTile extends StatelessWidget {
           ),
         );
       }
-      return Icon(
+      return CcPackIcon(
         hasInflow ? Icons.north_east : Icons.south_west,
         size: context.respIconSize(baseSize: 20),
         color: amountColor,
@@ -150,7 +150,7 @@ class ReportTransactionTile extends StatelessWidget {
               const CcSpaceXS(),
               CcIconButton.bouncing(
                 tooltip: el.tr(PrjLocaleKeys.transaction_reconciled_title),
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.info_outline_rounded,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.primary,
@@ -164,7 +164,7 @@ class ReportTransactionTile extends StatelessWidget {
                 )) ...[
               const CcSpaceXS(),
               CcIconButton.bouncing(
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.delete_outline_rounded,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.error,
@@ -175,7 +175,7 @@ class ReportTransactionTile extends StatelessWidget {
                 ),
               ),
               CcIconButton.bouncing(
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.edit_rounded,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.primary,

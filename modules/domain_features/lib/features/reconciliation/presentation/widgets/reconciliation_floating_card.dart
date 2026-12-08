@@ -5,7 +5,8 @@ import 'reconciliation_confirm_button.dart';
 import 'reconciliation_summary.dart';
 
 /// The totals and the single confirm button, on a dark card so the numbers
-/// stay readable over the content.
+/// stay readable over the content. In the dark theme the card is a tinted,
+/// outlined surface, so it stands off the page.
 ///
 /// By default it floats at the bottom of the page. On a landscape tablet the
 /// page docks it in the right column instead ([isDocked]): no safe area, no
@@ -20,6 +21,7 @@ class ReconciliationFloatingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
+    final hasDark = scheme.brightness == Brightness.dark;
     final margin = context.respPadding(CcPaddingParams.SPACE_MD);
     final hasShortWindow =
         !isDocked &&
@@ -27,7 +29,10 @@ class ReconciliationFloatingCard extends StatelessWidget {
 
     final summary = ReconciliationSummary(
       labelColor: scheme.onPrimary,
-      balancedColor: scheme.primaryContainer,
+      // primaryContainer is a dark teal in the dark theme.
+      balancedColor: hasDark
+          ? Color.lerp(scheme.primary, scheme.onPrimary, 0.5)
+          : scheme.primaryContainer,
       // errorContainer is a dark red here; a light red reads on the dark fill.
       mismatchColor: Color.lerp(scheme.error, scheme.onPrimary, 0.6),
     );
@@ -36,11 +41,20 @@ class ReconciliationFloatingCard extends StatelessWidget {
     final card = Container(
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
       decoration: BoxDecoration(
-        color: Color.lerp(scheme.primary, scheme.onSurface, 0.8),
+        color: hasDark
+            ? Color.alphaBlend(
+                scheme.primary.withValues(alpha: 0.16),
+                scheme.surface,
+              )
+            : Color.lerp(scheme.primary, scheme.onSurface, 0.8),
         borderRadius: context.brLg,
+        border: hasDark
+            ? Border.all(color: scheme.primary.withValues(alpha: 0.6))
+            : null,
         boxShadow: context.themedShadow(
           const CcShadowToken(opacity: 0.25, blur: 16, offset: Offset(0, 6)),
-          color: scheme.onSurface,
+          // onSurface is light in the dark theme and would glow.
+          color: hasDark ? scheme.shadow : scheme.onSurface,
         ),
       ),
       child: hasShortWindow

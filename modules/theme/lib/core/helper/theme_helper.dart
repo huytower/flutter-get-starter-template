@@ -1,6 +1,7 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 
+import '../../presentation/icon/prj_pop_icon_pack.dart';
 import '../../presentation/style/prj_colors.dart';
 import '../../presentation/style/prj_semantic_color_scheme.dart';
 import '../../presentation/style/prj_style_theme.dart';
@@ -73,7 +74,8 @@ const String popFontFamily = 'PlusJakartaSans';
 /// typography, sheet highlight, page gradient, and the themable shape,
 /// surface, motion and status tokens of `cc_sdk_ui`.
 ///
-/// Pop differs only in its font and icons, so the tokens are the same.
+/// Pop differs only in its font and icons ([PrjPopIconPack]), so the tokens
+/// are the same.
 List<ThemeExtension<dynamic>> createThemeExtensions(
   Brightness brightness, [
   AppStyle style = AppStyle.standard,
@@ -87,6 +89,7 @@ List<ThemeExtension<dynamic>> createThemeExtensions(
         ? textStyle.withFont(popFontFamily, package: 'theme')
         : textStyle,
     PrjStyleTheme(style),
+    if (style == AppStyle.pop) PrjPopIconPack.pack,
     createSheetTheme(scheme),
     createGradientColors(brightness),
     CcShapeTheme.standard,
@@ -102,20 +105,25 @@ List<ThemeExtension<dynamic>> createThemeExtensions(
 }
 
 /// Sets the Pop font on every Material text style of [theme], so text that
-/// does not use the design-system styles changes too.
-ThemeData _withStyleFont(ThemeData theme, AppStyle style) {
+/// does not use the design-system styles changes too, and the Pop icons on
+/// Material's own back and close buttons (`BackButton`, an app bar's leading).
+ThemeData _withPopStyle(ThemeData theme, AppStyle style) {
   if (style != AppStyle.pop) return theme;
   TextTheme font(TextTheme text) =>
       text.apply(fontFamily: popFontFamily, package: 'theme');
   return theme.copyWith(
     textTheme: font(theme.textTheme),
     primaryTextTheme: font(theme.primaryTextTheme),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const CcPackIcon(Icons.arrow_back),
+      closeButtonIconBuilder: (_) => const CcPackIcon(Icons.close),
+    ),
   );
 }
 
 /// Creates a light theme configuration
 ThemeData createLightTheme([AppStyle style = AppStyle.standard]) {
-  return _withStyleFont(
+  return _withPopStyle(
     ThemeData(
       useMaterial3: true,
       colorScheme: createColorScheme(Brightness.light, style),
@@ -127,7 +135,7 @@ ThemeData createLightTheme([AppStyle style = AppStyle.standard]) {
 
 /// Creates a dark theme configuration
 ThemeData createDarkTheme([AppStyle style = AppStyle.standard]) {
-  return _withStyleFont(
+  return _withPopStyle(
     ThemeData.dark().copyWith(
       useMaterial3: true,
       colorScheme: createColorScheme(Brightness.dark, style),

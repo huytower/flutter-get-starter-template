@@ -212,7 +212,7 @@ class _BudgetLimitGridState extends State<BudgetLimitGrid> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.local_offer_outlined,
                 color: scheme.onSurfaceVariant.withOpacity(0.5),
                 size: 28,

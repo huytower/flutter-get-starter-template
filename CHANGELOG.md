@@ -8,6 +8,24 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **Pop icons on every screen**: settings, sheets, budget, report, reconciliation, wallet, liability and sign-in
+  screens now use the colour icons, through the SDK's new `CcIconPack`.
+- **Theme is Light or Dark**: the *Follow system* choice was removed. Anyone who never picked a mode, or followed
+  the system, now gets Light.
+- **One appearance row**: Profile picks light/dark and Standard/Pop in a single *Theme* sheet.
+- **View more**: the *Help & about* card of Profile is now a single row; tutorial, terms, privacy policy and rating are
+  listed in its sheet.
+- **Pop on the allocation banners**: the investment and debt banners and the reconcile header link show colour
+  icons.
+- **Reconcile in dark theme**: plain page background like the other screens, and an outlined totals card with a
+  solid confirm button.
+- **Sign-in reminder**: the Profile card starts collapsed to its title and opens on tap or by its chevron.
+- **Pop controls in 3D**: in Pop, back, close, chevrons, plus, check, copy, filter, radio, check boxes and the
+  other control icons are glossy 3D balls in the icon's colour (frosted on coloured buttons) instead of Material
+  glyphs; white icons on coloured fills take the colour art too. Standard is unchanged.
+- **Tasks card**: Profile lists the onboarding steps (collapsed at first); *Do it now* opens the sheet to submit
+  right away, or the entry form on the Transaction tab.
+
 ## 2.0.0 - 2026-12-08
 
 - **Pop style**: pick Standard or Pop in Profile. Pop uses colour SVG icons and the Plus Jakarta Sans font on the

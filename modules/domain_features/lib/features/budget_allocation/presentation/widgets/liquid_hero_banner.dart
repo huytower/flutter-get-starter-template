@@ -77,7 +77,7 @@ class LiquidHeroBanner extends StatelessWidget {
                       color: scheme.onPrimary.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
+                    child: CcPackIcon(
                       walletController.hasBalanceVisible.value
                           ? Icons.visibility_rounded
                           : Icons.visibility_off_rounded,

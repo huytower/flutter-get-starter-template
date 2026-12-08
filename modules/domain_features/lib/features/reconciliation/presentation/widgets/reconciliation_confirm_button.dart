@@ -14,6 +14,9 @@ class ReconciliationConfirmButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.find<ReconciliationController>();
     final scheme = context.ccColorScheme;
+    final hasDark = scheme.brightness == Brightness.dark;
+    // The dark theme's primaryContainer would sink into the card.
+    final fill = hasDark ? scheme.primary : scheme.primaryContainer;
     return Obx(() {
       final busy = controller.hasSubmitting.value;
       final hasEnabled = controller.canReconcile;
@@ -33,10 +36,10 @@ class ReconciliationConfirmButton extends StatelessWidget {
         ),
         leadingIcon: hasEnabled ? Icons.handshake_outlined : Icons.lock_outline,
         leadingIconSize: 18,
-        gradient: LinearGradient(
-          colors: [scheme.primaryContainer, scheme.primaryContainer],
-        ),
-        gradientForegroundColor: scheme.onPrimaryContainer,
+        gradient: LinearGradient(colors: [fill, fill]),
+        gradientForegroundColor: hasDark
+            ? scheme.onPrimary
+            : scheme.onPrimaryContainer,
       );
     });
   }

@@ -71,7 +71,7 @@ class _LoginViewState extends State<_LoginView> {
           context,
           title: const SizedBox.shrink(),
           leading: CcIconButton.bouncing(
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.arrow_back_ios_rounded,
               color: context.ccColorScheme.onPrimary,
               size: context.respIconSize(baseSize: 24),

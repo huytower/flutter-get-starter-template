@@ -208,7 +208,7 @@ class QuickEntrySection extends StatelessWidget {
       icon: PrjStyleIcon(
         popIcon: PrjPopIcons.mic,
         popSize: context.respDim(27),
-        child: Icon(
+        child: CcPackIcon(
           Icons.mic_none_rounded,
           color: scheme.onSurface.withOpacity(0.45),
           size: context.respDim(20),
@@ -244,7 +244,7 @@ class QuickEntrySection extends StatelessWidget {
       icon: PrjStyleIcon(
         popIcon: PrjPopIcons.camera,
         popSize: context.respDim(27),
-        child: Icon(
+        child: CcPackIcon(
           Icons.camera_alt_outlined,
           color: context.ccColorScheme.onSurface.withOpacity(0.45),
           size: context.respDim(20),

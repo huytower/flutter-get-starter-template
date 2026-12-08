@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/contracts/financial_refresh_provider.dart';
 import '../../../../core/contracts/guideline_provider.dart';
+import '../../../../core/navigation/coordinator/guideline_task_coordinator.dart';
 import '../../../category/export_category.dart';
 
 /// Onboarding steps the profile triggers: default categories (by age group or
@@ -14,13 +16,20 @@ class ProfileOnboardingActions {
     this._toggleCategoryEnabled,
     this._refresh,
     this._guideline,
+    this._tasks,
   );
 
   final ToggleCategoryEnabledUseCase _toggleCategoryEnabled;
   final FinancialRefreshProvider _refresh;
   final GuidelineProvider _guideline;
 
+  final GuidelineTaskCoordinator _tasks;
+
   GuidelineProvider get guideline => _guideline;
+
+  /// Opens where [taskId] is confirmed (a step the profile does not own).
+  Future<void> openTask(BuildContext context, String taskId) =>
+      _tasks.open(context, taskId);
 
   /// Enables the given category `nameKey`s (mapped to their seed ids) so they
   /// appear checked in the category settings.

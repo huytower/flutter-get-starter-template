@@ -8,9 +8,7 @@ import '../../core/preference/theme_mode_store.dart';
 /// reads [themeMode], and every screen that changes it (Profile) calls
 /// [setThemeMode]. Nothing else stores or mirrors the mode.
 ///
-/// [ThemeMode.system] follows the device's brightness, including changes
-/// while the app runs (`MaterialApp` handles that itself), so there is no
-/// separate "follow system" flag.
+/// The app offers light and dark only; it does not follow the device.
 class ThemeProvider extends ChangeNotifier {
   ThemeProvider(this._store, this._styleStore)
     : _themeMode = _store.read(),
@@ -21,7 +19,7 @@ class ThemeProvider extends ChangeNotifier {
   AppStyle _style;
   ThemeMode _themeMode;
 
-  /// The user's choice: system, light or dark.
+  /// The user's choice: light or dark.
   ThemeMode get themeMode => _themeMode;
 
   /// The visual style (Standard or Pop), independent of [themeMode].

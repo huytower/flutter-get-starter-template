@@ -28,7 +28,7 @@ class SimpleCounterItem extends StatelessWidget {
             'cubit : close() :'.Log();
             cubit.increase();
           },
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.access_alarm,
             color: context.ccColorScheme.onSurface,
             size: context.respIconSize(baseSize: 80.0),

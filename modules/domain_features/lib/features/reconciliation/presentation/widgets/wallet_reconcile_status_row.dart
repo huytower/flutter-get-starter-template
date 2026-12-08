@@ -6,7 +6,8 @@ import 'package:message/export_message.dart';
 import 'wallet_reconcile_status_chip.dart';
 
 /// Line under a wallet's counted amount: the status chip, plus — when the
-/// wallet is off — "create adjustment" / done and a review button.
+/// wallet is off — a line with "create adjustment" and, at the tile's right
+/// edge, the link that opens the wallet's transactions in the report.
 class WalletReconcileStatusRow extends StatelessWidget {
   final bool hasCounted;
   final bool hasBalanced;
@@ -40,52 +41,89 @@ class WalletReconcileStatusRow extends StatelessWidget {
       return Align(alignment: Alignment.centerLeft, child: chip);
     }
 
-    final scheme = context.ccColorScheme;
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!hasAcknowledged)
-          CcBouncing(
-            onTap: onAcknowledge,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CcText(
-                  el.tr(PrjLocaleKeys.reconciliation_create_adjustment),
-                  textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: CcTypographyParams.bold,
-                  ),
-                ),
-                const CcSpaceXS(),
-                Icon(
-                  Icons.north_east_rounded,
-                  size: context.respIconSize(baseSize: 14),
-                  color: scheme.primary,
-                ),
-              ],
+        chip,
+        Row(
+          children: [
+            if (!hasAcknowledged) ...[
+              _buildAdjustAction(context),
+              const CcSpaceSM(),
+            ],
+            // Takes the rest of the line, so it stays on the right edge and a
+            // long label wraps instead of overflowing.
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: _buildReviewAction(context),
+              ),
             ),
-          ),
-        CcIconButton.bouncing(
-          icon: Icon(
-            Icons.fact_check_outlined,
-            size: context.respIconSize(baseSize: 18),
-            color: scheme.onSurfaceVariant,
-          ),
-          height: context.respDim(28),
-          width: context.respDim(28),
-          tooltip: el.tr(PrjLocaleKeys.reconciliation_review_transactions),
-          onTap: onReview,
+          ],
         ),
       ],
     );
+  }
 
-    // Wraps under the chip on a narrow tile instead of overflowing.
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: context.respPadding(CcPaddingParams.SPACE_SM),
-      children: [chip, actions],
+  Widget _buildAdjustAction(BuildContext context) {
+    final color = context.ccColorScheme.primary;
+
+    return CcBouncing(
+      onTap: onAcknowledge,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            el.tr(PrjLocaleKeys.reconciliation_create_adjustment),
+            style: context.ccTextTheme.bodySmall?.copyWith(
+              color: color,
+              fontWeight: CcTypographyParams.bold,
+            ),
+          ),
+          const CcSpaceXS(),
+          CcPackIcon(
+            Icons.north_east_rounded,
+            size: context.respIconSize(baseSize: 14),
+            color: color,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReviewAction(BuildContext context) {
+    final color = context.ccColorScheme.onSurfaceVariant;
+
+    return CcBouncing(
+      onTap: onReview,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              el.tr(PrjLocaleKeys.reconciliation_review_transactions),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: context.ccTextTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: CcTypographyParams.medium,
+              ),
+            ),
+          ),
+          const CcSpaceXS(),
+          SizedBox.square(
+            dimension: context.respDim(28),
+            child: Center(
+              child: CcPackIcon(
+                Icons.fact_check_outlined,
+                size: context.respIconSize(baseSize: 18),
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

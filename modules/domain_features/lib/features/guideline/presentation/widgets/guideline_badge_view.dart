@@ -207,7 +207,7 @@ class _GuidelineBadgeViewState extends State<GuidelineBadgeView>
         ),
       ),
       child: widget.icon != null
-          ? Icon(
+          ? CcPackIcon(
               widget.icon,
               size: widget.size * 0.6,
               color: context.ccColorScheme.onPrimary,

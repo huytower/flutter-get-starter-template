@@ -77,7 +77,7 @@ class LiabilityDirectionPicker extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            CcPackIcon(
               icon,
               size: context.respIconSize(baseSize: 18),
               color: hasSelected ? scheme.primary : scheme.onSurfaceVariant,

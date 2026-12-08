@@ -203,8 +203,12 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
    — so a visual style can restyle the whole app. Typography via `context.ccTextTheme` — never
    hardcode font size/weight/family.
    **App style** (`AppStyle.standard` / `pop`, `modules/theme`): Pop changes only icons and the font (Plus Jakarta
-   Sans), never layout. Wrap an icon in `PrjStyleIcon` (Standard icon as `child`); a heavier Pop label uses
-   `context.popWeight(...)`. A new default category needs an entry in `CategoryPopIcons` (a test enforces it).
+   Sans), never layout. Pop draws no Material glyph: draw **every** icon with `CcPackIcon` / `CcIconToken`, never
+   `Icon`, and a check box with `CcPackCheckbox` / `CcCheckBox`, never `Checkbox`. The Pop theme's `PrjPopIconPack`
+   maps an illustrating glyph to colour art, and a control (back, close, chevrons, add, check, copy, filter, radio,
+   ...) to a 3D ball from `PrjPopControls`, in the glyph's colour (a frosted ball when it is white, on a coloured
+   fill). A new glyph needs a pair in one of the two; only brand marks (Apple, Facebook) stay glyphs. When data picks the icon (category, wallet type), wrap it in
+   `PrjStyleIcon` (Standard icon as `child`). A heavier Pop label uses `context.popWeight(...)`. A new default category needs an entry in `CategoryPopIcons` (a test enforces it).
 8. **Spacing** — use `CcSpace*` (XS=4, SM=8, MD=12, LG=16, XL=24) instead of raw `SizedBox(height: context.respDim(N))`
    for token values. Raw `SizedBox` is fine only for non-token gaps or sizing shapes/icons/charts.
 9. **Responsiveness (Adaptive-First)** — two separate concerns, never mixed:

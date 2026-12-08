@@ -21,7 +21,7 @@ class PrjVipLockBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
+          CcPackIcon(
             Icons.workspace_premium_rounded,
             color: context.ccColorScheme.primary,
             size: context.respIconSize(baseSize: 24),

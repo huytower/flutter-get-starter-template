@@ -84,7 +84,7 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
       appBar: CcGradientAppBar.create(
         context,
         leading: CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.arrow_back_ios_new_rounded,
             color: scheme.onPrimary,
             size: context.respIconSize(baseSize: 24),

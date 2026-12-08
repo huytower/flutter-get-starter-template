@@ -16,6 +16,7 @@ import '../get_x/profile_groups_controller.dart';
 import '../widgets/profile_page_header.dart';
 import '../widgets/profile_settings_sections.dart';
 import '../widgets/profile_sign_in_reminder.dart';
+import '../widgets/profile_task_card.dart';
 
 class ProfilePage extends PrjGetView<ProfileController> {
   const ProfilePage({super.key});
@@ -116,6 +117,13 @@ class ProfilePage extends PrjGetView<ProfileController> {
     );
   }
 
+  Widget _buildTaskCard(BuildContext context) {
+    return ProfileTaskCard(
+      guideline: controller.guideline,
+      onOpen: (taskId) => controller.openGuidelineTask(context, taskId),
+    );
+  }
+
   Widget _buildAccountActions(BuildContext context) {
     return Obx(
       () => controller.hasLoggedIn
@@ -145,6 +153,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
             children: [
               const CcSpaceMD(),
               CcContentPadding(child: _buildSignInReminder(context)),
+              CcContentPadding(child: _buildTaskCard(context)),
               ProfileSettingsSections(controller: controller, groups: _groups),
               const CcSpaceXL(),
               _buildAccountActions(context),
@@ -181,6 +190,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
                 children: [
                   const CcSpaceMD(),
                   _buildSignInReminder(context),
+                  _buildTaskCard(context),
                   _buildAccountActions(context),
                   const CcSpaceSM(),
                   _buildFooter(context),
@@ -390,7 +400,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
             ),
           ),
           const CcSpaceXS(),
-          Icon(
+          CcPackIcon(
             Icons.copy_rounded,
             size: 16,
             color: scheme.onSurfaceVariant.withOpacity(0.6),

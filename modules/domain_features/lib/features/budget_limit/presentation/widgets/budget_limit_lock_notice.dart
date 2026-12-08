@@ -26,7 +26,7 @@ class BudgetLimitLockNotice extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(
+        CcPackIcon(
           icon,
           size: context.respIconSize(baseSize: 16),
           color: context.ccColorScheme.onSurfaceVariant,

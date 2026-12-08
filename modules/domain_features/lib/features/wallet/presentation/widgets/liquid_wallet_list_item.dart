@@ -82,7 +82,7 @@ class LiquidWalletListItem extends StatelessWidget {
           SizedBox(width: context.respPadding(CcPaddingParams.SPACE_XS)),
           CcIconButton.bouncing(
             width: context.respIconSize(baseSize: 20),
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.swap_vert_rounded,
               color: scheme.primary,
               size: context.respIconSize(baseSize: 20),

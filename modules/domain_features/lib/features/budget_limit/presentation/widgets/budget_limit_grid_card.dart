@@ -144,7 +144,7 @@ class BudgetLimitGridCard extends StatelessWidget {
               PrjStyleIcon(
                 popIcon: CategoryPopIcons.ofCode(iconData.codePoint),
                 popSize: context.respIconSize(baseSize: 24),
-                child: Icon(
+                child: CcPackIcon(
                   iconData,
                   size: context.respIconSize(baseSize: 20),
                   color: iconColor,
@@ -235,7 +235,7 @@ class BudgetLimitGridCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (stats.status != BudgetLimitStatus.safe) ...[
-            Icon(
+            CcPackIcon(
               stats.status == BudgetLimitStatus.over
                   ? Icons.error_rounded
                   : Icons.warning_amber_rounded,
@@ -247,7 +247,7 @@ class BudgetLimitGridCard extends StatelessWidget {
             const CcSpaceXS(),
           ],
           if (stats.budget.hasFixedPrice) ...[
-            Icon(
+            CcPackIcon(
               Icons.bolt_rounded,
               color: context.ccColorScheme.primary,
               size: context.respIconSize(baseSize: 14),
@@ -255,7 +255,7 @@ class BudgetLimitGridCard extends StatelessWidget {
             if (showDragHandle) const CcSpaceXS(),
           ],
           if (showDragHandle)
-            Icon(
+            CcPackIcon(
               Icons.drag_indicator,
               color: context.ccColorScheme.onSurfaceVariant.withValues(
                 alpha: 0.2,

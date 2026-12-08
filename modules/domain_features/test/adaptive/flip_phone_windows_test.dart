@@ -84,7 +84,7 @@ class _StandardStyleStore extends Fake implements AppStyleStore {
 
 class _SystemThemeModeStore implements ThemeModeStore {
   @override
-  ThemeMode read() => ThemeMode.system;
+  ThemeMode read() => ThemeMode.light;
   @override
   Future<void> write(ThemeMode mode) async {}
 }

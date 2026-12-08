@@ -38,7 +38,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.security_rounded,
                 size: context.respIconSize(baseSize: 18),
                 color: scheme.primary,
@@ -85,7 +85,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  CcPackIcon(
                     Icons.login_rounded,
                     size: context.respIconSize(baseSize: 16),
                     color: scheme.primary,
@@ -118,7 +118,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
   ) {
     return Row(
       children: [
-        Icon(
+        CcPackIcon(
           Icons.check_circle_rounded,
           size: context.respIconSize(baseSize: 16),
           color: context.ccStatusColors.success,

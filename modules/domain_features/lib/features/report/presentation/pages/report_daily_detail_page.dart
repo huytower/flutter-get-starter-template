@@ -43,7 +43,7 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
@@ -73,7 +73,7 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
           return CcIconButton.bouncing(
             onTap: () => controller.generateAiAdvice(context),
             tooltip: el.tr(PrjLocaleKeys.report_ai_advice_title),
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.auto_awesome,
               color: context.ccColorScheme.onPrimary,
               size: context.respIconSize(baseSize: 20),
@@ -92,7 +92,7 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
                 : el.tr(PrjLocaleKeys.common_edit),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(
+              child: CcPackIcon(
                 controller.hasEditMode.value
                     ? Icons.check_circle_outline_rounded
                     : Icons.edit_rounded,

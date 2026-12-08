@@ -93,7 +93,7 @@ class GuidelineHintBubble extends StatelessWidget {
       width: context.respDim(15),
       height: context.respDim(15),
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(
+      child: CcPackIcon(
         Icons.info_sharp,
         size: context.respDim(14),
         color: context.ccColorScheme.onPrimary,
@@ -119,7 +119,7 @@ class GuidelineHintBubble extends StatelessWidget {
     return GestureDetector(
       onTap: onClose,
       behavior: HitTestBehavior.opaque,
-      child: Icon(
+      child: CcPackIcon(
         Icons.close_outlined,
         size: context.respDim(15),
         color: context.ccColorScheme.onSurface.withValues(alpha: 0.3),

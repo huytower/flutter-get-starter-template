@@ -269,11 +269,19 @@ cycle.
 - **Sign-in methods**: Phone number (OTP), Google, Apple. Guest (no account) is the default starting state.
 - **Account Linkage**: phone, Google and Apple can be linked to the same user
 - **Profile Editing**: Edit display name
-- **Settings groups** (Profile tab): four cards, each collapsible from its header: *Personal setup* (categories,
+- **Settings groups** (Profile tab): three cards, each collapsible from its header: *Personal setup* (categories,
   birth year, weekly audit day), *Features & data* (unlock Invest / Liability / AI, share data with AI), *App
-  preferences* (language, currency, theme, reminder) and *Help & about* (tutorial, terms, privacy policy, rating).
-  All are open at first; which ones are collapsed is remembered on the device. A collapsed card that holds the
-  current guideline step shows the guideline dot on its header.
+  preferences* (language, currency, theme, reminder). All are open at first; which
+  ones are collapsed is remembered on the device. A collapsed card that holds the current guideline step shows the
+  guideline dot on its header. Below the cards, a single *View more* row opens a sheet: tutorial, terms, privacy
+  policy, rating.
+- **Sign-in reminder** (guest, Profile tab): starts collapsed to its title; a tap or the chevron opens it, a tap on the
+  open card goes to login. The collapsed state is not saved.
+- **Tasks card** (Profile tab, under the reminder): the onboarding steps open to the user with done / total, collapsed at
+  first (not saved), gone once all are done. *Do it now* goes straight to where the step is confirmed: birth year and
+  categories from Profile; cash balance, spending limit, minimum living cost (fixed cost pre-ticked), first investment
+  and first debt as sheets over Profile; recording the first expense, or the investment / debt entry after it is
+  created, on the matching Transaction form.
 - **Sync Status Indicator** (Profile tab, driven by `isOnline`, `isSyncing`, `pendingCount`):
   - Offline: cloud-off icon with a warning badge (not tappable) — data is safe locally but not backed up yet
   - Syncing: spinner (not tappable)
@@ -282,12 +290,13 @@ cycle.
   - Fully synced: cloud-done icon (not tappable)
 
 ### Theme Options
-- **Theme mode**: *Follow system* (default), *Light* or *Dark*, picked in Profile (App preferences → Theme). One
-  device-local setting with a single owner (`ThemeProvider`); choosing *Follow system* again returns to the device's
-  brightness. Installs that saved light or dark before keep it.
-- **Style**: *Standard* (default) or *Pop*, picked in Profile (App preferences → Style), independent of the theme
-  mode and device-local. Pop keeps every screen's layout and changes only icons (colour SVG for categories, wallets,
-  quick entry, header actions and navigation) and the font (Plus Jakarta Sans, with softer resting labels).
+- **Theme mode**: *Light* (default) or *Dark*, picked in Profile (App preferences → Theme), on the same row and
+  sheet as the style below. One device-local setting
+  with a single owner (`ThemeProvider`); the app does not follow the device's brightness. Installs that saved light
+  or dark before keep it; those that followed the system become light.
+- **Style**: *Standard* (default) or *Pop*, picked in the same Theme sheet, independent of the theme mode and
+  device-local. Pop keeps every screen's layout and changes only icons (colour SVG on every screen and
+  sheet; navigation controls keep their glyphs) and the font (Plus Jakarta Sans, with softer resting labels).
 
 ### Localization
 - **Languages**: Vietnamese (default), English, Japanese, Korean, Chinese

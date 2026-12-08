@@ -231,7 +231,7 @@ class TransactionTabBar extends StatelessWidget {
             if (!hasUnlocked)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Icon(
+                child: CcPackIcon(
                   Icons.lock_outline_rounded,
                   size: context.respIconSize(baseSize: 12),
                   color: hasSelected
@@ -302,7 +302,7 @@ class TransactionTabBar extends StatelessWidget {
             controller.toggleCardStack();
             tabController.animateTo(controller.selectedTabIndex.value);
           },
-          icon: Icon(
+          icon: CcPackIcon(
             hasSecondaryFront
                 ? Icons.keyboard_double_arrow_left_rounded
                 : Icons.keyboard_double_arrow_right_rounded,

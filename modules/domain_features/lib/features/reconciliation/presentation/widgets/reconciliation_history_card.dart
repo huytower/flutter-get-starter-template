@@ -167,7 +167,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          CcPackIcon(
             hasBalanced ? Icons.check_circle_rounded : Icons.error_rounded,
             size: context.respIconSize(baseSize: 14),
             color: color,
@@ -205,7 +205,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            CcPackIcon(
               Icons.undo_rounded,
               size: context.respIconSize(baseSize: 14),
               color: color,

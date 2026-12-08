@@ -56,7 +56,7 @@ class InvestmentNewItemSection extends StatelessWidget {
                       PrjLocaleKeys.transaction_investment_item_vip_locked,
                       namedArgs: {'name': categoryName},
                     ),
-                    child: Icon(
+                    child: CcPackIcon(
                       Icons.lock_outline,
                       size: 16,
                       color: context.ccColorScheme.outline,

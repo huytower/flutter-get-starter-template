@@ -237,7 +237,7 @@ class ProfileInfoCard extends StatelessWidget {
       late final bool tappable;
 
       if (!online) {
-        indicator = Icon(
+        indicator = CcPackIcon(
           Icons.cloud_off_rounded,
           size: iconSize,
           color: iconColor,
@@ -259,7 +259,7 @@ class ProfileInfoCard extends StatelessWidget {
         flagged = false;
         tappable = false;
       } else if (pending > 0) {
-        indicator = Icon(
+        indicator = CcPackIcon(
           Icons.cloud_sync_rounded,
           size: iconSize,
           color: iconColor,
@@ -271,7 +271,7 @@ class ProfileInfoCard extends StatelessWidget {
         flagged = true;
         tappable = true;
       } else {
-        indicator = Icon(
+        indicator = CcPackIcon(
           Icons.cloud_done_rounded,
           size: iconSize,
           color: iconColor,
@@ -331,7 +331,7 @@ class ProfileInfoCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: context.respIconSize(baseSize: 14), color: iconColor),
+        CcPackIcon(icon, size: context.respIconSize(baseSize: 14), color: iconColor),
         const CcSpaceXS(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,7 +427,7 @@ class ProfileInfoCard extends StatelessWidget {
         const CcSpaceXS(),
         CcBouncing(
           onTap: onEdit,
-          child: Icon(
+          child: CcPackIcon(
             Icons.edit_rounded,
             size: context.respIconSize(baseSize: 20),
             color: context.ccColorScheme.onPrimary.withOpacity(0.85),
@@ -464,7 +464,7 @@ class ProfileInfoCard extends StatelessWidget {
           ),
           if (onLink != null && hasEmpty) ...[
             const CcSpaceXS(),
-            Icon(
+            CcPackIcon(
               Icons.link_rounded,
               size: context.respIconSize(baseSize: 20),
               color: context.ccColorScheme.onPrimary.withOpacity(0.85),
@@ -498,7 +498,7 @@ class ProfileInfoCard extends StatelessWidget {
           ),
           if (onLink != null && hasEmpty) ...[
             const CcSpaceXS(),
-            Icon(
+            CcPackIcon(
               Icons.link_rounded,
               size: context.respIconSize(baseSize: 20),
               color: context.ccColorScheme.onPrimary.withOpacity(0.85),

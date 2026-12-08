@@ -141,7 +141,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
       () => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          CcPackIcon(
             icon,
             size: context.respIconSize(baseSize: 12),
             color: color.withValues(alpha: 0.8),

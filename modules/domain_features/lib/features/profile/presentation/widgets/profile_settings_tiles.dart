@@ -9,10 +9,11 @@ import 'package:message/export_message.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../domain/entities/profile_settings_group.dart';
 import '../get_x/profile_controller.dart';
+import '../helper/profile_help_action.dart';
 import '../helper/profile_review_options.dart';
-import 'app_style_picker_sheet.dart';
+import 'appearance_picker_sheet.dart';
+import 'profile_help_sheet.dart';
 import 'profile_switch_tile.dart';
-import 'theme_mode_picker_sheet.dart';
 
 /// The settings rows of each group on the profile page.
 class ProfileSettingsTiles {
@@ -25,7 +26,6 @@ class ProfileSettingsTiles {
         ProfileSettingsGroup.personal => _personal(context),
         ProfileSettingsGroup.features => _features(context),
         ProfileSettingsGroup.preferences => _preferences(context),
-        ProfileSettingsGroup.help => _help(context),
       };
 
   List<Widget> _personal(BuildContext context) {
@@ -147,23 +147,13 @@ class ProfileSettingsTiles {
       ListenableBuilder(
         listenable: controller.theme,
         builder: (context, _) => CcSettingsTile(
-          icon: ThemeModePickerSheet.iconOf(controller.theme.themeMode),
+          icon: Icons.palette_rounded,
           label: el.tr(PrjLocaleKeys.settings_theme),
-          subtitle: el.tr(PrjLocaleKeys.profile_theme_subtitle),
-          trailingLabel: ThemeModePickerSheet.labelOf(
+          subtitle: AppearancePickerSheet.summaryOf(
             controller.theme.themeMode,
+            controller.theme.style,
           ),
-          onTap: () => controller.pickThemeMode(context),
-        ),
-      ),
-      ListenableBuilder(
-        listenable: controller.theme,
-        builder: (context, _) => CcSettingsTile(
-          icon: AppStylePickerSheet.iconOf(controller.theme.style),
-          label: el.tr(PrjLocaleKeys.settings_app_style),
-          subtitle: el.tr(PrjLocaleKeys.profile_app_style_subtitle),
-          trailingLabel: AppStylePickerSheet.labelOf(controller.theme.style),
-          onTap: () => controller.pickAppStyle(context),
+          onTap: () => controller.pickAppearance(context),
         ),
       ),
       Obx(
@@ -178,53 +168,48 @@ class ProfileSettingsTiles {
     ];
   }
 
-  List<Widget> _help(BuildContext context) {
-    final guideline = controller.guideline;
+  /// The row behind the help and legal entries; it belongs to no group.
+  Widget viewMore(BuildContext context) => CcSettingsTile(
+    icon: Icons.info_outline_rounded,
+    label: el.tr(PrjLocaleKeys.profile_view_more),
+    subtitle: el.tr(PrjLocaleKeys.profile_view_more_subtitle),
+    onTap: () => _openHelp(context),
+  );
 
-    return [
-      CcSettingsTile(
-        icon: Icons.play_circle_outline_rounded,
-        label: el.tr(PrjLocaleKeys.profile_view_tutorial),
-        subtitle: el.tr(PrjLocaleKeys.profile_view_tutorial_subtitle),
-        onTap: () {
-          final count = guideline.completedTasks.length;
-          final desc = el.tr(
-            PrjLocaleKeys.guideline_reset_confirm_desc,
-            namedArgs: {'count': count.toString()},
-          );
-          CcDialogHelper.showMessageBottomSheet(
-            context: context,
-            icon: Icons.play_circle_outline_rounded,
-            title: el.tr(PrjLocaleKeys.profile_view_tutorial),
-            content: desc,
-            confirmText: el.tr(PrjLocaleKeys.guideline_reset_confirm_agree),
-            cancelText: el.tr(PrjLocaleKeys.guideline_reset_confirm_cancel),
-            onConfirm: () => guideline.resetGuideline(),
-          );
-        },
-      ),
-      CcSettingsTile(
-        icon: Icons.description_rounded,
-        label: el.tr(PrjLocaleKeys.profile_terms),
-        subtitle: el.tr(PrjLocaleKeys.profile_terms_subtitle),
-        onTap: () => controller.navigateToTerms(context),
-      ),
-      CcSettingsTile(
-        icon: Icons.privacy_tip_rounded,
-        label: el.tr(PrjLocaleKeys.profile_privacy_policy),
-        subtitle: el.tr(PrjLocaleKeys.profile_privacy_policy_subtitle),
-        onTap: () => controller.navigateToPrivacyPolicy(context),
-      ),
-      CcSettingsTile(
-        icon: Icons.star_rate_rounded,
-        label: el.tr(PrjLocaleKeys.profile_rate_app),
-        subtitle: el.tr(PrjLocaleKeys.profile_rate_app_subtitle),
-        onTap: () => AppRatingSheet.show(
+  /// The "view more" sheet, then the flow of the entry picked in it.
+  Future<void> _openHelp(BuildContext context) async {
+    final action = await ProfileHelpSheet.show(context);
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case ProfileHelpAction.tutorial:
+        _confirmTutorialReset(context);
+      case ProfileHelpAction.terms:
+        controller.navigateToTerms(context);
+      case ProfileHelpAction.privacyPolicy:
+        controller.navigateToPrivacyPolicy(context);
+      case ProfileHelpAction.rateApp:
+        AppRatingSheet.show(
           context,
           feedbackReporter: controller.feedbackReporter,
           options: ProfileReviewOptions.current(),
-        ),
+        );
+    }
+  }
+
+  void _confirmTutorialReset(BuildContext context) {
+    final guideline = controller.guideline;
+    final count = guideline.completedTasks.length;
+    CcDialogHelper.showMessageBottomSheet(
+      context: context,
+      icon: Icons.play_circle_outline_rounded,
+      title: el.tr(PrjLocaleKeys.profile_view_tutorial),
+      content: el.tr(
+        PrjLocaleKeys.guideline_reset_confirm_desc,
+        namedArgs: {'count': count.toString()},
       ),
-    ];
+      confirmText: el.tr(PrjLocaleKeys.guideline_reset_confirm_agree),
+      cancelText: el.tr(PrjLocaleKeys.guideline_reset_confirm_cancel),
+      onConfirm: () => guideline.resetGuideline(),
+    );
   }
 }

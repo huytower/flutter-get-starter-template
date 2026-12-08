@@ -186,7 +186,7 @@ class PrjAmountInputSection extends StatelessWidget {
             CcIconButton.bouncing(
               width: context.respDim(20),
               height: context.respDim(20),
-              icon: Icon(
+              icon: CcPackIcon(
                 Icons.copy_rounded,
                 color: context.ccColorScheme.onSurfaceVariant.withAlpha(80),
                 size: context.respIconSize(baseSize: 14),
@@ -198,7 +198,7 @@ class PrjAmountInputSection extends StatelessWidget {
             CcIconButton.bouncing(
               width: context.respDim(20),
               height: context.respDim(20),
-              icon: Icon(
+              icon: CcPackIcon(
                 Icons.close_rounded,
                 color: context.ccColorScheme.onSurfaceVariant.withAlpha(80),
                 size: context.respIconSize(baseSize: 14),

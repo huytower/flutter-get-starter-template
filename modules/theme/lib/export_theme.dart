@@ -8,6 +8,7 @@ export 'core/preference/app_style.dart';
 export 'core/preference/app_style_store.dart';
 export 'core/preference/theme_mode_store.dart';
 // Icons
+export 'presentation/icon/prj_pop_icon_pack.dart';
 export 'presentation/icon/prj_pop_icons.dart';
 export 'presentation/icon/prj_style_icon.dart';
 // Presentation

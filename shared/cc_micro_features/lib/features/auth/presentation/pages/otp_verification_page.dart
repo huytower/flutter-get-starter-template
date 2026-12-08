@@ -166,7 +166,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
               maintainState: true,
               child: IconButton(
                 onPressed: _handleEditPhoneNumber,
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.edit_outlined,
                   size: context.respDim(16),
                   color: context.ccColorScheme.primary,

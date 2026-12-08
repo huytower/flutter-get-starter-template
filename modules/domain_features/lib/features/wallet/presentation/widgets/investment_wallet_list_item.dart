@@ -56,7 +56,7 @@ class InvestmentWalletListItem extends StatelessWidget {
           label: el.tr(PrjLocaleKeys.report_investment_returned),
           value: returned,
           color: context.ccStatusColors.success,
-          icon: const Icon(Icons.auto_graph_rounded),
+          icon: const CcPackIcon(Icons.auto_graph_rounded),
           currencyCode: Get.isRegistered<WalletController>()
               ? Get.find<WalletController>().currencyCode.value
               : wallet.currencyCode,
@@ -71,7 +71,7 @@ class InvestmentWalletListItem extends StatelessWidget {
           label: el.tr(PrjLocaleKeys.report_investment_contributed),
           value: contributed,
           color: context.ccColorScheme.onSurfaceVariant,
-          icon: const Icon(Icons.eco),
+          icon: const CcPackIcon(Icons.eco),
           currencyCode: Get.isRegistered<WalletController>()
               ? Get.find<WalletController>().currencyCode.value
               : wallet.currencyCode,

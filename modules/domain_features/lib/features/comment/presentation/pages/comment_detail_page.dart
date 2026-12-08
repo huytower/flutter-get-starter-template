@@ -81,7 +81,7 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.alternate_email,
                 size: context.respIconSize(baseSize: 14),
                 color: context.ccColorScheme.onSecondaryContainer,
@@ -175,7 +175,7 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: context.ccColorScheme.primary),
+          CcPackIcon(icon, size: 16, color: context.ccColorScheme.primary),
           const CcSpaceXS(),
           Column(
             mainAxisSize: MainAxisSize.min,

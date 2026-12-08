@@ -129,7 +129,7 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
             ),
           ),
           CcIconButton.bouncing(
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.remove_circle_outline,
               size: context.respIconSize(baseSize: 20),
               color: context.ccColorScheme.error,
@@ -155,7 +155,7 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
       return Builder(
         builder: (buttonContext) => TextButton.icon(
           onPressed: hasEnabled ? () => _addPeriod(buttonContext) : null,
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.add,
             size: context.respIconSize(baseSize: 18),
             color: color,

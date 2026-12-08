@@ -9,6 +9,7 @@ import 'package:domain_features/features/profile/domain/entities/profile_setting
 import 'package:domain_features/features/profile/domain/entities/profile_settings_group.dart';
 import 'package:domain_features/features/profile/presentation/get_x/profile_controller.dart';
 import 'package:domain_features/features/profile/presentation/get_x/profile_groups_controller.dart';
+import 'package:domain_features/features/profile/presentation/widgets/profile_help_sheet.dart';
 import 'package:domain_features/features/profile/presentation/widgets/profile_settings_sections.dart';
 // Loads the real strings without the EasyLocalization widget and its storage.
 // ignore: implementation_imports
@@ -63,6 +64,11 @@ class _FakeProfileController extends Fake implements ProfileController {
   @override
   String currentLanguageName(BuildContext context) => 'Tiếng Việt';
 
+  int openedTerms = 0;
+
+  @override
+  void navigateToTerms(BuildContext context) => openedTerms++;
+
   @override
   final ThemeProvider theme = ThemeProvider(
     _FakeThemeModeStore(),
@@ -77,7 +83,7 @@ class _StandardStyleStore extends Fake implements AppStyleStore {
 
 class _FakeThemeModeStore implements ThemeModeStore {
   @override
-  ThemeMode read() => ThemeMode.system;
+  ThemeMode read() => ThemeMode.light;
 
   @override
   Future<void> write(ThemeMode mode) async {}
@@ -96,12 +102,6 @@ void main() {
       'Chia sẻ dữ liệu với AI',
     ],
     'Tùy chỉnh ứng dụng': ['Đơn vị tiền tệ', 'Giao diện', 'Nhắc nhở'],
-    'Hỗ trợ & thông tin': [
-      'Xem hướng dẫn lại',
-      'Điều khoản sử dụng',
-      'Chính sách quyền riêng tư',
-      'Đánh giá ứng dụng',
-    ],
   };
   late _FakeProfileController controller;
 
@@ -148,12 +148,13 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('four cards in order, each with its rows, all open', (
+  testWidgets('three groups in order, all open, then "view more"', (
     tester,
   ) async {
     tall(tester);
     await pump(tester);
 
+    // The groups, and the card of the single row.
     expect(find.byType(CcSettingsGroup), findsNWidgets(4));
     var above = 0.0;
     for (final MapEntry(key: title, value: labels) in rows.entries) {
@@ -168,6 +169,7 @@ void main() {
         );
       }
     }
+    expect(tester.getTopLeft(text('Xem thêm')).dy, greaterThan(above));
   });
 
   testWidgets('collapsing a card hides its rows and is saved', (tester) async {
@@ -196,12 +198,14 @@ void main() {
     await pump(
       tester,
       saved: {
-        savedKey: [ProfileSettingsGroup.help.name, 'removed_group'],
+        // "help" was a group before it became a single row.
+        savedKey: [ProfileSettingsGroup.preferences.name, 'help'],
       },
     );
 
-    expect(text('Hỗ trợ & thông tin'), findsOneWidget);
-    expect(text('Điều khoản sử dụng'), findsNothing);
+    expect(text('Tùy chỉnh ứng dụng'), findsOneWidget);
+    expect(text('Đơn vị tiền tệ'), findsNothing);
+    expect(text('Xem thêm'), findsOneWidget);
     expect(text('Năm sinh'), findsOneWidget);
   });
 
@@ -227,6 +231,31 @@ void main() {
     controller.guideline.active.value = null;
     await tester.pump();
     expect(find.byType(PrjGuidelineBadge), findsNothing);
+  });
+
+  testWidgets('"view more" lists the help entries and returns the tapped one', (
+    tester,
+  ) async {
+    tall(tester);
+    await pump(tester);
+
+    await tester.tap(text('Xem thêm'));
+    await tester.pumpAndSettle();
+
+    for (final label in [
+      'Xem hướng dẫn lại',
+      'Điều khoản sử dụng',
+      'Chính sách quyền riêng tư',
+      'Đánh giá ứng dụng',
+    ]) {
+      expect(text(label), findsOneWidget, reason: label);
+    }
+
+    await tester.tap(text('Điều khoản sử dụng'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProfileHelpSheet), findsNothing);
+    expect(controller.openedTerms, 1);
   });
 
   // The app reads the Dart maps, not the JSON files.

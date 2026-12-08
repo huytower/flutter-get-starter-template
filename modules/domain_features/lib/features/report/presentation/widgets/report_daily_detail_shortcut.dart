@@ -31,7 +31,7 @@ class ReportDailyDetailShortcut extends StatelessWidget {
           ),
         ),
         const CcSpaceXS(),
-        Icon(
+        CcPackIcon(
           Icons.chevron_right_rounded,
           size: context.respIconSize(baseSize: 20),
           color: iconColor,

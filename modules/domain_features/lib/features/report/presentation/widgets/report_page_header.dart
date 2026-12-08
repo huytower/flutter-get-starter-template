@@ -190,7 +190,7 @@ class ReportPageHeader extends StatelessWidget {
                       ),
                     ),
                     const CcSpaceXS(),
-                    Icon(
+                    CcPackIcon(
                       hasActive
                           ? Icons.filter_alt_rounded
                           : Icons.filter_alt_outlined,
@@ -264,7 +264,7 @@ class ReportPageHeader extends StatelessWidget {
     return Obx(
       () => CcIconButton.bouncing(
         onTap: onBackPressed,
-        icon: Icon(
+        icon: CcPackIcon(
           controller.hasEditMode.value
               ? Icons.close_rounded
               : Icons.arrow_back_ios_new_rounded,

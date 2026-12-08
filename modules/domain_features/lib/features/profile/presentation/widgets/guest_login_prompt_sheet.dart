@@ -209,7 +209,7 @@ class GuestLoginPromptSheet extends StatelessWidget {
                     color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: CcPackIcon(
                     icon,
                     color: color,
                     size: context.respIconSize(baseSize: 18),

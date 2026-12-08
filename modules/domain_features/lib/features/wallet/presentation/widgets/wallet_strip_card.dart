@@ -172,7 +172,7 @@ class WalletStripCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
+            CcPackIcon(
               Icons.add_rounded,
               size: context.respIconSize(baseSize: 20),
               color: _activeColorOf(context),

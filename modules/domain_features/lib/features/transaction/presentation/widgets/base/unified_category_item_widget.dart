@@ -103,7 +103,7 @@ class UnifiedCategoryItemWidget extends StatelessWidget {
     return Positioned(
       top: context.respDim(6),
       right: context.respDim(6),
-      child: Icon(
+      child: CcPackIcon(
         Icons.bar_chart,
         size: context.respIconSize(baseSize: 14),
         color: hasSelected

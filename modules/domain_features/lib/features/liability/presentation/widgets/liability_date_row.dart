@@ -37,7 +37,7 @@ class LiabilityDateRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
+        CcPackIcon(
           icon,
           size: context.respIconSize(baseSize: iconSize),
           color: iconColor,

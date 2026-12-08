@@ -43,7 +43,7 @@ PreferredSizeWidget buildBudgetAllocationHeader(
                       ),
                     ),
                     const CcSpaceXS(),
-                    Icon(
+                    CcPackIcon(
                       Icons.fact_check_outlined,
                       color: context.ccColorScheme.onPrimary,
                       size: context.respIconSize(baseSize: 20),

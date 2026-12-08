@@ -33,7 +33,7 @@ class BudgetInsightsSeeMoreShortcut extends StatelessWidget {
           const CcSpaceXS(),
           CcBouncing(
             onTap: handleTap,
-            child: Icon(
+            child: CcPackIcon(
               Icons.chevron_right_rounded,
               size: context.respIconSize(baseSize: 20),
               color: scheme.primary,

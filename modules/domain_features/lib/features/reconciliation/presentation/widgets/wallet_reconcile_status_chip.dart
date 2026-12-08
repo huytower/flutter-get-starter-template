@@ -62,7 +62,11 @@ class WalletReconcileStatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: context.respIconSize(baseSize: 14), color: color),
+          CcPackIcon(
+            icon,
+            size: context.respIconSize(baseSize: 14),
+            color: color,
+          ),
           const CcSpaceXS(),
           Flexible(
             child: CcText(

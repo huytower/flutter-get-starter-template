@@ -29,7 +29,7 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
     return CcGradientAppBar.create(
       context,
       leading: CcIconButton.bouncing(
-        icon: Icon(
+        icon: CcPackIcon(
           Icons.arrow_back_ios_new_rounded,
           color: context.ccColorScheme.onPrimary,
           size: context.respIconSize(baseSize: 24),
@@ -62,9 +62,11 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
     controller.loadHistory();
   }
 
-  /// Mint gradient + finance line art behind the whole body.
+  /// Mint gradient + finance line art behind the whole body. The dark theme
+  /// keeps the plain page background of the other screens.
   @override
   Widget onPageBodyWrapper(BuildContext context, Widget body) {
+    if (context.ccColorScheme.brightness == Brightness.dark) return body;
     return Stack(
       children: [
         const Positioned.fill(child: CcFinanceLineArtBackground()),

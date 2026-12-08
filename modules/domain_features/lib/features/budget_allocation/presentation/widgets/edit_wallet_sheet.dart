@@ -53,7 +53,7 @@ class EditWalletSheet extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               ListTile(
-                leading: Icon(Icons.edit_outlined, color: scheme.primary),
+                leading: CcPackIcon(Icons.edit_outlined, color: scheme.primary),
                 title: CcText(el.tr(PrjLocaleKeys.common_edit)),
                 onTap: () {
                   Navigator.pop(context);
@@ -80,7 +80,7 @@ class EditWalletSheet extends StatelessWidget {
             ],
           ),
           ListTile(
-            leading: Icon(Icons.delete_outline, color: scheme.error),
+            leading: CcPackIcon(Icons.delete_outline, color: scheme.error),
             title: CcText(
               el.tr(PrjLocaleKeys.common_delete),
               textStyle: TextStyle(color: scheme.error),

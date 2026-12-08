@@ -89,7 +89,7 @@ class AiAdviceSection extends StatelessWidget {
   Widget _buildTitleRow(BuildContext context) {
     return Row(
       children: [
-        Icon(
+        CcPackIcon(
           Icons.auto_awesome,
           size: context.respIconSize(baseSize: 16),
           color: context.ccStatusColors.info,
@@ -123,7 +123,7 @@ class AiAdviceSection extends StatelessWidget {
             backgroundColor: context.ccColorScheme.primary,
             shape: RoundedRectangleBorder(borderRadius: context.brMd),
           ),
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.auto_awesome,
             size: context.respIconSize(baseSize: 16),
             color: context.ccColorScheme.onPrimary,
@@ -191,7 +191,7 @@ class AiAdviceSection extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          CcPackIcon(
             _statusIcon(section.status),
             size: context.respIconSize(baseSize: 16),
             color: color,

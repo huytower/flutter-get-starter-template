@@ -123,7 +123,7 @@ class ReviewsSummaryCard extends StatelessWidget {
     return CcIconButton.bouncing(
       onTap: onStoreTap ?? _openStoreForRating,
       tooltip: el.tr(CcMfLocaleKeys.app_review_rate_app),
-      icon: Icon(
+      icon: CcPackIcon(
         Icons.storefront_rounded,
         color: context.ccColorScheme.primary,
         size: context.respIconSize(baseSize: 22),

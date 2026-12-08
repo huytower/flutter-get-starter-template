@@ -17,6 +17,9 @@ class GuidelineProviderImpl implements GuidelineProvider {
   bool get hasAvailable => Get.isRegistered<GuidelineController>();
 
   @override
+  List<String> get activeTaskIds => _c.activeTaskSequence;
+
+  @override
   bool hasTaskActive(String taskId) => _c.hasTaskActive(taskId);
 
   @override

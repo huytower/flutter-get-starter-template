@@ -167,7 +167,7 @@ class QuickEditTransactionSheet
       accent: accentColor,
       compact: true,
       trailing: IconButton(
-        icon: const Icon(Icons.close),
+        icon: const CcPackIcon(Icons.close),
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

@@ -7,8 +7,11 @@ import 'package:theme/export_theme.dart';
 /// device-local, never synced).
 ///
 /// Installs from before the tri-state mode saved a `bool?` in the retired
-/// field `legacyHasDarkMode` (true = dark, false = light, null = system). It
-/// is read until the user picks a mode, and cleared by the first [write].
+/// field `legacyHasDarkMode` (true = dark, false = light, null = not chosen).
+/// It is read until the user picks a mode, and cleared by the first [write].
+///
+/// The app offers light and dark only: anything else, including a saved
+/// `system` from an earlier version, is light.
 @LazySingleton(as: ThemeModeStore)
 class ThemeModeStoreImpl implements ThemeModeStore {
   /// Read at call time: the storage box opens during boot, before the theme
@@ -17,13 +20,12 @@ class ThemeModeStoreImpl implements ThemeModeStore {
 
   @override
   ThemeMode read() {
-    final saved = ThemeMode.values.asNameMap()[_storage.themeMode];
-    if (saved != null) return saved;
-    return switch (_storage.legacyHasDarkMode) {
-      true => ThemeMode.dark,
-      false => ThemeMode.light,
-      null => ThemeMode.system,
+    final hasDark = switch (_storage.themeMode) {
+      'dark' => true,
+      'light' => false,
+      _ => _storage.legacyHasDarkMode ?? false,
     };
+    return hasDark ? ThemeMode.dark : ThemeMode.light;
   }
 
   @override

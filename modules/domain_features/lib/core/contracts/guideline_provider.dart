@@ -16,6 +16,9 @@ import 'dart:ui' show Color;
 abstract class GuidelineProvider {
   bool get hasAvailable;
 
+  /// The steps open to this user (level and unlocked features), in order.
+  List<String> get activeTaskIds;
+
   bool hasTaskActive(String taskId);
 
   bool hasTaskCompleted(String taskId);

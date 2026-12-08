@@ -96,9 +96,7 @@ class _ForceUpdatePageState extends State<ForceUpdatePage> {
             namedArgs: {'version': widget.status.currentVersion.toString()},
           ),
           textAlign: TextAlign.center,
-          style: textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         const CcSpaceXL(),
         CcSaveButton(
@@ -118,7 +116,7 @@ class _ForceUpdatePageState extends State<ForceUpdatePage> {
         color: colors.primaryContainer,
         shape: BoxShape.circle,
       ),
-      child: Icon(
+      child: CcPackIcon(
         Icons.system_update_rounded,
         size: context.respIconSize(baseSize: 48),
         color: colors.onPrimaryContainer,

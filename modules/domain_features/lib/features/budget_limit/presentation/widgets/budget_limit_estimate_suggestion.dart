@@ -38,7 +38,7 @@ class BudgetLimitEstimateSuggestion extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.auto_awesome,
                 size: context.respIconSize(baseSize: 16),
                 color: scheme.primary,
@@ -63,7 +63,7 @@ class BudgetLimitEstimateSuggestion extends StatelessWidget {
               CcBouncing(
                 onTap: onDismiss,
                 borderRadius: context.brSm,
-                child: Icon(
+                child: CcPackIcon(
                   Icons.close,
                   size: context.respIconSize(baseSize: 16),
                   color: scheme.onSurfaceVariant,

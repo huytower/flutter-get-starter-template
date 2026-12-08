@@ -52,7 +52,7 @@ class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
@@ -75,7 +75,7 @@ class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
         CcIconButton.bouncing(
           onTap: () => _openAddBudgetLimitSheet(context),
           tooltip: el.tr(PrjLocaleKeys.budget_add_title),
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.add_rounded,
             color: context.ccColorScheme.onPrimary,
             size: context.respIconSize(baseSize: 24),
@@ -89,7 +89,7 @@ class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
                 : el.tr(PrjLocaleKeys.common_edit),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(
+              child: CcPackIcon(
                 controller.hasEditMode.value
                     ? Icons.check_circle_outline_rounded
                     : Icons.tune_rounded,
@@ -271,7 +271,7 @@ class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
             color: scheme.primary.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(
+          child: CcPackIcon(
             icon,
             size: context.respIconSize(baseSize: 18),
             color: scheme.primary,

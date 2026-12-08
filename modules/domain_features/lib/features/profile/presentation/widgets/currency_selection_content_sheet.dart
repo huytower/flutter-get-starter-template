@@ -248,7 +248,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
                   SizedBox(
                     width: 18,
                     height: 18,
-                    child: Checkbox(
+                    child: CcPackCheckbox(
                       value: hasSelected,
                       onChanged: (_) {
                         controller.setPrimaryCurrency(code);

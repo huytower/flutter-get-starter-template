@@ -54,7 +54,7 @@ class BudgetInsightCard extends StatelessWidget {
                         color: color.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
+                      child: CcPackIcon(
                         icon,
                         color: color,
                         size: context.respIconSize(baseSize: 20),

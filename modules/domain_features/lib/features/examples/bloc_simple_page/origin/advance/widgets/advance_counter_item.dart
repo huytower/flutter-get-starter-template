@@ -29,7 +29,7 @@ class AdvanceCounterItem extends StatelessWidget {
             'CloseButtonWidget() :'.Log();
             bloc.add(IncreaseEvent());
           },
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.access_alarm,
             color: context.ccColorScheme.onSurface,
             size: context.respIconSize(baseSize: 80.0),

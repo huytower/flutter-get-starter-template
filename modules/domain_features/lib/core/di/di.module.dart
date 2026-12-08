@@ -35,6 +35,8 @@ import 'package:domain_features/core/exchange_rates/currency_conversion_service.
     as _i195;
 import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart'
     as _i104;
+import 'package:domain_features/core/navigation/coordinator/guideline_task_coordinator.dart'
+    as _i618;
 import 'package:domain_features/export_domain_features.dart' as _i857;
 import 'package:domain_features/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart'
     as _i451;
@@ -562,6 +564,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i1027.TransactionRepository>(),
               gh<_i195.CurrencyConversionService>(),
             ));
+    gh.factory<_i750.ProfileOnboardingActions>(
+        () => _i750.ProfileOnboardingActions(
+              gh<_i1041.ToggleCategoryEnabledUseCase>(),
+              gh<_i953.FinancialRefreshProvider>(),
+              gh<_i373.GuidelineProvider>(),
+              gh<_i618.GuidelineTaskCoordinator>(),
+            ));
     gh.lazySingleton<_i196.UndoReconciliationUseCase>(
         () => _i196.UndoReconciliationUseCase(
               gh<_i944.ReconciliationRepository>(),
@@ -682,12 +691,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i195.CurrencyConversionService>(),
           gh<_i676.RecordCurrencyRebaser>(),
         ));
-    gh.factory<_i750.ProfileOnboardingActions>(
-        () => _i750.ProfileOnboardingActions(
-              gh<_i1041.ToggleCategoryEnabledUseCase>(),
-              gh<_i953.FinancialRefreshProvider>(),
-              gh<_i373.GuidelineProvider>(),
-            ));
     gh.lazySingleton<_i240.CreateInvestmentTransactionUseCase>(
         () => _i240.CreateInvestmentTransactionUseCase(
               gh<_i1027.TransactionRepository>(),

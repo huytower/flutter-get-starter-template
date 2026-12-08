@@ -58,7 +58,7 @@ class TransactionHeaderActions extends StatelessWidget {
               : PrjPopIcons.arrowDown,
           popSize: context.respIconSize(baseSize: 28),
           accentColor: activeColor,
-          child: Icon(
+          child: CcPackIcon(
             icon,
             size: context.respIconSize(baseSize: 28),
             color: activeColor.withValues(alpha: 85),
@@ -74,7 +74,7 @@ class TransactionHeaderActions extends StatelessWidget {
       icon: PrjStyleIcon(
         popIcon: PrjPopIcons.chart,
         popSize: context.respIconSize(baseSize: 31),
-        child: Icon(
+        child: CcPackIcon(
           Icons.bar_chart_rounded,
           size: context.respIconSize(baseSize: 28),
           color: context.ccColorScheme.primary.withValues(alpha: 85),

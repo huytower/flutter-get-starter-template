@@ -34,7 +34,7 @@ class CategoryCustomizeTile extends StatelessWidget {
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.local_offer_outlined,
                 color: foreground,
                 size: context.respIconSize(baseSize: 20),

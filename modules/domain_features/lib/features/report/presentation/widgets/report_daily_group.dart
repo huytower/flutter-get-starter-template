@@ -129,7 +129,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
                           ),
                           const CcSpaceXS(),
                           CcIconButton.bouncing(
-                            icon: Icon(
+                            icon: CcPackIcon(
                               _hasExpanded
                                   ? Icons.keyboard_arrow_up_rounded
                                   : Icons.keyboard_arrow_down_rounded,

@@ -8,7 +8,4 @@ enum ProfileSettingsGroup {
 
   /// Language, currency, theme, reminder.
   preferences,
-
-  /// Tutorial, terms, privacy policy, rating.
-  help,
 }

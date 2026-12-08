@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 /// in which every `**keyword**` run is emphasized in the primary color and
 /// bold, so the key step or button name stands out.
 class HighlightedGuideRow extends StatelessWidget {
-  const HighlightedGuideRow({super.key, required this.icon, required this.text});
+  const HighlightedGuideRow({
+    super.key,
+    required this.icon,
+    required this.text,
+  });
 
   final IconData icon;
   final String text;
@@ -22,7 +26,7 @@ class HighlightedGuideRow extends StatelessWidget {
             color: scheme.primary.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(
+          child: CcPackIcon(
             icon,
             size: context.respIconSize(baseSize: 18),
             color: scheme.primary,

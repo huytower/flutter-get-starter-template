@@ -154,7 +154,7 @@ class _LoginCardContentState extends State<LoginCardContent> {
 
     return Row(
       children: [
-        Checkbox(
+        CcPackCheckbox(
           value: _hasAgreed,
           isError: highlight,
           onChanged: hasDisabled

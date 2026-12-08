@@ -43,11 +43,11 @@ void main() {
     var notified = 0;
     provider.addListener(() => notified++);
 
-    await provider.setThemeMode(ThemeMode.system);
+    await provider.setThemeMode(ThemeMode.light);
 
-    expect(provider.themeMode, ThemeMode.system);
+    expect(provider.themeMode, ThemeMode.light);
     expect(notified, 1);
-    expect(store.saved, ThemeMode.system);
+    expect(store.saved, ThemeMode.light);
   });
 
   test('setting the current mode again does nothing', () async {

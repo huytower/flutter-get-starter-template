@@ -18,7 +18,7 @@ class TransactionWalletSummary extends StatelessWidget {
       () => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          CcPackIcon(
             Icons.account_balance_wallet_outlined,
             size: context.respIconSize(baseSize: 14),
             color: context.ccColorScheme.onPrimary.withOpacity(0.8),

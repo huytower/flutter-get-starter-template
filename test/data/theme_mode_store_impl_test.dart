@@ -36,9 +36,14 @@ void main() {
     PrjAppStorage.instance = storage;
   }
 
-  test('a new install follows the system', () async {
+  test('a new install is light', () async {
     await givenStorage();
-    expect(store.read(), ThemeMode.system);
+    expect(store.read(), ThemeMode.light);
+  });
+
+  test('a saved "system" from an earlier version is light', () async {
+    await givenStorage(themeMode: 'system');
+    expect(store.read(), ThemeMode.light);
   });
 
   group('an install from before the tri-state mode', () {
@@ -58,21 +63,21 @@ void main() {
     expect(store.read(), ThemeMode.light);
   });
 
-  test('an unknown saved value falls back to the system', () async {
+  test('an unknown saved value falls back to light', () async {
     await givenStorage(themeMode: 'sepia');
-    expect(store.read(), ThemeMode.system);
+    expect(store.read(), ThemeMode.light);
   });
 
   test('write saves the mode, clears the retired flag, persists', () async {
     await givenStorage(legacyHasDarkMode: true);
 
-    await store.write(ThemeMode.system);
+    await store.write(ThemeMode.light);
 
     final saved = Hive.box<PrjAppStorage>(
       PrjHiveBox.APP_BOX_NAME,
     ).get(PrjHiveBox.keyDefault)!;
-    expect(saved.themeMode, 'system');
+    expect(saved.themeMode, 'light');
     expect(saved.legacyHasDarkMode, isNull);
-    expect(store.read(), ThemeMode.system, reason: 'system is reachable again');
+    expect(store.read(), ThemeMode.light, reason: 'the old flag is gone');
   });
 }

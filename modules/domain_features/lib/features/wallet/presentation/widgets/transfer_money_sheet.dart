@@ -211,7 +211,7 @@ class _TransferMoneySheetState extends State<TransferMoneySheet> {
                             ),
                             Center(
                               child: CcIconButton.bouncing(
-                                icon: Icon(
+                                icon: CcPackIcon(
                                   Icons.swap_vert_rounded,
                                   color: scheme.primary,
                                   size: context.respIconSize(baseSize: 24),

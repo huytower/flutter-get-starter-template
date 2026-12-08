@@ -49,7 +49,7 @@ class _BudgetInsightsListView extends PrjGetView<BudgetAllocationController> {
     return CcGradientAppBar.create(
       context,
       leading: CcIconButton.bouncing(
-        icon: Icon(
+        icon: CcPackIcon(
           Icons.arrow_back_ios_new_rounded,
           color: context.ccColorScheme.onPrimary,
           size: context.respIconSize(baseSize: 24),

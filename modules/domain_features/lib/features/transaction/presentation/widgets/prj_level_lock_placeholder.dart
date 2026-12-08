@@ -187,7 +187,7 @@ class PrjLevelLockPlaceholder extends StatelessWidget {
           width: context.respDim(2),
         ),
       ),
-      child: Icon(
+      child: CcPackIcon(
         Icons.lock_outline_rounded,
         size: context.respIconSize(baseSize: 24),
         color: context.ccColorScheme.onSurfaceVariant.withOpacity(0.6),
@@ -204,7 +204,7 @@ class PrjLevelLockPlaceholder extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: context.respPadding(2)),
       child: Row(
         children: [
-          Icon(
+          CcPackIcon(
             hasCompleted
                 ? Icons.check_rounded
                 : Icons.radio_button_unchecked_rounded,

@@ -18,14 +18,24 @@ import 'budget_limit_lock_notice.dart';
 import 'budget_limit_name_input.dart';
 
 class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
-  const AddBudgetLimitSheet({super.key, this.editTarget});
+  const AddBudgetLimitSheet({
+    super.key,
+    this.editTarget,
+    this.hasFixedPriceInitially = false,
+  });
 
   final BudgetLimitEntity? editTarget;
+
+  /// Ticks "fixed cost" on a new limit, for the minimum-living step.
+  final bool hasFixedPriceInitially;
 
   @override
   Widget build(BuildContext context) {
     return GetX<AddBudgetLimitSheetController>(
-      init: getIt<AddBudgetLimitSheetController>()..prepareForm(editTarget),
+      init: getIt<AddBudgetLimitSheetController>()
+        ..prepareForm(editTarget)
+        ..hasFixedPrice.value =
+            editTarget?.hasFixedPrice ?? hasFixedPriceInitially,
       dispose: (_) => Get.delete<AddBudgetLimitSheetController>(),
       builder: (controller) {
         return SafeArea(

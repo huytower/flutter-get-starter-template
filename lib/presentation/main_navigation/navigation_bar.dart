@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bridge/export_bridge.dart';
+import 'package:cc_bridge/export_cc_bridge.dart' show getIt;
 import 'package:cc_mixin/export_cc_mixin.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
@@ -42,6 +43,27 @@ class _NavigationBarState extends State<NavigationBar>
     _persistentIndex = index;
     handleTabRefresh(index);
     setState(() {});
+  }
+
+  late final MainTabContract _tabRequests = getIt<MainTabContract>();
+
+  @override
+  void initState() {
+    super.initState();
+    _tabRequests.requestedTab.addListener(_showRequestedTab);
+  }
+
+  @override
+  void dispose() {
+    _tabRequests.requestedTab.removeListener(_showRequestedTab);
+    super.dispose();
+  }
+
+  void _showRequestedTab() {
+    final tab = _tabRequests.requestedTab.value;
+    if (tab == null || !mounted) return;
+    _tabRequests.markShown();
+    _setIndex(tab.index);
   }
 
   @override
