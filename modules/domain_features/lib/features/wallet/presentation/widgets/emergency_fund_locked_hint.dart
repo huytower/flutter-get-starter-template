@@ -28,7 +28,7 @@ class EmergencyFundLockedHint extends StatelessWidget {
             size: context.respIconSize(baseSize: 18),
             color: context.ccColorScheme.primary,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

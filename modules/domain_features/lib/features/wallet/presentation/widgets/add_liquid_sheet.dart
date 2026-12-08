@@ -326,7 +326,7 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
                             : context.ccColorScheme.onSurfaceVariant,
                       ),
                     ),
-                    SizedBox(width: context.respDim(6)),
+                    const CcSpaceSM(),
                     CcText(
                       label,
                       textStyle: context.ccTextTheme.labelMedium?.copyWith(

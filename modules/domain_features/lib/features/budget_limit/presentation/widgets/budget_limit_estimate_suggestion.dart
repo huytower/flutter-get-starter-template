@@ -43,7 +43,7 @@ class BudgetLimitEstimateSuggestion extends StatelessWidget {
                 size: context.respIconSize(baseSize: 16),
                 color: scheme.primary,
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               Expanded(
                 child: CcText(
                   el.tr(

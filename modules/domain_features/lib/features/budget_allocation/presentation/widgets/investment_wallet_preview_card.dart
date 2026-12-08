@@ -146,7 +146,7 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
             size: context.respIconSize(baseSize: 12),
             color: color.withValues(alpha: 0.8),
           ),
-          const SizedBox(width: 4),
+          const CcSpaceSM(),
           CcText(
             controller.hasBalanceVisible.value
                 ? _formatStatValue(value, controller.currencyCode.value)

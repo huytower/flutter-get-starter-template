@@ -94,7 +94,7 @@ class AiAdviceSection extends StatelessWidget {
           size: context.respIconSize(baseSize: 16),
           color: context.ccStatusColors.info,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(
           el.tr(PrjLocaleKeys.report_ai_advice_title),
           textStyle: context.ccTextTheme.titleSmall?.copyWith(
@@ -196,7 +196,7 @@ class AiAdviceSection extends StatelessWidget {
             size: context.respIconSize(baseSize: 16),
             color: color,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Expanded(child: _buildSectionText(context, section, color)),
         ],
       ),

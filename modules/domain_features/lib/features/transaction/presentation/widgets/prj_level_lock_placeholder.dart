@@ -213,7 +213,7 @@ class PrjLevelLockPlaceholder extends StatelessWidget {
                 ? context.ccColorScheme.primary
                 : context.ccColorScheme.onSurfaceVariant.withOpacity(0.4),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Expanded(
             child: CcText(
               label,

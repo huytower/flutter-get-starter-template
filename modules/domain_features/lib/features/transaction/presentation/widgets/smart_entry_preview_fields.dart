@@ -43,7 +43,7 @@ class SmartEntryFieldChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CcIconToken(icon, color: color, size: 16),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             Flexible(
               child: CcText(
                 label,
@@ -54,7 +54,7 @@ class SmartEntryFieldChip extends StatelessWidget {
                 ),
               ),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcIconToken(Icons.expand_more_rounded, color: color, size: 16),
           ],
         ),

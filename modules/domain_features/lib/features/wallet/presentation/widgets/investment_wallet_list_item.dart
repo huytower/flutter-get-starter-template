@@ -106,7 +106,7 @@ class InvestmentWalletListItem extends StatelessWidget {
             ),
           ),
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcText(
             wallet.displayName(context),

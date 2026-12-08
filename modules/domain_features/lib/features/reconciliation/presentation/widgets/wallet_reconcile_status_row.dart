@@ -80,7 +80,7 @@ class WalletReconcileStatusRow extends StatelessWidget {
               fontWeight: CcTypographyParams.bold,
             ),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           CcPackIcon(
             Icons.north_east_rounded,
             size: context.respIconSize(baseSize: 14),

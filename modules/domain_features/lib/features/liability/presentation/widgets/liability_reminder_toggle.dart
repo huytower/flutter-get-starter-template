@@ -26,7 +26,7 @@ class LiabilityReminderToggle extends StatelessWidget {
           size: context.respIconSize(baseSize: 14),
           color: accentColor,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(label, maxLines: 2, textStyle: context.ccTextTheme.bodySmall),
         const CcSpaceXS(),
         Obx(() {

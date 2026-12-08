@@ -67,7 +67,7 @@ class WalletReconcileStatusChip extends StatelessWidget {
             size: context.respIconSize(baseSize: 14),
             color: color,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Flexible(
             child: CcText(
               label,

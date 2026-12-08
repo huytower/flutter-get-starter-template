@@ -23,7 +23,7 @@ class TransactionWalletSummary extends StatelessWidget {
             size: context.respIconSize(baseSize: 14),
             color: context.ccColorScheme.onPrimary.withOpacity(0.8),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           // Use a fixed width or let the parent Expanded handle overflow
           // Avoid using Flexible here if it's placed inside AnimatedSwitcher/Stack
           CcText(

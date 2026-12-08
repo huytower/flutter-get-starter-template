@@ -69,7 +69,7 @@ class InvestHeroBanner extends StatelessWidget {
                               size: context.respIconSize(baseSize: 18),
                               color: scheme.onPrimary.withOpacity(0.8),
                             ),
-                            const SizedBox(width: 4),
+                            const CcSpaceSM(),
                             CcText(
                               walletController.hasBalanceVisible.value
                                   ? TransactionFormHelpers.formatShortWithSymbol(
@@ -91,7 +91,7 @@ class InvestHeroBanner extends StatelessWidget {
                               color: scheme.onPrimary.withOpacity(0.8),
                               size: context.respIconSize(baseSize: 16),
                             ),
-                            const SizedBox(width: 4),
+                            const CcSpaceSM(),
                             CcText(
                               walletController.hasBalanceVisible.value
                                   ? TransactionFormHelpers.formatShortWithSymbol(

@@ -43,7 +43,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
                 size: context.respIconSize(baseSize: 18),
                 color: scheme.primary,
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               Expanded(
                 child: CcText(
                   headerText,
@@ -90,7 +90,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
                     size: context.respIconSize(baseSize: 16),
                     color: scheme.primary,
                   ),
-                  const CcSpaceXS(),
+                  const CcSpaceSM(),
                   Flexible(
                     child: CcText(
                       otherLoginText,
@@ -123,7 +123,7 @@ class AuthSecurityWarningCard extends StatelessWidget {
           size: context.respIconSize(baseSize: 16),
           color: context.ccStatusColors.success,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcText(
             text,

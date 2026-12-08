@@ -25,7 +25,7 @@ class TransactionAutoSaveMessage extends StatelessWidget {
           size: context.respIconSize(baseSize: 18),
           color: context.ccColorScheme.primary,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(
           el.tr(
             PrjLocaleKeys.transaction_auto_save_countdown,

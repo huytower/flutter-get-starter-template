@@ -406,7 +406,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           CcPackIcon(
             Icons.copy_rounded,
             size: 16,

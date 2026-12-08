@@ -42,7 +42,7 @@ class LiabilityDateRow extends StatelessWidget {
           size: context.respIconSize(baseSize: iconSize),
           color: iconColor,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         text,
       ],
     );

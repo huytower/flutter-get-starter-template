@@ -133,7 +133,7 @@ class LiabilityBalanceCard extends StatelessWidget {
             ),
           ),
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcText(
             BudgetNameHelper.getDisplayName(

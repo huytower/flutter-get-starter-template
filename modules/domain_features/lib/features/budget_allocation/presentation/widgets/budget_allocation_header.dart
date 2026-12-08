@@ -42,7 +42,7 @@ PreferredSizeWidget buildBudgetAllocationHeader(
                         color: context.ccColorScheme.onPrimary,
                       ),
                     ),
-                    const CcSpaceXS(),
+                    const CcSpaceSM(),
                     CcPackIcon(
                       Icons.fact_check_outlined,
                       color: context.ccColorScheme.onPrimary,

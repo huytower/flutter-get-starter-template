@@ -16,6 +16,11 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
   with its icon and name alone — done, or a button that takes you there.
 - **Room to breathe on Profile**: the colour icons no longer touch the text beside them, long setting names wrap
   instead of being cut, and a long email or value no longer pushes its row out of shape.
+- **Icon spacing on the other screens**: wallets, budget, reports, reconciliation, liability, comments and sign-in
+  get the same room between a colour icon and its text as Profile.
+- **Chevrons back on the edge**: setting rows keep their arrow at the right edge again, and their description gets
+  the full width instead of being cut.
+- **Quieter selected tab**: the bottom bar no longer tints the tab you are on; its name is bold and never clipped.
 - **Pop icons on every screen**: settings, sheets, budget, report, reconciliation, wallet, liability and sign-in
   screens now use the colour icons, through the SDK's new `CcIconPack`.
 - **Theme is Light or Dark**: the *Follow system* choice was removed. Anyone who never picked a mode, or followed
@@ -64,7 +69,7 @@ Also in this release, the work since 2026-05-31 (build numbers are assigned by C
 
 ### Added
 
-- Reusable widgets moved to the SDK, phase 1 (`docs/plans/widget-reuse-to-shared.md`):
+- Reusable widgets moved to the SDK, phase 1:
   `showAdaptiveBottomSheet` → `CcAdaptiveBottomSheet.show` (also used by `CcDialogHelper` sheets),
   `revealRowCard` → `CcScrollReveal.reveal`, `ReportCardPair` → `CcTwoColumnPair`,
   `PrjCategoryShimmerList` → `CcShimmerList`, `PrjPageBackground` → `CcGradientBackground.page`.
@@ -86,12 +91,12 @@ Also in this release, the work since 2026-05-31 (build numbers are assigned by C
   `CcDialogHelper.showMessageBottomSheet`. Their strings moved to `mf.app_review.*`, `mf.language.*` and
   `mf.auth.delete_*`; 18 app strings that are no longer used were removed from all five languages. The language
   and delete-account sheets take Cancel / OK from Flutter's Material localizations.
-- Widget reuse, round 2 (`docs/plans/widget-reuse-round-2.md`): `CcPickerSheetFrame` replaces the hand-written
+- Widget reuse, round 2: `CcPickerSheetFrame` replaces the hand-written
   gradient header + tinted body + Cancel / OK of the date, language, currency, reconciliation guide, report
   filter and receipt source sheets (one header size for all). Birth year, weekly audit day and display name use
   `CcYearPickerSheet`, `CcWeekdayPickerSheet` and `CcTextInputSheet`. `LegalDocumentView` moved to the `web`
   micro-feature as `LegalDocumentPage`; `domain_features` no longer depends on `webview_flutter`.
-- Widget reuse, round 3 (`docs/plans/widget-reuse-round-3.md`): the nine hand-copied centred confirm sheets
+- Widget reuse, round 3: the nine hand-copied centred confirm sheets
   (wallet, investment, budget limit, liability and transaction delete, reconciliation undo, AI consent, delete
   account) use `CcConfirmSheet`; the SMS region picker opens with `CcAdaptiveBottomSheet` on
   `CcPickerSheetFrame` (capped on tablets like every other sheet); `buildDomainGradientAppBar` is now
@@ -103,8 +108,7 @@ Also in this release, the work since 2026-05-31 (build numbers are assigned by C
   orientations without `UIRequiresFullScreen`, no Android manifest lock).
 - The main navigation shell runs on the SDK's `CcAdaptiveNavigationScaffold` (bottom bar below 840 dp, rail
   from 840 dp, page state kept across the switch); the shell keeps only the app's tabs, badges, splash and back
-  handling. `CcCurvedNavigationMixin` was removed from the SDK
-  (`docs/plans/adaptive-navigation-shell.md`).
+  handling. `CcCurvedNavigationMixin` was removed from the SDK.
 - `check:imports` rule `file-size`: a source file under `lib/` has at most 300 lines (AGENTS.md rule 16). The 42
   files above it today are frozen in the baseline by their extra lines, so they may shrink but not grow.
 - `melos run check:imports` (`scripts/check_imports.dart`): import boundaries, package cycles, naming and DI rules,

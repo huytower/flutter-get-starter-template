@@ -86,7 +86,7 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
                 size: context.respIconSize(baseSize: 14),
                 color: context.ccColorScheme.onSecondaryContainer,
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               CcText(
                 comment.email,
                 textStyle: context.ccTextTheme.labelMedium?.copyWith(
@@ -176,7 +176,7 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           CcPackIcon(icon, size: 16, color: context.ccColorScheme.primary),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

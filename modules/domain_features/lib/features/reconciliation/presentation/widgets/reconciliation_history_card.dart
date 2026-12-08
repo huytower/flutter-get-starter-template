@@ -172,7 +172,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
             size: context.respIconSize(baseSize: 14),
             color: color,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Flexible(
             child: CcText(
               label,
@@ -210,7 +210,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
               size: context.respIconSize(baseSize: 14),
               color: color,
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcText(
               el.tr(PrjLocaleKeys.reconciliation_undo),
               textStyle: context.ccTextTheme.bodySmall?.copyWith(

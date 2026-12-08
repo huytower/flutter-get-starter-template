@@ -177,7 +177,7 @@ class WalletStripCard extends StatelessWidget {
               size: context.respIconSize(baseSize: 20),
               color: _activeColorOf(context),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             Expanded(
               child: CcText(
                 addNewLabel ?? '',

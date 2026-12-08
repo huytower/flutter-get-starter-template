@@ -39,7 +39,7 @@ class CategoryCustomizeTile extends StatelessWidget {
                 color: foreground,
                 size: context.respIconSize(baseSize: 20),
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               CcText(
                 el.tr(PrjLocaleKeys.budget_customize_category),
                 textAlign: TextAlign.center,

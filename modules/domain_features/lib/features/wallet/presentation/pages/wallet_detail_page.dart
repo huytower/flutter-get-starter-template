@@ -155,7 +155,7 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           CcIconToken(icon, size: 16),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
