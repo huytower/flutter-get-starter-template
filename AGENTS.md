@@ -209,6 +209,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
    ...) to a 3D ball from `PrjPopControls`, in the glyph's colour (a frosted ball when it is white, on a coloured
    fill). A new glyph needs a pair in one of the two; only brand marks (Apple, Facebook) stay glyphs. When data picks the icon (category, wallet type), wrap it in
    `PrjStyleIcon` (Standard icon as `child`). A heavier Pop label uses `context.popWeight(...)`. A new default category needs an entry in `CategoryPopIcons` (a test enforces it).
+   Pop artwork fills its icon box edge to edge, where a Material glyph leaves air of its own: a gap between an
+   icon and the text next to it is `CcSpaceSM`, never `CcSpaceXS`, and an icon next to text always gets one.
 8. **Spacing** — use `CcSpace*` (XS=4, SM=8, MD=12, LG=16, XL=24) instead of raw `SizedBox(height: context.respDim(N))`
    for token values. Raw `SizedBox` is fine only for non-token gaps or sizing shapes/icons/charts.
 9. **Responsiveness (Adaptive-First)** — two separate concerns, never mixed:
@@ -256,6 +258,11 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
     - **Floating layers never cover a value**: guideline hints, title tickets and tab bars that straddle a header
       are placed beside or under what they point at (e.g. the hint goes under its settings row, the header leaves
       `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`). The entry forms' "More details" ticket floats over the submit button's row (`EntrySubmitSection`, every window) instead of taking a row of its own.
+    - **The bottom bar floats**: on phones and upright tablets the app uses `CcNavigationBarStyle.glass`
+      (`CcGlassNavigationBar`, a frosted pill), so `CcAdaptiveNavigationScaffold` sets `Scaffold.extendBody` and
+      every page receives the bar's height as `MediaQuery.paddingOf(context).bottom`. A page leaves that much
+      room at its bottom — `CcSideSafeArea(padVertical: true)` already does, a scroll view adds it to its
+      padding — or its last row sits under the bar. Tablets held sideways keep the rail and are unaffected.
     - Check every new screen against the shared window matrix `CcReferenceWindows` (`cc_sdk_ui`: phones,
       foldables, a flip cover with a side cutout, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View,
       landscape, web desktop) — use `setTestDevice` from `modules/domain_features/test/adaptive/`, which also sets

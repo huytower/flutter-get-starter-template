@@ -220,9 +220,17 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
                 ),
               ),
               Expanded(
-                child: TransactionTabBarView(
-                  controller: controller,
-                  tabController: _tabController,
+                // The floating navigation bar hovers over the page
+                // (Scaffold.extendBody), so its height arrives as the bottom
+                // inset: leave that much room under the list.
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: TransactionTabBarView(
+                    controller: controller,
+                    tabController: _tabController,
+                  ),
                 ),
               ),
             ],

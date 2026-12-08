@@ -331,8 +331,13 @@ class ProfileInfoCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CcPackIcon(icon, size: context.respIconSize(baseSize: 14), color: iconColor),
-        const CcSpaceXS(),
+        CcPackIcon(
+          icon,
+          size: context.respIconSize(baseSize: 14),
+          color: iconColor,
+        ),
+        // A style's artwork fills its icon box, so the gap has to clear it.
+        const CcSpaceSM(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -414,17 +419,19 @@ class ProfileInfoCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Guest (not signed in): neutral state, never a prompt.
-        CcText(
-          fullName.isEmpty ? el.tr(PrjLocaleKeys.common_not_set) : fullName,
-          textStyle: context.ccTextTheme.bodySmall?.copyWith(
-            color: context.ccColorScheme.onPrimary.withOpacity(
-              fullName.isEmpty ? 0.5 : 0.85,
+        Flexible(
+          child: CcText(
+            fullName.isEmpty ? el.tr(PrjLocaleKeys.common_not_set) : fullName,
+            textStyle: context.ccTextTheme.bodySmall?.copyWith(
+              color: context.ccColorScheme.onPrimary.withOpacity(
+                fullName.isEmpty ? 0.5 : 0.85,
+              ),
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcBouncing(
           onTap: onEdit,
           child: CcPackIcon(
@@ -448,22 +455,24 @@ class ProfileInfoCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CcText(
-            hasEmpty
-                ? 'Email'
-                : _hasApplePrivateRelay(email)
-                ? el.tr(PrjLocaleKeys.profile_apple_private_email)
-                : email,
-            textStyle: context.ccTextTheme.bodySmall?.copyWith(
-              color: context.ccColorScheme.onPrimary.withOpacity(
-                hasEmpty ? 0.5 : 0.85,
+          Flexible(
+            child: CcText(
+              hasEmpty
+                  ? 'Email'
+                  : _hasApplePrivateRelay(email)
+                  ? el.tr(PrjLocaleKeys.profile_apple_private_email)
+                  : email,
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: context.ccColorScheme.onPrimary.withOpacity(
+                  hasEmpty ? 0.5 : 0.85,
+                ),
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           if (onLink != null && hasEmpty) ...[
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcPackIcon(
               Icons.link_rounded,
               size: context.respIconSize(baseSize: 20),
@@ -486,18 +495,20 @@ class ProfileInfoCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CcText(
-            hasEmpty ? el.tr(PrjLocaleKeys.auth_phone_number) : phoneNumber,
-            textStyle: context.ccTextTheme.bodySmall?.copyWith(
-              color: context.ccColorScheme.onPrimary.withOpacity(
-                hasEmpty ? 0.5 : 0.85,
+          Flexible(
+            child: CcText(
+              hasEmpty ? el.tr(PrjLocaleKeys.auth_phone_number) : phoneNumber,
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: context.ccColorScheme.onPrimary.withOpacity(
+                  hasEmpty ? 0.5 : 0.85,
+                ),
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           if (onLink != null && hasEmpty) ...[
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcPackIcon(
               Icons.link_rounded,
               size: context.respIconSize(baseSize: 20),

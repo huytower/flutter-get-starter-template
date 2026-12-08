@@ -61,8 +61,9 @@ void main() {
 
   Finder text(String value) => find.text(value, findRichText: true);
 
-  Future<void> expand(WidgetTester tester) async {
-    await tester.tap(text('Nhiệm vụ'));
+  /// Opens the steps sheet from the row on the profile page.
+  Future<void> openSheet(WidgetTester tester) async {
+    await tester.tap(text('Nhiệm vụ').first);
     await tester.pumpAndSettle();
   }
 
@@ -72,7 +73,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('starts collapsed with the progress', (tester) async {
+  testWidgets('the row shows the progress and no steps', (tester) async {
     guideline.done.add('birth_year');
     await pump(tester);
 
@@ -80,21 +81,37 @@ void main() {
     expect(find.byType(ProfileTaskRow), findsNothing);
   });
 
-  testWidgets('open: done steps are marked, pending ones go to their step', (
+  testWidgets('the sheet marks done steps and sends pending ones on', (
     tester,
   ) async {
     tall(tester);
     guideline.done.add('birth_year');
     await pump(tester);
-    await expand(tester);
+    await openSheet(tester);
 
     expect(find.byType(ProfileTaskRow), findsNWidgets(6));
     expect(text('Xong'), findsOneWidget);
     expect(text('Làm ngay'), findsNWidgets(5));
 
     await tester.tap(text('Đặt hạn mức chi'));
-    await tester.tap(text('Chọn năm sinh'));
+    await tester.pumpAndSettle();
+
+    // The sheet closes, then the caller opens the step.
+    expect(find.byType(ProfileTaskRow), findsNothing);
     expect(opened, ['budget_limit']);
+  });
+
+  testWidgets('a done step does not open anything', (tester) async {
+    tall(tester);
+    guideline.done.add('birth_year');
+    await pump(tester);
+    await openSheet(tester);
+
+    await tester.tap(text('Chọn năm sinh'));
+    await tester.pumpAndSettle();
+
+    expect(opened, isEmpty);
+    expect(find.byType(ProfileTaskRow), findsNWidgets(6));
   });
 
   testWidgets('goes away once every step is done', (tester) async {
@@ -119,7 +136,7 @@ void main() {
       testWidgets(window.toString(), (tester) async {
         setTestDevice(tester, window);
         await pump(tester);
-        await expand(tester);
+        await openSheet(tester);
 
         expect(tester.takeException(), isNull);
       });

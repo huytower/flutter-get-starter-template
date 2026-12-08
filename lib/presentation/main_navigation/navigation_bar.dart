@@ -30,8 +30,8 @@ class NavigationBar extends StatefulWidget {
 
 class _NavigationBarState extends State<NavigationBar>
     with CcDoubleBackToExitMixin, NavigationLogicMixin {
-  // Bar index i is MainTab.values[i]; entry ("Giao dịch") is centred as the
-  // raised "＋".
+  // Bar index i is MainTab.values[i]; entry ("Giao dịch") sits in the middle
+  // and is the tab the bar opens on. The rail still raises it.
   static final int _indexEntry = MainTab.entry.index;
 
   // Singleton to persist index across hot reload.
@@ -47,6 +47,10 @@ class _NavigationBarState extends State<NavigationBar>
 
   late final MainTabContract _tabRequests = getIt<MainTabContract>();
 
+  /// Opens and closes the frosted bar; see [CcGlassNavigationBar].
+  final CcGlassNavigationController _barController =
+      CcGlassNavigationController();
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +60,18 @@ class _NavigationBarState extends State<NavigationBar>
   @override
   void dispose() {
     _tabRequests.requestedTab.removeListener(_showRequestedTab);
+    _barController.dispose();
     super.dispose();
+  }
+
+  /// Shows the whole bar once, so the user sees where they can go, then lets
+  /// it close again. The bar mounts collapsed and opens on the next frame, so
+  /// the user watches it grow instead of finding it already open.
+  @override
+  void onContentReady() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _barController.reveal();
+    });
   }
 
   void _showRequestedTab() {
@@ -150,6 +165,8 @@ class _NavigationBarState extends State<NavigationBar>
             onSelect: _setIndex,
             primaryIndex: _indexEntry,
             hasNavigation: !showSplash,
+            style: CcNavigationBarStyle.glass,
+            glassController: _barController,
             activeColor: context.ccColorScheme.primary,
             activeIconColor: context.ccColorScheme.onPrimary,
             fabColor: context.ccColorScheme.primary,

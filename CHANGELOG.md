@@ -8,6 +8,14 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **A navigation bar made of glass**: the bottom bar is now a frosted pill floating over the page. It opens with
+  every tab for two seconds when the app is ready, then settles back to the tab you are on; tap it to keep it
+  open, swipe it down to put it away and swipe up — or scroll a page towards its top — to bring it back. The side
+  rail on tablets is unchanged.
+- **Tasks in a sheet**: the *Tasks* row on Profile no longer unfolds. Tapping it opens a sheet listing each step
+  with its icon and name alone — done, or a button that takes you there.
+- **Room to breathe on Profile**: the colour icons no longer touch the text beside them, long setting names wrap
+  instead of being cut, and a long email or value no longer pushes its row out of shape.
 - **Pop icons on every screen**: settings, sheets, budget, report, reconciliation, wallet, liability and sign-in
   screens now use the colour icons, through the SDK's new `CcIconPack`.
 - **Theme is Light or Dark**: the *Follow system* choice was removed. Anyone who never picked a mode, or followed

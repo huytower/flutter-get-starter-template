@@ -53,11 +53,18 @@ class ProfilePage extends PrjGetView<ProfileController> {
         bleedCoverEnd: true,
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
+            padding: EdgeInsets.only(
               // Two-column mode centres and caps itself (CcTwoColumn).
-              horizontal: CcTwoColumn.shouldUse(context)
+              left: CcTwoColumn.shouldUse(context)
                   ? 0
                   : CcMaxWidth.insetFor(constraints.maxWidth),
+              right: CcTwoColumn.shouldUse(context)
+                  ? 0
+                  : CcMaxWidth.insetFor(constraints.maxWidth),
+              // The floating navigation bar hovers over the page
+              // (Scaffold.extendBody), so its height arrives as the bottom
+              // inset: leave that much room under the last card.
+              bottom: MediaQuery.paddingOf(context).bottom,
             ),
             child: CcTwoColumn.shouldUse(context)
                 ? _buildTwoColumnContent(context, topPadding)
