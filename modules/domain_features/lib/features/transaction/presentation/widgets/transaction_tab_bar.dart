@@ -243,7 +243,9 @@ class TransactionTabBar extends StatelessWidget {
               kind.label(context),
               textAlign: TextAlign.center,
               textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                fontWeight: hasSelected ? CcTypographyParams.bold : null,
+                fontWeight: hasSelected
+                    ? CcTypographyParams.bold
+                    : context.popWeight(FontWeight.w600),
                 color: hasSelected
                     ? activeColor
                     : scheme.onSurfaceVariant.withOpacity(

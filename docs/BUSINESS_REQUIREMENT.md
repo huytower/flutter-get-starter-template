@@ -222,7 +222,7 @@ cycle.
 
 ### Libraries & Packages
 - **Charts**: `fl_chart`
-- **Icons**: Material icons stored per category as icon code + family (font-based, no PNG)
+- **Icons**: Material icons stored per category as icon code + family (font-based, no PNG); the Pop style draws colour SVG icons instead (`flutter_svg`)
 - **Notifications**: `flutter_local_notifications` (local scheduling; no server push is used for reminders)
 - **Fuzzy matching**: `string_similarity` (merchant matching)
 - **Storage**: `hive_ce`; **Cloud**: Firebase Auth + Cloud Firestore
@@ -285,7 +285,9 @@ cycle.
 - **Theme mode**: *Follow system* (default), *Light* or *Dark*, picked in Profile (App preferences → Theme). One
   device-local setting with a single owner (`ThemeProvider`); choosing *Follow system* again returns to the device's
   brightness. Installs that saved light or dark before keep it.
-- [Planned] **Style Variants**: Minimal Style / Game Style
+- **Style**: *Standard* (default) or *Pop*, picked in Profile (App preferences → Style), independent of the theme
+  mode and device-local. Pop keeps every screen's layout and changes only icons (colour SVG for categories, wallets,
+  quick entry, header actions and navigation) and the font (Plus Jakarta Sans, with softer resting labels).
 
 ### Localization
 - **Languages**: Vietnamese (default), English, Japanese, Korean, Chinese

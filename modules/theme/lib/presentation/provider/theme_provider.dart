@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/preference/app_style.dart';
+import '../../core/preference/app_style_store.dart';
 import '../../core/preference/theme_mode_store.dart';
 
 /// The single owner of the app's theme mode: the App Shell's `MaterialApp`
@@ -10,13 +12,27 @@ import '../../core/preference/theme_mode_store.dart';
 /// while the app runs (`MaterialApp` handles that itself), so there is no
 /// separate "follow system" flag.
 class ThemeProvider extends ChangeNotifier {
-  ThemeProvider(this._store) : _themeMode = _store.read();
+  ThemeProvider(this._store, this._styleStore)
+    : _themeMode = _store.read(),
+      _style = _styleStore.read();
 
   final ThemeModeStore _store;
+  final AppStyleStore _styleStore;
+  AppStyle _style;
   ThemeMode _themeMode;
 
   /// The user's choice: system, light or dark.
   ThemeMode get themeMode => _themeMode;
+
+  /// The visual style (Standard or Pop), independent of [themeMode].
+  AppStyle get style => _style;
+
+  Future<void> setStyle(AppStyle style) async {
+    if (style == _style) return;
+    _style = style;
+    notifyListeners();
+    await _styleStore.write(style);
+  }
 
   /// Applies [mode] at once and saves it.
   Future<void> setThemeMode(ThemeMode mode) async {

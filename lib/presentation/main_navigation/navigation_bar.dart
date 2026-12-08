@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import 'logic/navigation_logic_mixin.dart';
 
@@ -63,10 +64,20 @@ class _NavigationBarState extends State<NavigationBar>
   void showBackPressHint(BuildContext context, String message) =>
       showDoubleBackPressSnackBar(context, message);
 
+  /// The Pop icon [name] for an unselected tab; null keeps the Material icon.
+  Widget Function(double size)? _popIcon(String name) => context.hasPopStyle
+      ? (size) => PrjStyleIcon(
+          popIcon: name,
+          popSize: size * 1.05,
+          child: const SizedBox.shrink(),
+        )
+      : null;
+
   List<CcCurvedNavigationItem> get _destinations => [
     CcCurvedNavigationItem(
       inactiveIcon: Icons.pie_chart_outline,
       activeIcon: Icons.pie_chart,
+      inactiveIconBuilder: _popIcon(PrjPopIcons.chart),
       label: el.tr(PrjLocaleKeys.nav_budget_allocation),
       badgeWidget: mainShell.tabBadge(MainTab.budget),
     ),
@@ -80,6 +91,7 @@ class _NavigationBarState extends State<NavigationBar>
     CcCurvedNavigationItem(
       inactiveIcon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
+      inactiveIconBuilder: _popIcon(PrjPopIcons.user),
       label: el.tr(PrjLocaleKeys.nav_profile),
       badgeWidget: mainShell.tabBadge(MainTab.profile),
     ),
@@ -119,6 +131,10 @@ class _NavigationBarState extends State<NavigationBar>
             activeColor: context.ccColorScheme.primary,
             activeIconColor: context.ccColorScheme.onPrimary,
             fabColor: context.ccColorScheme.primary,
+            inactiveColor: context.hasPopStyle && !hasDark
+                ? PrjColors.popNavInactive
+                : null,
+            inactiveLabelWeight: context.popWeight(FontWeight.w600),
             barHeight: context.respDim(64),
             body: CcFadePageWrapper(child: _buildContent()),
           ),

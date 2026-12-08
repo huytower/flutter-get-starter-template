@@ -3,14 +3,19 @@ import 'package:flutter/material.dart';
 
 import '../../presentation/style/prj_colors.dart';
 import '../../presentation/style/prj_semantic_color_scheme.dart';
+import '../../presentation/style/prj_style_theme.dart';
 import '../../presentation/style/prj_text_style.dart';
+import '../preference/app_style.dart';
 
 /// Creates a `ColorScheme` based on the provided `brightness`.
 ///
 /// This helper centralizes how semantic `PrjColors` are mapped into the
 /// `ColorScheme` consumed by `ThemeData`. Widgets should read colors from
 /// `Theme.of(context).colorScheme` to remain decoupled from the color source.
-ColorScheme createColorScheme(Brightness brightness) {
+ColorScheme createColorScheme(
+  Brightness brightness, [
+  AppStyle style = AppStyle.standard,
+]) {
   final bool hasDark = brightness == Brightness.dark;
   final baseScheme = hasDark
       ? const ColorScheme.dark()
@@ -36,6 +41,8 @@ ColorScheme createColorScheme(Brightness brightness) {
     onSurface: hasDark ? PrjColors.darkOnSurface : PrjColors.onSurface,
     onSurfaceVariant: hasDark
         ? PrjColors.darkOnSurfaceVariant
+        : style == AppStyle.pop
+        ? PrjColors.popOnSurfaceVariant
         : PrjColors.onSurfaceVariant,
     onBackground: hasDark ? PrjColors.darkOnBackground : PrjColors.onBackground,
     onError: PrjColors.onError,
@@ -59,16 +66,27 @@ CcGradientColors createGradientColors(Brightness brightness) =>
         bottom: PrjColors.gradientBottom,
       );
 
-/// Every design-system extension of the theme for [brightness]: typography,
-/// sheet highlight, page gradient, and the themable shape, surface, motion
-/// and status tokens of `cc_sdk_ui`.
+/// The Pop style's font, bundled by this package.
+const String popFontFamily = 'PlusJakartaSans';
+
+/// Every design-system extension of the theme for [brightness] and [style]:
+/// typography, sheet highlight, page gradient, and the themable shape,
+/// surface, motion and status tokens of `cc_sdk_ui`.
 ///
-/// A visual style is a different set of these values; today the app has one
-/// style, so shape, surface, motion and status use the SDK's `standard`.
-List<ThemeExtension<dynamic>> createThemeExtensions(Brightness brightness) {
-  final scheme = createColorScheme(brightness);
+/// Pop differs only in its font and icons, so the tokens are the same.
+List<ThemeExtension<dynamic>> createThemeExtensions(
+  Brightness brightness, [
+  AppStyle style = AppStyle.standard,
+]) {
+  final scheme = createColorScheme(brightness, style);
+  final textStyle = brightness == Brightness.dark
+      ? PrjTextStyle.dark()
+      : PrjTextStyle.light();
   return <ThemeExtension<dynamic>>[
-    brightness == Brightness.dark ? PrjTextStyle.dark() : PrjTextStyle.light(),
+    style == AppStyle.pop
+        ? textStyle.withFont(popFontFamily, package: 'theme')
+        : textStyle,
+    PrjStyleTheme(style),
     createSheetTheme(scheme),
     createGradientColors(brightness),
     CcShapeTheme.standard,
@@ -83,20 +101,38 @@ List<ThemeExtension<dynamic>> createThemeExtensions(Brightness brightness) {
   ];
 }
 
+/// Sets the Pop font on every Material text style of [theme], so text that
+/// does not use the design-system styles changes too.
+ThemeData _withStyleFont(ThemeData theme, AppStyle style) {
+  if (style != AppStyle.pop) return theme;
+  TextTheme font(TextTheme text) =>
+      text.apply(fontFamily: popFontFamily, package: 'theme');
+  return theme.copyWith(
+    textTheme: font(theme.textTheme),
+    primaryTextTheme: font(theme.primaryTextTheme),
+  );
+}
+
 /// Creates a light theme configuration
-ThemeData createLightTheme() {
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: createColorScheme(Brightness.light),
-    extensions: createThemeExtensions(Brightness.light),
+ThemeData createLightTheme([AppStyle style = AppStyle.standard]) {
+  return _withStyleFont(
+    ThemeData(
+      useMaterial3: true,
+      colorScheme: createColorScheme(Brightness.light, style),
+      extensions: createThemeExtensions(Brightness.light, style),
+    ),
+    style,
   );
 }
 
 /// Creates a dark theme configuration
-ThemeData createDarkTheme() {
-  return ThemeData.dark().copyWith(
-    useMaterial3: true,
-    colorScheme: createColorScheme(Brightness.dark),
-    extensions: createThemeExtensions(Brightness.dark),
+ThemeData createDarkTheme([AppStyle style = AppStyle.standard]) {
+  return _withStyleFont(
+    ThemeData.dark().copyWith(
+      useMaterial3: true,
+      colorScheme: createColorScheme(Brightness.dark, style),
+      extensions: createThemeExtensions(Brightness.dark, style),
+    ),
+    style,
   );
 }

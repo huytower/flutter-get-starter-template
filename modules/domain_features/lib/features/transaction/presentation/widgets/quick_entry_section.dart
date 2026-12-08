@@ -3,6 +3,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/prj_locale_keys.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import 'voice_ripple_animation_widget.dart';
@@ -107,6 +108,7 @@ class QuickEntrySection extends StatelessWidget {
             border: InputBorder.none,
             hintText: el.tr(PrjLocaleKeys.quick_entry_hint),
             hintStyle: textTheme.labelSmall?.copyWith(
+              fontWeight: context.popWeight(FontWeight.w500),
               color: scheme.onSurface.withValues(alpha: 0.4),
             ),
           ),
@@ -203,10 +205,14 @@ class QuickEntrySection extends StatelessWidget {
     }
 
     return CcIconButton.bouncing(
-      icon: Icon(
-        Icons.mic_none_rounded,
-        color: scheme.onSurface.withOpacity(0.45),
-        size: context.respDim(20),
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.mic,
+        popSize: context.respDim(27),
+        child: Icon(
+          Icons.mic_none_rounded,
+          color: scheme.onSurface.withOpacity(0.45),
+          size: context.respDim(20),
+        ),
       ),
       onTap: handleMicTap,
       width: buttonSize,
@@ -235,10 +241,14 @@ class QuickEntrySection extends StatelessWidget {
     final buttonSize = context.respDim(30);
 
     return CcIconButton.bouncing(
-      icon: Icon(
-        Icons.camera_alt_outlined,
-        color: context.ccColorScheme.onSurface.withOpacity(0.45),
-        size: context.respDim(20),
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.camera,
+        popSize: context.respDim(27),
+        child: Icon(
+          Icons.camera_alt_outlined,
+          color: context.ccColorScheme.onSurface.withOpacity(0.45),
+          size: context.respDim(20),
+        ),
       ),
       onTap: onScanTap,
       width: buttonSize,

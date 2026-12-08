@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/di/di.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 import '../get_x/category_selection_controller.dart';
 import 'base/category_selection_layout.dart';
@@ -166,6 +167,7 @@ class CategorySelectionSection extends StatelessWidget {
               iconCode: category.iconCode,
               iconFamily: category.iconFamily,
               label: el.tr(category.nameKey),
+              popIcon: CategoryPopIcons.of(category.nameKey),
               hasSelected: hasSelected,
               activeColor: _activeColorOf(context),
               onTap: () {

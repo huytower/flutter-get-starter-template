@@ -3,9 +3,11 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
+import '../../../../features/wallet/presentation/helper/wallet_pop_icons.dart';
 import '../../../wallet/domain/entities/wallet_balance_entity.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../../wallet/presentation/widgets/wallet_display_name.dart';
@@ -148,9 +150,13 @@ class WalletReconcileTile extends StatelessWidget {
             color: toneColor.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: CcIconToken(
-            iconDataFromCode(balance.wallet.iconCode),
-            size: 22,
+          child: PrjStyleIcon(
+            popIcon: WalletPopIcons.of(balance.wallet.type),
+            popSize: context.respDim(26),
+            child: CcIconToken(
+              iconDataFromCode(balance.wallet.iconCode),
+              size: 22,
+            ),
           ),
         ),
         SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),

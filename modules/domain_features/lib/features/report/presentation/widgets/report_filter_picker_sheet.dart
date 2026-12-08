@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../get_x/report_controller.dart';
 
 class ReportFilterPickerSheet extends StatefulWidget {
@@ -242,10 +243,14 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                 height: context.respIconSize(baseSize: 16),
               )
             else
-              CcIconToken(
-                icon ?? Icons.help_outline,
-                color: accentColor,
-                size: 16,
+              PrjStyleIcon(
+                popIcon: CategoryPopIcons.ofCode(icon?.codePoint),
+                popSize: context.respDim(20),
+                child: CcIconToken(
+                  icon ?? Icons.help_outline,
+                  color: accentColor,
+                  size: 16,
+                ),
               ),
             const CcSpaceSM(),
             CcText(
@@ -295,7 +300,11 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CcIconToken(icon, color: accentColor, size: 16),
+            PrjStyleIcon(
+              popIcon: CategoryPopIcons.ofCode(icon.codePoint),
+              popSize: context.respDim(20),
+              child: CcIconToken(icon, color: accentColor, size: 16),
+            ),
             const CcSpaceSM(),
             CcText(
               label,

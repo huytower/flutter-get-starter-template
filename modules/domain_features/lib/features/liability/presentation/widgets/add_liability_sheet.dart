@@ -7,6 +7,7 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../../core/presentation/helper/name_suggestions.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../get_x/add_liability_sheet_controller.dart';
@@ -172,6 +173,7 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
                     iconCode: category.iconCode,
                     iconFamily: category.iconFamily,
                     label: el.tr(category.nameKey),
+                    popIcon: CategoryPopIcons.of(category.nameKey),
                     hasSelected: hasSelected,
                     onTap: () => controller.selectLiabilityCategory(category),
                   );

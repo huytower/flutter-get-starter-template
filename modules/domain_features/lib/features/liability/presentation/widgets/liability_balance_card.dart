@@ -3,9 +3,11 @@ import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../domain/entities/liability_balance_entity.dart';
 
 /// Glassy card for one borrowing or lending item of the liability list pages.
@@ -117,13 +119,17 @@ class LiabilityBalanceCard extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Center(
-            child: CcIconToken(
-              iconDataFromCode(
-                liability.categoryIconCode ?? 0,
-                fontFamily: liability.categoryIconFamily,
+            child: PrjStyleIcon(
+              popIcon: CategoryPopIcons.ofCode(liability.categoryIconCode),
+              popSize: context.respDim(24),
+              child: CcIconToken(
+                iconDataFromCode(
+                  liability.categoryIconCode ?? 0,
+                  fontFamily: liability.categoryIconFamily,
+                ),
+                size: context.respIconSize(baseSize: 14),
+                color: scheme.primary,
               ),
-              size: context.respIconSize(baseSize: 14),
-              color: scheme.primary,
             ),
           ),
         ),

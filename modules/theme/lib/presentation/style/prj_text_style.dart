@@ -216,6 +216,29 @@ class PrjTextStyle extends ThemeExtension<PrjTextStyle> {
     );
   }
 
+  /// The same styles in [fontFamily] from [package].
+  PrjTextStyle withFont(String fontFamily, {String? package}) {
+    TextStyle font(TextStyle style) =>
+        style.apply(fontFamily: fontFamily, package: package);
+    return PrjTextStyle(
+      displayLarge: font(displayLarge),
+      displayMedium: font(displayMedium),
+      displaySmall: font(displaySmall),
+      headlineLarge: font(headlineLarge),
+      headlineMedium: font(headlineMedium),
+      headlineSmall: font(headlineSmall),
+      titleLarge: font(titleLarge),
+      titleMedium: font(titleMedium),
+      titleSmall: font(titleSmall),
+      bodyLarge: font(bodyLarge),
+      bodyMedium: font(bodyMedium),
+      bodySmall: font(bodySmall),
+      labelLarge: font(labelLarge),
+      labelMedium: font(labelMedium),
+      labelSmall: font(labelSmall),
+    );
+  }
+
   @override
   ThemeExtension<PrjTextStyle> copyWith({
     TextStyle? displayLarge,

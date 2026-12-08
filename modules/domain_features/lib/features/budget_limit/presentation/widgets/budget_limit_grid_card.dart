@@ -2,9 +2,11 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/prj_flip_card.dart';
 import '../../domain/entities/budget_limit_stats_entity.dart';
 import 'budget_limit_grid_card_detail.dart';
@@ -139,10 +141,14 @@ class BudgetLimitGridCard extends StatelessWidget {
                   endColor: iconColor.withAlpha(20),
                 ),
               ),
-              Icon(
-                iconData,
-                size: context.respIconSize(baseSize: 20),
-                color: iconColor,
+              PrjStyleIcon(
+                popIcon: CategoryPopIcons.ofCode(iconData.codePoint),
+                popSize: context.respIconSize(baseSize: 24),
+                child: Icon(
+                  iconData,
+                  size: context.respIconSize(baseSize: 20),
+                  color: iconColor,
+                ),
               ),
             ],
           ),

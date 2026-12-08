@@ -13,6 +13,10 @@ class UnifiedCategoryItem extends Equatable {
   /// present, this name will be shown as-is without translation.
   final String? customName;
 
+  /// Name key of the underlying category when [nameKey] is not set (a budget
+  /// with its own name).
+  final String? categoryNameKey;
+
   final int iconCode;
   final String? iconFamily;
   final DateTime lastActivityAt;
@@ -28,6 +32,7 @@ class UnifiedCategoryItem extends Equatable {
     required this.categoryId,
     this.nameKey,
     this.customName,
+    this.categoryNameKey,
     required this.iconCode,
     this.iconFamily,
     required this.lastActivityAt,
@@ -42,6 +47,7 @@ class UnifiedCategoryItem extends Equatable {
     categoryId,
     nameKey,
     customName,
+    categoryNameKey,
     iconCode,
     iconFamily,
     lastActivityAt,

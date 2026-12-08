@@ -7,6 +7,7 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../category/export_category.dart';
+import '../widgets/app_style_picker_sheet.dart';
 import '../widgets/currency_selection_sheet.dart';
 import '../widgets/theme_mode_picker_sheet.dart';
 
@@ -87,8 +88,13 @@ abstract final class ProfileSheets {
   static Future<String?> currency(BuildContext context, String current) =>
       CurrencySelectionSheet.show(context, current);
 
-  static Future<ThemeMode?> themeMode(BuildContext context, ThemeMode current) =>
-      ThemeModePickerSheet.show(context, current);
+  static Future<ThemeMode?> themeMode(
+    BuildContext context,
+    ThemeMode current,
+  ) => ThemeModePickerSheet.show(context, current);
+
+  static Future<AppStyle?> appStyle(BuildContext context, AppStyle current) =>
+      AppStylePickerSheet.show(context, current);
 
   /// Applies the picked app language; category labels re-translate.
   static Future<void> language(BuildContext context) async {

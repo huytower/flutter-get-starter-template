@@ -52,13 +52,14 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       pendingCloudDeletes: (fields[33] as List?)?.cast<String>(),
       lastEntryWalletId: fields[34] as String?,
       themeMode: fields[35] as String?,
+      appStyle: fields[36] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PrjAppStorage obj) {
     writer
-      ..writeByte(35)
+      ..writeByte(36)
       ..writeByte(0)
       ..write(obj.accessToken)
       ..writeByte(1)
@@ -128,7 +129,9 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       ..writeByte(34)
       ..write(obj.lastEntryWalletId)
       ..writeByte(35)
-      ..write(obj.themeMode);
+      ..write(obj.themeMode)
+      ..writeByte(36)
+      ..write(obj.appStyle);
   }
 
   @override
@@ -202,6 +205,7 @@ PrjAppStorage _$PrjAppStorageFromJson(
       .toList(),
   lastEntryWalletId: json['lastEntryWalletId'] as String?,
   themeMode: json['themeMode'] as String?,
+  appStyle: json['appStyle'] as String?,
 );
 
 Map<String, dynamic> _$PrjAppStorageToJson(
@@ -246,4 +250,5 @@ Map<String, dynamic> _$PrjAppStorageToJson(
   'pendingCloudDeletes': instance.pendingCloudDeletes,
   'lastEntryWalletId': instance.lastEntryWalletId,
   'themeMode': instance.themeMode,
+  'appStyle': instance.appStyle,
 };

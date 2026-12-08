@@ -153,6 +153,9 @@ class CodegenLoader extends AssetLoader {
       "theme_light": "Light Mode",
       "theme_dark": "Dark Mode",
       "theme_system": "Follow system",
+      "app_style": "Style",
+      "app_style_standard": "Standard",
+      "app_style_pop": "Pop",
       "notifications": "Notifications",
       "privacy": "Privacy",
       "help": "Help & Support",
@@ -864,6 +867,7 @@ class CodegenLoader extends AssetLoader {
       "reminder": "Reminders",
       "reminder_subtitle": "Get notified to record your reconcile",
       "theme_subtitle": "Light, dark, or follow the device",
+      "app_style_subtitle": "Choose the icons and font",
       "language_subtitle": "Select your preferred language",
       "currency": "Currency unit",
       "currency_subtitle": "Change your primary currency unit",
@@ -1136,6 +1140,9 @@ class CodegenLoader extends AssetLoader {
       "theme_light": "Chế độ sáng",
       "theme_dark": "Chế độ tối",
       "theme_system": "Theo hệ thống",
+      "app_style": "Kiểu giao diện",
+      "app_style_standard": "Tiêu chuẩn",
+      "app_style_pop": "Pop",
       "notifications": "Thông báo",
       "privacy": "Bảo mật",
       "help": "Trợ giúp & Hỗ trợ",
@@ -1694,6 +1701,7 @@ class CodegenLoader extends AssetLoader {
       "reminder": "Nhắc nhở",
       "reminder_subtitle": "Nhận thông báo để ghi nhận đối soát",
       "theme_subtitle": "Sáng, tối hoặc theo thiết bị",
+      "app_style_subtitle": "Chọn bộ icon và font chữ",
       "language_subtitle": "Chọn ngôn ngữ ưa thích của bạn",
       "currency": "Đơn vị tiền tệ",
       "currency_subtitle": "Thay đổi đơn vị tiền tệ chính",
@@ -2106,6 +2114,9 @@ class CodegenLoader extends AssetLoader {
       "theme_light": "라이트 모드",
       "theme_dark": "다크 모드",
       "theme_system": "시스템 설정 따름",
+      "app_style": "스타일",
+      "app_style_standard": "기본",
+      "app_style_pop": "팝",
       "notifications": "알림",
       "privacy": "개인정보 보호",
       "help": "도움말 및 지원",
@@ -2739,6 +2750,7 @@ class CodegenLoader extends AssetLoader {
       "reminder": "알림",
       "reminder_subtitle": "조정 기록 알림 수신",
       "theme_subtitle": "라이트, 다크 또는 기기 설정 따름",
+      "app_style_subtitle": "아이콘과 글꼴 선택",
       "language_subtitle": "선호하는 언어 선택",
       "currency": "통화 단위",
       "currency_subtitle": "기본 통화 단위 변경",
@@ -2988,6 +3000,9 @@ class CodegenLoader extends AssetLoader {
       "theme_light": "ライトモード",
       "theme_dark": "ダークモード",
       "theme_system": "システムに従う",
+      "app_style": "スタイル",
+      "app_style_standard": "スタンダード",
+      "app_style_pop": "ポップ",
       "notifications": "通知",
       "privacy": "プライバシー",
       "help": "ヘルプとサポート",
@@ -3611,6 +3626,7 @@ class CodegenLoader extends AssetLoader {
       "reminder": "通知",
       "reminder_subtitle": "調整記録の通知を受信",
       "theme_subtitle": "ライト、ダーク、または端末の設定に従う",
+      "app_style_subtitle": "アイコンとフォントを選択",
       "language_subtitle": "希望する言語を選択",
       "currency": "通貨単位",
       "currency_subtitle": "主な通貨単位を変更",
@@ -3858,6 +3874,9 @@ class CodegenLoader extends AssetLoader {
       "theme_light": "浅色模式",
       "theme_dark": "深色模式",
       "theme_system": "跟随系统",
+      "app_style": "风格",
+      "app_style_standard": "标准",
+      "app_style_pop": "活力",
       "notifications": "通知",
       "privacy": "隐私",
       "help": "帮助与支持",
@@ -4469,6 +4488,7 @@ class CodegenLoader extends AssetLoader {
       "reminder": "提醒",
       "reminder_subtitle": "收到记录对账的通知",
       "theme_subtitle": "浅色、深色或跟随设备",
+      "app_style_subtitle": "选择图标和字体",
       "language_subtitle": "选择您的首选语言",
       "currency": "货币单位",
       "currency_subtitle": "更改您的主要货币单位",
@@ -4737,6 +4757,9 @@ class PrjLocaleKeys {
   static const settings_theme_light = 'settings.theme_light';
   static const settings_theme_dark = 'settings.theme_dark';
   static const settings_theme_system = 'settings.theme_system';
+  static const settings_app_style = 'settings.app_style';
+  static const settings_app_style_standard = 'settings.app_style_standard';
+  static const settings_app_style_pop = 'settings.app_style_pop';
   static const settings_notifications = 'settings.notifications';
   static const settings_privacy = 'settings.privacy';
   static const settings_help = 'settings.help';
@@ -5555,6 +5578,7 @@ class PrjLocaleKeys {
   static const profile_reminder = 'profile.reminder';
   static const profile_reminder_subtitle = 'profile.reminder_subtitle';
   static const profile_theme_subtitle = 'profile.theme_subtitle';
+  static const profile_app_style_subtitle = 'profile.app_style_subtitle';
   static const profile_language_subtitle = 'profile.language_subtitle';
   static const profile_currency = 'profile.currency';
   static const profile_currency_subtitle = 'profile.currency_subtitle';

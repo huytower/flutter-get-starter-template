@@ -208,6 +208,12 @@ class PrjAppStorage extends HiveObject {
   @HiveField(35)
   String? themeMode;
 
+  /// The visual style the user picked, as an `AppStyle` name (`standard`,
+  /// `pop`); null until they pick one. Device-local, not synced. Its only
+  /// reader and writer is the App Shell's app style store.
+  @HiveField(36)
+  String? appStyle;
+
   PrjAppStorage({
     this.accessToken,
     this.fcmToken,
@@ -244,5 +250,6 @@ class PrjAppStorage extends HiveObject {
     this.pendingCloudDeletes,
     this.lastEntryWalletId,
     this.themeMode,
+    this.appStyle,
   });
 }

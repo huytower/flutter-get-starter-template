@@ -8,8 +8,14 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
-Summary of the work since 2026-05-31. The app version in `pubspec.yaml` is still `1.0.0`; store builds are
-numbered by CI (`docs/tech/development/BUILD.md`).
+## 2.0.0 - 2026-12-08
+
+- **Pop style**: pick Standard or Pop in Profile. Pop uses colour SVG icons and the Plus Jakarta Sans font on the
+  same layouts.
+- Theme colours, radii and shadows are themable tokens; SDK moved to the commit with `CcShapeTheme` and friends.
+
+Also in this release, the work since 2026-05-31 (build numbers are assigned by CI,
+`docs/tech/development/BUILD.md`).
 
 ### Breaking (for contributors)
 

@@ -142,6 +142,10 @@ abstract final class PrjColors {
   static const Color onSurface = CcBaseColors.gray900;
   static const Color surfaceVariant = CcBaseColors.gray100;
   static const Color onSurfaceVariant = CcBaseColors.gray700;
+
+  /// Pop style, light: softer slate for resting labels and nav items.
+  static const Color popOnSurfaceVariant = Color(0xFF516072);
+  static const Color popNavInactive = Color(0xFF7B8798);
   static const Color surfaceOverlay = CcBaseColors.gray200;
 
   // -- Dark Mode Specifics

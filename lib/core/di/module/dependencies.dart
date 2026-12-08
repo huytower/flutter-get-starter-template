@@ -11,8 +11,10 @@ abstract class Dependencies {
   /// The one owner of the theme mode, shared by the routing strategies (which
   /// build `MaterialApp`) and the Profile screen (which changes it).
   @lazySingleton
-  ThemeProvider provideThemeProvider(ThemeModeStore store) =>
-      ThemeProvider(store);
+  ThemeProvider provideThemeProvider(
+    ThemeModeStore store,
+    AppStyleStore styleStore,
+  ) => ThemeProvider(store, styleStore);
 
   /// User feedback goes to the team's Slack channel. To send it through a
   /// backend instead, return another [CcFeedbackReporter] here.

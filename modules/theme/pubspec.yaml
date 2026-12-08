@@ -16,6 +16,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Draws the Pop style's colour icons
+  flutter_svg: ^2.4.0
+
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
@@ -28,16 +31,16 @@ flutter:
   assets:
     - assets/icon/
     - assets/lottie/
+    - assets/pop_icons/
+    - assets/fonts/OFL.txt
   #    - packages/theme/assets/background/
 
-  # Fonts and other font-related configurations
-  fonts: [ ]  # Empty list as we're using google_fonts package
-  # Example font configuration (uncomment and modify as needed)
-  #   - family: YourFontFamily
-  #     fonts:
-  #       - asset: fonts/YourFont-Regular.ttf
-  #       - asset: fonts/YourFont-Bold.ttf
-  #         weight: 700
+  # Fonts. Plus Jakarta Sans (OFL, see assets/fonts/OFL.txt) is used by the
+  # Pop style only; Standard keeps the system font.
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
 
   # Enable generation of localized strings
   generate: true

@@ -7,6 +7,7 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/presentation/widgets/asset_stat_item.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../get_x/wallet_controller.dart';
 import 'wallet_display_name.dart';
 
@@ -89,13 +90,20 @@ class InvestmentWalletListItem extends StatelessWidget {
           height: context.respDim(30),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: context.investmentGoldGradient,
+            color: context.hasPopStyle ? context.ccColorScheme.surface : null,
+            gradient: context.hasPopStyle
+                ? null
+                : context.investmentGoldGradient,
             borderRadius: context.brMd,
           ),
-          child: CcIconToken(
-            iconDataFromCode(wallet.iconCode),
-            size: 14,
-            color: context.onInvestmentGold,
+          child: PrjStyleIcon(
+            popIcon: CategoryPopIcons.ofCode(wallet.iconCode),
+            popSize: context.respDim(26),
+            child: CcIconToken(
+              iconDataFromCode(wallet.iconCode),
+              size: 14,
+              color: context.onInvestmentGold,
+            ),
           ),
         ),
         const CcSpaceXS(),

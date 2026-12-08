@@ -8,8 +8,10 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import 'delete_transaction_sheet.dart';
 import 'quick_edit_transaction_sheet.dart';
 import 'reconciled_transaction_sheet.dart';
@@ -44,13 +46,17 @@ class ReportTransactionTile extends StatelessWidget {
 
     Widget getIcon() {
       if (transaction.categoryIconCode != null) {
-        return Icon(
-          iconDataFromCode(
-            transaction.categoryIconCode!,
-            fontFamily: transaction.categoryIconFamily,
+        return PrjStyleIcon(
+          popIcon: CategoryPopIcons.ofCode(transaction.categoryIconCode),
+          popSize: context.respDim(24),
+          child: Icon(
+            iconDataFromCode(
+              transaction.categoryIconCode!,
+              fontFamily: transaction.categoryIconFamily,
+            ),
+            size: context.respIconSize(baseSize: 20),
+            color: amountColor,
           ),
-          size: context.respIconSize(baseSize: 20),
-          color: amountColor,
         );
       }
       return Icon(

@@ -1,5 +1,6 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:theme/export_theme.dart';
 
 /// Individual wallet card item for horizontal strips.
 /// Displays icon, name, and balance with glassy selection highlights.
@@ -23,7 +24,11 @@ class PrjWalletItem extends StatelessWidget {
     this.defaultBackgroundColor,
     required this.onTap,
     required this.balanceText,
+    this.popIcon,
   });
+
+  /// Colour icon shown under the Pop style (see `WalletPopIcons`).
+  final String? popIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +108,14 @@ class PrjWalletItem extends StatelessWidget {
                 endColor: activeColor.withAlpha(40),
               ),
             ),
-          CcIconToken(
-            color: hasSelected ? activeColor : scheme.onSurfaceVariant,
-            iconDataFromCode(iconCode),
-            size: 18,
+          PrjStyleIcon(
+            popIcon: popIcon,
+            popSize: context.respDim(31),
+            child: CcIconToken(
+              color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+              iconDataFromCode(iconCode),
+              size: 18,
+            ),
           ),
         ],
       ),

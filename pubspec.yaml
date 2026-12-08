@@ -1,7 +1,7 @@
 name: mobile_flutter_template
 description: Mobile Flutter Template's Overview
 publish_to: none
-version: 1.0.2+26
+version: 2.0.0+27
 
 environment:
   sdk: '^3.12.0'

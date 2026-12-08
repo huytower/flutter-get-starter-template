@@ -10,6 +10,7 @@ import '../../../../core/di/di.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../get_x/wallet_controller.dart';
+import '../helper/wallet_pop_icons.dart';
 import 'prj_wallet_item.dart';
 import 'wallet_display_name.dart';
 
@@ -105,6 +106,7 @@ class WalletStripCard extends StatelessWidget {
       return PrjWalletItem(
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
+        popIcon: WalletPopIcons.of(wallet.type),
         hasSelected: hasSelected,
         activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,
@@ -128,6 +130,7 @@ class WalletStripCard extends StatelessWidget {
       return PrjWalletItem(
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
+        popIcon: WalletPopIcons.of(wallet.type),
         hasSelected: hasSelected,
         activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,

@@ -5,8 +5,10 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/ticket/ticket_titled_content.dart';
 import '../get_x/lend_form_controller.dart';
 import '../pages/lend_list_page.dart';
@@ -208,10 +210,14 @@ class LendAssetSelector extends StatelessWidget {
                 endColor: activeColor.withAlpha(50),
               ),
             ),
-          CcIcon(
-            icon: icon,
-            size: context.respIconSize(baseSize: 18),
-            color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+          PrjStyleIcon(
+            popIcon: CategoryPopIcons.ofCode(icon.codePoint),
+            popSize: context.respDim(28),
+            child: CcIcon(
+              icon: icon,
+              size: context.respIconSize(baseSize: 18),
+              color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:domain_features/core/presentation/helper/quick_amount_values.dar
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 /// A specialized input section for transaction amounts, featuring a display box
 /// with a label prefix, formatted amount, action buttons, and quick-amount chips.
@@ -65,7 +66,7 @@ class PrjAmountInputSection extends StatelessWidget {
       children: [
         _buildInputBox(context, accent),
         const CcSpaceSM(),
-        _buildQuickChips(accent),
+        _buildQuickChips(context, accent),
       ],
     );
   }
@@ -95,7 +96,7 @@ class PrjAmountInputSection extends StatelessWidget {
             : Stack(
                 children: [
                   _buildLabelPrefix(context),
-                  _buildFormattedAmount(context, accent),
+                  _buildCenteredAmount(context, accent),
                   _buildActionButtons(context),
                 ],
               ),
@@ -122,12 +123,26 @@ class PrjAmountInputSection extends StatelessWidget {
     );
   }
 
+  /// Pop's wider, heavier digits would run into the label and the buttons in
+  /// a narrow box, so they scale down between them.
+  Widget _buildCenteredAmount(BuildContext context, Color accent) {
+    final amount = _buildFormattedAmount(context, accent);
+    if (!context.hasPopStyle) return amount;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.respDim(48)),
+      child: Center(
+        child: FittedBox(fit: BoxFit.scaleDown, child: amount),
+      ),
+    );
+  }
+
   Widget _buildLabelPrefix(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
       child: CcText(
         label,
         textStyle: context.ccTextTheme.labelSmall?.copyWith(
+          fontWeight: context.popWeight(FontWeight.w600),
           color: context.ccColorScheme.onSurfaceVariant.withAlpha(70),
         ),
       ),
@@ -149,7 +164,13 @@ class PrjAmountInputSection extends StatelessWidget {
             (compact
                     ? context.ccTextTheme.titleSmall
                     : context.ccTextTheme.headlineMedium)
-                ?.copyWith(fontWeight: CcTypographyParams.bold, color: accent),
+                ?.copyWith(
+                  fontWeight:
+                      context.popWeight(FontWeight.w800) ??
+                      CcTypographyParams.bold,
+                  letterSpacing: context.hasPopStyle ? -0.5 : null,
+                  color: accent,
+                ),
       ),
     );
   }
@@ -190,8 +211,9 @@ class PrjAmountInputSection extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickChips(Color accent) {
+  Widget _buildQuickChips(BuildContext context, Color accent) {
     return CcQuickValueChips<int>(
+      labelWeight: context.popWeight(FontWeight.w700),
       items: QuickAmountValues.from(quickAmounts, currencyCode: currencyCode),
       onSelected: onQuickAmountSelected,
       activeColor: accent,

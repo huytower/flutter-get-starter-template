@@ -6,6 +6,7 @@ import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 
 /// Compact horizontal card for an investment asset shown on the dashboard.
@@ -58,13 +59,22 @@ class InvestmentWalletPreviewCard extends StatelessWidget {
                       height: context.respDim(28),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: context.investmentGoldGradient,
+                        color: context.hasPopStyle
+                            ? context.ccColorScheme.surface
+                            : null,
+                        gradient: context.hasPopStyle
+                            ? null
+                            : context.investmentGoldGradient,
                         borderRadius: context.brLg,
                       ),
-                      child: CcIconToken(
-                        iconDataFromCode(wallet.iconCode),
-                        size: 16,
-                        color: context.onInvestmentGold,
+                      child: PrjStyleIcon(
+                        popIcon: CategoryPopIcons.ofCode(wallet.iconCode),
+                        popSize: context.respDim(24),
+                        child: CcIconToken(
+                          iconDataFromCode(wallet.iconCode),
+                          size: 16,
+                          color: context.onInvestmentGold,
+                        ),
                       ),
                     ),
                     const CcSpaceSM(),

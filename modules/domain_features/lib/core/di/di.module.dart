@@ -310,7 +310,7 @@ import 'package:domain_features/features/wallet/presentation/get_x/wallet_contro
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart'
     as _i161;
-import 'package:theme/presentation/provider/theme_provider.dart' as _i577;
+import 'package:theme/export_theme.dart' as _i345;
 
 class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -723,6 +723,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i340.CheckAuditReminderUseCase>(),
           gh<_i953.FinancialRefreshProvider>(),
         ));
+    gh.factory<_i470.ProfileSettingsActions>(() => _i470.ProfileSettingsActions(
+          gh<_i569.GetProfileSettingsUseCase>(),
+          gh<_i220.UpdateProfileSettingsUseCase>(),
+          gh<_i483.NotificationService>(),
+          gh<_i345.ThemeProvider>(),
+          gh<_i54.CcDeviceInfoService>(),
+        ));
     gh.lazySingleton<_i756.UpdateTransactionUseCase>(
         () => _i756.UpdateTransactionUseCase(
               gh<_i1027.TransactionRepository>(),
@@ -773,13 +780,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i610.DeleteLiabilityUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
             ));
-    gh.factory<_i470.ProfileSettingsActions>(() => _i470.ProfileSettingsActions(
-          gh<_i569.GetProfileSettingsUseCase>(),
-          gh<_i220.UpdateProfileSettingsUseCase>(),
-          gh<_i483.NotificationService>(),
-          gh<_i577.ThemeProvider>(),
-          gh<_i54.CcDeviceInfoService>(),
-        ));
     gh.lazySingleton<_i1003.BudgetLimitController>(
         () => _i1003.BudgetLimitController(
               gh<_i743.GetBudgetLimitStatsUseCase>(),

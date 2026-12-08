@@ -71,7 +71,15 @@ class _Profile extends Fake implements ProfileController {
   @override
   String currentLanguageName(BuildContext context) => 'English';
   @override
-  final ThemeProvider theme = ThemeProvider(_SystemThemeModeStore());
+  final ThemeProvider theme = ThemeProvider(
+    _SystemThemeModeStore(),
+    _StandardStyleStore(),
+  );
+}
+
+class _StandardStyleStore extends Fake implements AppStyleStore {
+  @override
+  AppStyle read() => AppStyle.standard;
 }
 
 class _SystemThemeModeStore implements ThemeModeStore {

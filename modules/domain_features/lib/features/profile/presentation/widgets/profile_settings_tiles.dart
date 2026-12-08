@@ -10,6 +10,7 @@ import '../../../guideline/export_guideline.dart';
 import '../../domain/entities/profile_settings_group.dart';
 import '../get_x/profile_controller.dart';
 import '../helper/profile_review_options.dart';
+import 'app_style_picker_sheet.dart';
 import 'profile_switch_tile.dart';
 import 'theme_mode_picker_sheet.dart';
 
@@ -153,6 +154,16 @@ class ProfileSettingsTiles {
             controller.theme.themeMode,
           ),
           onTap: () => controller.pickThemeMode(context),
+        ),
+      ),
+      ListenableBuilder(
+        listenable: controller.theme,
+        builder: (context, _) => CcSettingsTile(
+          icon: AppStylePickerSheet.iconOf(controller.theme.style),
+          label: el.tr(PrjLocaleKeys.settings_app_style),
+          subtitle: el.tr(PrjLocaleKeys.profile_app_style_subtitle),
+          trailingLabel: AppStylePickerSheet.labelOf(controller.theme.style),
+          onTap: () => controller.pickAppStyle(context),
         ),
       ),
       Obx(

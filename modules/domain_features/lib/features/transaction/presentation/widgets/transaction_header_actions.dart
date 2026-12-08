@@ -52,10 +52,17 @@ class TransactionHeaderActions extends StatelessWidget {
         backgroundColor: context.ccColorScheme.onPrimary.withAlpha(10),
         height: context.respDim(30),
         width: context.respDim(30),
-        icon: Icon(
-          icon,
-          size: context.respIconSize(baseSize: 28),
-          color: activeColor.withValues(alpha: 85),
+        icon: PrjStyleIcon(
+          popIcon: icon == Icons.arrow_circle_up
+              ? PrjPopIcons.arrowUp
+              : PrjPopIcons.arrowDown,
+          popSize: context.respIconSize(baseSize: 28),
+          accentColor: activeColor,
+          child: Icon(
+            icon,
+            size: context.respIconSize(baseSize: 28),
+            color: activeColor.withValues(alpha: 85),
+          ),
         ),
       );
     });
@@ -64,10 +71,14 @@ class TransactionHeaderActions extends StatelessWidget {
   Widget _buildReportButton(BuildContext context) {
     return CcIconButton.bouncing(
       onTap: onOpenReport ?? () {},
-      icon: Icon(
-        Icons.bar_chart_rounded,
-        size: context.respIconSize(baseSize: 28),
-        color: context.ccColorScheme.primary.withValues(alpha: 85),
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.chart,
+        popSize: context.respIconSize(baseSize: 31),
+        child: Icon(
+          Icons.bar_chart_rounded,
+          size: context.respIconSize(baseSize: 28),
+          color: context.ccColorScheme.primary.withValues(alpha: 85),
+        ),
       ),
       tooltip: el.tr(PrjLocaleKeys.report_title),
     );

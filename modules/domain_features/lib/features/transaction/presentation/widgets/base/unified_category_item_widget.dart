@@ -1,8 +1,10 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart' hide iconDataFromCode;
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../../core/presentation/helper/wallet_icon_helper.dart';
+import '../../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../models/unified_category_item.dart';
 
 class UnifiedCategoryItemWidget extends StatelessWidget {
@@ -89,7 +91,9 @@ class UnifiedCategoryItemWidget extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textStyle: context.ccTextTheme.labelSmall?.copyWith(
-        fontWeight: hasSelected ? FontWeight.bold : FontWeight.normal,
+        fontWeight: hasSelected
+            ? FontWeight.bold
+            : context.popWeight(FontWeight.w600) ?? FontWeight.normal,
         color: hasSelected ? activeColor : scheme.onSurfaceVariant,
       ),
     );
@@ -131,10 +135,17 @@ class UnifiedCategoryItemWidget extends StatelessWidget {
                 endColor: activeColor.withValues(alpha: 0.16),
               ),
             ),
-          CcIcon(
-            icon: iconDataFromCode(item.iconCode, fontFamily: item.iconFamily),
-            size: context.respIconSize(baseSize: 18),
-            color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+          PrjStyleIcon(
+            popIcon: CategoryPopIcons.of(item.categoryNameKey ?? item.nameKey),
+            popSize: context.respDim(31),
+            child: CcIcon(
+              icon: iconDataFromCode(
+                item.iconCode,
+                fontFamily: item.iconFamily,
+              ),
+              size: context.respIconSize(baseSize: 18),
+              color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

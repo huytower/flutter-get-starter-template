@@ -3,6 +3,8 @@ import 'package:domain_features/features/category/export_category.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 
 class BudgetLimitCategorySelector extends StatelessWidget {
@@ -58,6 +60,7 @@ class BudgetLimitCategorySelector extends StatelessWidget {
               iconCode: cat.iconCode,
               iconFamily: cat.iconFamily,
               label: el.tr(cat.nameKey),
+              popIcon: CategoryPopIcons.of(cat.nameKey),
               hasSelected: hasSelected,
               onTap: () => onCategorySelected(cat),
             );

@@ -242,6 +242,11 @@ class ProfileController extends PrjGetController {
     if (picked != null) await theme.setThemeMode(picked);
   }
 
+  Future<void> pickAppStyle(BuildContext context) async {
+    final picked = await ProfileSheets.appStyle(context, theme.style);
+    if (picked != null) await theme.setStyle(picked);
+  }
+
   Future<void> setHeaderFlipped(bool hasFlipped) async {
     if (settings.value.hasHeaderFlipped == hasFlipped) return;
     await _save(settings.value.copyWith(hasHeaderFlipped: hasFlipped));

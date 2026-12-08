@@ -1,5 +1,6 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:theme/export_theme.dart';
 
 /// A selectable category card: icon on top, [label] below.
 ///
@@ -14,6 +15,7 @@ class PrjCategoryItem extends StatelessWidget {
     required this.onTap,
     this.activeColor,
     this.width,
+    this.popIcon,
   });
 
   final int iconCode;
@@ -23,6 +25,9 @@ class PrjCategoryItem extends StatelessWidget {
   final VoidCallback onTap;
   final Color? activeColor;
   final double? width;
+
+  /// Colour icon shown under the Pop style (see `CategoryPopIcons`).
+  final String? popIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +67,11 @@ class PrjCategoryItem extends StatelessWidget {
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _buildCategoryIcon(context, hasSelected, effectiveActiveColor),
+                  _buildCategoryIcon(
+                    context,
+                    hasSelected,
+                    effectiveActiveColor,
+                  ),
                   const CcSpaceXS(),
                   CcText(
                     label,
@@ -73,7 +82,8 @@ class PrjCategoryItem extends StatelessWidget {
                     textStyle: context.ccTextTheme.labelSmall?.copyWith(
                       fontWeight: hasSelected
                           ? CcTypographyParams.bold
-                          : CcTypographyParams.regular,
+                          : context.popWeight(FontWeight.w600) ??
+                                CcTypographyParams.regular,
                       color: hasSelected
                           ? effectiveActiveColor
                           : scheme.onSurfaceVariant,
@@ -118,10 +128,14 @@ class PrjCategoryItem extends StatelessWidget {
                 endColor: activeColor.withValues(alpha: 0.16),
               ),
             ),
-          CcIcon(
-            icon: iconDataFromCode(iconCode, fontFamily: iconFamily),
-            size: context.respIconSize(baseSize: 18),
-            color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+          PrjStyleIcon(
+            popIcon: popIcon,
+            popSize: context.respDim(31),
+            child: CcIcon(
+              icon: iconDataFromCode(iconCode, fontFamily: iconFamily),
+              size: context.respIconSize(baseSize: 18),
+              color: hasSelected ? activeColor : scheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

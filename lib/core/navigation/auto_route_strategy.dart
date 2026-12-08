@@ -26,8 +26,8 @@ class AutoRouteStrategy extends RoutingStrategy {
     final result = buildThemedApp((context, themeProvider) {
       return MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        theme: createLightTheme(),
-        darkTheme: createDarkTheme(),
+        theme: createLightTheme(themeProvider.style),
+        darkTheme: createDarkTheme(themeProvider.style),
         themeMode: themeProvider.themeMode,
         routerConfig: _appRouter.config(
           navigatorObservers: () => [?_analytics.navigatorObserver],

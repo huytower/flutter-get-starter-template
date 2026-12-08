@@ -3,10 +3,12 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../../core/presentation/widgets/prj_flip_card.dart';
+import '../../../../features/wallet/presentation/helper/wallet_pop_icons.dart';
 import '../get_x/wallet_controller.dart';
 import 'wallet_display_name.dart';
 
@@ -105,7 +107,11 @@ class LiquidWalletListItem extends StatelessWidget {
             color: scheme.primary.withOpacity(0.12),
             shape: BoxShape.circle,
           ),
-          child: CcIconToken(iconDataFromCode(wallet.iconCode), size: 22),
+          child: PrjStyleIcon(
+            popIcon: WalletPopIcons.of(wallet.type),
+            popSize: context.respDim(26),
+            child: CcIconToken(iconDataFromCode(wallet.iconCode), size: 22),
+          ),
         ),
       ],
     );

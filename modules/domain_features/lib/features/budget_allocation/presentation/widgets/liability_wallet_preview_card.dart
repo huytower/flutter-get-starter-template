@@ -5,6 +5,7 @@ import 'package:theme/export_theme.dart';
 
 import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../liability/domain/entities/liability_balance_entity.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 
@@ -51,17 +52,28 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
                   width: context.respDim(28),
                   height: context.respDim(28),
                   decoration: BoxDecoration(
-                    gradient: context.liabilityGradient,
+                    color: context.hasPopStyle
+                        ? context.ccColorScheme.surface
+                        : null,
+                    gradient: context.hasPopStyle
+                        ? null
+                        : context.liabilityGradient,
                     borderRadius: context.brLg,
                   ),
                   child: Center(
-                    child: CcIconToken(
-                      iconDataFromCode(
-                        liability.categoryIconCode ?? 0,
-                        fontFamily: liability.categoryIconFamily,
+                    child: PrjStyleIcon(
+                      popIcon: CategoryPopIcons.ofCode(
+                        liability.categoryIconCode,
                       ),
-                      size: 16,
-                      color: scheme.onPrimary,
+                      popSize: context.respDim(24),
+                      child: CcIconToken(
+                        iconDataFromCode(
+                          liability.categoryIconCode ?? 0,
+                          fontFamily: liability.categoryIconFamily,
+                        ),
+                        size: 16,
+                        color: scheme.onPrimary,
+                      ),
                     ),
                   ),
                 ),

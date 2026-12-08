@@ -465,6 +465,7 @@ class ExpenseFormController extends TransactionFormController
           categoryId: b.budget.categoryId,
           nameKey: nameKey,
           customName: customName,
+          categoryNameKey: category?.nameKey,
           iconCode: b.iconCode,
           iconFamily: b.iconFamily,
           lastActivityAt: lastActivity,

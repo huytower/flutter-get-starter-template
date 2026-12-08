@@ -3,6 +3,7 @@ import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 
 /// One-row category picker of the quick-entry review sheet.
@@ -92,8 +93,7 @@ class _SmartEntryCategoryStripState extends State<SmartEntryCategoryStrip> {
 
     final position = _scrollController.position;
     final itemWidth = context.respDim(_itemWidth);
-    final extent =
-        itemWidth + context.respPadding(CcPaddingParams.SPACE_SM);
+    final extent = itemWidth + context.respPadding(CcPaddingParams.SPACE_SM);
     final start = index * extent;
     final end = start + itemWidth;
     final viewport = position.viewportDimension;
@@ -136,6 +136,8 @@ class _SmartEntryCategoryStripState extends State<SmartEntryCategoryStrip> {
             iconCode: category.iconCode,
             iconFamily: category.iconFamily,
             label: el.tr(category.nameKey),
+
+            popIcon: CategoryPopIcons.of(category.nameKey),
             hasSelected: widget.selectedCategoryId == category.id,
             activeColor: widget.activeColor,
             onTap: () => widget.onSelected(category),
