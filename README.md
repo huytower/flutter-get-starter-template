@@ -4,7 +4,7 @@
 architecture (Clean Architecture + SOLID), organised as a Melos workspace of independent packages rather than one
 monolith. The philosophy: *smart, effective, and disciplined spending*.
 
-- Product spec: `docs/BUSINESS_REQUIREMENT.md` — kept locally only (git-ignored, not in this repository); ask the project owner for a copy
+- Product spec: `docs/BUSINESS_REQUIREMENT.md`
 - Architecture rulebook (read first): [`AGENTS.md`](AGENTS.md)
 
 ## What the app does
@@ -80,6 +80,8 @@ flutter-get-starter-template/
 │   └── cc_core_sdk/              # GIT SUBMODULE: cc_sdk, cc_sdk_ui, cc_mixin, cc_sdk_data (core), plus
 │                                 #   cc_sdk_firebase, cc_sdk_catcher, cc_sdk_slack, cc_sdk_device, cc_sdk_phone
 ├── cc_bridge/                    # Project-blind cross-module contracts (Coordinators, SessionContract)
+├── functions/                    # Firebase Cloud Function `relaySlack` (Node 22): holds the Slack webhooks, so the app does not
+├── firebase.json                 #   deploy: `firebase deploy --only functions` (see docs/CICD_SETUP.md, "Slack relay")
 ├── docs/                         # Onboarding, contributing, AI context, CI/CD, docs/tech (build, env, diagrams)
 └── scripts/                      # Firebase setup and run scripts
 ```
@@ -120,9 +122,10 @@ the SDK its share through `CcSdkConfig`. In CI the file is generated from GitHub
 ## Documentation map
 
 - [`AGENTS.md`](AGENTS.md) — canonical architecture and workflow rules (also used by AI agents)
-- `docs/BUSINESS_REQUIREMENT.md` — product requirements and roadmap (local only, git-ignored)
+- `docs/BUSINESS_REQUIREMENT.md` — product requirements and roadmap
 - [`docs/onboarding.md`](docs/onboarding.md) — new-developer fast path
 - [`docs/AI_CONTEXT.md`](docs/AI_CONTEXT.md) — rationale behind the architecture
+- [`docs/CICD_SETUP.md`](docs/CICD_SETUP.md) — CI/CD, secrets, Firestore rules and the Slack relay
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — PR checklist and doc-sync obligations
 - [`docs/CICD_SETUP.md`](docs/CICD_SETUP.md) — CI pipeline, secrets, release to Google Play / TestFlight
 - [`docs/tech/development/`](docs/tech/development/) — local builds (`BUILD.md`), env settings (`CONFIG_ENV.md`), tips

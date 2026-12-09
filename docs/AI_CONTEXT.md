@@ -1,6 +1,6 @@
 # AI Context - Sổ Sách Xịn (Flutter Hybrid-Modular Super App)
 
-An offline-first personal finance app (the product spec, `docs/BUSINESS_REQUIREMENT.md`, is a local-only, git-ignored file) built on a modular
+An offline-first personal finance app (the product spec is `docs/BUSINESS_REQUIREMENT.md`) built on a modular
 Flutter architecture: **Clean Architecture** and **SOLID principles**, with reusable packages for core SDK, UI, and
 feature modules.
 
@@ -97,6 +97,11 @@ Local-first: Hive (`hive_ce`) is the source of truth on device; Firestore is the
 - The Profile tab sync indicator exposes a manual `syncAll()` for when records are pending; it is a safety net,
   not the main path.
 - Guests are local-only; guest-owned records are discarded on sign-in and never uploaded.
+- Pulls are incremental: after a first full pull, only documents whose server `syncedAt` is newer than a per-collection
+  cursor are read (`SyncCursorStore`); a full pull repeats weekly and after logout.
+- Deleting a synced record leaves a tombstone in `users/{uid}/deletions`; other devices apply it on their next pull.
+- Slack (ratings, feedback, crash alerts) is reached through the `relaySlack` Cloud Function (`functions/`), never
+  with a webhook inside the app.
 
 ## Key technologies
 
