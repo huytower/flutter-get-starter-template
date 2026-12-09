@@ -10,7 +10,7 @@ import '../services/transaction_legs.dart';
 
 /// Deletes (soft) a transaction the user picked, together with its mirror leg
 /// when it is a Chi ra ([TransactionLegs]), unless any leg is already part of
-/// a reconciliation.
+/// a reconciliation. There is no time limit.
 ///
 /// For user deletes only: system flows that must remove their own records
 /// (reconciliation undo, rollback of a half-written transfer) call the

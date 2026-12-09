@@ -381,8 +381,7 @@
       "amount_exceeds_outstanding": "Amount exceeds remaining balance",
       "liability_settled": "This liability is already settled",
       "not_editable": "This transaction can't be edited",
-      "reconciled": "This transaction is in a reconciled period. Add a new transaction to offset it instead.",
-      "edit_window": "You can only edit transactions from the last 30 days"
+      "reconciled": "This transaction is in a reconciled period. Add a new transaction to offset it instead."
     }
   },
   "liability": {

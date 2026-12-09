@@ -51,10 +51,9 @@ class UpdateTransactionParams {
 /// Corrects a previously recorded transaction (income, expense, debt/loan,
 /// or investment legs).
 ///
-/// Restricted to non-transfer, non-deleted entries dated within the last
-/// [transactionEditWindowDays] days, matching the product rule that only
-/// recent entries can be fixed. Validation otherwise mirrors
-/// [CreateTransactionUseCase].
+/// Restricted to non-transfer entries that are not part of a reconciliation
+/// ([ReconciledPeriodLock]); there is no time limit. Validation otherwise
+/// mirrors [CreateTransactionUseCase].
 @lazySingleton
 class UpdateTransactionUseCase {
   UpdateTransactionUseCase(
@@ -91,12 +90,6 @@ class UpdateTransactionUseCase {
     if (!_editableTypes.contains(original.type)) {
       return const Error(
         CcValidationFailure(PrjLocaleKeys.transaction_validation_not_editable),
-      );
-    }
-    if (DateTime.now().difference(original.date).inDays >
-        transactionEditWindowDays) {
-      return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_edit_window),
       );
     }
     final legs = await _legs.legsOf(original);

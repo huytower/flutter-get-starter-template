@@ -58,7 +58,8 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
 - [Undone] Financial Freedom Index — no code; "passive income" is not defined yet (§6)
 
 ### Phase 3
-- [Done] Debt & Loan Management: separate Lend and Liability tabs *(LV3 or VIP)*
+- [Done] Debt & Loan Management: separate Lend and Liability tabs *(LV3 or VIP)*, with due-date reminders
+  (§6 Debt & Loan Management)
 - [Done] Advanced AI: receipt image from camera/gallery, voice input *(LV3 or VIP, + AI consent)*
 - [Done] Budget estimation: suggested limit from the last 3 months' average spend *(everyone)*
 - [Partial] AI-powered warnings and actions — warnings computed locally *(everyone)*; AI advice
@@ -87,7 +88,7 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
 - [Planned] **Weekly chart vs. audit cycle** — the "Weekly" chart uses rolling 7-day buckets over the last 28 days,
   not the user's 7-day audit cycles (§4.C, §4.D), so a chart "week" and a reconciled cycle can cover different
   days.
-- [Planned] **Simple ROI** — ROI is total returns ÷ total contributed capital (§6 Investment Tracking): no market
+- [Planned] **Simple ROI** — ROI is (total returns − contributed capital) ÷ contributed capital (§6 Investment Tracking): no market
   value, no time weighting, and capital taken back is recorded as a return, which inflates ROI.
 
 ## 3. Access Model: Levels, VIP and Guests
@@ -126,7 +127,12 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
     "not VIP".
   - **Paid VIP belongs to the account that bought it**: both flags are cleared on the device whenever another
     account or a guest takes it over (§5 Account switch), so a purchase never carries over to someone else.
-- **Guests**: the app is fully usable without an account; data stays on the device. A guest is prompted to sign in after 8 stored financial records and again (final warning) at 15, and receives one local notification 14 days after first launch if still not registered.
+- **Guests**: the app is fully usable without an account; data stays on the device. A guest is prompted to sign in once 8 financial records are stored and again (final warning) at 15, and receives one local notification 14 days after first launch if still not registered.
+  - **What counts as a record** (`GuestLoginPromptService`): every wallet, **including the default Cash and Bank
+    wallets created on first launch**; non-deleted transactions; every budget, archived ones included; liabilities;
+    reconciliations; and categories the user created (the seeded categories do not count). Because the two default
+    wallets count from the start, a guest sees the first prompt after **6 records of their own** and the final
+    warning after **13**.
   - **Signing in discards the guest's local data.** Guest records and guest profile progress (level, guideline, audit day, birth year) are never uploaded; the signed-in account starts from its own cloud data, or empty. Both prompts say so explicitly. This is deliberate: the prompts push users to create an account early, so that serious money management starts on an account that is backed up from day one.
 - Level rules are in §8.
 
@@ -148,7 +154,12 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
     - **Investment (Đầu tư)**: *Chi ra* (capital contribution, two linked legs from a liquid wallet to the investment position) and *Thu vào* (return/profit).
     - **Debt/Loan (Vay/Nợ)**: Borrow, Lend, Repay, Collect — each tagged with its liability record.
     - **Emergency Fund**: not a transaction type. The Emergency Fund is a wallet; using it is an ordinary expense or transfer from that wallet.
-- **Correcting entries**: income, expense, debt/loan and investment entries can be edited only within **30 days** of their date. Transfers cannot be edited. Deletes are soft deletes.
+- **Correcting entries**: income, expense, debt/loan and investment entries can be corrected (edit, change category,
+  change amount, delete) **for as long as they are not reconciled**; there is **no time limit**. The only limit on
+  age is what the Report shows: its daily list holds the transactions of the selected tab (Weekly = last 28 days,
+  3 Months, Year, and the steps back of §5), and every unreconciled entry listed there can be corrected. Transfers
+  cannot be edited. Deletes are soft deletes. The reconciled lock is checked in the use cases
+  (`UpdateTransactionUseCase`, `DeleteTransactionUseCase`), not only by the Report hiding the buttons.
   - **Soft delete, synced.** A deleted transaction keeps a `deletedAt` stamp and is marked pending, so the delete
     reaches the cloud like any edit — also when made offline — and a later pull cannot bring it back.
   - **A Chi ra is one entry with two legs** (`investmentOut` on the liquid wallet, `investmentIn` on the position,
@@ -157,7 +168,7 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
     rewrites the mirror leg's amount (converted to its currency), date, category and note. The lock below is
     checked on both legs. Edits keep the entry's link to its position (`investmentWalletId`).
   - Debug trace: `[DeleteTransaction]` / `[UpdateTransaction]` log every leg with its `RECONCILED` / `open` state.
-  - **Reconciled entries are closed.** A transaction dated at or before the latest reconciliation is part of the balances that reconciliation confirmed, so it can no longer be edited or deleted (in edit mode the Report shows an **info** button instead of the edit/delete buttons; tapping it opens a bottom sheet "Already reconciled" with bullets (`ReconciledTransactionSheet`, styled like the reconciliation guide): why it is locked, which balances a change would break, and to add an offsetting transaction — `transaction.reconciled_title` / `transaction.reconciled_info_*`; the save/delete is refused in the use cases too). Only unreconciled transactions — dated after the latest reconciliation — can be edited or deleted, still within the 30-day window.
+  - **Reconciled entries are closed.** A transaction dated at or before the latest reconciliation is part of the balances that reconciliation confirmed, so it can no longer be edited or deleted (in edit mode the Report shows an **info** button instead of the edit/delete buttons; tapping it opens a bottom sheet "Already reconciled" with bullets (`ReconciledTransactionSheet`, styled like the reconciliation guide): why it is locked, which balances a change would break, and to add an offsetting transaction — `transaction.reconciled_title` / `transaction.reconciled_info_*`; the save/delete is refused in the use cases too). Only unreconciled transactions — dated after the latest reconciliation — can be edited or deleted, with no time limit.
   - **To correct a reconciled entry, add a new transaction** that offsets it, with a matching reason in its note (e.g. an income "Hoàn lại — nhập nhầm chi 50k ngày 20/11"). This does not conflict with the lock: the closed period stays as it was confirmed, and the correction is recorded, and later reconciled, in the open period.
   - **The lock follows the transaction's date, not when it was entered.** A new entry back-dated into a reconciled period is locked as soon as it is saved, so check it before saving; a later mistake in it is again corrected with another offsetting entry. Entries dated today (the default) stay editable: an entry for today is stamped with the moment it is saved (`EntryDate.recordedAt`), not the time its form was opened, so it is never dated before a reconciliation made earlier that day. A form left open overnight moves its untouched date on to today when the keypad opens.
   - Undoing the latest reconciliation (§4.C) re-opens its transactions for editing, back to the previous reconciliation. This is an **allowed** way to fix an entry in the last closed period: undo, edit, then reconcile again. It reaches only that one period, and it has a cost: if the cycle is already over, the new reconciliation falls in the current cycle, so the old cycle loses its reconciliation and the streak (§8) can break.
@@ -216,7 +227,7 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
 audit cycle (§4.C). [Planned] align the weekly buckets with the audit cycles, so a chart week matches a reconciled
 cycle.
 
-**Other report content**: category spending breakdown, daily transaction list with filters and quick edit/delete (unreconciled transactions only, see §4.B), Financial Runway card, investment trend, loan and liability trends, AI financial advice (VIP **and** AI data-sharing consent; locked under `CcLockOverlay` without consent, §6).
+**Other report content**: category spending breakdown, daily transaction list of the selected tab with filters and quick edit/delete (unreconciled transactions only, no time limit, see §4.B), Financial Runway card, investment trend, loan and liability trends, AI financial advice (VIP **and** AI data-sharing consent; locked under `CcLockOverlay` without consent, §6).
 
 ## 5. Technical Specifications
 
@@ -238,19 +249,33 @@ cycle.
   guests stay local-only and nothing is uploaded.
 - **Automatic Sync (Triggers)**: `syncAll()` also runs when connectivity returns while records are pending, and
   on sign-in / account switch (push the account's own pending records first, then pull and merge from Firestore).
+- **Incremental pull**: after the first full pull, each pull asks Firestore only for documents whose server
+  `syncedAt` is newer than the last pull (a 5-minute overlap; the cursor is server time, so a wrong phone clock
+  cannot skip changes), per collection, tombstones included. A full pull runs again on the first pull, after a
+  logout / account switch, after a failed incremental query, and at least every 7 days as a safety net.
+  A failed pull does not move the cursor, so it is simply repeated. [Done]
 - **Manual Sync**: The sync indicator in the Profile tab lets the user force `syncAll()` by hand. It is tappable
   only when there are pending records and the device is online; it is a safety net, not the primary sync path.
 - **Account settings sync**: the settings that belong to the account — highest level reached, VIP flag, guideline progress, weekly audit day (and when it changed), birth year, book currency (and whether it was detected or chosen by the user), level start date, emergency-fund ebook viewed, customized categories — are stored in Firestore at `users/{uid}/profile/settings` and follow the account to every device. They sync like financial records (pushed after each change, counted as pending, pulled on sign-in before the financial data so the book currency is right when the records arrive). When both the device and the cloud changed, each field keeps the side that changed it; the highest level is the larger of the two, so a level never drops.
 - **Device settings stay local**: theme, reminder switch, tutorial seen, first-launch and backup-reminder stamps, AI data-sharing consent and the detected region are per device and are not synced.
 - **Account switch / logout**: when another account (or a guest) takes over the device, the previous owner's financial data **and** account settings (VIP switch and paid VIP included) are cleared before the new account's are loaded, so nothing carries over between accounts.
-- **Deletes reach the cloud.** Deleting a wallet, budget, category or liability, or undoing a reconciliation,
+- **Deletes reach the cloud.** Deleting a wallet, category or liability, or undoing a reconciliation,
   removes the record on the device at once and queues its Firestore document (`PendingCloudDeletes`, stored on
   the device). Online, the next `syncAll()` deletes it in Firestore right away (a wallet is deleted at once when
   online); offline, the delete waits and is applied as soon as the device is back online. Until then the pull
   skips the queued documents, so a deleted record never comes back after a restart or sign-in, and queued
   deletes count as pending (sync badge, logout guard). Transactions use soft delete (a `deletedAt` stamp that
-  syncs like any edit). Signing out after a verified sync, or another account taking the device over, clears
-  the queue together with the local data.
+  syncs like any edit); deleting a budget archives it (§6 Smart Budgeting), which syncs as an edit. Signing out
+  after a verified sync, or another account taking the device over, clears the queue together with the local
+  data.
+  - [Done] **Deletes reach the account's other devices.** Deleting a wallet, category or liability, or undoing a
+    reconciliation, leaves a tombstone in the cloud (`users/{uid}/deletions`, written by the same queue that
+    deletes the document, before it). Every other device applies the tombstones first on each pull
+    (`RemoteDeletionApplier`) and drops the local record. A record with changes still to upload, or edited after
+    the delete, is kept (the newer edit wins). Soft-deleted transactions and archived budgets reach every device
+    as edits. Tombstones are erased with the account.
+    A device that is offline or closed catches up on its next pull. The Firestore rules must let the signed-in
+    user read and write `users/{uid}/deletions`, like the other collections.
 - **Logout safety**: logout is blocked while the device is offline or records (including account settings and queued deletes) are still pending upload, so local data cannot be lost by signing out.
 - **Data Caching**: Category and wallet lists are read from local storage - no API fetch on every screen open
 - **Performance Target**: Transaction entry must be fast and easy
@@ -373,7 +398,10 @@ cycle.
   - A failed revoke (e.g. wrong Apple key setup in Firebase) does **not** block the deletion: the user asked to
     leave. It is logged locally and must be checked in Firebase Console → Authentication → Apple.
 - **Re-access Tutorial**: Manual restart from Profile
-- **Rate the app**: rating and feedback sheet in Profile
+- **Rate the app**: rating and feedback sheet in Profile; the rating and the user's text are posted to the team's
+  Slack channel. The app holds no Slack webhook: it calls the `relaySlack` Cloud Function (App Check enforced),
+  which holds the webhooks as secrets. Crash alerts use the same relay (Crashlytics records them as well).
+  [Done] in code; the function must be deployed and new webhooks created (`docs/CICD_SETUP.md`, "Slack relay").
 
 ## 6. Key Modules & Features
 
@@ -386,7 +414,7 @@ cycle.
   - **Known limitation** (§2): because the current month counts as a full month, on the first days of a month the
     average spend is low and the runway looks longer than it really is. [Planned] count only completed months, or
     pro-rate the current one.
-- **Display**: "With current money, you can sustain your life for X months and Y days." (days = fractional month × 30)
+- **Display**: "With current money, you can sustain your life for X months and Y days." The runway is counted in whole days (balance ÷ monthly burn × 30, rounded) and split into months of 30 days, so Y is always below 30 (2.99 months reads "3 months").
 - **Status**: ≥ 12 months excellent · ≥ 6 good · ≥ 3 safe · below 3 caution · no expense data → "insufficient data"
 - **Goal**: Provide a clear "Safety Index" to reduce stress and improve decision-making.
 
@@ -418,17 +446,16 @@ Users set a monthly spending limit per category (e.g., "Only 1M for shopping thi
   - **Delete and recreate is allowed.** The user may delete a budget and create a new one for the same category
     with a different limit, at any time of the month. That takes a conscious extra step (and the new budget
     starts its own over-limit history), which is the point of the reminder.
-  - Deleting a budget removes **every budget with the same category or the same name** (case-insensitive), and
-    the delete reaches the cloud (§5 Deletes), so a recreated budget never sits next to the old one.
-    **This is intended**, including the case of two budgets in *different* categories that share a name: a
-    budget name stands for one spending goal, so same-name budgets are treated as one. Users should give
-    budgets for different categories different names. [Planned] the delete confirmation should name every budget
-    it will remove, so the user is not surprised.
+  - **Deleting a budget archives it** (`DeleteBudgetLimitUseCase`: `hasClosed`). Only that one budget is
+    affected; other budgets with the same category or name stay as they are. The archived budget disappears from
+    every active list, the Financial Runway and the LV3 fixed-price count, but stays in storage and is synced to
+    the cloud as an update (it is not deleted there, see §5 Deletes). A budget recreated for the same category
+    therefore sits next to the archived one in storage, never in the lists.
 - **What the user may do instead: move money (luân chuyển) between wallets.** Budget limits stay fixed, but
   money can be moved from one wallet to another at any time with the existing wallet **Transfer** (Điều chuyển,
   §4.B), started from the liquid wallet list. [Done]
 - The **name** and the fixed-price flag can be changed at any time
-- Budgets can be archived (hidden, kept in storage) and reordered
+- Budgets can be reordered; "delete" is the archive described above (hidden, kept in storage)
 
 **Notifications (local):** fired once, on the exact expense that crosses a threshold:
 - **80%**: "near limit"
@@ -454,7 +481,18 @@ Users set a monthly spending limit per category (e.g., "Only 1M for shopping thi
 - **Liability Sub-segment**: **Borrow (Đi vay)** — incoming principal; **Repay (Trả nợ)** — outgoing payments.
 - **Outstanding balance**: always derived from linked transactions, never stored.
 - **Repayment methods**: installment schedule (due date + amount per period) or lump sum (one final due date).
-- **Reminders** (optional per record, 09:00 local): installment — 1 day before each due date; lump sum — 30 days, 7 days and 1 day before the final due date.
+- [Done] **Reminders** (local notifications at 09:00; only when the "Reminder" switch in Profile is on **and** the
+  reminder box of the loan is ticked): installment — 1 day before each due date; lump sum — 30 days, 7 days and
+  1 day before the final due date.
+  - The due date(s) and the reminder box are entered with a new borrowing / lending ("More details" of the form)
+    and are stored on the loan (`RecordLiabilityPaymentUseCase` applies the `LiabilitySchedule`); a repayment or
+    collection never changes them. A form with no due date leaves the loan's schedule as it was.
+  - Every schedule replaces the loan's earlier reminders (`ScheduleLiabilityRemindersUseCase`), so a changed
+    date never leaves a stale one. They are cancelled when the loan is fully paid off or deleted.
+  - They are re-evaluated for every loan (`LiabilityReminderSync`) on app launch, after a borrowing / lending is
+    saved, and as soon as the Profile switch changes (on schedules, off cancels; the weekly audit reminders
+    follow the same switch). A date already in the past is skipped. A loan rebuilt only from transactions has no
+    schedule and no reminder.
 
 ### Emergency Fund ((LV3 and ebook viewed) or VIP)
 **Emergency Fund ("Quỹ dự phòng khẩn cấp")**
@@ -493,14 +531,18 @@ If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
   - The lists are a fixed editorial set for filling in a name quickly. They are **not** ranked by performance, not
     updated with the market and **not investment advice**. Changing them requires an app release.
 - **Chi ra** records contributed capital; **Thu vào** records returns
-- **ROI** = total returns ÷ total contributed capital, across all positions
+- **ROI** = (total returns − total contributed capital) ÷ total contributed capital, across all existing
+  positions (`WalletTotals`). Shown next to it, the **recovery rate** (breakeven) = total returns ÷ total
+  contributed capital. Both also exist for the current month alone; the monthly figures are 0 until the month has
+  both a contribution and a return.
   - **Known limitation** (§2): there is no market value and no time weighting, and capital taken back out of a
     position can only be recorded as *Thu vào*, so it counts as a return and inflates ROI. Treat ROI as a rough
     indicator. [Planned] a proper return (current value, capital withdrawals kept apart from profit).
 - Kept out of the runway and out of reconciliation (the position itself is not counted; its *Chi ra* out-leg and
   *Thu vào* sit on liquid wallets, which are)
-- **Deleting a position** refunds the *Chi ra* to the liquid wallet and removes the position from ROI; it is
-  refused once any of its transactions is reconciled — see §9 Functions
+- **Deleting a position** is always allowed. The position leaves ROI and the investment totals; its open-period
+  entries are soft-deleted (open *Chi ra* refunded to the liquid wallet, open *Thu vào* taken back), and its
+  reconciled entries are kept — see §9 Functions
 - **Unlocks at LV2 or with VIP** (independent paths, §3): the Investment tab appears in the Transaction secondary
   card and the investment section on the Budget Allocation page. A non-VIP user creates positions from the
   Investment tab with the category's default name; a custom name and the Budget Allocation add sheet require VIP.
@@ -533,7 +575,14 @@ user's consent to share data with Gemini, because every AI input is sent to Gemi
 - **Voice**: dictation feeds the same text pipeline.
 - **Receipt image**: from camera or gallery, sent directly to Gemini. Up to 5 images per batch; up to 20 transactions per parse.
 - **Preview before save**: parsed rows open in a preview sheet where amount, category, wallet and date can be corrected, then saved as a batch.
-- **Safety**: amounts above 500,000,000 are rejected as likely phone or serial numbers; phone numbers and invoice numbers are stripped before parsing.
+- **Safety**: phone numbers and invoice/serial numbers are stripped before parsing. There is no single amount
+  cap; the limits are (`QuickEntryAliasDataset`):
+  - **Local text parser**: amounts below 1,000 are ignored, and 100,000,000,000 (100 tỷ) or more is dropped, so a
+    mortgage of up to 99 tỷ still parses.
+  - **Itemized text** (one amount per line): a line whose number, before its unit (k, tr…), is outside
+    1,000–10,000,000 is skipped.
+  - **Gemini results**: no upper limit. Any positive amount is rounded to whole units; an amount stated in a
+    currency other than the book currency is dropped. The user checks every amount in the preview before saving.
 - [Planned] Auto-save countdown (code exists but is switched off).
 
 **Smart Suggestions (no AI call):**
@@ -640,18 +689,22 @@ Profile badge, but does not change the level earned here. Turning VIP off return
   may change a balance a reconciliation has confirmed.
   - **Liquid wallet** (cash, bank, e-wallet, emergency fund): can be deleted only while it has **no
     transactions** ("not empty" otherwise); Cash and the default Bank are protected. With no transactions,
-    nothing else changes.
-  - **Investment position**: deleting it soft-deletes every linked transaction — its own *Chi ra* in-leg, and
-    the legs that live on a **liquid** wallet: the *Chi ra* out-leg and every *Thu vào* (matched by
-    `investmentWalletId`). That is consistent everywhere, because every balance and stat is derived from the
-    remaining transactions: the liquid wallet gets the *Chi ra* money **back** and loses the *Thu vào*
-    amounts, and the position leaves ROI and the investment totals.
+    nothing else changes. These rules live in `DeleteWalletUseCase` (domain), so every caller gets them.
+  - **Investment position**: deleting it is always allowed, never refused. It soft-deletes every linked
+    transaction **in the open period** — its own *Chi ra* in-leg, and the legs that live on a **liquid** wallet:
+    the *Chi ra* out-leg and every *Thu vào* (matched by `investmentWalletId`). That is consistent everywhere,
+    because every balance and stat is derived from the remaining transactions: the liquid wallet gets the open
+    *Chi ra* money **back** and loses the open *Thu vào* amounts, and the position leaves ROI and the investment
+    totals (they are computed from existing positions only).
   - **The delete confirmation lists these effects as bullets** (`InvestmentDeleteSheet`: linked entries deleted,
     contributed money returned, collected returns taken back, ROI, and preserving reconciled entries), styled like the
     reconciliation guide (`HighlightedGuideRow`).
   - **Reconciled transactions preserved when deleting an investment position**: open-period transactions (dated
     after the latest reconciliation) are soft-deleted, while closed-period transactions (dated at or before the
-    latest reconciliation) are kept intact (`WalletLedger.removeTransactionsOf`).
+    latest reconciliation) are kept intact (`WalletLedger.removeTransactionsOf`). So a reconciled *Chi ra* is
+    **not** refunded and a reconciled *Thu vào* stays on the liquid wallet: the balances a reconciliation
+    confirmed never change. A position whose entries are all reconciled is removed with its whole history kept
+    on the liquid wallets.
   - Debug trace: every step logs with the `[DeleteWallet]` prefix (request, linked transactions with their
     `RECONCILED (kept)` / `open (soft-deleting)` state, soft delete, cloud delete, outcome).
   - [Planned] archive a closed position (hide it, keep its history) instead of deleting it.

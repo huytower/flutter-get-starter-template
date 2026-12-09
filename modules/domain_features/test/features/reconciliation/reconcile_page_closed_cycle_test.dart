@@ -13,6 +13,7 @@ import 'package:domain_features/features/reconciliation/presentation/widgets/rec
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/get_wallet_balances_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
@@ -78,6 +79,11 @@ class _NoWallets implements WalletRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _NoDeleteWallet implements DeleteWalletUseCase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _NoOverview implements LoadWalletOverviewUseCase {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -103,6 +109,7 @@ class _FakeWalletController extends WalletController {
   _FakeWalletController()
     : super(
         _NoWallets(),
+        _NoDeleteWallet(),
         _NoOverview(),
         _NoLedger(),
         _NoEmergencyFund(),

@@ -5,13 +5,6 @@ import 'transaction_type.dart';
 
 export 'transaction_type.dart';
 
-/// Only [TransactionType.income], [TransactionType.expense], debt/loan, and
-/// investment entries dated within this many days of "now" can be corrected
-/// — the single source of truth shared by `UpdateTransactionUseCase`'s
-/// validation and the report list's edit-affordance visibility, so the two
-/// can't drift apart.
-const int transactionEditWindowDays = 30;
-
 class TransactionEntity extends Equatable {
   final String id;
   final String type;

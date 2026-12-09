@@ -6,7 +6,6 @@ import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../budget_limit/domain/repositories/budget_limit_repository.dart';
-import '../../../category/domain/repositories/category_repository.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../wallet/domain/usecases/get_wallet_balances_usecase.dart';
 import '../entities/financial_runway_entity.dart';
@@ -16,14 +15,14 @@ class GetFinancialRunwayUseCase {
   GetFinancialRunwayUseCase(
     this._transactionRepository,
     this._getWalletBalances,
-    this._categoryRepository,
     this._budgetLimitRepository,
   );
 
   final TransactionRepository _transactionRepository;
   final GetWalletBalancesUseCase _getWalletBalances;
-  final CategoryRepository _categoryRepository;
   final BudgetLimitRepository _budgetLimitRepository;
+
+  static const int _daysPerMonth = 30;
 
   /// Sums the monthly limits of all active fixed-price budgets. These are the
   /// recurring mandatory costs (e.g. rent, electricity) the user has marked
@@ -50,13 +49,7 @@ class GetFinancialRunwayUseCase {
         .where((b) => b.wallet.type != WalletType.investment)
         .fold<double>(0, (sum, b) => sum + b.bookBalance);
 
-    // 2. Get categories to identify survival expenses
-    final categoriesResult = await _categoryRepository.getCategories();
-    if (categoriesResult.isError()) {
-      return Error(categoriesResult.tryGetError()!);
-    }
-
-    // 3. Get average expense from last 3 months + current month
+    // 2. Get average expense from last 3 months + current month
     final now = DateTime.now();
     final startOfPeriod = DateTime(now.year, now.month - 3, 1);
     final endOfPeriod = now;
@@ -80,7 +73,7 @@ class GetFinancialRunwayUseCase {
       (sum, t) => sum + t.amount,
     );
 
-    // 4. Recurring mandatory cost: sum of fixed-price budget limits.
+    // 3. Recurring mandatory cost: sum of fixed-price budget limits.
     final fixedMonthlyCost = await _getFixedMonthlyCost();
 
     // Calculate how many months of data we actually have
@@ -136,10 +129,11 @@ class GetFinancialRunwayUseCase {
       );
     }
 
-    final totalMonths = totalBalance / monthlyBurn;
-    final months = totalMonths.floor();
-    final remainingFraction = totalMonths - months;
-    final days = (remainingFraction * 30).round();
+    // Whole days first, then split into months of 30 days: rounding only the
+    // leftover fraction could read "2 months and 30 days" for 2.99 months.
+    final totalDays = (totalBalance / monthlyBurn * _daysPerMonth).round();
+    final months = totalDays ~/ _daysPerMonth;
+    final days = totalDays % _daysPerMonth;
 
     String messageKey;
     FinancialRunwayStatus status = FinancialRunwayStatus.caution;

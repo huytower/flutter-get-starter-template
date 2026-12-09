@@ -20,6 +20,7 @@ import 'package:domain_features/features/transaction/domain/repositories/transac
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_controller.dart';
@@ -56,6 +57,14 @@ TransactionEntity _txn(String id, String type, int amount, String walletId) =>
 
 class _Wallets implements WalletRepository {
   final Map<String, WalletEntity> store = {};
+
+  @override
+  Future<Result<WalletEntity, CcFailure>> getWallet(String id) async {
+    final wallet = store[id];
+    return wallet == null
+        ? const Error(CcValidationFailure('wallet not found'))
+        : Success(wallet);
+  }
 
   @override
   Future<Result<List<WalletEntity>, CcFailure>> getWallets() async =>
@@ -212,14 +221,16 @@ void main() {
     refresh = _Refresh();
     guideline = _Guideline();
     final getSettings = GetProfileSettingsUseCase(profile);
+    final ledger = WalletLedger(
+      transactions,
+      CurrencyConversionService(_NoRates()),
+      noReconciliationLock(),
+    );
     controller = WalletController(
       wallets,
+      DeleteWalletUseCase(wallets, ledger),
       LoadWalletOverviewUseCase(wallets, _Categories(), getSettings),
-      WalletLedger(
-        transactions,
-        CurrencyConversionService(_NoRates()),
-        noReconciliationLock(),
-      ),
+      ledger,
       EmergencyFundAccess(
         userLevel,
         getSettings,

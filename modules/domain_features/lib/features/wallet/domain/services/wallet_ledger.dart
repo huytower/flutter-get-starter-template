@@ -147,7 +147,6 @@ class WalletLedger {
     return const Success(null);
   }
 
-
   /// Opening balance ± each transaction, converted to the wallet's currency.
   Future<int> _bookBalance(
     WalletEntity wallet,
@@ -210,4 +209,12 @@ class WalletLedger {
     TransactionType.debtRepay => -1,
     _ => 0,
   };
+
+  /// Whether [walletId] has at least one (non-deleted) transaction.
+  Future<bool> hasTransactions(String walletId) async {
+    final all = (await _transactions.getListTransactions()).tryGetSuccess();
+    return (all ?? const <TransactionEntity>[]).any(
+      (t) => t.walletId == walletId,
+    );
+  }
 }

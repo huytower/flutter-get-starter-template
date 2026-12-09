@@ -381,8 +381,7 @@
       "amount_exceeds_outstanding": "Số tiền vượt quá số dư còn lại!",
       "liability_settled": "Khoản nợ/vay này đã tất toán!",
       "not_editable": "Không thể sửa giao dịch này!",
-      "reconciled": "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ.",
-      "edit_window": "Chỉ có thể sửa giao dịch trong 30 ngày gần nhất!"
+      "reconciled": "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ."
     }
   },
   "budget": {

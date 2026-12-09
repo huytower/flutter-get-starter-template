@@ -24,19 +24,16 @@ bool hasReconciledTransaction(
     ReconciledPeriodLock.hasLocked(transaction, reconciledUntil);
 
 /// Whether the report may offer edit/delete for [transaction]: the type allows
-/// it, it is within the edit window, and it is not in a reconciled period
-/// (dated at or before [reconciledUntil], see `ReconciledPeriodLock`).
+/// it and it is not in a reconciled period (dated at or before
+/// [reconciledUntil], see `ReconciledPeriodLock`). There is no time limit:
+/// every unreconciled entry the selected range shows can be corrected.
 bool hasEditableTransaction(
   TransactionEntity transaction, {
   DateTime? reconciledUntil,
 }) {
   if (transaction.hasDeleted) return false;
   if (transaction.hasTransfer) return false;
-  if (ReconciledPeriodLock.hasLocked(transaction, reconciledUntil)) {
-    return false;
-  }
-  return DateTime.now().difference(transaction.date).inDays <=
-      transactionEditWindowDays;
+  return !ReconciledPeriodLock.hasLocked(transaction, reconciledUntil);
 }
 
 Color computeAmountColor(BuildContext context, TransactionEntity transaction) {

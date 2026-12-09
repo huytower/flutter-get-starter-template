@@ -1,6 +1,6 @@
 /// The time window a spending report is aggregated over.
 enum ReportRange {
-  /// Tab "Tháng" - Show last 4 weeks (28 days).
+  /// Tab "Tuần" - the last 28 days (4 weeks of 7 days), the one "week" window used app-wide.
   weekly,
 
   /// Tab "3 Tháng" - Show 3 months leading up to today.

@@ -369,8 +369,7 @@
       "amount_exceeds_outstanding": "金额超过剩余余额",
       "liability_settled": "此债务已清算",
       "not_editable": "此交易无法编辑",
-      "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。",
-      "edit_window": "您只能编辑过去 30 天内的交易"
+      "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。"
     }
   },
   "liability": {

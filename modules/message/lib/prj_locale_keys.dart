@@ -429,8 +429,7 @@ class CodegenLoader extends AssetLoader {
         "liability_settled": "This liability is already settled",
         "not_editable": "This transaction can't be edited",
         "reconciled":
-            "This transaction is in a reconciled period. Add a new transaction to offset it instead.",
-        "edit_window": "You can only edit transactions from the last 30 days"
+            "This transaction is in a reconciled period. Add a new transaction to offset it instead."
       },
       "transfer_money": "Transfer money",
       "reconciled_title": "Already reconciled",
@@ -1426,8 +1425,7 @@ class CodegenLoader extends AssetLoader {
         "liability_settled": "Khoản nợ/vay này đã tất toán!",
         "not_editable": "Không thể sửa giao dịch này!",
         "reconciled":
-            "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ.",
-        "edit_window": "Chỉ có thể sửa giao dịch trong 30 ngày gần nhất!"
+            "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ."
       },
       "transfer_money": "Chuyển tiền",
       "reconciled_title": "Đã kiểm toán",
@@ -2370,8 +2368,7 @@ class CodegenLoader extends AssetLoader {
         "amount_exceeds_outstanding": "금액이 남은 잔액을 초과합니다",
         "liability_settled": "이 부채는 이미 정산되었습니다",
         "not_editable": "이 거래는 편집할 수 없습니다",
-        "reconciled": "이 거래는 대사가 완료된 기간에 속합니다. 상쇄할 새 거래를 추가하세요.",
-        "edit_window": "최근 30일 이내의 거래만 편집할 수 있습니다"
+        "reconciled": "이 거래는 대사가 완료된 기간에 속합니다. 상쇄할 새 거래를 추가하세요."
       },
       "transfer_money": "송금",
       "reconciled_title": "대사 완료",
@@ -3265,8 +3262,7 @@ class CodegenLoader extends AssetLoader {
         "amount_exceeds_outstanding": "金額が残りの残高を超えています",
         "liability_settled": "この負債はすでに決済されています",
         "not_editable": "この取引は編集できません",
-        "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。",
-        "edit_window": "過去30日以内の取引のみ編集できます"
+        "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。"
       },
       "transfer_money": "送金",
       "reconciled_title": "照合済み",
@@ -4147,8 +4143,7 @@ class CodegenLoader extends AssetLoader {
         "amount_exceeds_outstanding": "金额超过剩余余额",
         "liability_settled": "此债务已清算",
         "not_editable": "此交易无法编辑",
-        "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。",
-        "edit_window": "您只能编辑过去 30 天内的交易"
+        "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。"
       },
       "transfer_money": "转账",
       "reconciled_title": "已对账",
@@ -5203,8 +5198,6 @@ class PrjLocaleKeys {
       'transaction.validation.not_editable';
   static const transaction_validation_reconciled =
       'transaction.validation.reconciled';
-  static const transaction_validation_edit_window =
-      'transaction.validation.edit_window';
   static const transaction_transfer_money = 'transaction.transfer_money';
   static const transaction_reconciled_title = 'transaction.reconciled_title';
   static const transaction_reconciled_info_closed =

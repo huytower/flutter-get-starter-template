@@ -68,7 +68,7 @@ TransactionEntity _tx(DateTime date) => TransactionEntity(
 );
 
 void main() {
-  final reconciledAt = DateTime(2026, 11, 22, 20, 30);
+  final reconciledAt = DateTime.now().subtract(const Duration(days: 10));
 
   group('ReconciledPeriodLock.hasLocked', () {
     test('nothing reconciled: nothing is locked', () {
@@ -102,7 +102,9 @@ void main() {
         ),
       );
 
-      final result = await useCase(_tx(DateTime(2026, 11, 20)));
+      final result = await useCase(
+        _tx(reconciledAt.subtract(const Duration(days: 2))),
+      );
 
       expect(
         result.tryGetError()?.message,
@@ -122,12 +124,35 @@ void main() {
         ),
       );
 
-      final result = await useCase(_tx(DateTime(2026, 11, 23)));
+      final result = await useCase(
+        _tx(reconciledAt.add(const Duration(days: 1))),
+      );
 
       expect(result.isSuccess(), true);
       expect(transactions.deleted, ['t1']);
     });
   });
+  group('DeleteTransactionUseCase has no time limit', () {
+    test('an old entry that is not reconciled can be deleted', () async {
+      final transactions = _Transactions();
+      final useCase = DeleteTransactionUseCase(
+        transactions,
+        TransactionLegs(
+          transactions,
+          CurrencyConversionService(_NoRates()),
+          ReconciledPeriodLock(_Reconciliations(null)),
+        ),
+      );
+
+      final result = await useCase(
+        _tx(DateTime.now().subtract(const Duration(days: 400))),
+      );
+
+      expect(result.isSuccess(), isTrue);
+      expect(transactions.deleted, ['t1']);
+    });
+  });
+
   group('DeleteTransactionUseCase on a Chi ra pair', () {
     TransactionEntity leg(String id, String type, String wallet, DateTime d) =>
         TransactionEntity(
@@ -157,7 +182,7 @@ void main() {
         );
 
     test('deleting the cash leg soft-deletes both legs', () async {
-      final legs = pair(DateTime(2026, 11, 23));
+      final legs = pair(reconciledAt.add(const Duration(days: 1)));
       final transactions = _Transactions(legs);
 
       final result = await useCase(transactions)(legs.first);
@@ -167,7 +192,7 @@ void main() {
     });
 
     test('a reconciled pair is refused and nothing is deleted', () async {
-      final legs = pair(DateTime(2026, 11, 20));
+      final legs = pair(reconciledAt.subtract(const Duration(days: 2)));
       final transactions = _Transactions(legs);
 
       final result = await useCase(transactions)(legs.first);

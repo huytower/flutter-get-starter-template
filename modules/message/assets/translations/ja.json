@@ -369,8 +369,7 @@
       "amount_exceeds_outstanding": "金額が残りの残高を超えています",
       "liability_settled": "この負債はすでに決済されています",
       "not_editable": "この取引は編集できません",
-      "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。",
-      "edit_window": "過去30日以内の取引のみ編集できます"
+      "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。"
     }
   },
   "liability": {

@@ -4,10 +4,13 @@ import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:domain_features/core/get_x/prj_get_controller.dart';
+import 'package:domain_features/features/wallet/domain/entities/wallet_delete_outcome.dart';
 import 'package:domain_features/features/wallet/domain/entities/wallet_totals.dart';
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_deletion_rule.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:get/get.dart';
@@ -16,9 +19,8 @@ import 'package:message/export_message.dart';
 
 import '../helper/wallet_ordering.dart';
 import 'wallet_change_effects.dart';
-import 'wallet_delete_outcome.dart';
 
-export 'wallet_delete_outcome.dart';
+export 'package:domain_features/features/wallet/domain/entities/wallet_delete_outcome.dart';
 
 /// State of the wallet screens: the wallet list, each wallet's book and
 /// display balance, investment stats and the header totals.
@@ -31,6 +33,7 @@ export 'wallet_delete_outcome.dart';
 class WalletController extends PrjGetController {
   WalletController(
     this._repository,
+    this._deleteWallet,
     this._loadOverview,
     this._ledger,
     this._emergencyFund,
@@ -38,6 +41,7 @@ class WalletController extends PrjGetController {
   );
 
   final WalletRepository _repository;
+  final DeleteWalletUseCase _deleteWallet;
   final LoadWalletOverviewUseCase _loadOverview;
   final WalletLedger _ledger;
   final EmergencyFundAccess _emergencyFund;
@@ -155,7 +159,8 @@ class WalletController extends PrjGetController {
   List<WalletEntity> get recentInvestmentWallets =>
       WalletOrdering.recentInvestment(wallets);
 
-  bool canDeleteWallet(WalletEntity wallet) => WalletOrdering.canDelete(wallet);
+  bool canDeleteWallet(WalletEntity wallet) =>
+      !WalletDeletionRule.isProtected(wallet);
 
   /// Marks the transaction data dirty so the next [loadWallets] will recompute derived balances.
   void markDirty() {
@@ -338,23 +343,13 @@ class WalletController extends PrjGetController {
   }
 
   Future<WalletDeleteOutcome> deleteWallet(String id) async {
-    final wallet = wallets.firstWhereOrNull((w) => w.id == id);
-    if (wallet == null) return WalletDeleteOutcome.error;
-    if (!canDeleteWallet(wallet)) return WalletDeleteOutcome.protected;
-    if (wallet.type != WalletType.investment && _walletsWithTxns.contains(id)) {
-      return WalletDeleteOutcome.notEmpty;
-    }
-
-    final softDelete = await _ledger.removeTransactionsOf(id);
-    if (softDelete.isError()) {
-      errorMessage.value = el.tr(softDelete.tryGetError()!.message);
-      return WalletDeleteOutcome.error;
-    }
-    final result = await _repository.deleteWallet(id);
+    final result = await _deleteWallet(id);
     if (result.isError()) {
-      errorMessage.value = result.tryGetError()!.message;
+      errorMessage.value = el.tr(result.tryGetError()!.message);
       return WalletDeleteOutcome.error;
     }
+    final outcome = result.tryGetSuccess()!;
+    if (outcome != WalletDeleteOutcome.success) return outcome;
 
     wallets.removeWhere((e) => e.id == id);
     _walletsWithTxns.remove(id);
