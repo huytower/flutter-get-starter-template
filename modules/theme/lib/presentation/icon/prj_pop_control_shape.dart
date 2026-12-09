@@ -1,16 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// What a [PrjPopControlShape] draws on its ball.
-enum PrjPopControlKind {
-  /// Rounded strokes, shrunk onto the ball.
-  stroke,
-
-  /// Filled shapes, shrunk onto the ball.
-  fill,
-
-  /// An empty selection control (radio, check box): a pale socket.
-  socket,
-}
+import 'prj_pop_control_kind.dart';
 
 /// A Pop control icon (back, close, chevrons, ...) as a glossy 3D ball, like
 /// the pack's arrow art, in the colour the glyph would have had:

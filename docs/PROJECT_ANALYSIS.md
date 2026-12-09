@@ -35,7 +35,7 @@ The risks are elsewhere:
 | F3 | Deletes made on one device never reach another device | **High** | **Fixed** (tombstones); Firestore rules published |
 | F4 | Slack webhook URLs are compiled into the app binary | **High** | **Fixed and deployed**; old webhooks to revoke after the release |
 | F5 | Emergency Fund ebook still a placeholder URL | **High** | **Open** (release blocker) |
-| F6 | Import checker deleted; 11 files break rule 16 / file = type | Medium | **Open**: checker stays removed (decided), 11 files still to split |
+| F6 | Import checker deleted; 11 files break rule 16 / file = type | Medium | **Mostly fixed**: checker stays removed (decided); 10 of 11 files split, `cc_navigation_rail.dart` (SDK submodule) left |
 | F7 | BRD contradicts itself on deleting an investment position | Medium | **BRD corrected** |
 | F8 | BRD's 500,000,000 cap is not in the code | Medium | **BRD corrected** |
 | F9 | Guest prompts fire after 6 records, not 8 | Medium | **BRD corrected**; code unchanged |
@@ -174,8 +174,17 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 
 ### F6 — The boundary checker is gone, rules are review-only · Medium
 
-> **Open.** Decision: the import checker is **not** restored (rules stay review-only, as `AGENTS.md` §VI says).
-> Left: split the 11 files by hand, which is structural (AGENTS.md rule 20) and not done yet.
+> **Mostly fixed (2026-12-10).** Decision: the import checker is **not** restored (rules stay review-only, as
+> `AGENTS.md` §VI says). Ten of the 11 files were split by hand with no behaviour change: widgets moved into their
+> own files (`ProfileUserInfo`, `ProfileSyncStatusIcon`, `ProfileAccountActions`, `ProfileFooter`,
+> `CategorySettingsList`, `AddLiquidLockedBalance`, `AddLiquidTypeSelector`, `TransactionTabToggleAction`,
+> `ReportFilterChip`, which also replaces two near-identical chip builders), controller flows moved into
+> extensions (`ProfilePickers`, `ReconciliationAmountInput`, `ReconciliationCountedSummary`), the text-style values
+> into `PrjTextStylePresets` and `PrjPopControlKind` into its own file. Every file is now under 300 lines.
+> **Left:** `cc_sdk_ui/.../cc_navigation_rail.dart` (328 lines) lives in the `cc_core_sdk` submodule, which has to
+> be changed and pushed in its own repository (not done); and the older legacy over-limit files (e.g.
+> `financial_data_sync_service.dart` 938, `lend_form_controller.dart` 515, `borrow_form_controller.dart` 485,
+> `wallet_controller.dart` 387).
 
 Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baseline and the `check:imports` melos script;
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script
@@ -291,8 +300,8 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 
 1. **Before the next store release:** F5 (real ebook URL); ship a build without the Slack webhooks, then revoke the
    old webhooks; confirm on a real account that the incremental pull works (the `syncedAt` range query).
-2. **Guardrails:** split the 11 files over 300 lines / two public types (F6); add the missing tests (level, trend,
-   budget insights) from F12.
+2. **Guardrails:** split `cc_navigation_rail.dart` in the SDK repository and the legacy over-limit files (F6); add
+   the missing tests (level, trend, budget insights) from F12.
 3. **Scale:** the repositories' read-the-whole-box cost (F10, second half).
 4. **Cleanup:** the rest of F12 (stored translated labels, ko/ja/zh keys, leftover multi-currency paths, demo routes,
    `phone_numbers_parser` import).
