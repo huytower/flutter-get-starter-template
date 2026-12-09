@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../get_x/reconciliation_controller.dart';
+import '../get_x/reconciliation_counted_summary.dart';
 
 /// Compact "2/3 wallets matched" label over a short progress bar, for the
 /// right side of the app bar. Only wallets the user has counted can be

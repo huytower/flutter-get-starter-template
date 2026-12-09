@@ -11,6 +11,7 @@ import '../../../../features/wallet/presentation/helper/wallet_pop_icons.dart';
 import '../../../wallet/domain/entities/wallet_balance_entity.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../../wallet/presentation/widgets/wallet_display_name.dart';
+import '../get_x/reconciliation_amount_input.dart';
 import '../get_x/reconciliation_controller.dart';
 import 'wallet_actual_balance_input.dart';
 import 'wallet_reconcile_status_chip.dart';

@@ -8,6 +8,7 @@ import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../get_x/reconciliation_controller.dart';
+import '../get_x/reconciliation_counted_summary.dart';
 
 class ReconciliationSummary extends StatelessWidget {
   /// Colors for the rows; null keeps the page's own text / primary / error.

@@ -24,4 +24,3 @@ abstract final class ReconciliationUndoSheet {
     CcSnackBarHelper.showErrorSnackBar(context: context, message: error);
   }
 }
-

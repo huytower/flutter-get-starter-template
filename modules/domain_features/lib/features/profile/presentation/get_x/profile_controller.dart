@@ -7,14 +7,12 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/contracts/guideline_provider.dart';
 import '../../../../core/get_x/prj_get_controller.dart';
-import '../../../category/export_category.dart';
 import '../../../firestore/financial_data_sync_service.dart';
 import '../../domain/entities/profile_settings_entity.dart';
 import '../../user_level/presentation/get_x/user_level_controller.dart';
@@ -24,8 +22,7 @@ import '../actions/profile_onboarding_actions.dart';
 import '../actions/profile_settings_actions.dart';
 import '../helper/profile_display_text.dart';
 import '../helper/profile_routes.dart';
-import '../helper/profile_sheets.dart';
-import '../widgets/currency_convert_sheet.dart';
+import 'profile_pickers.dart';
 
 @lazySingleton
 class ProfileController extends PrjGetController {
@@ -42,6 +39,13 @@ class ProfileController extends PrjGetController {
   final ProfileOnboardingActions _onboarding;
   final ProfileAppActions _app;
   final UserLevelController userLevel;
+
+  /// The collaborators the sheet flows in [ProfilePickers] need.
+  ProfileAccountActions get account => _account;
+  ProfileOnboardingActions get onboarding => _onboarding;
+
+  /// Shows [updated] immediately, then persists it.
+  Future<void> saveSettings(ProfileSettingsEntity updated) => _save(updated);
 
   /// For the guideline badges on the settings tiles.
   GuidelineProvider get guideline => _onboarding.guideline;
@@ -250,18 +254,6 @@ class ProfileController extends PrjGetController {
   /// The app's theme mode (light / dark); listen to it to rebuild.
   ThemeProvider get theme => _settingsActions.theme;
 
-  /// Theme mode and app style, picked together.
-  Future<void> pickAppearance(BuildContext context) async {
-    final picked = await ProfileSheets.appearance(
-      context,
-      mode: theme.themeMode,
-      style: theme.style,
-    );
-    if (picked == null) return;
-    await theme.setThemeMode(picked.mode);
-    await theme.setStyle(picked.style);
-  }
-
   Future<void> setHeaderFlipped(bool hasFlipped) async {
     if (settings.value.hasHeaderFlipped == hasFlipped) return;
     await _save(settings.value.copyWith(hasHeaderFlipped: hasFlipped));
@@ -283,117 +275,6 @@ class ProfileController extends PrjGetController {
 
   void openCrashLogViewer(BuildContext context) =>
       ProfileRoutes.crashLogViewer(context);
-
-  Future<void> pickBirthYear(BuildContext context) async {
-    final picked = await ProfileSheets.birthYear(
-      context,
-      settings.value.birthYear,
-    );
-
-    if (picked != null && CategorySeed.ageGroup(picked) != null) {
-      await setBirthYear(picked);
-      await _onboarding.applyBirthYear(
-        picked,
-        hasCustomizedCategories: settings.value.hasCustomizedCategories,
-      );
-    }
-  }
-
-  Future<void> pickWeeklyAuditDay(BuildContext context) async {
-    final picked = await ProfileSheets.weeklyAuditDay(
-      context,
-      settings.value.weeklyAuditDayIndex,
-    );
-    if (picked != null) await setWeeklyAuditDay(picked);
-  }
-
-  /// Guests have no Firebase account to update — the edit affordance is
-  /// hidden for them in [ProfileHeader], but guard here too.
-  Future<void> pickDisplayName(BuildContext context) async {
-    if (!hasLoggedIn) return;
-
-    final name = await ProfileSheets.displayName(
-      context,
-      ProfileDisplayText.fullName(user.value),
-    );
-    if (name == null) return;
-
-    final result = await _account.updateDisplayName(name);
-    result.when(
-      // authStateChanges() won't re-emit for a profile-only update, so apply
-      // the refreshed entity directly rather than waiting on the stream.
-      (updatedUser) {
-        user.value = updatedUser;
-        if (context.mounted) {
-          CcSnackBarHelper.showSuccessSnackBar(
-            context: context,
-            message: el.tr(PrjLocaleKeys.profile_display_name_updated),
-          );
-        }
-      },
-      (error) {
-        if (context.mounted) {
-          CcSnackBarHelper.showErrorSnackBar(
-            context: context,
-            message: error.message,
-          );
-        }
-      },
-    );
-  }
-
-  Future<void> pickLanguage(BuildContext context) =>
-      ProfileSheets.language(context);
-
-  Future<void> pickCurrency(BuildContext context) async {
-    final picked = await ProfileSheets.currency(
-      context,
-      settings.value.currencyCode,
-    );
-    final current = settings.value.currencyCode;
-    if (picked != null && picked != current) {
-      // The whole book is converted into the new currency (see
-      // BookCurrencyAligner), so ask first.
-      if (!context.mounted) return;
-      final confirmed = await CurrencyConvertSheet.show(
-        context,
-        from: current,
-        to: picked,
-      );
-      if (!confirmed) return;
-      await _save(
-        settings.value.copyWith(
-          currencyCode: picked,
-          currencySelectionSource: CurrencySelectionSources.userSelected,
-        ),
-      );
-      await reloadSettings();
-      CurrencyConstants.onCurrencyChanged.value++;
-    }
-  }
-
-  /// Linking an account or phone opens the login screen.
-  void handleLinkAccountTap(BuildContext context) =>
-      _account.openLogin(context);
-
-  void handlePhoneLinkTap(BuildContext context) => _account.openLogin(context);
-
-  /// Only guests are sent to login from the avatar.
-  void handleAvatarTap(BuildContext context) {
-    if (!hasLoggedIn) _account.openLogin(context);
-  }
-
-  Future<void> navigateToCategorySettings(BuildContext context) async {
-    if (settings.value.birthYear == null) {
-      await pickBirthYear(context);
-      if (settings.value.birthYear == null) return;
-    }
-    if (!context.mounted) return;
-
-    _onboarding.completeCategoriesTask();
-
-    ProfileRoutes.categorySettings(context);
-  }
 
   void navigateToTerms(BuildContext context) => ProfileRoutes.terms(context);
 

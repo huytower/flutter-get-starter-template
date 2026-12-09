@@ -69,7 +69,9 @@ class ReconciliationRepositoryImpl
   @override
   Future<Result<void, CcFailure>> deleteReconciliation(String id) {
     return safeRequest(() async {
-      final model = (await _local.getAll()).where((m) => m.id == id).firstOrNull;
+      final model = (await _local.getAll())
+          .where((m) => m.id == id)
+          .firstOrNull;
       await _local.delete(id);
       // Undo must reach the cloud too, or the record returns on the next pull.
       await PendingCloudDeletes.add('reconciliations', [id, model?.remoteId]);

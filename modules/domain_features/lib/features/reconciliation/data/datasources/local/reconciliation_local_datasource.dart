@@ -11,7 +11,9 @@ class ReconciliationLocalDataSource {
     if (Hive.isBoxOpen(PrjHiveBox.RECONCILIATION_BOX_NAME)) {
       return Hive.box<ReconciliationModel>(PrjHiveBox.RECONCILIATION_BOX_NAME);
     }
-    return Hive.openBox<ReconciliationModel>(PrjHiveBox.RECONCILIATION_BOX_NAME);
+    return Hive.openBox<ReconciliationModel>(
+      PrjHiveBox.RECONCILIATION_BOX_NAME,
+    );
   }
 
   Future<List<ReconciliationModel>> getAll() async {

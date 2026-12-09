@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../get_x/profile_controller.dart';
 import '../get_x/profile_groups_controller.dart';
+import '../get_x/profile_pickers.dart';
 import '../widgets/profile_account_actions.dart';
 import '../widgets/profile_footer.dart';
 import '../widgets/profile_page_header.dart';
