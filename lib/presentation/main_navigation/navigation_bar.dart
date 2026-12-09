@@ -130,7 +130,7 @@ class _NavigationBarState extends State<NavigationBar>
       inactiveIcon: Icons.pie_chart_outline,
       activeIcon: Icons.pie_chart,
       inactiveIconBuilder: _popIcon(PrjPopIcons.chart),
-      label: el.tr(PrjLocaleKeys.nav_budget_allocation),
+      label: el.tr(PrjLocaleKeys.nav_budget_allocation_tab),
       badgeWidget: mainShell.tabBadge(MainTab.budget),
     ),
     // Centre "＋" — opens the Chi/Thu entry form.

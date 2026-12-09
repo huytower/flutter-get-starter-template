@@ -165,6 +165,7 @@ class CodegenLoader extends AssetLoader {
       "home": "Home",
       "transaction": "Transaction",
       "budget_allocation": "Budget Allocation",
+      "budget_allocation_tab": "Allocation",
       "dashboard": "Dashboard",
       "quick_test": "Quick Test",
       "quick_test_page": "Quick Testing Page",
@@ -1162,6 +1163,7 @@ class CodegenLoader extends AssetLoader {
       "home": "Trang chủ",
       "transaction": "Giao dịch",
       "budget_allocation": "Phân bổ",
+      "budget_allocation_tab": "Phân bổ",
       "dashboard": "Bảng điều khiển",
       "quick_test": "Kiểm tra nhanh",
       "quick_test_page": "Trang kiểm tra nhanh",
@@ -2146,6 +2148,7 @@ class CodegenLoader extends AssetLoader {
       "home": "홈",
       "transaction": "거래",
       "budget_allocation": "예산 할당",
+      "budget_allocation_tab": "예산 할당",
       "dashboard": "대시보드",
       "quick_test": "빠른 테스트",
       "quick_test_page": "빠른 테스트 페이지",
@@ -3042,6 +3045,7 @@ class CodegenLoader extends AssetLoader {
       "home": "ホーム",
       "transaction": "取引",
       "budget_allocation": "予算配分",
+      "budget_allocation_tab": "予算配分",
       "dashboard": "ダッシュボード",
       "quick_test": "クイックテスト",
       "quick_test_page": "クイックテストページ",
@@ -3926,6 +3930,7 @@ class CodegenLoader extends AssetLoader {
       "home": "首页",
       "transaction": "交易",
       "budget_allocation": "预算分配",
+      "budget_allocation_tab": "预算分配",
       "dashboard": "仪表板",
       "quick_test": "快速测试",
       "quick_test_page": "快速测试页面",
@@ -4819,6 +4824,7 @@ class PrjLocaleKeys {
   static const nav_home = 'nav.home';
   static const nav_transaction = 'nav.transaction';
   static const nav_budget_allocation = 'nav.budget_allocation';
+  static const nav_budget_allocation_tab = 'nav.budget_allocation_tab';
   static const nav_dashboard = 'nav.dashboard';
   static const nav_quick_test = 'nav.quick_test';
   static const nav_quick_test_page = 'nav.quick_test_page';

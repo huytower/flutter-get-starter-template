@@ -219,7 +219,6 @@ class _InvestmentFormState extends State<InvestmentForm> {
         hasEnabled: controller.canSubmit,
         onTap: () => controller.submitForm(context),
         activeColor: accentColor,
-        gradient: context.investmentGoldGradient,
         leading: TransactionSubmitIcon(
           isIncome:
               controller.direction.value != InvestmentDirection.contribute,

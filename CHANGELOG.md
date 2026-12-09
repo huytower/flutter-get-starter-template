@@ -8,6 +8,9 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **Allocation tab**: the bottom bar's tab reads "Allocation" in English; the page title is unchanged.
+- **Investment button**: a single solid fill with a white label, like the other entry forms.
+- **Settings values** ("2001", "Mon", ...) sit right beside the arrow.
 - **The bar introduces itself once**: on the very first launch the bottom bar stays open; on every later launch it
   opens and settles back after three seconds.
 - **No blank band behind the bar**: Allocation and Transaction pages run under the floating bar like Profile does.
