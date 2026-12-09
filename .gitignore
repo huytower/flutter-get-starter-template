@@ -167,3 +167,7 @@ vendor/bundle/
 #docs/BUSINESS_REQUIREMENT.md
 # Widget Preview related
 .widget_preview/
+
+# Cloud Functions
+functions/node_modules/
+functions/firebase-debug.log

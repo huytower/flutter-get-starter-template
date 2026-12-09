@@ -60,12 +60,6 @@ abstract final class PrjEnv {
   );
 
   // Integrations (secrets in CI).
-  static const String slackCrashWebhookUrl = String.fromEnvironment(
-    'SLACK_CRASH_WEBHOOK_URL',
-  );
-  static const String slackFeedbackWebhookUrl = String.fromEnvironment(
-    'SLACK_FEEDBACK_WEBHOOK_URL',
-  );
   static const String geminiModelName = String.fromEnvironment(
     'GEMINI_MODEL_NAME',
   );

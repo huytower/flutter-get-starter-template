@@ -19,12 +19,6 @@ inputs:
   firebase-project-id:
     description: 'Firebase Project ID'
     required: false
-  slack-crash-webhook-url:
-    description: 'Slack Webhook URL for Crash Reports'
-    required: false
-  slack-feedback-webhook-url:
-    description: 'Slack Webhook URL for User Feedback'
-    required: false
   is-force-update:
     description: 'Default for force app update ("true"/"false"); live value is Remote Config isForce'
     required: false
@@ -125,8 +119,6 @@ runs:
       # printed — only key names are logged.
       env:
         APP_VARS_JSON: ${{ inputs.app-vars-json }}
-        SLACK_CRASH_WEBHOOK_URL: ${{ inputs.slack-crash-webhook-url }}
-        SLACK_FEEDBACK_WEBHOOK_URL: ${{ inputs.slack-feedback-webhook-url }}
         GEMINI_MODEL_NAME: ${{ inputs.gemini-model-name }}
         IS_FORCE_UPDATE: ${{ inputs.is-force-update }}
         MINIMUM_OS_VERSION_HAS_FORCE: ${{ inputs.minimum-os-version-has-force }}
@@ -138,7 +130,6 @@ runs:
             keys = list(json.load(f).keys())
         app_vars = json.loads(os.environ.get('APP_VARS_JSON') or '{}')
         secret_keys = {
-            'SLACK_CRASH_WEBHOOK_URL', 'SLACK_FEEDBACK_WEBHOOK_URL',
             'GEMINI_MODEL_NAME', 'IS_FORCE_UPDATE', 'MINIMUM_OS_VERSION_HAS_FORCE',
         }
 
