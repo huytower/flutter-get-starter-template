@@ -1,34 +1,12 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../guideline/export_guideline.dart';
 import '../get_x/transaction_controller.dart';
-
-extension TransactionTabKindStyle on TransactionTabKind {
-  String label(BuildContext context) => switch (this) {
-    TransactionTabKind.expense => el.tr(PrjLocaleKeys.transaction_expense_slip),
-    TransactionTabKind.income => el.tr(PrjLocaleKeys.transaction_income_slip),
-    TransactionTabKind.investment => el.tr(
-      PrjLocaleKeys.transaction_investment,
-    ),
-    TransactionTabKind.borrow => el.tr(PrjLocaleKeys.liability_title),
-    TransactionTabKind.lend => el.tr(PrjLocaleKeys.liability_lend),
-  };
-
-  Color color(BuildContext context) => switch (this) {
-    TransactionTabKind.expense => context.expenseAccent,
-    TransactionTabKind.income => context.incomeAccent,
-    TransactionTabKind.investment => context.investmentAccent,
-    TransactionTabKind.borrow => context.borrowAccent,
-    TransactionTabKind.lend => context.lendAccent,
-  };
-}
+import 'transaction_tab_kind_style.dart';
+import 'transaction_tab_toggle_action.dart';
 
 /// A "Card-stack Reveal" tab bar implementing Progressive Disclosure.
 ///
@@ -192,7 +170,10 @@ class TransactionTabBar extends StatelessWidget {
             child: _buildTabItem(context, tab, currentKind == tab, scheme),
           ),
         // Reveal/Back toggle chip at the end of the front card
-        _buildToggleAction(context, scheme),
+        TransactionTabToggleAction(
+          controller: controller,
+          tabController: tabController,
+        ),
       ],
     );
   }
@@ -275,54 +256,6 @@ class TransactionTabBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: PrjGuidelineBadge(size: context.respDim(6), label: null),
-    );
-  }
-
-  Widget _buildToggleAction(BuildContext context, ColorScheme scheme) {
-    final guideline = getIt<GuidelineProvider>();
-    final bool hasSecondaryFront = controller.hasSecondaryCardFront.value;
-    final String? activeTaskId = guideline.currentTaskId;
-
-    // Show badge on reveal icon if there's a task on the back card
-    final bool hasBackCardTask =
-        activeTaskId == 'investment' ||
-        activeTaskId == 'liability' ||
-        activeTaskId == 'lend';
-
-    // Show label on the reveal icon ONLY when the back card is NOT in front
-    // but the dot stays if there's an active task.
-    final bool showLabelOnReveal = !hasSecondaryFront && hasBackCardTask;
-    final bool showBadgeOnReveal = !hasSecondaryFront && hasBackCardTask;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        CcIconButton.bouncing(
-          onTap: () {
-            controller.toggleCardStack();
-            tabController.animateTo(controller.selectedTabIndex.value);
-          },
-          icon: CcPackIcon(
-            hasSecondaryFront
-                ? Icons.keyboard_double_arrow_left_rounded
-                : Icons.keyboard_double_arrow_right_rounded,
-            size: context.respIconSize(baseSize: 16),
-            color: scheme.onSurfaceVariant.withOpacity(0.4),
-          ),
-        ),
-        if (showBadgeOnReveal)
-          Positioned(
-            top: context.respDim(10),
-            right: context.respDim(20),
-            child: PrjGuidelineBadge(
-              size: context.respDim(6),
-              label: showLabelOnReveal ? guideline.bannerDescription : null,
-              labelAbove: false,
-              growRight: false,
-              forceHideLabel: true,
-            ),
-          ),
-      ],
     );
   }
 }

@@ -9,7 +9,7 @@ import 'expense_form.dart';
 import 'income_form.dart';
 import 'investment_form.dart';
 import 'prj_level_lock_placeholder.dart';
-import 'transaction_tab_bar.dart';
+import 'transaction_tab_kind_style.dart';
 
 class TransactionTabBarView extends StatelessWidget {
   const TransactionTabBarView({

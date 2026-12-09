@@ -7,18 +7,16 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/money_constants.dart';
-import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/presentation/helper/name_suggestions.dart';
-import '../../../../core/presentation/helper/wallet_icon_helper.dart';
 import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../../../guideline/export_guideline.dart';
 import '../get_x/add_liquid_sheet_controller.dart';
 import '../helper/wallet_name_suggestions.dart';
-import '../helper/wallet_pop_icons.dart';
+import 'add_liquid_locked_balance.dart';
+import 'add_liquid_type_selector.dart';
 import 'emergency_fund_locked_hint.dart';
 
 class AddLiquidSheet extends GetView<AddLiquidSheetController> {
@@ -94,7 +92,7 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (!controller.hasEditing) ...[
-          _buildTypeSelector(context, controller),
+          AddLiquidTypeSelector(controller: controller),
           if (controller.showEmergencyFundLockedHint.value) ...[
             const CcSpaceXS(),
             EmergencyFundLockedHint(
@@ -106,7 +104,7 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
         _buildNameField(context, controller),
         const CcSpaceMD(),
         if (controller.balanceLocked)
-          _buildLockedBalance(context, controller)
+          AddLiquidLockedBalance(controller: controller)
         else
           _buildAmountSection(context, controller),
         const CcSpaceMD(),
@@ -217,134 +215,5 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
         label: el.tr(PrjLocaleKeys.wallet_save_info),
       );
     });
-  }
-
-  Widget _buildLockedBalance(
-    BuildContext context,
-    AddLiquidSheetController controller,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CcText(
-          el.tr(PrjLocaleKeys.wallet_initial_balance),
-          textStyle: context.ccTextTheme.labelMedium?.copyWith(
-            color: context.ccColorScheme.onSurfaceVariant,
-            fontWeight: CcTypographyParams.bold,
-          ),
-        ),
-        const CcSpaceXS(),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          height: 54,
-          decoration: BoxDecoration(
-            color: context.ccColorScheme.surfaceContainerHighest,
-            borderRadius: context.brMd,
-            border: Border.all(
-              color: context.ccColorScheme.outlineVariant.withOpacity(0.2),
-            ),
-          ),
-          alignment: Alignment.center,
-          child: CcText(
-            MoneyFormatter.formatWithSymbol(
-              int.tryParse(controller.amountStr.value) ?? 0,
-            ),
-            align: Alignment.center,
-            textAlign: TextAlign.center,
-            textStyle: context.ccTextTheme.headlineMedium?.copyWith(
-              fontWeight: CcTypographyParams.bold,
-              color: context.ccColorScheme.primary,
-            ),
-          ),
-        ),
-        const CcSpaceXS(),
-        CcText(
-          el.tr(PrjLocaleKeys.wallet_balance_locked_hint),
-          textStyle: context.ccTextTheme.bodySmall?.copyWith(
-            color: context.ccColorScheme.onSurfaceVariant.withAlpha(50),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTypeSelector(
-    BuildContext context,
-    AddLiquidSheetController controller,
-  ) {
-    // Explicitly read newType here so the parent GetX/Obx builder tracks it as a
-    // dependency. Without this, the read inside the lazy ListView.builder's
-    // itemBuilder would be missed during the initial build phase.
-    controller.newType.value;
-
-    final hasEmergencyFundVisible = controller.hasEmergencyFundOffered;
-
-    final options = [
-      (WalletType.bank, el.tr(PrjLocaleKeys.wallet_bank)),
-      (WalletType.ewallet, el.tr(PrjLocaleKeys.wallet_ewallet)),
-      if (hasEmergencyFundVisible)
-        (WalletType.emergencyFund, el.tr(PrjLocaleKeys.wallet_emergency_fund)),
-    ];
-    return CcHorizontalFadeScrollView(
-      height: context.respDim(44),
-      builder: (scrollController) => ListView.builder(
-        scrollDirection: Axis.horizontal,
-        controller: scrollController,
-        padding: EdgeInsets.symmetric(vertical: context.respDim(4)),
-        itemCount: options.length,
-        itemBuilder: (context, index) {
-          final (type, label) = options[index];
-          final hasSelected = controller.newType.value == type;
-          return Padding(
-            padding: EdgeInsets.only(right: context.respDim(8)),
-            child: CcBouncing(
-              onTap: () => controller.selectType(type),
-              borderRadius: BorderRadius.circular(20),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.respDim(14),
-                  vertical: context.respDim(10),
-                ),
-                decoration: BoxDecoration(
-                  color: hasSelected
-                      ? context.ccColorScheme.primary
-                      : context.ccColorScheme.surfaceVariant,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PrjStyleIcon(
-                      popIcon: WalletPopIcons.of(type),
-                      popSize: context.respIconSize(baseSize: 19),
-                      child: CcPackIcon(
-                        walletIconFor(type),
-                        size: context.respIconSize(baseSize: 16),
-                        color: hasSelected
-                            ? context.ccColorScheme.onPrimary
-                            : context.ccColorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const CcSpaceSM(),
-                    CcText(
-                      label,
-                      textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                        color: hasSelected
-                            ? context.ccColorScheme.onPrimary
-                            : context.ccColorScheme.onSurfaceVariant,
-                        fontWeight: hasSelected
-                            ? CcTypographyParams.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }

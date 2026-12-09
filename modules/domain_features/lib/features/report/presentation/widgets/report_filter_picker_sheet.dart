@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../get_x/report_controller.dart';
+import 'report_filter_chip.dart';
 
 class ReportFilterPickerSheet extends StatefulWidget {
   const ReportFilterPickerSheet({
@@ -211,61 +211,13 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     required String label,
     Color? color,
   }) {
-    final hasSelected = _currentType == type;
-    final scheme = context.ccColorScheme;
-    final accentColor = color ?? scheme.primary;
-
-    return CcBouncing(
+    return ReportFilterChip(
+      label: label,
+      icon: icon,
+      iconAsset: iconAsset,
+      color: color,
+      hasSelected: _currentType == type,
       onTap: () => setState(() => _currentType = type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-          vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-        ),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: hasSelected ? 0.12 : 0.04),
-          borderRadius: context.brMd,
-          border: Border.all(
-            color: hasSelected
-                ? accentColor.withValues(alpha: 0.2)
-                : Colors.transparent,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (iconAsset != null)
-              Image.asset(
-                iconAsset,
-                width: context.respIconSize(baseSize: 16),
-                height: context.respIconSize(baseSize: 16),
-              )
-            else
-              PrjStyleIcon(
-                popIcon: CategoryPopIcons.ofCode(icon?.codePoint),
-                popSize: context.respDim(20),
-                child: CcIconToken(
-                  icon ?? Icons.help_outline,
-                  color: accentColor,
-                  size: 16,
-                ),
-              ),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: hasSelected ? accentColor : scheme.onSurface,
-                fontWeight: hasSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -275,50 +227,11 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     IconData icon,
     String label,
   ) {
-    final hasSelected = _currentWalletId == walletId;
-    final scheme = context.ccColorScheme;
-    final accentColor = scheme.primary;
-
-    return CcBouncing(
+    return ReportFilterChip(
+      label: label,
+      icon: icon,
+      hasSelected: _currentWalletId == walletId,
       onTap: () => setState(() => _currentWalletId = walletId),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-          vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-        ),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: hasSelected ? 0.12 : 0.04),
-          borderRadius: context.brMd,
-          border: Border.all(
-            color: hasSelected
-                ? accentColor.withValues(alpha: 0.2)
-                : Colors.transparent,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrjStyleIcon(
-              popIcon: CategoryPopIcons.ofCode(icon.codePoint),
-              popSize: context.respDim(20),
-              child: CcIconToken(icon, color: accentColor, size: 16),
-            ),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: hasSelected ? accentColor : scheme.onSurface,
-                fontWeight: hasSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

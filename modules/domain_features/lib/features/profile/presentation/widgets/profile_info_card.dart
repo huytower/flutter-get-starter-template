@@ -2,10 +2,11 @@ import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:domain_features/core/domain/entities/user_level_status_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../firestore/financial_data_sync_service.dart';
+import 'profile_sync_status_icon.dart';
+import 'profile_user_info.dart';
 
 class ProfileInfoCard extends StatelessWidget {
   final CcUserEntity? user;
@@ -37,10 +38,6 @@ class ProfileInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fullName = _getFullName();
-    final email = user?.email ?? '';
-    final phoneNumber = user?.phoneNumber ?? '';
-
     return CcBouncing(
       onTap: onTap,
       borderRadius: context.brLg,
@@ -75,7 +72,7 @@ class ProfileInfoCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             mainAxisSize: MainAxisSize.min,
             children: [
-              buildUserInfoRow(context, fullName, email, phoneNumber),
+              buildUserInfoRow(context),
               const CcSpaceXS(),
               _buildStatsRow(context),
             ],
@@ -85,12 +82,7 @@ class ProfileInfoCard extends StatelessWidget {
     );
   }
 
-  Row buildUserInfoRow(
-    BuildContext context,
-    String fullName,
-    String email,
-    String phoneNumber,
-  ) {
+  Row buildUserInfoRow(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.start,
@@ -108,7 +100,12 @@ class ProfileInfoCard extends StatelessWidget {
           ],
         ),
         const CcSpaceMD(),
-        buildUserInfo(context, fullName, email, phoneNumber),
+        ProfileUserInfo(
+          user: user,
+          onEditName: onEditName,
+          onLinkAccount: onLinkAccount,
+          onLinkPhone: onLinkPhone,
+        ),
       ],
     );
   }
@@ -145,42 +142,6 @@ class ProfileInfoCard extends StatelessWidget {
     );
   }
 
-  Column buildUserInfo(
-    BuildContext context,
-    String fullName,
-    String email,
-    String phoneNumber,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Full Name row with Edit icon
-        _buildFullNameRow(context, fullName: fullName, onEdit: onEditName),
-        const CcSpaceXS(),
-        // Only show one authentication method: prioritize Email, then Phone.
-        // If neither exists (Guest), show both as link targets.
-        if (email.isNotEmpty)
-          _buildEmailRow(context, email: email, onLink: onLinkAccount)
-        else if (phoneNumber.isNotEmpty)
-          _buildPhoneNumberRow(
-            context,
-            phoneNumber: phoneNumber,
-            onLink: onLinkPhone,
-          )
-        else ...[
-          _buildEmailRow(context, email: email, onLink: onLinkAccount),
-          const CcSpaceXS(),
-          _buildPhoneNumberRow(
-            context,
-            phoneNumber: phoneNumber,
-            onLink: onLinkPhone,
-          ),
-        ],
-      ],
-    );
-  }
-
   Widget _buildStatsRow(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.max,
@@ -188,7 +149,7 @@ class ProfileInfoCard extends StatelessWidget {
       children: [
         buildAuditDay(context),
         const CcSpaceXS(),
-        _buildSyncStatusIcon(context),
+        ProfileSyncStatusIcon(syncService: syncService),
       ],
     );
   }
@@ -214,107 +175,6 @@ class ProfileInfoCard extends StatelessWidget {
         valueColor: context.ccColorScheme.onPrimary,
       ),
     );
-  }
-
-  /// Sync indicator, resolved in strict priority order.
-  ///
-  /// Syncing is checked before pending on purpose: mid-merge the user is
-  /// actively being rescued, and showing "N items not backed up — tap to
-  /// sync" while the sync is already running invites a redundant tap.
-  Widget _buildSyncStatusIcon(BuildContext context) {
-    return Obx(() {
-      final service = syncService;
-      final online = service.hasOnline.value;
-      final syncing = service.hasSyncing.value;
-      final pending = service.pendingCount.value;
-
-      final iconColor = context.ccColorScheme.onPrimary.withOpacity(0.8);
-      final iconSize = context.respIconSize(baseSize: 20);
-
-      late final Widget indicator;
-      late final String tooltip;
-      late final bool flagged;
-      late final bool tappable;
-
-      if (!online) {
-        indicator = CcPackIcon(
-          Icons.cloud_off_rounded,
-          size: iconSize,
-          color: iconColor,
-        );
-        tooltip = el.tr(PrjLocaleKeys.sync_offline_tooltip);
-        flagged = true;
-        tappable = false;
-      } else if (syncing) {
-        indicator = SizedBox(
-          width: iconSize,
-          height: iconSize,
-          child: CircularProgressIndicator(
-            strokeWidth: context.respDim(2),
-            valueColor: AlwaysStoppedAnimation<Color>(iconColor),
-          ),
-        );
-        tooltip = el.tr(PrjLocaleKeys.sync_syncing_tooltip);
-        // Not an error and not actionable while the sync is in flight.
-        flagged = false;
-        tappable = false;
-      } else if (pending > 0) {
-        indicator = CcPackIcon(
-          Icons.cloud_sync_rounded,
-          size: iconSize,
-          color: iconColor,
-        );
-        tooltip = el.tr(
-          PrjLocaleKeys.sync_pending_tooltip,
-          namedArgs: {'count': '$pending'},
-        );
-        flagged = true;
-        tappable = true;
-      } else {
-        indicator = CcPackIcon(
-          Icons.cloud_done_rounded,
-          size: iconSize,
-          color: iconColor,
-        );
-        tooltip = el.tr(PrjLocaleKeys.sync_synced_tooltip);
-        flagged = false;
-        tappable = false;
-      }
-
-      return CcIconButton(
-        // The base constructor (not `.bouncing`) because that factory demands
-        // a non-null callback. A null `onTap` is what makes the non-actionable
-        // states genuinely inert. `isEnable` is deliberately left at its
-        // default: it dims to 50% opacity, which would under-emphasise the
-        // healthy "synced" icon — the red badge already carries "needs
-        // attention" and the spinner already carries "busy".
-        onTap: tappable ? () => service.syncAll() : null,
-        icon: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            indicator,
-            if (flagged)
-              Positioned(
-                right: context.respDim(-2),
-                top: context.respDim(-2),
-                child: Container(
-                  width: context.respDim(8),
-                  height: context.respDim(8),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.error,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: context.ccColorScheme.surface,
-                      width: context.respDim(1),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        tooltip: tooltip,
-      );
-    });
   }
 
   Widget _buildAuditDayCell(
@@ -372,151 +232,6 @@ class ProfileInfoCard extends StatelessWidget {
       width: context.respDim(32),
       height: context.respDim(32),
       fit: BoxFit.contain,
-    );
-  }
-
-  /// Apple "Hide My Email" addresses are random strings that mean nothing to
-  /// the user, so a localized label is shown instead of the raw address.
-  bool _hasApplePrivateRelay(String email) =>
-      email.toLowerCase().endsWith('@privaterelay.appleid.com');
-
-  String _getFullName() {
-    if (user == null) return '';
-    final parts = [
-      user!.firstName,
-      user!.lastName,
-    ].whereType<String>().where((s) => s.isNotEmpty).join(' ');
-    return parts;
-  }
-
-  Widget _buildFullNameRow(
-    BuildContext context, {
-    required String fullName,
-    VoidCallback? onEdit,
-  }) {
-    // Signed in but no name (Apple sends the name only on the first
-    // authorization, so a returning Apple user has none): show a neutral
-    // account label and no pencil. A "Not set" label plus an edit icon reads
-    // as a required step (Sign in with Apple guideline: don't ask for
-    // information the sign-in already provided). Editing stays available by
-    // tapping the label itself.
-    final signedInWithoutName = fullName.isEmpty && user != null;
-    if (signedInWithoutName) {
-      return CcBouncing(
-        onTap: onEdit,
-        child: CcText(
-          el.tr(PrjLocaleKeys.profile_default_account_name),
-          textStyle: context.ccTextTheme.bodySmall?.copyWith(
-            color: context.ccColorScheme.onPrimary.withOpacity(0.85),
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      );
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Guest (not signed in): neutral state, never a prompt.
-        Flexible(
-          child: CcText(
-            fullName.isEmpty ? el.tr(PrjLocaleKeys.common_not_set) : fullName,
-            textStyle: context.ccTextTheme.bodySmall?.copyWith(
-              color: context.ccColorScheme.onPrimary.withOpacity(
-                fullName.isEmpty ? 0.5 : 0.85,
-              ),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const CcSpaceSM(),
-        CcBouncing(
-          onTap: onEdit,
-          child: CcPackIcon(
-            Icons.edit_rounded,
-            size: context.respIconSize(baseSize: 20),
-            color: context.ccColorScheme.onPrimary.withOpacity(0.85),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmailRow(
-    BuildContext context, {
-    required String email,
-    VoidCallback? onLink,
-  }) {
-    final hasEmpty = email.isEmpty;
-    return CcBouncing(
-      onTap: hasEmpty ? onLink : null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: CcText(
-              hasEmpty
-                  ? 'Email'
-                  : _hasApplePrivateRelay(email)
-                  ? el.tr(PrjLocaleKeys.profile_apple_private_email)
-                  : email,
-              textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                color: context.ccColorScheme.onPrimary.withOpacity(
-                  hasEmpty ? 0.5 : 0.85,
-                ),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (onLink != null && hasEmpty) ...[
-            const CcSpaceSM(),
-            CcPackIcon(
-              Icons.link_rounded,
-              size: context.respIconSize(baseSize: 20),
-              color: context.ccColorScheme.onPrimary.withOpacity(0.85),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPhoneNumberRow(
-    BuildContext context, {
-    required String phoneNumber,
-    VoidCallback? onLink,
-  }) {
-    final hasEmpty = phoneNumber.isEmpty;
-    return CcBouncing(
-      onTap: hasEmpty ? onLink : null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: CcText(
-              hasEmpty ? el.tr(PrjLocaleKeys.auth_phone_number) : phoneNumber,
-              textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                color: context.ccColorScheme.onPrimary.withOpacity(
-                  hasEmpty ? 0.5 : 0.85,
-                ),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (onLink != null && hasEmpty) ...[
-            const CcSpaceSM(),
-            CcPackIcon(
-              Icons.link_rounded,
-              size: context.respIconSize(baseSize: 20),
-              color: context.ccColorScheme.onPrimary.withOpacity(0.85),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
