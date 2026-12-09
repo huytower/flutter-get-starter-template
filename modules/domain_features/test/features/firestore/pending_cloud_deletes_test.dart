@@ -12,6 +12,19 @@ class _Cloud implements FirestoreSyncService {
   /// Throws (offline) once this many deletes went through; null = never.
   final int? failAfter;
   final List<String> deleted = [];
+  final List<String> tombstones = [];
+
+  @override
+  Future<void> recordDeletion({
+    required String userId,
+    required String collectionName,
+    required String documentId,
+  }) async {
+    if (failAfter != null && deleted.length >= failAfter!) {
+      throw Exception('offline');
+    }
+    tombstones.add('$collectionName/$documentId');
+  }
 
   @override
   Future<void> deleteFromFirestore({
@@ -64,6 +77,11 @@ void main() {
       await PendingCloudDeletes.flush(cloud, 'uid');
 
       expect(cloud.deleted, ['budgets/b1', 'reconciliations/r1']);
+      expect(
+        cloud.tombstones,
+        cloud.deleted,
+        reason: 'every delete leaves a tombstone for the other devices',
+      );
       expect(PendingCloudDeletes.count, 0);
     },
   );

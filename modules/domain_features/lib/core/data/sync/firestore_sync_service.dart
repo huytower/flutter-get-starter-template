@@ -2,6 +2,8 @@ import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:injectable/injectable.dart';
 
+import 'remote_changes.dart';
+import 'sync_cursor_store.dart';
 import 'sync_exception.dart';
 
 export 'sync_exception.dart';
@@ -12,6 +14,15 @@ export 'sync_exception.dart';
 /// using last-write-wins strategy based on timestamps.
 @lazySingleton
 class FirestoreSyncService {
+  FirestoreSyncService(this._cursors);
+
+  final SyncCursorStore _cursors;
+
+  /// Documents are re-read from this far before the cursor, so one written
+  /// while the last pull ran (its server time just behind the cursor) is not
+  /// missed. Merging a document twice is harmless.
+  static const Duration cursorOverlap = Duration(minutes: 5);
+
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
   /// Collection path for user-specific data.
@@ -99,6 +110,68 @@ class FirestoreSyncService {
     }
   }
 
+  /// What changed in [collectionName] since the last committed pull: only
+  /// documents whose server `syncedAt` is past the cursor, or everything when
+  /// no cursor is due (first pull, new account, weekly safety net, or a failed
+  /// incremental query). Call [RemoteChanges.commit] once the documents are
+  /// merged; an uncommitted pull is simply repeated.
+  Future<RemoteChanges> fetchChanges({
+    required String userId,
+    required String collectionName,
+  }) async {
+    final since = await _cursors.read(userId, collectionName);
+    var wasFull = since == null;
+    List<Map<String, dynamic>> docs;
+    if (since == null) {
+      docs = await fetchFromFirestore(
+        userId: userId,
+        collectionName: collectionName,
+      );
+    } else {
+      try {
+        docs = await _fetchSince(userId, collectionName, since);
+      } catch (e) {
+        '[Pull] $collectionName incremental failed, full pull: $e'.Log(_tag);
+        docs = await fetchFromFirestore(
+          userId: userId,
+          collectionName: collectionName,
+        );
+        wasFull = true;
+      }
+    }
+    final newest = RemoteChanges.newestSyncedAt(docs) ?? since;
+    return RemoteChanges(
+      docs: docs,
+      commit: () async {
+        if (newest == null) return;
+        await _cursors.write(userId, collectionName, newest, wasFull: wasFull);
+      },
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchSince(
+    String userId,
+    String collectionName,
+    DateTime since,
+  ) async {
+    try {
+      final snapshot = await _firestore
+          .collection(getUserCollectionPath(userId, collectionName))
+          .where(
+            'syncedAt',
+            isGreaterThan: Timestamp.fromDate(since.subtract(cursorOverlap)),
+          )
+          .get();
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['remoteId'] = doc.id;
+        return data;
+      }).toList();
+    } catch (e) {
+      throw SyncException('Failed to fetch changes from Firestore: $e');
+    }
+  }
+
   /// Deletes a document from Firestore.
   Future<void> deleteFromFirestore({
     required String userId,
@@ -112,6 +185,38 @@ class FirestoreSyncService {
       throw SyncException('Failed to delete from Firestore: $e');
     }
   }
+
+  /// Name of the collection holding one tombstone per deleted record, so the
+  /// user's other devices learn of the delete (a missing document says nothing
+  /// to a device that still has the record).
+  static const String deletionsCollection = 'deletions';
+
+  /// Leaves a tombstone for the record [documentId] of [collectionName].
+  Future<void> recordDeletion({
+    required String userId,
+    required String collectionName,
+    required String documentId,
+  }) async {
+    try {
+      await _firestore
+          .collection(getUserCollectionPath(userId, deletionsCollection))
+          .doc('${collectionName}_$documentId')
+          .set({
+            'collection': collectionName,
+            'documentId': documentId,
+            'deletedAt': DateTime.now().toIso8601String(),
+            // Server time, so other devices can ask only for new tombstones.
+            'syncedAt': FieldValue.serverTimestamp(),
+          });
+    } catch (e) {
+      throw SyncException('Failed to record deletion: $e');
+    }
+  }
+
+  /// The user's tombstones not yet applied on this device (all of them when a
+  /// full pull is due). Commit once applied.
+  Future<RemoteChanges> fetchDeletions(String userId) =>
+      fetchChanges(userId: userId, collectionName: deletionsCollection);
 
   /// Deletes every document in [collectionNames] under the user's path, for
   /// account deletion. Works in batches (Firestore caps a batch at 500
@@ -152,6 +257,9 @@ class FirestoreSyncService {
       throw SyncException('Failed to delete user data from Firestore: $e');
     }
   }
+
+  /// Forgets the pull cursors: the next pull of every collection is a full one.
+  Future<void> resetPullCursors() => _cursors.clear();
 
   static const String _tag = 'FirestoreSyncService';
 

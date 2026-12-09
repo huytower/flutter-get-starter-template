@@ -136,4 +136,15 @@ class NotificationService {
   }
 
   Future<void> cancel(int id) => _plugin.cancel(id: id);
+
+  /// Cancels every pending notification scheduled with [payload]. A record
+  /// that schedules a variable number of reminders (a loan with N
+  /// installments) tags them all with one payload, so they can be replaced
+  /// without knowing how many an earlier schedule had.
+  Future<void> cancelByPayload(String payload) async {
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.payload == payload) await _plugin.cancel(id: request.id);
+    }
+  }
 }

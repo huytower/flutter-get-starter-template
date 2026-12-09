@@ -10,6 +10,7 @@ abstract final class SyncedCollections {
     'reconciliations',
     'categories',
     'loans',
+    'deletions',
     AccountSettingsSyncDataSource.collectionName,
   ];
 }

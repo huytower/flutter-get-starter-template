@@ -213,6 +213,7 @@ class ProfileController extends PrjGetController {
       if (!granted) return;
     }
     await _save(settings.value.copyWith(reminderEnabled: value));
+    await _settingsActions.applyReminderSwitch();
   }
 
   Future<void> setBirthYear(int year) async {

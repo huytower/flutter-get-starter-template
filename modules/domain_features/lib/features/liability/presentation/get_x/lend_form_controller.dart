@@ -28,7 +28,7 @@ import '../get_x/liability_list_controller.dart';
 /// or recording additional lending against existing loan records.
 @lazySingleton
 class LendFormController extends LiabilityBaseFormController {
-  LendFormController(super.quickEntryHandler);
+  LendFormController(super.quickEntryHandler, super.reminderSync);
 
   @override
   String get quickEntryCategoryType => CategoryType.liability;
@@ -472,6 +472,7 @@ class LendFormController extends LiabilityBaseFormController {
       date: date.value,
       listedLiability: liability,
       outstandingBalance: selectedBalance?.outstandingBalance,
+      schedule: buildSchedule(),
     );
 
     final result = await getIt<RecordLiabilityPaymentUseCase>().call(params);
@@ -493,6 +494,7 @@ class LendFormController extends LiabilityBaseFormController {
             namedArgs: {'amount': savedAmount},
           ),
         );
+        await reminderSync.syncAll();
         await resetForm();
         await refreshParent();
 

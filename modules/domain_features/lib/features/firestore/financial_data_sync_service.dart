@@ -31,6 +31,7 @@ import '../../features/wallet/data/datasources/wallet_sync_datasource.dart';
 import '../../features/wallet/data/models/wallet_hive_model.dart';
 import 'pending_cloud_deletes.dart';
 import 'pending_record_counter.dart';
+import 'remote_deletion_applier.dart';
 import 'synced_collections.dart';
 import 'upload_write_back.dart';
 
@@ -61,10 +62,12 @@ class FinancialDataSyncService {
     this._liabilitySync,
     this._refresh,
     this._accountSettings,
+    this._remoteDeletions,
   );
 
   final FinancialRefreshProvider _refresh;
   final AccountSettingsSync _accountSettings;
+  final RemoteDeletionApplier _remoteDeletions;
 
   bool get _hasAuthenticated => _session.currentUser != null;
 
@@ -311,6 +314,8 @@ class FinancialDataSyncService {
     await _wipeBox<BudgetLimitModel>(PrjHiveBox.BUDGET_BOX_NAME);
     await _wipeBox<ReconciliationModel>(PrjHiveBox.RECONCILIATION_BOX_NAME);
     await _wipeBox<LiabilityModel>(PrjHiveBox.LIABILITY_BOX_NAME);
+    // Empty boxes need a full pull, not "only what changed since".
+    await _syncService.resetPullCursors();
     PrjAppStorage.instance
       ..financialDataOwnerId = null
       ..pendingCloudDeletes = null;
@@ -507,6 +512,9 @@ class FinancialDataSyncService {
         return;
       }
 
+      // First, so a record deleted on another device is gone before the
+      // merges below could treat the local copy as something to keep.
+      await _applyRemoteDeletions(userId);
       await _pullWallets(userId);
       await _pullTransactions(userId);
       await _pullBudgets(userId);
@@ -700,6 +708,14 @@ class FinancialDataSyncService {
     }
   }
 
+  Future<void> _applyRemoteDeletions(String userId) async {
+    try {
+      await _remoteDeletions.apply(userId);
+    } catch (e) {
+      'remote deletions failed: $e'.Log('FinancialDataSyncService');
+    }
+  }
+
   Future<void> _pullWallets(String userId) async {
     final box = await _openBox<WalletHiveModel>(PrjHiveBox.WALLET_BOX_NAME);
     if (box == null) return;
@@ -820,12 +836,12 @@ class FinancialDataSyncService {
   }) async {
     if (!_hasAuthenticated) return;
     try {
-      final remoteData = await _syncService.fetchFromFirestore(
+      final changes = await _syncService.fetchChanges(
         userId: userId,
         collectionName: collectionName,
       );
 
-      for (final data in remoteData) {
+      for (final data in changes.docs) {
         final localId = data['localId'] as String;
         final existing = box.get(localId);
         // Deleted here, cloud delete still queued: never pull it back.
@@ -848,6 +864,8 @@ class FinancialDataSyncService {
           }
         }
       }
+      // Only once everything above merged: a failed pull is repeated.
+      await changes.commit();
     } catch (e) {
       'Pull failed for $collectionName: $e'.Log('FinancialDataSyncService');
     }

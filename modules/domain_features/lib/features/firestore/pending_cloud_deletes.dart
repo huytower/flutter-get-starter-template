@@ -10,6 +10,9 @@ import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 /// from the queue; offline they wait. Until a document is gone from the cloud
 /// the pull skips it ([has]), so a deleted record can never come back, and
 /// the queue counts as pending (sync badge, logout guard).
+///
+/// Flushing also leaves a tombstone in the cloud (`deletions`), which the
+/// account's other devices apply on their next pull (`RemoteDeletionApplier`).
 abstract final class PendingCloudDeletes {
   static PrjAppStorage get _storage => PrjAppStorage.instance;
 
@@ -46,11 +49,20 @@ abstract final class PendingCloudDeletes {
   static Future<void> flush(FirestoreSyncService cloud, String userId) async {
     for (final key in List.of(_queue)) {
       final slash = key.indexOf('/');
+      final collection = key.substring(0, slash);
+      final documentId = key.substring(slash + 1);
       try {
+        // Tombstone first: if the document were deleted and the tombstone
+        // then failed, the delete would stay invisible to other devices.
+        await cloud.recordDeletion(
+          userId: userId,
+          collectionName: collection,
+          documentId: documentId,
+        );
         await cloud.deleteFromFirestore(
           userId: userId,
-          collectionName: key.substring(0, slash),
-          remoteId: key.substring(slash + 1),
+          collectionName: collection,
+          remoteId: documentId,
         );
       } catch (e) {
         'Cloud delete deferred ($key): $e'.Log('PendingCloudDeletes');

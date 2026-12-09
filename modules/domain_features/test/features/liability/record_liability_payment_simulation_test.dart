@@ -5,6 +5,7 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart';
 import 'package:domain_features/features/liability/domain/entities/liability_balance_entity.dart';
+import 'package:domain_features/features/liability/domain/entities/liability_schedule.dart';
 import 'package:domain_features/features/liability/domain/repositories/liability_repository.dart';
 import 'package:domain_features/features/liability/domain/usecases/get_liability_balances_usecase.dart';
 import 'package:domain_features/features/liability/domain/usecases/record_liability_payment_usecase.dart';
@@ -126,6 +127,7 @@ void main() {
     bool settle = true,
     LiabilityEntity? listed,
     int? outstanding,
+    LiabilitySchedule? schedule,
   }) => RecordLiabilityPaymentParams(
     liabilityId: id,
     hasSettlement: settle,
@@ -134,6 +136,7 @@ void main() {
     date: DateTime.now().subtract(const Duration(minutes: 1)),
     listedLiability: listed,
     outstandingBalance: outstanding,
+    schedule: schedule,
   );
 
   test('stored borrow: a repayment is a debtRepay linked to it', () async {
@@ -277,5 +280,47 @@ void main() {
     );
     expect((await useCase()(future)).isError(), isTrue);
     expect(transactions.created, isEmpty);
+  });
+
+  group('repayment schedule', () {
+    final due = DateTime.utc(2027, 3, 1);
+    final schedule = LiabilitySchedule(
+      repaymentMethod: LiabilityRepaymentMethod.lumpSum,
+      finalDueDate: due,
+      reminderBeforeDueDate: true,
+    );
+
+    test('more borrowing stores the entered due date and reminder', () async {
+      liabilities.store['loan'] = _liability('loan', LiabilityDirection.borrow);
+
+      await useCase()(pay('loan', settle: false, schedule: schedule));
+
+      final saved = liabilities.updates.single;
+      expect(saved.finalDueDate, due);
+      expect(saved.reminderBeforeDueDate, isTrue);
+    });
+
+    test('a repayment never changes the schedule', () async {
+      liabilities.store['loan'] = _liability('loan', LiabilityDirection.borrow);
+
+      await useCase()(pay('loan', schedule: schedule));
+
+      final saved = liabilities.updates.single;
+      expect(saved.finalDueDate, isNull);
+      expect(saved.reminderBeforeDueDate, isFalse);
+    });
+
+    test('no schedule entered keeps the loan as it was', () async {
+      liabilities.store['loan'] = _liability(
+        'loan',
+        LiabilityDirection.borrow,
+      ).copyWith(finalDueDate: due, reminderBeforeDueDate: true);
+
+      await useCase()(pay('loan', settle: false));
+
+      final saved = liabilities.updates.single;
+      expect(saved.finalDueDate, due);
+      expect(saved.reminderBeforeDueDate, isTrue);
+    });
   });
 }

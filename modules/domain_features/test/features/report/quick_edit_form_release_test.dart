@@ -3,6 +3,7 @@ import 'package:domain_features/core/di/di.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/get_x/followed_workers_mixin.dart';
 import 'package:domain_features/features/category/domain/usecases/get_categories_usecase.dart';
+import 'package:domain_features/features/liability/domain/services/liability_reminder_sync.dart';
 import 'package:domain_features/features/liability/presentation/get_x/borrow_form_controller.dart';
 import 'package:domain_features/features/liability/presentation/get_x/lend_form_controller.dart';
 import 'package:domain_features/features/profile/domain/usecases/get_profile_settings_usecase.dart';
@@ -29,6 +30,11 @@ class _Create implements CreateInvestmentTransactionUseCase {
 }
 
 class _Guideline implements GuidelineProvider {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoReminders implements LiabilityReminderSync {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -64,7 +70,7 @@ class _Investment extends InvestmentFormController {
 }
 
 class _Borrow extends BorrowFormController {
-  _Borrow() : super(_QuickEntry());
+  _Borrow() : super(_QuickEntry(), _NoReminders());
 
   @override
   // ignore: must_call_super
@@ -76,7 +82,7 @@ class _Borrow extends BorrowFormController {
 }
 
 class _Lend extends LendFormController {
-  _Lend() : super(_QuickEntry());
+  _Lend() : super(_QuickEntry(), _NoReminders());
 
   @override
   // ignore: must_call_super
@@ -165,7 +171,13 @@ void main() {
   // These forms were never closed before, so their closing had never run.
   test('the real forms close without errors', () {
     expect(_investmentForm().onClose, returnsNormally);
-    expect(BorrowFormController(_QuickEntry()).onClose, returnsNormally);
-    expect(LendFormController(_QuickEntry()).onClose, returnsNormally);
+    expect(
+      BorrowFormController(_QuickEntry(), _NoReminders()).onClose,
+      returnsNormally,
+    );
+    expect(
+      LendFormController(_QuickEntry(), _NoReminders()).onClose,
+      returnsNormally,
+    );
   });
 }

@@ -1,6 +1,8 @@
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
+import 'package:domain_features/core/domain/entities/liability_installment_entity.dart';
+import 'package:domain_features/core/domain/entities/liability_repayment_method.dart';
 import 'package:domain_features/core/presentation/helper/asset_card_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,15 +11,20 @@ import '../../../transaction/presentation/get_x/quick_entry_handler.dart';
 import '../../../transaction/presentation/get_x/quick_entry_session.dart';
 import '../../../transaction/presentation/get_x/transaction_form_controller.dart';
 import '../../domain/entities/liability_balance_entity.dart';
+import '../../domain/entities/liability_schedule.dart';
+import '../../domain/services/liability_reminder_sync.dart';
 import 'liability_direction_form.dart';
 import 'liability_installment_draft.dart';
 
 export 'liability_direction_form.dart';
 
 abstract class LiabilityBaseFormController extends TransactionFormController {
-  LiabilityBaseFormController(this.quickEntryHandler);
+  LiabilityBaseFormController(this.quickEntryHandler, this.reminderSync);
 
   final QuickEntryHandler quickEntryHandler;
+
+  /// Keeps the due-date reminders in line with the loans after one changes.
+  final LiabilityReminderSync reminderSync;
 
   @override
   late final QuickEntrySession quickEntry = QuickEntrySession(
@@ -93,6 +100,31 @@ abstract class LiabilityBaseFormController extends TransactionFormController {
   void setRepaymentMethod(String value);
 
   void setReminderBeforeDueDate(bool value);
+
+  /// The repayment schedule the user entered, or null when the form holds no
+  /// due date (the loan then keeps the schedule it already has).
+  LiabilitySchedule? buildSchedule() {
+    final isInstallment =
+        repaymentMethod.value == LiabilityRepaymentMethod.installment;
+    final installments = installmentDrafts
+        .where((d) => d.amount.value > 0)
+        .map(
+          (d) => LiabilityInstallmentEntity(
+            dueDate: d.dueDate.value,
+            amount: d.amount.value,
+          ),
+        )
+        .toList();
+    if (isInstallment ? installments.isEmpty : finalDueDate.value == null) {
+      return null;
+    }
+    return LiabilitySchedule(
+      repaymentMethod: repaymentMethod.value,
+      installments: isInstallment ? installments : null,
+      finalDueDate: isInstallment ? null : finalDueDate.value,
+      reminderBeforeDueDate: reminderBeforeDueDate.value,
+    );
+  }
 
   Future<void> pickFinalDueDate(BuildContext context);
 

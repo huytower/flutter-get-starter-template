@@ -3,10 +3,10 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../notification/notification_service.dart';
 import '../../domain/entities/profile_settings_entity.dart';
 import '../../domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/usecases/update_profile_settings_usecase.dart';
+import 'reminder_switch_effects.dart';
 
 /// Reads and saves the profile settings, plus the side effects a settings
 /// change needs outside the profile (notification permission, app theme).
@@ -15,14 +15,14 @@ class ProfileSettingsActions {
   ProfileSettingsActions(
     this._getSettings,
     this._updateSettings,
-    this._notificationService,
+    this._reminderEffects,
     this._themeProvider,
     this._deviceInfo,
   );
 
   final GetProfileSettingsUseCase _getSettings;
   final UpdateProfileSettingsUseCase _updateSettings;
-  final NotificationService _notificationService;
+  final ReminderSwitchEffects _reminderEffects;
   final ThemeProvider _themeProvider;
   final CcDeviceInfoService _deviceInfo;
 
@@ -33,7 +33,10 @@ class ProfileSettingsActions {
 
   /// True when the user allowed notifications (needed for reminders).
   Future<bool> requestReminderPermission() =>
-      _notificationService.requestPermission();
+      _reminderEffects.requestPermission();
+
+  /// Schedules or cancels the reminders to match the saved switch value.
+  Future<void> applyReminderSwitch() => _reminderEffects.applySaved();
 
   /// The app's single theme-mode owner; the Profile reads and changes the
   /// mode through it only (it is not part of [ProfileSettingsEntity]).

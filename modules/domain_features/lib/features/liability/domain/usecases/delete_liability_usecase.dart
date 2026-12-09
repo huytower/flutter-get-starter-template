@@ -7,6 +7,7 @@ import 'package:multiple_result/multiple_result.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/domain/services/reconciled_period_lock.dart';
 import '../repositories/liability_repository.dart';
+import 'schedule_liability_reminders_usecase.dart';
 
 /// Deletes a liability together with the debt transactions in the open period that
 /// belong to it.
@@ -19,11 +20,13 @@ class DeleteLiabilityUseCase {
     this._liabilityRepository,
     this._transactionRepository,
     this._periodLock,
+    this._reminders,
   );
 
   final LiabilityRepository _liabilityRepository;
   final TransactionRepository _transactionRepository;
   final ReconciledPeriodLock _periodLock;
+  final ScheduleLiabilityRemindersUseCase _reminders;
 
   /// [target] is the liability as listed (its id may belong to a synthetic
   /// liability that has transactions but no stored record).
@@ -95,7 +98,13 @@ class DeleteLiabilityUseCase {
       if (softDeleted.isError()) return softDeleted;
     }
 
-    return _liabilityRepository.deleteLiability(target.id);
+    final deleted = await _liabilityRepository.deleteLiability(target.id);
+    if (deleted.isSuccess()) {
+      for (final id in groupIds) {
+        await _reminders.cancel(id);
+      }
+    }
+    return deleted;
   }
 
   String _norm(String value) => value.trim().toLowerCase();
