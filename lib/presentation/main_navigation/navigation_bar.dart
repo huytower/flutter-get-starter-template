@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:bridge/export_bridge.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' show getIt;
@@ -9,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
+import 'logic/navigation_bar_intro.dart';
 import 'logic/navigation_logic_mixin.dart';
 
 /// Main navigation view.
@@ -64,13 +67,25 @@ class _NavigationBarState extends State<NavigationBar>
     super.dispose();
   }
 
-  /// Shows the whole bar once, so the user sees where they can go, then lets
-  /// it close again. The bar mounts collapsed and opens on the next frame, so
-  /// the user watches it grow instead of finding it already open.
+  /// Introduces the bar. The very first launch shows every tab and keeps them
+  /// there, so a new user sees where they can go; every later launch opens the
+  /// bar for a moment and lets it settle back to the current tab. The bar
+  /// mounts collapsed and opens on the next frame, so the user watches it grow
+  /// instead of finding it already open.
   @override
-  void onContentReady() {
+  void onContentReady() => unawaited(_introduceBar());
+
+  Future<void> _introduceBar() async {
+    var isFirstLaunch = false;
+    try {
+      isFirstLaunch = await const NavigationBarIntro().takeFirstLaunch();
+    } on Exception {
+      // Storage failed: treat it as a returning user, the quieter choice.
+    }
+    if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _barController.reveal();
+      if (!mounted) return;
+      isFirstLaunch ? _barController.expand() : _barController.reveal();
     });
   }
 

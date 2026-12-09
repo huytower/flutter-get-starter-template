@@ -84,6 +84,7 @@ dependencies:
     path: modules/message
   path_provider: ^2.1.5
   provider: ^6.1.5+1
+  shared_preferences: ^2.5.5
 
   theme:
     path: modules/theme

@@ -19,6 +19,7 @@ import 'form_wallet_section.dart';
 import 'investment_asset_selector.dart';
 import 'investment_direction_toggle.dart';
 import 'investment_new_item_section.dart';
+import 'transaction_submit_icon.dart';
 
 class InvestmentForm extends StatefulWidget {
   const InvestmentForm({super.key});
@@ -219,12 +220,11 @@ class _InvestmentFormState extends State<InvestmentForm> {
         onTap: () => controller.submitForm(context),
         activeColor: accentColor,
         gradient: context.investmentGoldGradient,
-        gradientForegroundColor: context.onInvestmentGold,
-        leadingIcon:
-            controller.direction.value == InvestmentDirection.contribute
-            ? Icons.arrow_circle_down
-            : Icons.arrow_circle_up,
-        leadingIconSize: 18,
+        leading: TransactionSubmitIcon(
+          isIncome:
+              controller.direction.value != InvestmentDirection.contribute,
+          accentColor: accentColor,
+        ),
       ),
     );
   }

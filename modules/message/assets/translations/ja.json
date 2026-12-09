@@ -32,7 +32,7 @@
     "select": "選択",
     "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
     "date_long": "{year}年{month}月{day}日",
-    "date_out_of_range": "選択できる期間外の日付です",
+    "date_out_of_range": "選択できる期間外の日付です。\n直近3か月以内の日付を選んでください",
     "date_exceeds_3_months": "直近3か月の範囲を超えています",
     "date_future_not_allowed": "未来の日付は選択できません",
     "date_invalid": "存在しない日付です",

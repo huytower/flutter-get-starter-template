@@ -49,15 +49,24 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       child: CcSideSafeArea(
         bleedCoverEnd: true,
         padVertical: true,
+        // The list runs under the floating navigation bar and keeps its own
+        // room at the end, instead of stopping above a blank band.
+        hasBottomPadding: false,
         child: LayoutBuilder(
           builder: (context, constraints) => buildPullToRefresh(
             context: context,
             onRefresh: controller.refreshFromCloud,
             child: ListView(
-              padding: EdgeInsets.symmetric(
-                vertical: context.respPadding(CcPaddingParams.SPACE_MD),
+              padding: EdgeInsets.only(
+                top: context.respPadding(CcPaddingParams.SPACE_MD),
+                bottom:
+                    context.respPadding(CcPaddingParams.SPACE_MD) +
+                    MediaQuery.paddingOf(context).bottom,
                 // Two-column mode centres and caps itself (CcTwoColumn).
-                horizontal: CcTwoColumn.shouldUse(context)
+                left: CcTwoColumn.shouldUse(context)
+                    ? 0
+                    : CcMaxWidth.insetFor(constraints.maxWidth),
+                right: CcTwoColumn.shouldUse(context)
                     ? 0
                     : CcMaxWidth.insetFor(constraints.maxWidth),
               ),

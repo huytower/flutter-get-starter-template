@@ -15,6 +15,7 @@ import 'form_amount_section.dart';
 import 'form_keypad_panel.dart';
 import 'form_wallet_section.dart';
 import 'income_category_selection_section.dart';
+import 'transaction_submit_icon.dart';
 
 class IncomeForm extends StatefulWidget {
   const IncomeForm({super.key, this.tag});
@@ -197,8 +198,7 @@ class _IncomeFormState extends State<IncomeForm> {
       hasEnabled: controller.canSubmit,
       onTap: () => controller.submitForm(context),
       activeColor: accentColor,
-      leadingIcon: Icons.arrow_circle_up,
-      leadingIconSize: 18,
+      leading: TransactionSubmitIcon(isIncome: true, accentColor: accentColor),
       badge: guideline.hasTaskActive('first_transaction')
           ? PrjGuidelineBadge(
               size: context.respDim(8),

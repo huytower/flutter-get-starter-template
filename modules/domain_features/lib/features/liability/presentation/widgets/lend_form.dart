@@ -10,6 +10,7 @@ import 'package:theme/export_theme.dart';
 import '../../../transaction/presentation/widgets/form_amount_section.dart';
 import '../../../transaction/presentation/widgets/form_keypad_panel.dart';
 import '../../../transaction/presentation/widgets/form_wallet_section.dart';
+import '../../../transaction/presentation/widgets/transaction_submit_icon.dart';
 import '../get_x/lend_form_controller.dart';
 import '../get_x/liability_base_form_controller.dart';
 import 'lend_asset_selector.dart';
@@ -233,16 +234,16 @@ class _LendFormState extends State<LendForm> {
         ?.liability;
 
     final String text;
-    final IconData icon;
+    final bool isIncome;
 
     if (hasCollect) {
       text = el.tr(PrjLocaleKeys.transaction_record_collect);
-      icon = Icons.arrow_circle_up;
+      isIncome = true;
     } else {
       text = (liability != null && liability.principalAmount > 0)
           ? el.tr(PrjLocaleKeys.transaction_record_liability) // Lend more
           : el.tr(PrjLocaleKeys.transaction_liability_direction_lend);
-      icon = Icons.arrow_circle_down;
+      isIncome = false;
     }
 
     return CcSubmitButton(
@@ -251,8 +252,10 @@ class _LendFormState extends State<LendForm> {
       hasEnabled: controller.canSubmit,
       onTap: () => controller.submitForm(context),
       activeColor: accentColor,
-      leadingIcon: icon,
-      leadingIconSize: 18,
+      leading: TransactionSubmitIcon(
+        isIncome: isIncome,
+        accentColor: accentColor,
+      ),
     );
   }
 

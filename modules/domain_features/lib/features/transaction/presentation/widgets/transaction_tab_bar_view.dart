@@ -46,9 +46,18 @@ class TransactionTabBarView extends StatelessWidget {
               ),
             ),
           ),
-          TabBarView(
-            controller: tabController,
-            children: [for (final tab in tabs) _buildPage(context, tab)],
+          // The floating navigation bar hovers over the page
+          // (Scaffold.extendBody), so its height arrives as the bottom inset:
+          // the forms and the keypad stop above it, while the tinted
+          // backdrop above keeps running to the window's edge behind it.
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: TabBarView(
+              controller: tabController,
+              children: [for (final tab in tabs) _buildPage(context, tab)],
+            ),
           ),
         ],
       );

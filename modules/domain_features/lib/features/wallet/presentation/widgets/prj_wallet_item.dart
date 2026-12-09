@@ -59,12 +59,16 @@ class PrjWalletItem extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        gradient: defaultBackgroundColor ?? context.primaryVerticalGradient,
+        // Unselected cards share the flat fill of the category cards.
+        color: hasSelected ? null : scheme.onSurface.withValues(alpha: 0.02),
+        gradient: hasSelected
+            ? (defaultBackgroundColor ?? context.primaryVerticalGradient)
+            : null,
         borderRadius: context.brMd,
         border: Border.all(
           color: hasSelected
               ? activeColor.withAlpha(10)
-              : scheme.onSurface.withAlpha(5),
+              : scheme.onSurface.withValues(alpha: 0.02),
           width: context.respDim(1),
         ),
       ),

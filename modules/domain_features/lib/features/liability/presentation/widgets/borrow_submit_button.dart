@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
+import '../../../transaction/presentation/widgets/transaction_submit_icon.dart';
 import '../get_x/borrow_form_controller.dart';
 import '../get_x/liability_base_form_controller.dart';
 
@@ -27,18 +28,18 @@ class BorrowSubmitButton extends StatelessWidget {
           ?.liability;
 
       final String text;
-      final IconData icon;
+      final bool isIncome;
 
       if (hasRepay) {
         text = el.tr(PrjLocaleKeys.transaction_record_repay);
-        icon = Icons.arrow_circle_down;
+        isIncome = false;
       } else {
         text = (liability != null && liability.principalAmount > 0)
             ? el.tr(PrjLocaleKeys.transaction_record_liability) // Borrow more
             : el.tr(
                 PrjLocaleKeys.transaction_liability_direction_borrow,
               ); // Initiate
-        icon = Icons.arrow_circle_up;
+        isIncome = true;
       }
 
       return CcSubmitButton(
@@ -47,8 +48,10 @@ class BorrowSubmitButton extends StatelessWidget {
         hasEnabled: controller.canSubmit,
         onTap: () => controller.submitForm(context),
         activeColor: accentColor,
-        leadingIcon: icon,
-        leadingIconSize: 18,
+        leading: TransactionSubmitIcon(
+          isIncome: isIncome,
+          accentColor: accentColor,
+        ),
       );
     });
   }

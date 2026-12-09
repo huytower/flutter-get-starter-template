@@ -8,9 +8,17 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **The bar introduces itself once**: on the very first launch the bottom bar stays open; on every later launch it
+  opens and settles back after three seconds.
+- **No blank band behind the bar**: Allocation and Transaction pages run under the floating bar like Profile does.
+- **Date picker message**: the out-of-range text now says to pick a date within the last 3 months (all five languages).
+- **Note field grows**: a long note wraps onto new lines with the cursor in view, up to three lines.
+- **Wallet cards** that are not selected share the flat fill of the category cards.
+- **One submit icon**: every entry form's button uses the same arrow as the page header, in the form's colour, on a
+  soft shadow; the investment button's label is white like the others.
 - **A navigation bar made of glass**: the bottom bar is now a frosted pill floating over the page. It opens with
-  every tab for two seconds when the app is ready, then settles back to the tab you are on; tap it to keep it
-  open, swipe it down to put it away and swipe up — or scroll a page towards its top — to bring it back. The side
+  every tab when the app is ready — on the very first launch it stays open, on every later launch it settles
+  back to the tab you are on after three seconds; tap it to keep it open, swipe it down to put it away and swipe up — or scroll a page towards its top — to bring it back. The side
   rail on tablets is unchanged.
 - **Tasks in a sheet**: the *Tasks* row on Profile no longer unfolds. Tapping it opens a sheet listing each step
   with its icon and name alone — done, or a button that takes you there.

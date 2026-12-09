@@ -32,7 +32,7 @@
     "select": "Select",
     "month_short_names": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
     "date_long": "{monthName} {day}, {year}",
-    "date_out_of_range": "That date is outside the allowed range",
+    "date_out_of_range": "That date is outside the allowed range.\nPlease pick a date within the last 3 months",
     "date_exceeds_3_months": "Exceeds the last 3 months limit",
     "date_future_not_allowed": "Cannot select a future date",
     "date_invalid": "This date does not exist",

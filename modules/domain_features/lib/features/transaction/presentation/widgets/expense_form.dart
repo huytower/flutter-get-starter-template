@@ -13,6 +13,7 @@ import 'expense_category_selection_section.dart';
 import 'form_amount_section.dart';
 import 'form_keypad_panel.dart';
 import 'form_wallet_section.dart';
+import 'transaction_submit_icon.dart';
 
 class ExpenseForm extends StatefulWidget {
   const ExpenseForm({super.key, this.tag});
@@ -203,8 +204,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
       hasEnabled: controller.canSubmit,
       onTap: () => controller.submitForm(context),
       activeColor: accentColor,
-      leadingIcon: Icons.arrow_circle_down,
-      leadingIconSize: 28,
+      leading: TransactionSubmitIcon(isIncome: false, accentColor: accentColor),
       badge: guideline.hasTaskActive('first_transaction')
           ? PrjGuidelineBadge(
               size: context.respDim(6),

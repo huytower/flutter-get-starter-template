@@ -32,7 +32,7 @@
     "select": "선택",
     "month_short_names": "1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월",
     "date_long": "{year}년 {month}월 {day}일",
-    "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요",
+    "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요.\n최근 3개월 이내의 날짜를 선택해 주세요",
     "date_exceeds_3_months": "최근 3개월 범위를 초과했어요",
     "date_future_not_allowed": "미래 날짜는 선택할 수 없어요",
     "date_invalid": "존재하지 않는 날짜예요",
