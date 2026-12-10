@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
-import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
-import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
-import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_mutations.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_controller.dart';
@@ -77,12 +75,7 @@ class _GatedLedger implements WalletLedger {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _Unused
-    implements
-        WalletRepository,
-        DeleteWalletUseCase,
-        EmergencyFundAccess,
-        WalletChangeEffects {
+class _Unused implements WalletMutations, WalletChangeEffects {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -96,14 +89,7 @@ void main() {
     overview = _FakeOverview();
     ledger = _GatedLedger();
     final unused = _Unused();
-    controller = WalletController(
-      unused,
-      unused,
-      overview,
-      ledger,
-      unused,
-      unused,
-    );
+    controller = WalletController(overview, ledger, unused, unused);
   });
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -148,14 +134,7 @@ void main() {
   test('a failed rebuild leaves the data dirty for the next load', () async {
     final failing = _ThrowingLedger();
     final unused = _Unused();
-    controller = WalletController(
-      unused,
-      unused,
-      overview,
-      failing,
-      unused,
-      unused,
-    );
+    controller = WalletController(overview, failing, unused, unused);
 
     await expectLater(controller.loadWallets(), throwsStateError);
     failing.fail = false;

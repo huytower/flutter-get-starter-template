@@ -181,11 +181,14 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > `ReportFilterChip`, which also replaces two near-identical chip builders), controller flows moved into
 > extensions (`ProfilePickers`, `ReconciliationAmountInput`, `ReconciliationCountedSummary`), the text-style values
 > into `PrjTextStylePresets` and `PrjPopControlKind` into its own file. Every file is now under 300 lines.
+> **Also split (2026-12-10):** `financial_data_sync_service.dart` (938 to 300), `lend_form_controller` (515 to
+> 291), `borrow_form_controller` (485 to 271; their shared repayment and submit logic is now two mixins) and
+> `wallet_controller` (387 to 237; wallet writes moved to `WalletMutations` and `WalletEdits`).
 > **Left:** `cc_sdk_ui/.../cc_navigation_rail.dart` (328 lines) lives in the `cc_core_sdk` submodule, which has to
-> be changed and pushed in its own repository (not done); and the older legacy over-limit files (e.g.
-> `lend_form_controller.dart` 515, `borrow_form_controller.dart` 485,
-> `wallet_controller.dart` 387). `financial_data_sync_service.dart` was 938 and is now 300 (push, pull, cache and
-> connectivity pieces are their own classes).
+> be changed and pushed in its own repository. A scan of `lib/` also finds about 15 more files over 300 lines that
+> were never on the F6 list (e.g. `expense_form_controller` 1026, `firebase_auth_repository_impl` 1035,
+> `quick_entry_parser_helper` 640, `investment_form_controller` 566, `income_form_controller` 530,
+> `report_controller` 495); data tables such as `category_seed.dart` and `money_constants.dart` are data, not logic.
 
 Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baseline and the `check:imports` melos script;
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script

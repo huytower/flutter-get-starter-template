@@ -20,6 +20,7 @@ import 'package:domain_features/features/transaction/domain/repositories/transac
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_mutations.dart';
 import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
@@ -227,14 +228,16 @@ void main() {
       noReconciliationLock(),
     );
     controller = WalletController(
-      wallets,
-      DeleteWalletUseCase(wallets, ledger),
       LoadWalletOverviewUseCase(wallets, _Categories(), getSettings),
       ledger,
-      EmergencyFundAccess(
-        userLevel,
-        getSettings,
-        UpdateProfileSettingsUseCase(profile),
+      WalletMutations(
+        wallets,
+        DeleteWalletUseCase(wallets, ledger),
+        EmergencyFundAccess(
+          userLevel,
+          getSettings,
+          UpdateProfileSettingsUseCase(profile),
+        ),
       ),
       WalletChangeEffects(
         refresh,
