@@ -1,6 +1,5 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
@@ -16,6 +15,7 @@ import 'investment_wallet_preview_card.dart';
 class InvestmentWalletsSection extends StatelessWidget {
   const InvestmentWalletsSection({
     required this.hero,
+    required this.guideline,
     required this.wallets,
     required this.onAddInvestment,
     required this.onSeeAll,
@@ -25,6 +25,7 @@ class InvestmentWalletsSection extends StatelessWidget {
   });
 
   /// The banner above the list; the ticket overlaps its bottom edge.
+  final GuidelineProvider guideline;
   final Widget hero;
   final List<WalletEntity> wallets;
   final VoidCallback onAddInvestment;
@@ -50,8 +51,7 @@ class InvestmentWalletsSection extends StatelessWidget {
   }
 
   Widget _buildBadge(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
-    return PrjGuidelineBadge(
+        return PrjGuidelineBadge(
       size: context.respDim(6),
       label: guideline.bannerDescription,
       labelAbove: false,

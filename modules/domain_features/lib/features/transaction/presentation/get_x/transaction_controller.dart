@@ -37,6 +37,13 @@ class TransactionController extends PrjGetController {
   final FinancialRefreshProvider _refresh;
   final GuidelineProvider _guideline;
 
+  /// For the widgets of the transaction page, which read the onboarding
+  /// guideline through the controller they already hold.
+  GuidelineProvider get guideline => _guideline;
+
+  /// The user level, for the same widgets.
+  UserLevelProvider get userLevel => _userLevel;
+
   final GetWalletBalancesUseCase _getWalletBalances;
   final WalletRepository _walletRepository;
   final UserLevelProvider _userLevel;

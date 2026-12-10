@@ -7,6 +7,7 @@ import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:message/prj_locale_keys.dart';
 
 import '../../../../core/get_x/prj_get_view.dart';
+import '../../../budget_limit/domain/usecases/sort_budget_limits_by_progress_usecase.dart';
 import '../../../liability/export_liability.dart';
 import '../../../reconciliation/presentation/actions/reconciliation_entry_guard.dart';
 import '../get_x/budget_allocation_controller.dart';
@@ -120,6 +121,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
           // The banner sits inside the section, so the section's title ticket
           // can lie over the seam between the banner and the list.
           InvestmentWalletsSection(
+            guideline: getIt<GuidelineProvider>(),
             hero: InvestHeroBanner(
               walletController: controller.walletController,
             ),
@@ -149,6 +151,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
         mainAxisSize: MainAxisSize.min,
         children: [
           LiabilityWalletsSection(
+            guideline: getIt<GuidelineProvider>(),
             hero: LiabilityHeroBanner(
               walletController: controller.walletController,
               borrowBalance: controller.borrowBalance,
@@ -180,7 +183,10 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
   }
 
   Widget _buildBudgetLimitGroup(BuildContext context) {
-    return const BudgetLimitPreviewSection();
+    return BudgetLimitPreviewSection(
+      guideline: getIt<GuidelineProvider>(),
+      sortBudgets: getIt<SortBudgetLimitsByProgressUseCase>(),
+    );
   }
 
   Widget _buildInsightsGroup(BuildContext context) {
@@ -210,6 +216,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       final totalBal = controller.walletController.totalBalance.value;
       assert(walletCount >= 0 && totalBal >= 0);
       return LiquidWalletsSection(
+        guideline: getIt<GuidelineProvider>(),
         hero: _buildLiquidHeroBanner(context),
         wallets: controller.walletController.recentLiquidWallets,
         onAddWallet: () => controller.openAddWallet(context),

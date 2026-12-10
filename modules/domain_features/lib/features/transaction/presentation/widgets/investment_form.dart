@@ -1,6 +1,4 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:domain_features/core/presentation/widgets/entry_additional_details_section.dart';
 import 'package:domain_features/core/presentation/widgets/entry_submit_section.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
@@ -145,7 +143,7 @@ class _InvestmentFormState extends State<InvestmentForm> {
     InvestmentFormController controller,
     Color accentColor,
   ) {
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = controller.guidelineProvider;
 
     return Stack(
       alignment: Alignment.topCenter,

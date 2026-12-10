@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
@@ -17,6 +16,7 @@ import '../../../wallet/export_wallet.dart';
 class LiquidWalletsSection extends StatelessWidget {
   const LiquidWalletsSection({
     required this.hero,
+    required this.guideline,
     required this.wallets,
     required this.onAddWallet,
     this.titleKey = PrjLocaleKeys.wallet_your_wallets,
@@ -28,6 +28,7 @@ class LiquidWalletsSection extends StatelessWidget {
   });
 
   /// The banner above the strip; the ticket overlaps its bottom edge.
+  final GuidelineProvider guideline;
   final Widget hero;
   final List<WalletEntity> wallets;
   final VoidCallback onAddWallet;
@@ -62,7 +63,7 @@ class LiquidWalletsSection extends StatelessWidget {
   Widget _buildBadge(BuildContext context) {
     return PrjGuidelineBadge(
       size: context.respDim(6),
-      label: getIt<GuidelineProvider>().bannerDescription,
+      label: guideline.bannerDescription,
       labelAbove: false,
       growRight: false,
     );

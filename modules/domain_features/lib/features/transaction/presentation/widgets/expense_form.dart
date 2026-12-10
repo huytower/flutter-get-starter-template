@@ -47,7 +47,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
   @override
   Widget build(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = controller.guidelineProvider;
 
     final accentColor = context.expenseAccent;
 

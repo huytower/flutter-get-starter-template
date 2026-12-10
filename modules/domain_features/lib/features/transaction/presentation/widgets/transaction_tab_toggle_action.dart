@@ -1,6 +1,4 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,7 +23,7 @@ class TransactionTabToggleAction extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final scheme = context.ccColorScheme;
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = controller.guideline;
     final bool hasSecondaryFront = controller.hasSecondaryCardFront.value;
     final String? activeTaskId = guideline.currentTaskId;
 

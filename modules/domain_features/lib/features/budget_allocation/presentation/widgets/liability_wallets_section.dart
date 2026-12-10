@@ -1,6 +1,5 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -19,6 +18,7 @@ import 'lend_wallets_card.dart';
 class LiabilityWalletsSection extends StatelessWidget {
   const LiabilityWalletsSection({
     required this.hero,
+    required this.guideline,
     required this.borrowBalances,
     required this.lendBalances,
     required this.onAddLiability,
@@ -30,6 +30,7 @@ class LiabilityWalletsSection extends StatelessWidget {
   });
 
   /// The card stack above the cards; the ticket overlaps its bottom edge.
+  final GuidelineProvider guideline;
   final Widget hero;
   final List<LiabilityBalanceEntity> borrowBalances;
   final List<LiabilityBalanceEntity> lendBalances;
@@ -75,8 +76,7 @@ class LiabilityWalletsSection extends StatelessWidget {
   }
 
   Widget _buildBadge(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
-    return PrjGuidelineBadge(
+        return PrjGuidelineBadge(
       size: context.respDim(6),
       label: guideline.bannerDescription,
       labelAbove: false,

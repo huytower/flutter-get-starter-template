@@ -1,6 +1,5 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/features/transaction/presentation/widgets/transaction_smart_suggestion_chip.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
@@ -9,7 +8,6 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
-import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../get_x/expense_form_controller.dart';
@@ -109,7 +107,7 @@ class TransactionHeaderBanner extends StatelessWidget {
     final suggestionSource = _suggestionSourceFor(activeTab);
 
     final canUseAiSmartEntry =
-        getIt<UserLevelProvider>().status.canUseAiSmartEntry;
+        controller.userLevel.status.canUseAiSmartEntry;
     final accentColor = _getTabColor(context, activeTab);
 
     return SizedBox(

@@ -1,7 +1,13 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart' show CcTicketLabel;
+import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/features/budget_allocation/presentation/widgets/investment_wallets_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _FakeGuideline implements GuidelineProvider {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   const heroKey = Key('hero');
@@ -15,6 +21,7 @@ void main() {
             child: SizedBox(
               width: 360,
               child: InvestmentWalletsSection(
+                guideline: _FakeGuideline(),
                 hero: const SizedBox(key: heroKey, height: 100),
                 wallets: const [],
                 onAddInvestment: onAdd,
