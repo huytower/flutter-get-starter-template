@@ -166,7 +166,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `WalletController`, the liability/lend form controllers hosted by `transaction`, `TransactionController`,
       `BudgetLimitController`, `BudgetAllocationController`, `CategorySettingsController`). They are debt to
       migrate, not a pattern:
-      route the new need through a provider instead.
+      route the new need through a provider instead. In controllers, services and mixins this is debt to pay down;
+      in widgets below the page it is tolerated (see IV.2).
     - Contracts the features consume stay in `domain_features` or `cc_bridge` — a contract in `modules/bridge`
       that `domain_features` imports would be a package cycle.
     - **CodeGraph-friendly hops** (each contract → impl → destination must be a static edge an indexer can
@@ -360,7 +361,10 @@ for full file templates.
 
    **Widgets below the page are the one soft spot.** A widget that only *reads* a provider to decide what to show
    (the guideline badge, the user level) may take it from the controller it already holds or as a parameter from
-   its page; do not add a `getIt` call there, but do not rewrite a working widget just to remove one. Thread the
+   its page; do not add a `getIt` call there, but do not rewrite a working widget just to remove one. The same goes
+   for a widget that reads another feature's controller with `Get.find` (for example `WalletController` for the
+   currency or balance visibility): it is tolerated, not a pattern, and a new one needs a reason. The strict
+   layers above (controllers, services, mixins, `domain/`, `data/`) may not do either. Thread the
    dependency down when the widget has logic or a test, because that is when a fake pays off.
 3. **Split, don't bundle.** If a constructor needs **more than 5 dependencies**, or the file passes ~300 lines
    (rule #16), extract one cohesive responsibility into its own `@injectable` class with 2–4 dependencies and

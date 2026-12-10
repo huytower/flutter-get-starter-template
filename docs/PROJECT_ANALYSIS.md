@@ -20,7 +20,7 @@
 | F4 | Ship an app build without Slack webhooks | Medium | Operation (yours) |
 | F10 | Sync clock trust, and repository reads that still touch every match | Medium | Design debt |
 | F12 | Four small leftovers, kept on purpose | Low | Cleanup |
-| D1 | Strict-layer `getIt` / `Get.find` calls in controllers, mixins and core classes | Low | Architecture debt |
+| D1 | Strict-layer `getIt` (15 files) and `Get.find` (14 files) in controllers, mixins and core classes | Low | Architecture debt |
 | O1 | Verify the incremental pull on a real account | Medium | Verification |
 
 ## 2. Details
@@ -70,14 +70,29 @@ Also left: archived budgets and the two seeded wallets count as "records" for th
 ### D1 — Strict-layer `getIt` / `Get.find` · Low
 
 `AGENTS.md` IV.2 is strict for `domain/`, `data/`, controllers, services and mixins, and soft for widgets below the
-page, so only those layers count as debt. Widgets, bottom sheets that build their own controller, the shell (`lib/`)
-and the bridge orchestrators are not listed. What is left (exact numbers in `scripts/boundary_baseline.txt`, which
-the CI guard enforces so it cannot grow): about 12 controller / mixin files with `getIt` (largest:
-`TransactionController` 5, `QuickEditTransactionSheetController` 5, `AddBudgetLimitSheetController` 3,
-`ExpenseSavedNotice` 3) and about 12 with `Get.find<…Controller>` between features (`ReconciliationController`,
-`LiabilityListController`, `TransactionFormController`, `AddLiabilityWriter`, …), plus the base classes
-`PrjGetController` and `PrjGetView`. Fix each by constructor injection or a small injected class; for `Get.find`,
-a `*Provider` plus a bridge impl.
+page (both `getIt` and `Get.find` of another feature's controller), so only the strict layers count as debt. Widgets,
+bottom sheets that build their own controller, the shell (`lib/`) and the bridge orchestrators are not listed. The CI
+guard still stops any file from gaining one (`scripts/boundary_baseline.txt` has the exact numbers).
+
+All paths below are under `modules/domain_features/lib/`.
+
+- **`getIt`, 15 files, 31 calls:** `features/transaction/presentation/get_x/` `transaction_controller` (5),
+  `expense_saved_notice` (3), `expense_form_controller`, `investment_submit`, `suggestion_prefill_mixin`,
+  `transaction_form_controller` (1 each); `features/report/presentation/get_x/quick_edit_transaction_sheet_controller`
+  (5); `features/budget_limit/presentation/get_x/` `add_budget_limit_sheet_controller` (3), `budget_limit_controller`
+  (1); `features/guideline/guideline_controller` (2); `features/reconciliation/presentation/get_x/reconciliation_controller`
+  (2); `features/budget_allocation/presentation/get_x/budget_allocation_controller` (1);
+  `features/liability/presentation/get_x/liability_list_controller` (1); `core/get_x/prj_get_controller` (1) and
+  `core/get_x/prj_get_view` (1; a view helper that registers a controller, so possibly an entry point, decide before
+  changing).
+- **`Get.find<…Controller>`, 14 files, 26 calls:** `features/liability/presentation/get_x/` `liability_list_controller`
+  (4), `add_liability_writer` (3), `borrow_form_controller`, `lend_form_controller` (1 each);
+  `features/reconciliation/` `get_x/reconciliation_controller` (4), `actions/reconciliation_entry_guard` (1);
+  `features/transaction/presentation/get_x/` `transaction_form_controller` (3), `expense_form_controller` (2),
+  `investment_form_controller` (2), `expense_category_selection`, `investment_submit`, `quick_entry_intent_router`,
+  `transaction_controller` (1 each); `features/budget_limit/presentation/get_x/budget_limit_controller` (1).
+
+Fix each by constructor injection or a small injected class; for `Get.find`, a `*Provider` plus a bridge impl.
 
 ### O1 — Verify the incremental pull · Medium
 
