@@ -1,6 +1,8 @@
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
+import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
@@ -21,12 +23,14 @@ class AddLiabilityWriter {
     this._getLiabilityBalances,
     this._updateCategory,
     this._refresh,
+    this._guestPrompt,
   );
 
   final CreateLiabilityUseCase _createLiability;
   final GetLiabilityBalancesUseCase _getLiabilityBalances;
   final UpdateLiabilityCategoryUseCase _updateCategory;
   final FinancialRefreshProvider _refresh;
+  final GuestLoginPromptService _guestPrompt;
 
   /// Whether a liability of [direction] is already called [name] (any case).
   Future<bool> hasDuplicateName({
@@ -49,6 +53,10 @@ class AddLiabilityWriter {
   Future<Result<LiabilityEntity, CcFailure>> updateCategory(
     UpdateLiabilityCategoryParams params,
   ) => _updateCategory(params);
+
+  /// Offers a guest to sign in after a save, when the prompt is due.
+  Future<void> maybeShowGuestPrompt(BuildContext context) =>
+      _guestPrompt.maybeShow(context);
 
   /// Reloads what shows liabilities: the dashboard, the list and the forms.
   void refreshLists() {

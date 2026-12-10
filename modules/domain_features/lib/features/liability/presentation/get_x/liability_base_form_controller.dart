@@ -14,17 +14,25 @@ import '../../domain/entities/liability_balance_entity.dart';
 import '../../domain/entities/liability_schedule.dart';
 import '../../domain/services/liability_reminder_sync.dart';
 import 'liability_direction_form.dart';
+import 'liability_form_services.dart';
 import 'liability_installment_draft.dart';
 
 export 'liability_direction_form.dart';
 
 abstract class LiabilityBaseFormController extends TransactionFormController {
-  LiabilityBaseFormController(this.quickEntryHandler, this.reminderSync);
+  LiabilityBaseFormController(
+    this.quickEntryHandler,
+    this.reminderSync,
+    this.services,
+  );
 
   final QuickEntryHandler quickEntryHandler;
 
   /// Keeps the due-date reminders in line with the loans after one changes.
   final LiabilityReminderSync reminderSync;
+
+  /// Settings, liabilities, categories, payments and the onboarding guideline.
+  final LiabilityFormServices services;
 
   @override
   late final QuickEntrySession quickEntry = QuickEntrySession(

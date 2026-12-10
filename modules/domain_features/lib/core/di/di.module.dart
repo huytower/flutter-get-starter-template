@@ -163,6 +163,8 @@ import 'package:domain_features/features/liability/presentation/get_x/borrow_for
     as _i630;
 import 'package:domain_features/features/liability/presentation/get_x/lend_form_controller.dart'
     as _i198;
+import 'package:domain_features/features/liability/presentation/get_x/liability_form_services.dart'
+    as _i770;
 import 'package:domain_features/features/liability/presentation/get_x/liability_list_controller.dart'
     as _i971;
 import 'package:domain_features/features/notification/domain/usecases/check_audit_reminder_usecase.dart'
@@ -854,6 +856,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i663.GetLiabilityBalancesUseCase>(),
           gh<_i463.UpdateLiabilityCategoryUseCase>(),
           gh<_i953.FinancialRefreshProvider>(),
+          gh<_i232.GuestLoginPromptService>(),
         ));
     gh.lazySingleton<_i62.BookCurrencyAligner>(() => _i62.BookCurrencyAligner(
           gh<_i572.WalletRepository>(),
@@ -917,6 +920,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i946.DeleteWalletUseCase>(() => _i946.DeleteWalletUseCase(
           gh<_i572.WalletRepository>(),
           gh<_i430.WalletLedger>(),
+        ));
+    gh.factory<_i770.LiabilityFormServices>(() => _i770.LiabilityFormServices(
+          gh<_i569.GetProfileSettingsUseCase>(),
+          gh<_i663.GetLiabilityBalancesUseCase>(),
+          gh<_i224.GetCategoriesUseCase>(),
+          gh<_i941.RecordLiabilityPaymentUseCase>(),
+          gh<_i373.GuidelineProvider>(),
         ));
     gh.lazySingleton<_i436.GenerateAiFinancialAdviceUseCase>(
         () => _i436.GenerateAiFinancialAdviceUseCase(
@@ -1007,6 +1017,17 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i231.WalletController>(),
               gh<_i373.GuidelineProvider>(),
             ));
+    gh.lazySingleton<_i630.BorrowFormController>(
+        () => _i630.BorrowFormController(
+              gh<_i1040.QuickEntryHandler>(),
+              gh<_i920.LiabilityReminderSync>(),
+              gh<_i770.LiabilityFormServices>(),
+            ));
+    gh.lazySingleton<_i198.LendFormController>(() => _i198.LendFormController(
+          gh<_i1040.QuickEntryHandler>(),
+          gh<_i920.LiabilityReminderSync>(),
+          gh<_i770.LiabilityFormServices>(),
+        ));
     gh.factory<_i135.InvestmentFormController>(
         () => _i135.InvestmentFormController(
               gh<_i1041.GetCategoriesUseCase>(),
@@ -1042,15 +1063,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1027.TransactionRepository>(),
           gh<_i1041.GetCategoriesUseCase>(),
           gh<_i1040.QuickEntryHandler>(),
-        ));
-    gh.lazySingleton<_i630.BorrowFormController>(
-        () => _i630.BorrowFormController(
-              gh<_i1040.QuickEntryHandler>(),
-              gh<_i920.LiabilityReminderSync>(),
-            ));
-    gh.lazySingleton<_i198.LendFormController>(() => _i198.LendFormController(
-          gh<_i1040.QuickEntryHandler>(),
-          gh<_i920.LiabilityReminderSync>(),
         ));
     gh.lazySingleton<_i451.BudgetAllocationController>(
         () => _i451.BudgetAllocationController(

@@ -218,7 +218,7 @@ Running its last version against the code at the first snapshot:
 **Re-check on the refreshed tree** (grep, not the old script, so counts differ in method): no `domain`/`data` file imports a
 `presentation` layer; `cc_micro_features` imports no app module; `domain_features` imports no `data_config`; no `print(` or
 `developer.log(` and no hard-coded `Colors.*` in production code. No hand-written file under `lib/` is over 300 lines
-except three data tables. **Legacy still present:** 119 `getIt<` calls in 64 files outside the composition root and 69 `Get.find<…Controller>`
+except three data tables. **Legacy still present:** 106 `getIt<` calls in 60 files outside the composition root and 69 `Get.find<…Controller>`
 calls in 46 non-page files (bridge impls excluded). They are now frozen by `scripts/check_boundaries.dart` (see section 5):
 a file that gains one fails CI.
 
@@ -347,4 +347,4 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 7. **Boundary guard: done.** `scripts/check_boundaries.dart` (melos `check:boundaries`, CI step "Boundary guard") is a per-file
    ratchet over `git grep`: it fails when a file gains a `getIt` call outside the composition root or a
    `Get.find<…Controller>` outside pages, against `scripts/boundary_baseline.txt`. It does not restore the old import
-   checker. The baseline was already paid down once (133 to 119 `getIt` calls: `ExpenseSuggestionSources` replaced 8 in a mixin, and `TransactionController` now receives `GuidelineProvider`). Next: keep paying it down (`dart scripts/check_boundaries.dart --update` after removing uses).
+   checker. The baseline was already paid down once (133 to 106 `getIt` calls: the liability forms now take their collaborators through `LiabilityFormServices`, `ExpenseSuggestionSources` replaced 8 in a mixin, and `TransactionController` now receives `GuidelineProvider`). Next: keep paying it down (`dart scripts/check_boundaries.dart --update` after removing uses).

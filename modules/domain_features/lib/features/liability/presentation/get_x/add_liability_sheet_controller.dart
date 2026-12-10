@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
-import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -238,7 +236,7 @@ class AddLiabilitySheetController extends PrjGetController {
             // Guideline: update status so the badge moves to the Transaction tab
             _guidelineProvider.setLiabilityCreated();
             if (context.mounted) {
-              unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
+              unawaited(_writer.maybeShowGuestPrompt(context));
             }
           }
         },

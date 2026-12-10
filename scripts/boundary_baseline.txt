@@ -70,11 +70,7 @@ getit 1 modules/domain_features/lib/features/budget_limit/presentation/get_x/bud
 getit 2 modules/domain_features/lib/features/budget_limit/presentation/widgets/add_budget_limit_sheet.dart
 getit 1 modules/domain_features/lib/features/category/presentation/widgets/category_settings_list.dart
 getit 2 modules/domain_features/lib/features/guideline/guideline_controller.dart
-getit 1 modules/domain_features/lib/features/liability/presentation/get_x/add_liability_sheet_controller.dart
-getit 4 modules/domain_features/lib/features/liability/presentation/get_x/borrow_form_controller.dart
-getit 4 modules/domain_features/lib/features/liability/presentation/get_x/lend_form_controller.dart
 getit 1 modules/domain_features/lib/features/liability/presentation/get_x/liability_list_controller.dart
-getit 4 modules/domain_features/lib/features/liability/presentation/get_x/liability_payment_submit.dart
 getit 1 modules/domain_features/lib/features/liability/presentation/widgets/add_liability_sheet.dart
 getit 2 modules/domain_features/lib/features/liability/presentation/widgets/borrow_form.dart
 getit 1 modules/domain_features/lib/features/liability/presentation/widgets/liability_balance_list_view.dart
