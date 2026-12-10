@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
 import '../get_x/reconciliation_controller.dart';
-import 'reward_completion_banner.dart';
 
 class ReconciliationSuccessSheet extends StatefulWidget {
   const ReconciliationSuccessSheet({super.key, this.onDismiss});
@@ -63,113 +61,13 @@ class _ReconciliationSuccessSheetState
             maxWidth: size.width * 0.9,
             maxHeight: size.height * 0.15,
           ),
-          child: RewardCompletionBanner(
+          child: CcRewardCompletionBanner(
             message: el.tr(
-              CcLocaleKeys.reconciliation_success_message,
+              PrjLocaleKeys.reconciliation_success_message,
               namedArgs: {'count': count.toString()},
             ),
             onClose: _dismiss,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class ReconciliationUndoSheet extends StatelessWidget {
-  const ReconciliationUndoSheet({super.key});
-
-  static Future<void> show(BuildContext context) {
-    return showAdaptiveBottomSheet<void>(
-      context: context,
-      backgroundColor: null,
-      builder: (_) => const ReconciliationUndoSheet(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<ReconciliationController>();
-    final scheme = context.ccColorScheme;
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                padding: EdgeInsets.all(context.respDim(14)),
-                decoration: BoxDecoration(
-                  color: scheme.primary.withOpacity(0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.undo_rounded,
-                  color: scheme.primary,
-                  size: context.respIconSize(baseSize: 28),
-                ),
-              ),
-            ),
-            const CcSpaceMD(),
-            CcText(
-              el.tr(CcLocaleKeys.reconciliation_undo_title),
-              align: Alignment.center,
-              textAlign: TextAlign.center,
-              textStyle: context.ccTextTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurface,
-              ),
-            ),
-            const CcSpaceSM(),
-            CcText(
-              el.tr(CcLocaleKeys.reconciliation_undo_confirm),
-              align: Alignment.center,
-              maxLines: 5,
-              textAlign: TextAlign.center,
-              textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const CcSpaceLG(),
-            Row(
-              children: [
-                Expanded(
-                  child: CcBaseBtn(
-                    title: el.tr(CcLocaleKeys.common_cancel),
-                    bgColor: [
-                      scheme.surfaceContainerHighest,
-                      scheme.surfaceContainerHighest,
-                    ],
-                    textColor: scheme.onSurface,
-                    onTap: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const CcSpaceMD(),
-                Expanded(
-                  child: CcBaseBtn(
-                    title: el.tr(CcLocaleKeys.reconciliation_undo),
-                    bgColor: [scheme.primary, scheme.primaryContainer],
-                    textColor: scheme.onPrimary,
-                    onTap: () async {
-                      if (controller.isSubmitting.value) return;
-                      Navigator.of(context).pop();
-                      final error = await controller.undoLast();
-                      if (!context.mounted) return;
-                      if (error != null) {
-                        CcSnackBarHelper.showErrorSnackBar(
-                          context: context,
-                          message: error,
-                        );
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

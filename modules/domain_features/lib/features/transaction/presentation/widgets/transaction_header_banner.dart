@@ -5,11 +5,13 @@ import 'package:domain_features/features/transaction/presentation/widgets/transa
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
+import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../get_x/expense_form_controller.dart';
 import '../get_x/quick_entry_batch_session.dart';
 import '../get_x/quick_entry_session.dart';
@@ -36,7 +38,7 @@ class TransactionHeaderBanner extends StatelessWidget {
   /// short wide windows, where a wrapped description would not fit.
   final bool hideGuidelineDescription;
 
-  bool _isSupportedLanguageAndCurrency(BuildContext context) {
+  bool _hasSupportedLanguageAndCurrency(BuildContext context) {
     final languageCode = el.EasyLocalization.of(
       context,
     )?.locale.languageCode.toLowerCase();
@@ -55,27 +57,27 @@ class TransactionHeaderBanner extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     final remainingSteps = guideline.remainingGuidelineStep;
-    final isGuidelineComplete = remainingSteps == 0;
+    final hasGuidelineComplete = remainingSteps == 0;
 
     final tabs = controller.visibleTabs;
     final activeTabIndex = controller.selectedTabIndex.value;
     final activeTab = tabs[activeTabIndex.clamp(0, tabs.length - 1)];
 
-    if (isGuidelineComplete) {
+    if (hasGuidelineComplete) {
       return _buildAiComponents(context, activeTab);
     }
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {
         if (details.primaryVelocity != null && details.primaryVelocity! > 300) {
-          guideline.isBannerHidden = true;
+          guideline.hasBannerHidden = true;
         }
         if (details.primaryVelocity != null &&
             details.primaryVelocity! < -300) {
-          guideline.isBannerHidden = false;
+          guideline.hasBannerHidden = false;
         }
       },
-      child: TransactionGuidelineBanner(
+      child: TransactionChallengeBanner(
         shouldHideDescription: hideGuidelineDescription,
       ),
     );
@@ -96,7 +98,7 @@ class TransactionHeaderBanner extends StatelessWidget {
     BuildContext context,
     TransactionTabKind activeTab,
   ) {
-    if (!_isSupportedLanguageAndCurrency(context)) {
+    if (!_hasSupportedLanguageAndCurrency(context)) {
       return const SizedBox.shrink();
     }
 
@@ -109,23 +111,17 @@ class TransactionHeaderBanner extends StatelessWidget {
     final canUseAiSmartEntry =
         getIt<UserLevelProvider>().status.canUseAiSmartEntry;
     final accentColor = _getTabColor(context, activeTab);
-    final isLocked = !canUseAiSmartEntry;
 
     return SizedBox(
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              _buildQuickEntrySection(
-                context,
-                quickEntry.quickEntry,
-                accentColor,
-                isLocked,
-              ),
-              if (isLocked) _buildLockOverlay(context),
-            ],
+          _buildLockedQuickEntry(
+            context,
+            quickEntry.quickEntry,
+            accentColor,
+            canUseAiSmartEntry,
           ),
           if (canUseAiSmartEntry && suggestionSource != null)
             TransactionSmartSuggestionChip(
@@ -138,22 +134,50 @@ class TransactionHeaderBanner extends StatelessWidget {
     );
   }
 
+  /// AI smart entry is locked below LV3 (no VIP), and until the user agrees to
+  /// share data with Gemini: every input sends data, so there is no AI entry
+  /// without consent. Tapping the consent lock asks for it.
+  Widget _buildLockedQuickEntry(
+    BuildContext context,
+    QuickEntrySession controller,
+    Color accentColor,
+    bool canUseAiSmartEntry,
+  ) {
+    final section = _buildQuickEntrySection(context, controller, accentColor);
+    if (!canUseAiSmartEntry) {
+      return CcLockOverlay(hasLocked: true, child: section);
+    }
+
+    final aiPreferences = controller.handler.parser.aiPreferences;
+    return ValueListenableBuilder<bool?>(
+      valueListenable: aiPreferences.geminiEnabledListenable,
+      builder: (context, hasGeminiEnabled, child) => CcLockOverlay(
+        // Unknown (still loading) is not shown as locked, so the lock never
+        // flashes for a user who already agreed; the parsers check again.
+        hasLocked: hasGeminiEnabled == false,
+        semanticLabel: el.tr(PrjLocaleKeys.profile_ai_consent_title),
+        onLockedTap: () => AiConsentSheet.ensure(context, aiPreferences),
+        child: child!,
+      ),
+      child: section,
+    );
+  }
+
   Widget _buildQuickEntrySection(
     BuildContext context,
     QuickEntrySession controller,
     Color accentColor,
-    bool isLocked,
   ) {
     final suggestion = controller.quickEntrySuggestion.value;
     final errorKey = controller.quickEntryErrorKey.value;
     return QuickEntrySection(
       controller: controller.quickEntryController,
-      isParsing: controller.isParsingQuickEntry.value,
-      isListening: controller.isListeningQuickEntry.value,
+      hasParsing: controller.hasParsingQuickEntry.value,
+      hasListening: controller.hasListeningQuickEntry.value,
       suggestionLabel: suggestion != null
           ? controller.quickEntryResultLabel(suggestion)
           : null,
-      isCategoryMissing: controller.isQuickEntryCategoryInvalid,
+      hasCategoryMissing: controller.hasQuickEntryCategoryInvalid,
       errorText: errorKey != null ? el.tr(errorKey) : null,
       activeColor: accentColor,
       onSubmitted: (_) => controller.submitQuickEntry(context),
@@ -164,49 +188,10 @@ class TransactionHeaderBanner extends StatelessWidget {
         if (suggestion != null) controller.applyQuickEntryParse(suggestion);
       },
       onDismissSuggestion: controller.dismissQuickEntrySuggestion,
-      aiPreferences: controller.handler.parser.aiPreferences,
       onClear: () {
         controller.dismissQuickEntrySuggestion();
-        controller.isParsingQuickEntry.value = false;
+        controller.hasParsingQuickEntry.value = false;
       },
-      isLocked: isLocked,
-    );
-  }
-
-  Widget _buildLockOverlay(BuildContext context) {
-    final scheme = context.ccColorScheme;
-
-    return Positioned.fill(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surface.withOpacity(0.3),
-          borderRadius: context.brLg,
-        ),
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: context.respDim(32),
-                height: context.respDim(32),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: scheme.onSurfaceVariant.withOpacity(0.1),
-                    width: context.respDim(1.5),
-                  ),
-                ),
-                child: Icon(
-                  Icons.lock_outline_rounded,
-                  size: context.respIconSize(baseSize: 16),
-                  color: scheme.onSurfaceVariant.withOpacity(0.6),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -233,7 +218,7 @@ class TransactionHeaderBanner extends StatelessWidget {
       TransactionTabKind.expense => context.expenseAccent,
       TransactionTabKind.income => context.incomeAccent,
       TransactionTabKind.investment => context.investmentAccent,
-      TransactionTabKind.liability => context.borrowAccent,
+      TransactionTabKind.borrow => context.borrowAccent,
       TransactionTabKind.lend => context.lendAccent,
     };
   }

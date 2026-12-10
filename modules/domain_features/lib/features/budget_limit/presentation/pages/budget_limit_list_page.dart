@@ -5,12 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_view.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
+import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../../domain/entities/budget_limit_entity.dart';
 import '../get_x/budget_limit_controller.dart';
 import '../widgets/add_budget_limit_sheet.dart';
-import '../widgets/budget_limit_delete_confirm_sheet.dart';
 import '../widgets/budget_limit_grid.dart';
 
 @RoutePage()
@@ -29,7 +28,7 @@ class _BudgetLimitListPageState extends State<BudgetLimitListPage> {
     super.initState();
     controller = Get.find<BudgetLimitController>();
     // Ensure edit mode is always off when entering the page.
-    controller.isEditMode.value = false;
+    controller.hasEditMode.value = false;
   }
 
   @override
@@ -38,7 +37,7 @@ class _BudgetLimitListPageState extends State<BudgetLimitListPage> {
   }
 }
 
-class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
+class _BudgetLimitListView extends PrjGetView<BudgetLimitController> {
   const _BudgetLimitListView({required this.controller});
 
   @override
@@ -49,12 +48,12 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
 
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
+    return CcGradientAppBar.create(
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
-            controller.isEditMode.value
+          icon: CcPackIcon(
+            controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
             color: context.ccColorScheme.onPrimary,
@@ -65,7 +64,7 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
       ),
       title: Center(
         child: CcText(
-          el.tr(CcLocaleKeys.budget_title),
+          el.tr(PrjLocaleKeys.budget_title),
           textStyle: context.ccTextTheme.titleMedium?.copyWith(
             color: context.ccColorScheme.onPrimary,
             fontWeight: CcTypographyParams.bold,
@@ -75,8 +74,8 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
       actions: [
         CcIconButton.bouncing(
           onTap: () => _openAddBudgetLimitSheet(context),
-          tooltip: el.tr(CcLocaleKeys.budget_add_title),
-          icon: Icon(
+          tooltip: el.tr(PrjLocaleKeys.budget_add_title),
+          icon: CcPackIcon(
             Icons.add_rounded,
             color: context.ccColorScheme.onPrimary,
             size: context.respIconSize(baseSize: 24),
@@ -85,16 +84,16 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
         Obx(
           () => CcIconButton.bouncing(
             onTap: controller.toggleEditMode,
-            tooltip: controller.isEditMode.value
-                ? el.tr(CcLocaleKeys.common_done)
-                : el.tr(CcLocaleKeys.common_edit),
+            tooltip: controller.hasEditMode.value
+                ? el.tr(PrjLocaleKeys.common_done)
+                : el.tr(PrjLocaleKeys.common_edit),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(
-                controller.isEditMode.value
+              child: CcPackIcon(
+                controller.hasEditMode.value
                     ? Icons.check_circle_outline_rounded
                     : Icons.tune_rounded,
-                key: ValueKey(controller.isEditMode.value),
+                key: ValueKey(controller.hasEditMode.value),
                 color: context.ccColorScheme.onPrimary,
                 size: context.respIconSize(baseSize: 24),
               ),
@@ -112,14 +111,14 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
   Widget? buildContent(BuildContext context) {
     return Obx(() {
       return PopScope(
-        canPop: !controller.isEditMode.value,
+        canPop: !controller.hasEditMode.value,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
-            controller.isEditMode.value = false;
+            controller.hasEditMode.value = false;
             return;
           }
-          if (controller.isEditMode.value) {
-            controller.isEditMode.value = false;
+          if (controller.hasEditMode.value) {
+            controller.hasEditMode.value = false;
           }
         },
         child: CustomScrollView(
@@ -158,36 +157,40 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
     BuildContext context, {
     BudgetLimitEntity? editTarget,
   }) {
-    showAdaptiveBottomSheet<void>(
+    CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
       builder: (_) => AddBudgetLimitSheet(editTarget: editTarget),
     );
   }
 
-  void _confirmDeleteBudgetLimit(
+  Future<void> _confirmDeleteBudgetLimit(
     BuildContext context,
     BudgetLimitEntity budget,
-  ) {
-    showAdaptiveBottomSheet<void>(
-      context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
-      builder: (_) => BudgetLimitDeleteConfirmSheet(
-        budget: budget,
-        onDelete: () => controller.deleteBudget(budget.id),
-      ),
+  ) async {
+    final name = BudgetNameHelper.getDisplayName(
+      name: budget.name,
+      categoryNameKey: null,
     );
+    final confirmed = await CcConfirmSheet.show(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: el.tr(PrjLocaleKeys.budget_delete_title),
+      message: el.tr(
+        PrjLocaleKeys.budget_delete_confirm,
+        namedArgs: {'name': name},
+      ),
+      confirmLabel: el.tr(PrjLocaleKeys.common_delete),
+    );
+    if (confirmed) await controller.deleteBudget(budget.id);
   }
 
   Widget _buildSeeMoreDescription(BuildContext context) {
-    final text = el.tr(CcLocaleKeys.budget_description);
+    final text = el.tr(PrjLocaleKeys.budget_description);
     return CcBouncing(
       onTap: () => CcDialogHelper.showMessageBottomSheet(
         context: context,
-        title: el.tr(CcLocaleKeys.budget_title),
-        isOnlyConfirm: true,
+        title: el.tr(PrjLocaleKeys.budget_title),
+        hasOnlyConfirm: true,
         customWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -195,19 +198,19 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
             _buildDescriptionItem(
               context,
               icon: Icons.pie_chart_outline_rounded,
-              text: el.tr(CcLocaleKeys.budget_description),
+              text: el.tr(PrjLocaleKeys.budget_description),
             ),
             const CcSpaceMD(),
             _buildDescriptionItem(
               context,
               icon: Icons.bolt_rounded,
-              text: el.tr(CcLocaleKeys.budget_fixed_price_description),
+              text: el.tr(PrjLocaleKeys.budget_fixed_price_description),
             ),
             const CcSpaceMD(),
             _buildDescriptionItem(
               context,
               icon: Icons.drag_indicator_rounded,
-              text: el.tr(CcLocaleKeys.budget_drag_reorder_hint),
+              text: el.tr(PrjLocaleKeys.budget_drag_reorder_hint),
             ),
           ],
         ),
@@ -268,7 +271,7 @@ class _BudgetLimitListView extends CcGetView<BudgetLimitController> {
             color: scheme.primary.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(
+          child: CcPackIcon(
             icon,
             size: context.respIconSize(baseSize: 18),
             color: scheme.primary,

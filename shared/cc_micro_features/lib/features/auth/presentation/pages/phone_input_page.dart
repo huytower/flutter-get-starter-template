@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/di.dart';
-import '../../domain/sms_supported_regions.dart';
+import '../../domain/sms_region.dart';
 import '../bloc/phone_auth_bloc.dart';
 import '../bloc/phone_auth_event.dart';
 import '../bloc/phone_auth_state.dart';
@@ -69,7 +69,7 @@ class _PhoneInputPageState extends State<PhoneInputPage> {
     );
 
     // Validate the parsed phone number
-    if (!getIt<CcPhoneNumberValidator>().isValidMobile(parsedPhoneNumber)) {
+    if (!getIt<CcPhoneNumberValidator>().hasValidMobile(parsedPhoneNumber)) {
       setState(() {
         _validationError = el.tr(CcMfLocaleKeys.validation_phone);
       });
@@ -147,16 +147,16 @@ class _PhoneInputPageState extends State<PhoneInputPage> {
         const CcSpaceMD(),
         BlocSelector<PhoneAuthBloc, PhoneAuthState, bool>(
           selector: (state) => state is PhoneAuthLoading,
-          builder: (context, isLoading) {
+          builder: (context, hasLoading) {
             return ValueListenableBuilder<TextEditingValue>(
               valueListenable: _phoneController,
               builder: (context, value, _) {
-                final bool isNotEmpty = value.text.trim().isNotEmpty;
-                final bool isEnabled = !isLoading && isNotEmpty;
+                final bool hasNotEmpty = value.text.trim().isNotEmpty;
+                final bool hasEnabled = !hasLoading && hasNotEmpty;
 
-                return CcNextBtn.bouncing(
+                return CcNextButton.bouncing(
                   onTap: _handleContinue,
-                  isEnable: isEnabled,
+                  hasEnable: hasEnabled,
                   title: el.tr(CcMfLocaleKeys.common_continue),
                 );
               },

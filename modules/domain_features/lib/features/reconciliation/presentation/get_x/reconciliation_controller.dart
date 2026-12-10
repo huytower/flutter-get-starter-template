@@ -1,37 +1,33 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../wallet/domain/entities/wallet_balance_entity.dart';
 import '../../../wallet/domain/usecases/get_wallet_balances_usecase.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
+import '../../domain/entities/reconciliation_availability_entity.dart';
 import '../../domain/entities/reconciliation_entity.dart';
-import '../../domain/usecases/get_reconciliation_history_usecase.dart';
-import '../../domain/usecases/perform_reconciliation_usecase.dart';
-import '../../domain/usecases/undo_reconciliation_usecase.dart';
-import '../widgets/reconciliation_success_sheet.dart';
+import '../actions/reconciliation_record_actions.dart';
 
 @injectable
-class ReconciliationController extends CcGetController {
+class ReconciliationController extends PrjGetController {
   ReconciliationController(
     this._getWalletBalances,
-    this._performReconciliation,
-    this._undoReconciliation,
-    this._getHistory,
+    this._records,
     this._userLevel,
   );
 
   final GetWalletBalancesUseCase _getWalletBalances;
-  final PerformReconciliationUseCase _performReconciliation;
-  final UndoReconciliationUseCase _undoReconciliation;
-  final GetReconciliationHistoryUseCase _getHistory;
+  final ReconciliationRecordActions _records;
   final UserLevelProvider _userLevel;
+
+  /// The current audit cycle; confirm is off once it is reconciled.
+  final cycle = Rxn<ReconciliationAvailabilityEntity>();
 
   final RxList<WalletBalanceEntity> balances = <WalletBalanceEntity>[].obs;
   final RxList<ReconciliationEntity> history = <ReconciliationEntity>[].obs;
@@ -50,7 +46,7 @@ class ReconciliationController extends CcGetController {
   final RxInt systemTotal = 0.obs;
   final RxInt actualTotal = 0.obs;
   final RxInt unhandledCount = 0.obs;
-  final RxBool isSubmitting = false.obs;
+  final RxBool hasSubmitting = false.obs;
 
   final RxnString editingWalletId = RxnString();
   final RxString amountStr = '0'.obs;
@@ -74,10 +70,11 @@ class ReconciliationController extends CcGetController {
         _actuals.isNotEmpty &&
         unhandledCount.value == 0 &&
         balances.isNotEmpty &&
-        !isSubmitting.value;
+        !(cycle.value?.hasReconciledThisCycle ?? false) &&
+        !hasSubmitting.value;
   }
 
-  bool isAcknowledged(String walletId) => _acknowledged.contains(walletId);
+  bool hasAcknowledged(String walletId) => _acknowledged.contains(walletId);
 
   /// The counted amount, or null while the wallet has not been counted yet.
   int? actualOf(String walletId) => _actuals[walletId];
@@ -192,8 +189,9 @@ class ReconciliationController extends CcGetController {
   }
 
   Future<void> loadHistory() async {
-    final result = await _getHistory.call();
+    final result = await _records.history();
     result.when((success) => history.assignAll(success), (_) {});
+    cycle.value = (await _records.availability()).tryGetSuccess();
   }
 
   void setActual(String walletId, int value) {
@@ -214,76 +212,12 @@ class ReconciliationController extends CcGetController {
     _updateUnhandledCount();
   }
 
-  void startEditing(String walletId) {
-    editingWalletId.value = walletId;
-    amountStr.value = (_actuals[walletId] ?? 0).toString();
-  }
-
-  void stopEditing() {
-    editingWalletId.value = null;
-  }
-
-  void updateAmount(String key) {
-    if (amountStr.value == '0') {
-      if (key != '0' && key != '000') {
-        amountStr.value = key;
-      }
-    } else {
-      amountStr.value += key;
-    }
-    _syncActual();
-  }
-
-  void deleteChar() {
-    if (amountStr.value.length > 1) {
-      amountStr.value = amountStr.value.substring(
-        0,
-        amountStr.value.length - 1,
-      );
-    } else {
-      amountStr.value = '0';
-    }
-    _syncActual();
-  }
-
-  void clearAmount() {
-    amountStr.value = '0';
-    _syncActual();
-  }
-
-  void setAmount(int value) {
-    amountStr.value = value.toString();
-    _syncActual();
-  }
-
-  void _syncActual() {
-    if (editingWalletId.value != null) {
-      setActual(editingWalletId.value!, int.tryParse(amountStr.value) ?? 0);
-    }
-  }
-
-  Future<void> confirmReconciliation(BuildContext context) async {
-    final error = await performReconciliation();
-    if (!context.mounted) return;
-    if (error != null) {
-      CcSnackBarHelper.showErrorSnackBar(context: context, message: error);
-    } else {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => ReconciliationSuccessSheet(
-          onDismiss: () => Navigator.of(context).pop(),
-        ),
-      );
-    }
-  }
-
   /// Returns null on success, or an error message to surface.
   Future<String?> performReconciliation() async {
-    if (isSubmitting.value) return null;
-    isSubmitting.value = true;
+    if (hasSubmitting.value) return null;
+    hasSubmitting.value = true;
     try {
-      final result = await _performReconciliation.call(
+      final result = await _records.perform(
         await _actualsInWalletCurrency(),
         displayTotals: (
           systemTotal: systemTotal.value,
@@ -298,7 +232,7 @@ class ReconciliationController extends CcGetController {
         return null;
       }, (error) => error.message);
     } finally {
-      isSubmitting.value = false;
+      hasSubmitting.value = false;
     }
   }
 
@@ -342,18 +276,18 @@ class ReconciliationController extends CcGetController {
   }
 
   Future<String?> undoLast() async {
-    if (isSubmitting.value) return null;
-    isSubmitting.value = true;
+    if (hasSubmitting.value) return null;
+    hasSubmitting.value = true;
     try {
-      final result = await _undoReconciliation.call();
-      return result.when<String?>((_) {
-        loadBalances(showLoading: false);
-        loadHistory();
-        _userLevel.refresh();
-        return null;
-      }, (error) => error.message);
+      final error = (await _records.undo()).tryGetError();
+      if (error != null) return error.message;
+      loadBalances(showLoading: false);
+      // Awaited: a stale undo button would undo the record before this one.
+      await loadHistory();
+      _userLevel.refresh();
+      return null;
     } finally {
-      isSubmitting.value = false;
+      hasSubmitting.value = false;
     }
   }
 }

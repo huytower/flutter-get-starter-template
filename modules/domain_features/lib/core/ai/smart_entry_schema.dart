@@ -37,7 +37,7 @@ abstract final class SmartEntrySchema {
 
   static CcAiSchema _item(SmartEntryContext context) {
     final properties = <String, CcAiSchema>{
-      if (context.isMixed)
+      if (context.hasMixed)
         'type': CcAiSchema.enumString(
           enumValues: context.types,
           description: AiPrompts.fieldType,
@@ -62,7 +62,10 @@ abstract final class SmartEntrySchema {
           description: AiPrompts.fieldWalletId,
           nullable: true,
         ),
-      'date': const CcAiSchema.string(description: AiPrompts.fieldDate, nullable: true),
+      'date': const CcAiSchema.string(
+        description: AiPrompts.fieldDate,
+        nullable: true,
+      ),
       'note': CcAiSchema.string(
         description: AiPrompts.fieldNote(context.language),
         nullable: true,

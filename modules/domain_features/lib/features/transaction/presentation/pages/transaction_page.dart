@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_view.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../../../budget_limit/presentation/get_x/budget_limit_controller.dart';
+import '../../../liability/presentation/get_x/borrow_form_controller.dart';
 import '../../../liability/presentation/get_x/lend_form_controller.dart';
-import '../../../liability/presentation/get_x/liability_form_controller.dart';
 import '../get_x/expense_form_controller.dart' hide ever;
 import '../get_x/investment_form_controller.dart';
 import '../get_x/transaction_controller.dart';
@@ -16,7 +16,7 @@ import '../widgets/transaction_tab_bar.dart';
 import '../widgets/transaction_tab_bar_view.dart';
 
 @RoutePage()
-class TransactionPage extends CcGetView<TransactionController> {
+class TransactionPage extends PrjGetView<TransactionController> {
   const TransactionPage({super.key});
 
   @override
@@ -41,8 +41,8 @@ class TransactionPage extends CcGetView<TransactionController> {
     if (!Get.isRegistered<InvestmentFormController>()) {
       Get.put(getIt<InvestmentFormController>());
     }
-    if (!Get.isRegistered<LiabilityFormController>()) {
-      Get.put(getIt<LiabilityFormController>());
+    if (!Get.isRegistered<BorrowFormController>()) {
+      Get.put(getIt<BorrowFormController>());
     }
     if (!Get.isRegistered<LendFormController>()) {
       Get.lazyPut(() => getIt<LendFormController>());
@@ -89,7 +89,7 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
   void _handleTabChange() {
     if (!_tabController.indexIsChanging) {
       controller.selectedTabIndex.value = _tabController.index;
-      controller.isSecondaryCardFront.value = _tabController.index >= 2;
+      controller.hasSecondaryCardFront.value = _tabController.index >= 2;
       controller.markStackInteracted();
     }
   }
@@ -145,12 +145,12 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
     // but here we can just wrap our content with a TabController provider.
     return _TabControllerProvider(
       controller: _tabController,
-      child: FadePageWrapper(
+      child: CcFadePageWrapper(
         child: Stack(
           children: [
             Obx(() {
               final keyboardUp = MediaQuery.of(context).viewInsets.bottom > 0;
-              final hidden = keyboardUp || controller.isKeypadOpen.value;
+              final hidden = keyboardUp || controller.hasKeypadOpen.value;
               return AnimatedOpacity(
                 opacity: hidden ? 0 : 1,
                 duration: const Duration(milliseconds: 200),
@@ -192,36 +192,41 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
 
     return Obx(() {
       final keyboardUp = MediaQuery.of(context).viewInsets.bottom > 0;
-      final hidden = keyboardUp || controller.isKeypadOpen.value;
+      final hidden = keyboardUp || controller.hasKeypadOpen.value;
       final showInvestmentBadge = controller.showInvestmentBadge;
 
       // Wide windows (beside the rail, large tablets): the tab bar and form
       // cards stop at the content width, while the category / asset
       // carousels start aligned with them and scroll out to the screen edge
       // (CcContentInset). Phones and portrait tablets: inset 0, unchanged.
-      return CcContentInset(
-        child: Column(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: hidden ? 0 : headerHeight - overlap,
-            ),
-            CcContentPadding(
-              child: TransactionTabBar(
-                controller: controller,
-                tabController: _tabController,
-                showInvestmentBadge: showInvestmentBadge,
-                showLiabilityBadge: controller.showLiabilityBadge,
-                showLendBadge: controller.showLendBadge,
+      // The page draws behind the system bars: keep the content clear of a
+      // side cutout (a flip phone's cover screen).
+      return CcSideSafeArea(
+        bleedCoverEnd: true,
+        child: CcContentInset(
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: hidden ? 0 : headerHeight - overlap,
               ),
-            ),
-            Expanded(
-              child: TransactionTabBarView(
-                controller: controller,
-                tabController: _tabController,
+              CcContentPadding(
+                child: TransactionTabBar(
+                  controller: controller,
+                  tabController: _tabController,
+                  showInvestmentBadge: showInvestmentBadge,
+                  showLiabilityBadge: controller.showLiabilityBadge,
+                  showLendBadge: controller.showLendBadge,
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: TransactionTabBarView(
+                  controller: controller,
+                  tabController: _tabController,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     });

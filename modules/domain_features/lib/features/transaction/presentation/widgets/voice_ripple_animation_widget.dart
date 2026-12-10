@@ -69,7 +69,7 @@ class _VoiceRippleAnimationWidgetState extends State<VoiceRippleAnimationWidget>
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: Icon(
+                    child: CcPackIcon(
                       Icons.mic_rounded,
                       color: widget.activeColor,
                       size: 20,

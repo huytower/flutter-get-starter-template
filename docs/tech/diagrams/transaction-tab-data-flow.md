@@ -1,4 +1,17 @@
-# Transaction Tab — Current Data Flow
+# Transaction Tab — Data Flow (snapshot, 2026-08-22)
+
+> **Historical snapshot, not the current design.** Traced on 2026-08-22; several parts have changed since. Where
+> this file and `AGENTS.md` disagree, `AGENTS.md` and the code win. Known changes:
+>
+> - Quick entry is no longer a mixin: each form controller owns a `QuickEntrySession` built with an injected
+>   `QuickEntryHandler` (`AGENTS.md` section IV, point 4). `QuickEntryMixin` no longer exists.
+> - Cross-feature refreshes go through `*Provider` contracts (`FinancialRefreshProvider`, `UserLevelProvider`,
+>   `GuidelineProvider`) implemented in `modules/bridge`, not `Get.find` on other features' controllers
+>   (`AGENTS.md` rule 4). The remaining legacy uses are frozen in `scripts/check_imports_baseline.txt`.
+> - Many `getIt` lookups inside controllers were replaced by constructor injection (`AGENTS.md` section IV).
+> - The Borrow form widget is `BorrowForm` (not `LiabilityForm`).
+> - The closing suggestion of one `LoanDirection`-parameterized controller for Borrow and Lend is **rejected**:
+>   `AGENTS.md` rule 12 keeps Borrow and Lend as separate controllers and forms.
 
 Traced from `modules/domain_features/lib/features/transaction/**` and
 `modules/domain_features/lib/features/liability/**` (the tab bar hosts Expense,
@@ -33,7 +46,7 @@ flowchart TD
     ExpenseForm --> ExpenseCtrl["ExpenseFormController"]
     IncomeForm --> IncomeCtrl["IncomeFormController"]
     InvestForm --> InvestCtrl["InvestmentFormController"]
-    LiabForm --> LiabCtrl["LiabilityFormController"]
+    LiabForm --> LiabCtrl["BorrowFormController"]
     LendForm --> LendCtrl["LendFormController"]
 
     ExpenseCtrl -.->|"extends"| FormBase
@@ -157,16 +170,20 @@ sequenceDiagram
     F->>Other: GuidelineController.completeTask('first_transaction')
 ```
 
-## 3. Observed issues in the current flow
+## 3. Tab refresh
 
-- **Liability vs Lend controllers are ~95% duplicated code.** `LiabilityFormController` and
+A tab's form refreshes stale data in `onTabActivated()` / `onTabDeactivated()`. `TransactionController` is the only place that watches `selectedTabIndex` and calls them (via `notifyTabChange`), only for forms already built. Widgets no longer subscribe on their own.
+
+## 4. Observed issues in the current flow
+
+- **Liability vs Lend controllers are ~95% duplicated code.** `BorrowFormController` and
   `LendFormController` (`liability/presentation/get_x/`) are near-identical
   ~490-line files — same installment-draft handling, same `submitForm`, same
   `handleKeyPress`/`handleDelete` overrides — differing mainly in `direction`
   and one filter (`isBorrow` vs `isLend`). Any bug fix must be applied twice.
 - **Fragile, documented DI ordering hazard.** `TransactionController.onInit()`
   deliberately does *not* register `InvestmentFormController`/
-  `LiabilityFormController`/`LendFormController` because doing so recurses into
+  `BorrowFormController`/`LendFormController` because doing so recurses into
   `Get.find<TransactionController>()` mid-`onInit()`. They're registered
   instead from `TransactionPage.buildContent()`, one level up — the ordering
   is enforced by convention/comments, not by the type system.
@@ -189,7 +206,7 @@ sequenceDiagram
   `UserLevelController`) is wired by reaching across feature boundaries with
   the GetX service locator and `if (Get.isRegistered<...>())` guards, rather
   than through a domain event / callback the transaction feature owns. This
-  is the same pattern flagged in `CLAUDE.md`'s dependency-direction rules —
+  is the same pattern flagged in `AGENTS.md` rule 4 —
   it works today but any of those controllers being absent silently no-ops
   the refresh.
 - **Sync is unconditionally fire-and-forget per mutation.** `TransactionRepositoryImpl`

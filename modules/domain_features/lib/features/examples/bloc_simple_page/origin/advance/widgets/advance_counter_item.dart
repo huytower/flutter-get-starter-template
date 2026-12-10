@@ -18,24 +18,24 @@ class AdvanceCounterItem extends StatelessWidget {
       width: double.infinity,
       backgroundColor: context.ccColorScheme.surfaceContainerHighest,
       hasShadow: false,
-      child: CcInteractBtnWrapper(
+      child: CcInteractionWrapper(
         onTap: () {
           'DebounceWidget'.Log();
         },
         useDebounce: true,
-        isBouncing: true,
-        child: CcCloseBtn(
+        hasBouncing: true,
+        child: CcCloseButton(
           onTap: () {
             'CloseButtonWidget() :'.Log();
             bloc.add(IncreaseEvent());
           },
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.access_alarm,
             color: context.ccColorScheme.onSurface,
             size: context.respIconSize(baseSize: 80.0),
           ),
           width: 120,
-          bgColor: context.ccColorScheme.primary,
+          backgroundColor: context.ccColorScheme.primary,
         ),
       ),
     );

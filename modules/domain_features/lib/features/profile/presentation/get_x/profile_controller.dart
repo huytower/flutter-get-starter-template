@@ -7,13 +7,12 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/contracts/guideline_provider.dart';
-import '../../../../core/getx/cc_get_controller.dart';
-import '../../../category/export_category.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../firestore/financial_data_sync_service.dart';
 import '../../domain/entities/profile_settings_entity.dart';
 import '../../user_level/presentation/get_x/user_level_controller.dart';
@@ -23,10 +22,10 @@ import '../actions/profile_onboarding_actions.dart';
 import '../actions/profile_settings_actions.dart';
 import '../helper/profile_display_text.dart';
 import '../helper/profile_routes.dart';
-import '../helper/profile_sheets.dart';
+import 'profile_pickers.dart';
 
 @lazySingleton
-class ProfileController extends CcGetController {
+class ProfileController extends PrjGetController {
   ProfileController(
     this._settingsActions,
     this._account,
@@ -41,8 +40,27 @@ class ProfileController extends CcGetController {
   final ProfileAppActions _app;
   final UserLevelController userLevel;
 
+  /// The collaborators the sheet flows in [ProfilePickers] need.
+  ProfileAccountActions get account => _account;
+  ProfileOnboardingActions get onboarding => _onboarding;
+
+  /// Shows [updated] immediately, then persists it.
+  Future<void> saveSettings(ProfileSettingsEntity updated) => _save(updated);
+
   /// For the guideline badges on the settings tiles.
   GuidelineProvider get guideline => _onboarding.guideline;
+
+  /// Takes the user straight to where the onboarding step [taskId] is done.
+  Future<void> openGuidelineTask(BuildContext context, String taskId) async {
+    switch (taskId) {
+      case 'birth_year':
+        await pickBirthYear(context);
+      case 'categories':
+        navigateToCategorySettings(context);
+      default:
+        await _onboarding.openTask(context, taskId);
+    }
+  }
 
   /// For the sync indicator on the profile card.
   FinancialDataSyncService get syncService => _account.syncService;
@@ -60,7 +78,7 @@ class ProfileController extends CcGetController {
   final RxBool aiSharingEnabled = false.obs;
 
   Future<void> _loadAiSharing() async {
-    aiSharingEnabled.value = await _app.isAiSharingEnabled();
+    aiSharingEnabled.value = await _app.hasAiSharingEnabled();
   }
 
   /// Turning it on shows the consent sheet; turning it off withdraws consent.
@@ -73,7 +91,7 @@ class ProfileController extends CcGetController {
     aiSharingEnabled.value = await _app.requestAiConsent(context);
   }
 
-  /// "Unlock all features" also unlocks the AI features, so enabling it asks
+  /// "Unlock Invest, Liability, AI (experiment)" also unlocks the AI features, so enabling it asks
   /// for the AI data-sharing consent first. Either answer still unlocks the
   /// features; only "Allow" turns on sharing.
   Future<void> toggleFullAccess(BuildContext context, bool value) async {
@@ -99,7 +117,7 @@ class ProfileController extends CcGetController {
 
   Future<void> _loadSignInReminder() async {
     signInReminderDismissed.value = await _settingsActions
-        .isSignInReminderDismissed();
+        .hasSignInReminderDismissed();
   }
 
   Future<void> dismissSignInReminder() async {
@@ -124,7 +142,7 @@ class ProfileController extends CcGetController {
     });
 
     ever(CurrencyConstants.onCurrencyChanged, (_) => _syncStoredCurrency());
-    _load();
+    reloadSettings();
     unawaited(_loadSignInReminder());
   }
 
@@ -144,7 +162,7 @@ class ProfileController extends CcGetController {
     await _settingsActions.save(updated);
   }
 
-  Future<void> _load() async {
+  Future<void> reloadSettings() async {
     try {
       layoutStatus.value = CcLayoutStatus.loading;
       settings.value = await _settingsActions.load();
@@ -161,7 +179,19 @@ class ProfileController extends CcGetController {
   // COMPUTED PROPERTIES
   // ===========================================================================
 
-  bool get isLoggedIn => user.value != null;
+  bool get hasLoggedIn => user.value != null;
+
+  /// How the signed-in account is identified to the user: email, else phone,
+  /// else name. Null for an account with none of them.
+  String? get accountLabel {
+    final u = user.value;
+    if (u == null) return null;
+    if (u.email.isNotEmpty) return u.email;
+    final phone = u.phoneNumber ?? '';
+    if (phone.isNotEmpty) return phone;
+    final name = ProfileDisplayText.fullName(u);
+    return name.isEmpty ? null : name;
+  }
 
   String get displayName => ProfileDisplayText.displayName(user.value);
 
@@ -187,6 +217,7 @@ class ProfileController extends CcGetController {
       if (!granted) return;
     }
     await _save(settings.value.copyWith(reminderEnabled: value));
+    await _settingsActions.applyReminderSwitch();
   }
 
   Future<void> setBirthYear(int year) async {
@@ -207,7 +238,7 @@ class ProfileController extends CcGetController {
   }
 
   Future<void> setVip(bool value) async {
-    await _save(settings.value.copyWith(isVip: value));
+    await _save(settings.value.copyWith(hasVipSwitch: value));
 
     if (value) await _onboarding.enableFullAccessCategories();
 
@@ -220,14 +251,12 @@ class ProfileController extends CcGetController {
     _onboarding.refreshCategorySettings();
   }
 
-  Future<void> setThemeMode(bool isDarkMode) async {
-    _settingsActions.applyTheme(isDarkMode: isDarkMode);
-    await _save(settings.value.copyWith(isDarkMode: isDarkMode));
-  }
+  /// The app's theme mode (light / dark); listen to it to rebuild.
+  ThemeProvider get theme => _settingsActions.theme;
 
-  Future<void> setHeaderFlipped(bool isFlipped) async {
-    if (settings.value.isHeaderFlipped == isFlipped) return;
-    await _save(settings.value.copyWith(isHeaderFlipped: isFlipped));
+  Future<void> setHeaderFlipped(bool hasFlipped) async {
+    if (settings.value.hasHeaderFlipped == hasFlipped) return;
+    await _save(settings.value.copyWith(hasHeaderFlipped: hasFlipped));
   }
 
   /// Guards sign-out so the user can never leave behind unsynced financial
@@ -241,130 +270,16 @@ class ProfileController extends CcGetController {
   LogoutBlock? get logoutBlock => _account.logoutBlock;
 
   void handleHeroBannerTap(BuildContext context) {
-    if (!isLoggedIn) _account.openLogin(context);
+    if (!hasLoggedIn) _account.openLogin(context);
   }
 
   void openCrashLogViewer(BuildContext context) =>
       ProfileRoutes.crashLogViewer(context);
 
-  Future<void> pickBirthYear(BuildContext context) async {
-    final picked = await ProfileSheets.birthYear(
-      context,
-      settings.value.birthYear,
-    );
-
-    if (picked != null && CategorySeed.ageGroup(picked) != null) {
-      await setBirthYear(picked);
-      await _onboarding.applyBirthYear(
-        picked,
-        hasCustomizedCategories: settings.value.hasCustomizedCategories,
-      );
-    }
-  }
-
-  Future<void> pickWeeklyAuditDay(BuildContext context) async {
-    final picked = await ProfileSheets.weeklyAuditDay(
-      context,
-      settings.value.weeklyAuditDayIndex,
-    );
-    if (picked != null) await setWeeklyAuditDay(picked);
-  }
-
-  /// Guests have no Firebase account to update — the edit affordance is
-  /// hidden for them in [ProfileHeader], but guard here too.
-  Future<void> pickDisplayName(BuildContext context) async {
-    if (!isLoggedIn) return;
-
-    final name = await ProfileSheets.displayName(
-      context,
-      ProfileDisplayText.fullName(user.value),
-    );
-    if (name == null) return;
-
-    final result = await _account.updateDisplayName(name);
-    result.when(
-      // authStateChanges() won't re-emit for a profile-only update, so apply
-      // the refreshed entity directly rather than waiting on the stream.
-      (updatedUser) {
-        user.value = updatedUser;
-        if (context.mounted) {
-          CcSnackBarHelper.showSuccessSnackBar(
-            context: context,
-            message: el.tr(CcLocaleKeys.profile_display_name_updated),
-          );
-        }
-      },
-      (error) {
-        if (context.mounted) {
-          CcSnackBarHelper.showErrorSnackBar(
-            context: context,
-            message: error.message,
-          );
-        }
-      },
-    );
-  }
-
-  Future<void> pickLanguage(BuildContext context) =>
-      ProfileSheets.language(context);
-
-  Future<void> pickCurrency(BuildContext context) async {
-    final picked = await ProfileSheets.currency(
-      context,
-      settings.value.currencyCode,
-    );
-    final current = settings.value.currencyCode;
-    if (picked != null && picked != current) {
-      // The whole book is converted into the new currency (see
-      // BookCurrencyAligner), so ask first.
-      if (!context.mounted) return;
-      final confirmed = await CcDialogHelper.showMessageBottomSheet(
-        context: context,
-        title: el.tr(
-          CcLocaleKeys.profile_currency_convert_title,
-          namedArgs: {'to': picked},
-        ),
-        content: el.tr(
-          CcLocaleKeys.profile_currency_convert_message,
-          namedArgs: {'from': current, 'to': picked},
-        ),
-      );
-      if (confirmed != true) return;
-      await _save(
-        settings.value.copyWith(
-          currencyCode: picked,
-          currencySelectionSource: CurrencySelectionSources.userSelected,
-        ),
-      );
-      await _load();
-      CurrencyConstants.onCurrencyChanged.value++;
-    }
-  }
-
-  /// Linking an account or phone opens the login screen.
-  void handleLinkAccountTap(BuildContext context) =>
-      _account.openLogin(context);
-
-  void handlePhoneLinkTap(BuildContext context) => _account.openLogin(context);
-
-  /// Only guests are sent to login from the avatar.
-  void handleAvatarTap(BuildContext context) {
-    if (!isLoggedIn) _account.openLogin(context);
-  }
-
-  Future<void> navigateToCategorySettings(BuildContext context) async {
-    if (settings.value.birthYear == null) {
-      await pickBirthYear(context);
-      if (settings.value.birthYear == null) return;
-    }
-    if (!context.mounted) return;
-
-    _onboarding.completeCategoriesTask();
-
-    ProfileRoutes.categorySettings(context);
-  }
-
   void navigateToTerms(BuildContext context) => ProfileRoutes.terms(context);
+
+  void navigateToPrivacyPolicy(BuildContext context) =>
+      ProfileRoutes.privacyPolicy(context);
 
   Future<Result<Unit, CcFailure>> deleteAccount() async {
     layoutStatus.value = CcLayoutStatus.loading;

@@ -52,8 +52,10 @@ class _LendDirectionToggleState extends State<LendDirectionToggle>
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
 
-    final firstLabel = el.tr(CcLocaleKeys.transaction_liability_direction_lend);
-    final secondLabel = el.tr(CcLocaleKeys.transaction_record_collect);
+    final firstLabel = el.tr(
+      PrjLocaleKeys.transaction_liability_direction_lend,
+    );
+    final secondLabel = el.tr(PrjLocaleKeys.transaction_record_collect);
 
     return Center(
       child: SizedBox(
@@ -68,13 +70,7 @@ class _LendDirectionToggleState extends State<LendDirectionToggle>
           decoration: BoxDecoration(
             color: scheme.surface,
             borderRadius: context.brLg,
-            boxShadow: [
-              BoxShadow(
-                color: scheme.onSurface.withOpacity(0.12),
-                blurRadius: context.respDim(12),
-                offset: Offset(0, context.respDim(6)),
-              ),
-            ],
+            boxShadow: context.raisedShadow,
           ),
           padding: EdgeInsets.all(context.respDim(4)),
           child: TabBar(

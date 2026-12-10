@@ -54,18 +54,12 @@ abstract final class PrjEnv {
   static const bool enableVipMode = bool.fromEnvironment('ENABLE_VIP_MODE');
 
   // Force update defaults (live values come from Firebase Remote Config).
-  static const bool isForceUpdate = bool.fromEnvironment('IS_FORCE_UPDATE');
+  static const bool hasForceUpdate = bool.fromEnvironment('IS_FORCE_UPDATE');
   static const String minimumOsVersionHasForce = String.fromEnvironment(
     'MINIMUM_OS_VERSION_HAS_FORCE',
   );
 
   // Integrations (secrets in CI).
-  static const String slackCrashWebhookUrl = String.fromEnvironment(
-    'SLACK_CRASH_WEBHOOK_URL',
-  );
-  static const String slackFeedbackWebhookUrl = String.fromEnvironment(
-    'SLACK_FEEDBACK_WEBHOOK_URL',
-  );
   static const String geminiModelName = String.fromEnvironment(
     'GEMINI_MODEL_NAME',
   );

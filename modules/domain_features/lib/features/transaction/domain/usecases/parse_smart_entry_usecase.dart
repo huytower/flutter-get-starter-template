@@ -3,12 +3,13 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:domain_features/core/exchange_rates/exchange_rate_types.dart';
+import 'package:domain_features/core/exchange_rates/conversion_use.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
+import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/ai/ai_language.dart';
 import '../../../../core/ai/ai_prompts.dart';
 import '../../../../core/ai/smart_entry_context.dart';
@@ -16,7 +17,6 @@ import '../../../../core/ai/smart_entry_response_parser.dart';
 import '../../../../core/ai/smart_entry_schema.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/exchange_rates/currency_conversion_service.dart';
-import '../../../../core/helper/ai_fallback_preference_datasource.dart';
 import '../../../category/domain/usecases/get_categories_usecase.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../entities/parsed_transaction_entity.dart';
@@ -54,16 +54,16 @@ class ParseSmartEntryUseCase {
     int maxTransactions = defaultMaxTransactions,
     ParsedTransactionEntity? localResult,
   }) async {
-    if (!await _aiPreferences.isGeminiEnabled()) {
-      return const Error(ValidationFailure(geminiDisabledReason));
+    if (!await _aiPreferences.hasGeminiEnabled()) {
+      return const Error(CcValidationFailure(geminiDisabledReason));
     }
     if (input is SmartEntryImagesInput && input.images.isEmpty) {
-      return const Error(ValidationFailure('no_input'));
+      return const Error(CcValidationFailure('no_input'));
     }
 
     final categories = await _loadCategories(categoryTypes, groupIds);
     if (categories.isEmpty) {
-      return const Error(ValidationFailure('no_categories'));
+      return const Error(CcValidationFailure('no_categories'));
     }
     final wallets = liquidWallets(
       (await _walletRepository.getWallets()).tryGetSuccess() ?? [],
@@ -82,7 +82,7 @@ class ParseSmartEntryUseCase {
     );
 
     if (!await _aiPreferences.tryConsumeDailyCall()) {
-      return const Error(ValidationFailure(dailyLimitReachedReason));
+      return const Error(CcValidationFailure(dailyLimitReachedReason));
     }
 
     final result = await _generate(input, context, maxTransactions);
@@ -92,9 +92,9 @@ class ParseSmartEntryUseCase {
         'ParseSmartEntryUseCase',
       );
       if (result.failure?.kind == CcAiFailureKind.deviceAttestation) {
-        return const Error(ValidationFailure(deviceNotGenuineReason));
+        return const Error(CcValidationFailure(deviceNotGenuineReason));
       }
-      return const Error(ServerFailure('empty_response'));
+      return const Error(CcServerFailure('empty_response'));
     }
     '[AI_PARSING] [GEMINI] 📥 Gemini Response: $response'.Log(
       'ParseSmartEntryUseCase',
@@ -105,7 +105,7 @@ class ParseSmartEntryUseCase {
       context,
       maxTransactions: maxTransactions,
     );
-    if (raw == null) return const Error(UnknownFailure('invalid_response'));
+    if (raw == null) return const Error(CcUnknownFailure('invalid_response'));
 
     return Success(
       await finalize(
@@ -122,7 +122,7 @@ class ParseSmartEntryUseCase {
     SmartEntryContext context,
     int maxTransactions,
   ) {
-    final isImages = input is SmartEntryImagesInput;
+    final hasImages = input is SmartEntryImagesInput;
     final prompt = switch (input) {
       SmartEntryTextInput(:final text) => AiPrompts.smartEntryText(
         text: text,
@@ -140,7 +140,7 @@ class ParseSmartEntryUseCase {
     );
     final schema = SmartEntrySchema.build(
       context,
-      withDocumentKind: isImages,
+      withDocumentKind: hasImages,
       maxTransactions: maxTransactions,
     );
     return _ai.generate(
@@ -171,7 +171,7 @@ class ParseSmartEntryUseCase {
       for (var i = 0; i < converted.length; i++)
         _withLocal(converted[i], local, raw[i], defaultType),
     ];
-    return merged.where((entity) => !entity.isEmpty).toList();
+    return merged.where((entity) => !entity.hasEmpty).toList();
   }
 
   Future<ParsedTransactionEntity> _convert(
@@ -245,7 +245,7 @@ class ParseSmartEntryUseCase {
             .tryGetSuccess()
             ?.where(
               (c) =>
-                  c.isEnabled &&
+                  c.hasEnabled &&
                   categoryTypes.contains(c.type) &&
                   (groupIds == null || groupIds.contains(c.groupId)),
             )

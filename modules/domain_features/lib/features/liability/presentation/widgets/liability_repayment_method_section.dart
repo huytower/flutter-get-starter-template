@@ -20,19 +20,20 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final isBorrowSide = controller.direction == LiabilityDirection.borrow;
+      final hasBorrowSide = controller.direction == LiabilityDirection.borrow;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildMethodRow(
             context,
             label: CcFormLabel(
-              text: isBorrowSide
+              text: hasBorrowSide
                   ? el.tr(
-                      CcLocaleKeys.transaction_liability_repayment_method_label,
+                      PrjLocaleKeys
+                          .transaction_liability_repayment_method_label,
                     )
                   : el.tr(
-                      CcLocaleKeys
+                      PrjLocaleKeys
                           .transaction_liability_collection_method_label,
                     ),
             ),
@@ -43,16 +44,18 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
                       LiabilityRepaymentMethod.installment
                   ? 0
                   : 1,
-              firstLabel: isBorrowSide
-                  ? el.tr(CcLocaleKeys.transaction_liability_method_installment)
+              firstLabel: hasBorrowSide
+                  ? el.tr(
+                      PrjLocaleKeys.transaction_liability_method_installment,
+                    )
                   : el.tr(
-                      CcLocaleKeys
+                      PrjLocaleKeys
                           .transaction_liability_method_installment_lend,
                     ),
-              secondLabel: isBorrowSide
-                  ? el.tr(CcLocaleKeys.transaction_liability_method_lump_sum)
+              secondLabel: hasBorrowSide
+                  ? el.tr(PrjLocaleKeys.transaction_liability_method_lump_sum)
                   : el.tr(
-                      CcLocaleKeys.transaction_liability_method_lump_sum_lend,
+                      PrjLocaleKeys.transaction_liability_method_lump_sum_lend,
                     ),
               activeColor: accentColor,
               onChanged: (index) => controller.setRepaymentMethod(
@@ -62,18 +65,15 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
               ),
             ),
           ),
-          const CcSpaceSM(),
+          // The due date of a lump sum is in the form's "More details" sheet.
           if (controller.repaymentMethod.value ==
-              LiabilityRepaymentMethod.installment)
+              LiabilityRepaymentMethod.installment) ...[
+            const CcSpaceSM(),
             LiabilityInstallmentScheduleSection(
               controller: controller,
               accentColor: accentColor,
-            )
-          else
-            LiabilityFinalDueDateSection(
-              controller: controller,
-              accentColor: accentColor,
             ),
+          ],
         ],
       );
     });
@@ -87,15 +87,22 @@ class LiabilityRepaymentMethodSection extends StatelessWidget {
     required Widget label,
     required Widget Function(double width) toggle,
   }) {
-    if (!CcTwoColumn.isSmallTablet(context)) {
-      return Row(
-        children: [label, const Spacer(), toggle(context.respDim(220))],
-      );
-    }
-    final fullWidth = toggle(double.infinity);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [label, const CcSpaceSM(), fullWidth],
+    // Too narrow for both (a small tablet, a flip phone cover): stack them.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasRoom =
+            !CcTwoColumn.hasSmallTablet(context) &&
+            constraints.maxWidth >= context.respDim(300);
+        if (hasRoom) {
+          return Row(
+            children: [label, const Spacer(), toggle(context.respDim(220))],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [label, const CcSpaceSM(), toggle(double.infinity)],
+        );
+      },
     );
   }
 }

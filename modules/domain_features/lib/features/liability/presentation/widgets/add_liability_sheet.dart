@@ -6,34 +6,41 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/di/di.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
+import '../../../../core/presentation/helper/name_suggestions.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
+import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../get_x/add_liability_sheet_controller.dart';
+import '../helper/liability_name_suggestions.dart';
+import 'liability_direction_picker.dart';
+import 'liability_name_readout.dart';
 
 class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
   const AddLiabilitySheet({
     super.key,
     this.initialDirection = LiabilityDirection.borrow,
     this.showDirectionToggle = false,
+    this.editing,
   });
 
   final String initialDirection;
   final bool showDirectionToggle;
 
+  /// Changes the type and icon of this liability instead of adding one.
+  final LiabilityEntity? editing;
+
   static Future<bool?> show(
     BuildContext context, {
     String initialDirection = LiabilityDirection.borrow,
     bool showDirectionToggle = false,
+    LiabilityEntity? editing,
   }) {
-    return showAdaptiveBottomSheet<bool>(
+    return CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => AddLiabilitySheet(
         initialDirection: initialDirection,
         showDirectionToggle: showDirectionToggle,
+        editing: editing,
       ),
     );
   }
@@ -42,41 +49,47 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
   Widget build(BuildContext context) {
     return GetBuilder<AddLiabilitySheetController>(
       init: getIt<AddLiabilitySheetController>()
-        ..init(
+        ..prepareForm(
           initialDirection: initialDirection,
           showDirectionToggle: showDirectionToggle,
+          editing: editing,
         ),
       dispose: (_) => Get.delete<AddLiabilitySheetController>(),
       builder: (controller) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Shrinks and scrolls when the window is short (landscape), so
-              // the rest of the sheet (e.g. the keypad) always fits.
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    left: context.respPadding(CcPaddingParams.SPACE_LG),
-                    right: context.respPadding(CcPaddingParams.SPACE_LG),
-                    top: context.respPadding(CcPaddingParams.SPACE_LG),
-                    bottom:
-                        MediaQuery.of(context).viewInsets.bottom +
-                        context.respPadding(CcPaddingParams.SPACE_MD),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shrinks and scrolls when the window is short (landscape), so
+                // the rest of the sheet (e.g. the keypad) always fits.
+                Flexible(
+                  child: CcSheetCard(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_MD),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: _buildSheetContent(context, controller),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -91,121 +104,39 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle(context, controller),
-        const CcSpaceMD(),
         if (controller.showDirectionToggle.value) ...[
-          _buildDirectionPicker(context, controller),
+          LiabilityDirectionPicker(
+            value: controller.direction,
+            onChanged: controller.setDirection,
+          ),
           const CcSpaceMD(),
         ],
         _buildLiabilityCategoryPicker(context, controller),
         const CcSpaceMD(),
-        _buildNameField(context, controller),
+        _buildNameField(controller),
         const CcSpaceMD(),
         _buildSaveButton(context, controller),
       ],
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddLiabilitySheetController controller,
   ) {
     return Obx(() {
-      final titleKey = controller.direction.value == LiabilityDirection.lend
-          ? CcLocaleKeys.transaction_liability_direction_lend
-          : CcLocaleKeys.transaction_record_debt;
+      final titleKey = controller.editing.value != null
+          ? PrjLocaleKeys.common_edit
+          : controller.direction.value == LiabilityDirection.lend
+          ? PrjLocaleKeys.transaction_liability_direction_lend
+          : PrjLocaleKeys.transaction_record_debt;
 
-      return CcFormLabel(
-        text: el.tr(titleKey),
-        color: context.ccColorScheme.primary,
+      return CcSheetHeader(
+        title: el.tr(titleKey),
+        icon: Icons.handshake_rounded,
+        compact: true,
       );
     });
-  }
-
-  Widget _buildDirectionPicker(
-    BuildContext context,
-    AddLiabilitySheetController controller,
-  ) {
-    return Row(
-      children: [
-        Expanded(
-          child: Obx(
-            () => _buildDirectionButton(
-              context,
-              controller,
-              LiabilityDirection.borrow,
-              el.tr(CcLocaleKeys.transaction_liability_direction_borrow),
-              Icons.waving_hand,
-            ),
-          ),
-        ),
-        const CcSpaceSM(),
-        Expanded(
-          child: Obx(
-            () => _buildDirectionButton(
-              context,
-              controller,
-              LiabilityDirection.lend,
-              el.tr(CcLocaleKeys.transaction_liability_direction_lend),
-              Icons.handshake_outlined,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDirectionButton(
-    BuildContext context,
-    AddLiabilitySheetController controller,
-    String direction,
-    String label,
-    IconData icon,
-  ) {
-    final isSelected = controller.direction.value == direction;
-    final scheme = context.ccColorScheme;
-
-    return CcBouncing(
-      onTap: () => controller.setDirection(direction),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: context.respPadding(CcPaddingParams.SPACE_MD),
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? scheme.primaryContainer.withValues(alpha: 0.2)
-              : scheme.onSurface.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? scheme.primary.withOpacity(0.3)
-                : scheme.onSurface.withOpacity(0.08),
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: context.respIconSize(baseSize: 18),
-              color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
-            ),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                fontWeight: isSelected
-                    ? CcTypographyParams.bold
-                    : FontWeight.normal,
-                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildLiabilityCategoryPicker(
@@ -218,14 +149,14 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CcText(
-            el.tr(CcLocaleKeys.transaction_category),
+            el.tr(PrjLocaleKeys.transaction_category),
             textStyle: context.ccTextTheme.labelMedium?.copyWith(
               color: context.ccColorScheme.onSurfaceVariant,
               fontWeight: FontWeight.bold,
             ),
           ),
           const CcSpaceSM(),
-          HorizontalFadeScrollView(
+          CcHorizontalFadeScrollView(
             height: context.respDim(80),
             builder: (scrollController) => ListView.separated(
               scrollDirection: Axis.horizontal,
@@ -235,14 +166,15 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
               itemBuilder: (context, index) {
                 final category = categories[index];
                 return Obx(() {
-                  final isSelected =
+                  final hasSelected =
                       controller.selectedLiabilityCategory.value?.id ==
                       category.id;
                   return PrjCategoryItem(
                     iconCode: category.iconCode,
                     iconFamily: category.iconFamily,
                     label: el.tr(category.nameKey),
-                    isSelected: isSelected,
+                    popIcon: CategoryPopIcons.of(category.nameKey),
+                    hasSelected: hasSelected,
                     onTap: () => controller.selectLiabilityCategory(category),
                   );
                 });
@@ -254,26 +186,27 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
     });
   }
 
-  Widget _buildNameField(
-    BuildContext context,
-    AddLiabilitySheetController controller,
-  ) {
+  Widget _buildNameField(AddLiabilitySheetController controller) {
+    final target = controller.editing.value;
+    if (target != null) {
+      return LiabilityNameReadout(
+        label: el.tr(PrjLocaleKeys.transaction_liability_name_label),
+        name: target.categoryLabel,
+      );
+    }
     return Obx(
-      () => CcNameInputField(
+      () => PrjSuggestedNameField(
         controller: controller.nameController,
-        labelText: el.tr(CcLocaleKeys.transaction_liability_name_label),
-        hintText: el.tr(CcLocaleKeys.transaction_liability_name_hint),
-        errorText: controller.nameError.value,
+        labelText: el.tr(PrjLocaleKeys.transaction_liability_name_label),
         maxLength: 25,
-        maxLengthWarningText: el.tr(
-          CcLocaleKeys.validation_max_length_reached,
-          namedArgs: {'count': '25'},
+        suggestions: NameSuggestions.fromKey(
+          LiabilityNameSuggestions.keyFor(
+            controller.selectedLiabilityCategory.value?.id,
+          ),
         ),
-        onClear: () {
-          controller.isNameValid.value = false;
-          controller.selectedLiabilityCategory.value = null;
-          controller.nameError.value = null;
-        },
+        errorText: controller.nameError.value,
+        // Keeps the category (and its suggestions) so the user can pick one.
+        onClear: () => controller.nameError.value = null,
       ),
     );
   }
@@ -285,12 +218,13 @@ class AddLiabilitySheet extends GetView<AddLiabilitySheetController> {
     return Obx(() {
       final bool canSave =
           controller.selectedLiabilityCategory.value != null &&
-          !controller.isSubmitting.value;
+          controller.hasNameValid.value &&
+          !controller.hasSubmitting.value;
 
       return CcSaveButton(
         onPressed: canSave ? () => controller.save(context) : null,
-        label: el.tr(CcLocaleKeys.common_save),
-        isLoading: controller.isSubmitting.value,
+        label: el.tr(PrjLocaleKeys.common_save),
+        hasLoading: controller.hasSubmitting.value,
       );
     });
   }

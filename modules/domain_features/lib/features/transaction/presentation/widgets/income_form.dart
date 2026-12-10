@@ -1,12 +1,7 @@
-import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/presentation/widgets/cc_amount_input_section.dart';
 import 'package:domain_features/core/presentation/widgets/entry_additional_details_section.dart';
-import 'package:domain_features/core/presentation/widgets/entry_form_container.dart';
-import 'package:domain_features/core/presentation/widgets/entry_form_two_column.dart';
-import 'package:domain_features/core/presentation/widgets/entry_submit_button.dart';
-import 'package:domain_features/core/presentation/widgets/money_keypad_panel.dart';
+import 'package:domain_features/core/presentation/widgets/entry_submit_section.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,10 +10,12 @@ import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
-import '../../../wallet/presentation/widgets/wallet_strip_card.dart';
 import '../get_x/income_form_controller.dart';
-import '../get_x/transaction_controller.dart';
+import 'form_amount_section.dart';
+import 'form_keypad_panel.dart';
+import 'form_wallet_section.dart';
 import 'income_category_selection_section.dart';
+import 'transaction_submit_icon.dart';
 
 class IncomeForm extends StatefulWidget {
   const IncomeForm({super.key, this.tag});
@@ -35,7 +32,6 @@ class IncomeForm extends StatefulWidget {
 
 class _IncomeFormState extends State<IncomeForm> {
   late final IncomeFormController controller;
-  Worker? _tabRevisitWorker;
   final GlobalKey _amountFieldKey = GlobalKey();
 
   @override
@@ -52,30 +48,6 @@ class _IncomeFormState extends State<IncomeForm> {
       controller.loadSuggestions();
       if (widget.tag == null) controller.refreshMonthlySuggestion();
     });
-
-    if (Get.isRegistered<TransactionController>()) {
-      final transactionController = Get.find<TransactionController>();
-      _tabRevisitWorker = ever(transactionController.selectedTabIndex, (
-        int index,
-      ) {
-        if (!mounted) return;
-        final tabs = transactionController.visibleTabs;
-        final isIncomeActive =
-            index >= 0 &&
-            index < tabs.length &&
-            tabs[index] == TransactionTabKind.income;
-        if (isIncomeActive) {
-          controller.loadSuggestions();
-          if (widget.tag == null) controller.refreshMonthlySuggestion();
-        }
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _tabRevisitWorker?.dispose();
-    super.dispose();
   }
 
   @override
@@ -122,7 +94,7 @@ class _IncomeFormState extends State<IncomeForm> {
         physics: const BouncingScrollPhysics(
           parent: AlwaysScrollableScrollPhysics(),
         ),
-        child: EntryFormTwoColumn.shouldUse(context)
+        child: CcFormTwoColumn.shouldUse(context)
             ? _buildTwoColumnContent(
                 context,
                 controller,
@@ -145,49 +117,70 @@ class _IncomeFormState extends State<IncomeForm> {
     );
   }
 
-  /// Landscape tablet: category + date/note on the left; amount, source of
-  /// income and submit on the right.
+  /// Landscape tablet: category on the left; amount, source of income and
+  /// submit (with the "More details" ticket) on the right.
   Widget _buildTwoColumnContent(
     BuildContext context,
     IncomeFormController controller,
     GuidelineProvider guideline,
     Color accentColor,
   ) {
-    return EntryFormTwoColumn(
+    return CcFormTwoColumn(
       leading: [
         IncomeCategorySelectionSection(
           controller: controller,
           activeColor: accentColor,
         ),
       ],
-      details: controller.isEditing
-          ? EntryAdditionalDetailsSection(
-              isExpanded: true,
-              selectedDate: controller.date.value,
-              onDateSelected: controller.setDate,
-              onCalendarTap: () => controller.pickDate(context),
-              noteController: controller.noteController,
-              activeColor: accentColor,
-              hideDate: true,
-            )
-          : EntryAdditionalDetailsSection(
-              isExpanded: true,
-              selectedDate: controller.date.value,
-              onDateSelected: controller.setDate,
-              onCalendarTap: () => controller.pickDate(context),
-              noteController: controller.noteController,
-              activeColor: accentColor,
-            ),
       right: [
         _buildAmountSection(context, controller, accentColor),
-        if (!controller.isEditing) ...[
+        if (!controller.hasEditing) ...[
           const CcSpaceSM(),
           _buildWalletSection(context, controller, accentColor),
         ],
         const CcSpaceSM(),
-        _buildSubmitButton(context, controller, guideline, accentColor),
+        EntrySubmitSection(
+          hasTicket: !controller.hasEditing,
+          details: controller.hasEditing
+              ? CcContentPadding(
+                  child: _buildDetailsSection(context, controller, accentColor),
+                )
+              : _buildDetailsSection(context, controller, accentColor),
+          submit: _buildSubmitButton(
+            context,
+            controller,
+            guideline,
+            accentColor,
+          ),
+        ),
         const CcSpaceXS(),
       ],
+    );
+  }
+
+  /// Date + note ("More details" ticket, or inline note when editing).
+  Widget _buildDetailsSection(
+    BuildContext context,
+    IncomeFormController controller,
+    Color accentColor,
+  ) {
+    if (controller.hasEditing) {
+      return EntryAdditionalDetailsSection(
+        hasInlineContent: true,
+        date: controller.date,
+        onDateSelected: controller.setDate,
+        onCalendarTap: () => controller.pickDate(context),
+        noteController: controller.noteController,
+        activeColor: accentColor,
+        hideDate: true,
+      );
+    }
+    return EntryAdditionalDetailsSection(
+      date: controller.date,
+      onDateSelected: controller.setDate,
+      onCalendarTap: () => controller.pickDate(context),
+      noteController: controller.noteController,
+      activeColor: accentColor,
     );
   }
 
@@ -197,17 +190,16 @@ class _IncomeFormState extends State<IncomeForm> {
     GuidelineProvider guideline,
     Color accentColor,
   ) {
-    return EntrySubmitButton(
-      text: controller.isEditing
-          ? el.tr(CcLocaleKeys.common_save)
-          : el.tr(CcLocaleKeys.transaction_record_income),
-      isSubmitting: controller.isSubmitting.value,
-      isEnabled: controller.canSubmit,
+    return CcSubmitButton(
+      text: controller.hasEditing
+          ? el.tr(PrjLocaleKeys.common_save)
+          : el.tr(PrjLocaleKeys.transaction_record_income),
+      hasSubmitting: controller.hasSubmitting.value,
+      hasEnabled: controller.canSubmit,
       onTap: () => controller.submitForm(context),
       activeColor: accentColor,
-      leadingIcon: Icons.arrow_circle_up,
-      leadingIconSize: 18,
-      badge: guideline.isTaskActive('first_transaction')
+      leading: TransactionSubmitIcon(isIncome: true, accentColor: accentColor),
+      badge: guideline.hasTaskActive('first_transaction')
           ? PrjGuidelineBadge(
               size: context.respDim(8),
               label: guideline.bannerDescription,
@@ -223,55 +215,39 @@ class _IncomeFormState extends State<IncomeForm> {
     GuidelineProvider guideline,
     Color accentColor,
   ) {
-    return EntryFormContainer(
+    return CcFormCard(
+      // On a flip phone cover the card and the wallet carousel run to the
+      // screen edge; the rest stays clear of the status column.
+      bleedCoverEnd: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildAmountSection(context, controller, accentColor),
-          if (!controller.isEditing) ...[
-            const CcSpaceSM(),
+          const CcSpaceSM(),
+          if (!controller.hasEditing) ...[
             _buildWalletSection(context, controller, accentColor),
             const CcSpaceSM(),
-            EntryAdditionalDetailsSection(
-              isExpanded: controller.showMoreDetails.value,
-              onToggle: controller.toggleMoreDetails,
-              selectedDate: controller.date.value,
-              onDateSelected: controller.setDate,
-              onCalendarTap: () => controller.pickDate(context),
-              noteController: controller.noteController,
-              activeColor: accentColor,
-            ),
           ],
-          if (controller.isEditing) ...[
-            const CcSpaceSM(),
-            EntryAdditionalDetailsSection(
-              isExpanded: true,
-              selectedDate: controller.date.value,
-              onDateSelected: controller.setDate,
-              onCalendarTap: () => controller.pickDate(context),
-              noteController: controller.noteController,
-              activeColor: accentColor,
-              hideDate: true,
-            ),
-          ],
-          const CcSpaceSM(),
-          EntrySubmitButton(
-            text: controller.isEditing
-                ? el.tr(CcLocaleKeys.common_save)
-                : el.tr(CcLocaleKeys.transaction_record_income),
-            isSubmitting: controller.isSubmitting.value,
-            isEnabled: controller.canSubmit,
-            onTap: () => controller.submitForm(context),
-            activeColor: accentColor,
-            leadingIcon: Icons.arrow_circle_up,
-            leadingIconSize: 18,
-            badge: guideline.isTaskActive('first_transaction')
-                ? PrjGuidelineBadge(
-                    size: context.respDim(8),
-                    label: guideline.bannerDescription,
-                    growRight: false,
+          // The "More details" ticket tucks at the screen edge, over the
+          // submit row on a flip phone cover; only the inline fields (editing)
+          // need to clear the status column.
+          EntrySubmitSection(
+            hasTicket: !controller.hasEditing,
+            details: controller.hasEditing
+                ? CcContentPadding(
+                    child: _buildDetailsSection(
+                      context,
+                      controller,
+                      accentColor,
+                    ),
                   )
-                : null,
+                : _buildDetailsSection(context, controller, accentColor),
+            submit: _buildSubmitButton(
+              context,
+              controller,
+              guideline,
+              accentColor,
+            ),
           ),
           const CcSpaceXS(),
         ],
@@ -284,23 +260,11 @@ class _IncomeFormState extends State<IncomeForm> {
     IncomeFormController controller,
     Color accentColor,
   ) {
-    return Obx(
-      () => CcAmountInputSection(
-        label: el.tr(CcLocaleKeys.transaction_amount),
-        amountStr: controller.amountStr.value,
-        quickAmounts: controller.quickAmounts,
-        isKeypadVisible: controller.showKeypad.value,
-        activeColor: accentColor,
-        currencyCode: controller.currencyCode.value,
-        fieldKey: _amountFieldKey,
-        onTap: () =>
-            controller.showKeypadAndScroll(context, fieldKey: _amountFieldKey),
-        onQuickAmountSelected: (amount) =>
-            controller.amountStr.value = amount.toString(),
-        onClear: () => controller.amountStr.value = '0',
-        onCopy: () =>
-            CcStringHelper.copyToClipboard(controller.amountStr.value),
-      ),
+    return FormAmountSection(
+      controller: controller,
+      label: el.tr(PrjLocaleKeys.transaction_amount),
+      activeColor: accentColor,
+      fieldKey: _amountFieldKey,
     );
   }
 
@@ -309,19 +273,10 @@ class _IncomeFormState extends State<IncomeForm> {
     IncomeFormController controller,
     Color accentColor,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CcFormLabel(text: el.tr(CcLocaleKeys.transaction_source_income)),
-        const CcSpaceXS(),
-        WalletStripCard(
-          wallets: controller.wallets,
-          selectedWalletId: controller.selectedWalletId.value,
-          activeColor: accentColor,
-          defaultBgColor: context.verticalGradient(accentColor),
-          onWalletSelected: controller.setWalletId,
-        ),
-      ],
+    return FormWalletSection(
+      controller: controller,
+      label: el.tr(PrjLocaleKeys.transaction_source_income),
+      activeColor: accentColor,
     );
   }
 
@@ -330,14 +285,6 @@ class _IncomeFormState extends State<IncomeForm> {
     IncomeFormController controller,
     Color accentColor,
   ) {
-    return MoneyKeypadPanel(
-      onKeyPress: controller.handleKeyPress,
-      onDelete: controller.handleDelete,
-      onClear: () => controller.amountStr.value = '0',
-      suggestions: controller.quickAmounts,
-      onSuggestion: (value) => controller.amountStr.value = value.toString(),
-      onDone: controller.hideKeypad,
-      activeColor: accentColor,
-    );
+    return FormKeypadPanel(controller: controller, activeColor: accentColor);
   }
 }

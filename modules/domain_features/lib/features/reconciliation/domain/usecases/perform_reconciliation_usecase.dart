@@ -4,7 +4,7 @@ import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:injectable/injectable.dart';
-import 'package:message/cc_locale_keys.dart';
+import 'package:message/prj_locale_keys.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../transaction/domain/repositories/transaction_repository.dart';
@@ -13,6 +13,7 @@ import '../entities/reconciliation_allocation_entity.dart';
 import '../entities/reconciliation_entity.dart';
 import '../reconciliation_period_utils.dart';
 import '../repositories/reconciliation_repository.dart';
+import 'get_reconciliation_availability_usecase.dart';
 
 /// Performs a reconciliation (mirrors `KiemToanBCTCUseCase` +
 /// `KiemToanRepo.luuKiemToan`):
@@ -22,17 +23,23 @@ import '../repositories/reconciliation_repository.dart';
 /// 3. For each discrepancy, create an adjustment transaction (income for a
 ///    surplus / "dôi dư", expense for a shortfall / "hao hụt") so book = reality.
 /// 4. Save the reconciliation record with the created adjustment ids.
+///
+/// Refused when the current audit cycle already has a reconciliation (see
+/// [GetReconciliationAvailabilityUseCase]). The page entry checks this first;
+/// this guard covers a page left open across days or a double submit.
 @lazySingleton
 class PerformReconciliationUseCase {
   PerformReconciliationUseCase(
     this._getWalletBalances,
     this._transactionRepository,
     this._reconciliationRepository,
+    this._getAvailability,
   );
 
   final GetWalletBalancesUseCase _getWalletBalances;
   final TransactionRepository _transactionRepository;
   final ReconciliationRepository _reconciliationRepository;
+  final GetReconciliationAvailabilityUseCase _getAvailability;
 
   /// [actualByWalletId] maps a wallet id to the counted balance, in that
   /// wallet's own currency. Wallets absent from the map are assumed to match
@@ -46,6 +53,14 @@ class PerformReconciliationUseCase {
     Map<String, int> actualByWalletId, {
     ({int systemTotal, int actualTotal, String currencyCode})? displayTotals,
   }) async {
+    final availability = await _getAvailability();
+    if (availability.isError()) return Error(availability.tryGetError()!);
+    if (availability.tryGetSuccess()!.hasReconciledThisCycle) {
+      return Error(
+        CcValidationFailure(el.tr(PrjLocaleKeys.reconciliation_locked_message)),
+      );
+    }
+
     final balancesResult = await _getWalletBalances.call();
     if (balancesResult.isError()) {
       return Error(balancesResult.tryGetError()!);
@@ -86,16 +101,16 @@ class PerformReconciliationUseCase {
 
       final diff = actual - book;
       if (diff != 0) {
-        final isSurplus = diff > 0;
+        final hasSurplus = diff > 0;
         final adjustment = TransactionEntity(
           id: '${stamp}_${balance.wallet.id}',
-          type: isSurplus ? TransactionType.income : TransactionType.expense,
+          type: hasSurplus ? TransactionType.income : TransactionType.expense,
           amount: diff.abs(),
-          category: el.tr(CcLocaleKeys.reconciliation_adjustment_category),
+          category: el.tr(PrjLocaleKeys.reconciliation_adjustment_category),
           note: el.tr(
-            isSurplus
-                ? CcLocaleKeys.reconciliation_adjustment_surplus
-                : CcLocaleKeys.reconciliation_adjustment_shortfall,
+            hasSurplus
+                ? PrjLocaleKeys.reconciliation_adjustment_surplus
+                : PrjLocaleKeys.reconciliation_adjustment_shortfall,
           ),
           date: now,
           walletId: balance.wallet.id,

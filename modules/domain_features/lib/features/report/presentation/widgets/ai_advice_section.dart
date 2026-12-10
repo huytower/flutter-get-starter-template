@@ -3,9 +3,9 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/ai_advice_highlight_helper.dart';
+import '../../../../core/ai/ai_advice_highlight_helper.dart';
+import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../../domain/entities/ai_advice_entity.dart';
 import '../get_x/report_controller.dart';
 
@@ -17,61 +17,89 @@ class AiAdviceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (!controller.userLevel.status.isVip ||
+      if (!controller.userLevel.status.hasVip ||
           !controller.hasDailyTransactions) {
         return const SizedBox.shrink();
       }
 
       final advice = controller.aiAdvice.value;
-      final isGenerating = controller.isGeneratingAdvice.value;
+      final hasGenerating = controller.hasGeneratingAdvice.value;
       final errorKey = controller.aiAdviceErrorKey.value;
 
-      return Container(
-        padding: EdgeInsets.all(context.respDim(12)),
-        decoration: BoxDecoration(
-          color: PrjColors.info.withOpacity(0.1),
-          borderRadius: context.brLg,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTitleRow(context),
-            const CcSpaceSM(),
-            if (isGenerating)
-              _buildLoadingBody(context)
-            else if (advice != null)
-              _buildAdviceBody(context, advice)
-            else
-              _buildEmptyBody(context),
-            if (errorKey != null) ...[
-              const CcSpaceXS(),
-              CcText(
-                el.tr(errorKey),
-                textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                  color: context.ccColorScheme.error,
-                ),
-              ),
-            ],
-          ],
-        ),
+      return _buildConsentLock(
+        context,
+        _buildCard(context, advice, hasGenerating, errorKey),
       );
     });
+  }
+
+  /// The advice sends this month's totals to Gemini, so it stays locked until
+  /// the user agrees to share data; tapping the lock asks for it.
+  Widget _buildConsentLock(BuildContext context, Widget card) {
+    final aiPreferences = controller.aiPreferences;
+    return ValueListenableBuilder<bool?>(
+      valueListenable: aiPreferences.geminiEnabledListenable,
+      builder: (context, hasGeminiEnabled, child) => CcLockOverlay(
+        hasLocked: hasGeminiEnabled == false,
+        semanticLabel: el.tr(PrjLocaleKeys.profile_ai_consent_title),
+        onLockedTap: () => AiConsentSheet.ensure(context, aiPreferences),
+        child: child!,
+      ),
+      child: card,
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    AiAdviceEntity? advice,
+    bool hasGenerating,
+    String? errorKey,
+  ) {
+    return Container(
+      padding: EdgeInsets.all(context.respDim(12)),
+      decoration: BoxDecoration(
+        color: context.ccStatusColors.info.withValues(alpha: 0.1),
+        borderRadius: context.brLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTitleRow(context),
+          const CcSpaceSM(),
+          if (hasGenerating)
+            _buildLoadingBody(context)
+          else if (advice != null)
+            _buildAdviceBody(context, advice)
+          else
+            _buildEmptyBody(context),
+          if (errorKey != null) ...[
+            const CcSpaceXS(),
+            CcText(
+              el.tr(errorKey),
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: context.ccColorScheme.error,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _buildTitleRow(BuildContext context) {
     return Row(
       children: [
-        Icon(
+        CcPackIcon(
           Icons.auto_awesome,
           size: context.respIconSize(baseSize: 16),
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(
-          el.tr(CcLocaleKeys.report_ai_advice_title),
+          el.tr(PrjLocaleKeys.report_ai_advice_title),
           textStyle: context.ccTextTheme.titleSmall?.copyWith(
             fontWeight: CcTypographyParams.bold,
-            color: PrjColors.info,
+            color: context.ccStatusColors.info,
           ),
         ),
       ],
@@ -83,7 +111,7 @@ class AiAdviceSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CcText(
-          el.tr(CcLocaleKeys.report_ai_advice_empty_body),
+          el.tr(PrjLocaleKeys.report_ai_advice_empty_body),
           textStyle: context.ccTextTheme.bodySmall?.copyWith(
             color: context.ccColorScheme.onSurfaceVariant,
           ),
@@ -93,17 +121,15 @@ class AiAdviceSection extends StatelessWidget {
           onPressed: () => controller.generateAiAdvice(context),
           style: ElevatedButton.styleFrom(
             backgroundColor: context.ccColorScheme.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: context.brMd),
           ),
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.auto_awesome,
             size: context.respIconSize(baseSize: 16),
             color: context.ccColorScheme.onPrimary,
           ),
           label: CcText(
-            el.tr(CcLocaleKeys.report_ai_advice_generate_cta),
+            el.tr(PrjLocaleKeys.report_ai_advice_generate_cta),
             textStyle: context.ccTextTheme.labelMedium?.copyWith(
               color: context.ccColorScheme.onPrimary,
               fontWeight: CcTypographyParams.semiBold,
@@ -120,14 +146,16 @@ class AiAdviceSection extends StatelessWidget {
         SizedBox(
           width: context.respDim(16),
           height: context.respDim(16),
-          child: const CircularProgressIndicator(
+          child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(PrjColors.info),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              context.ccStatusColors.info,
+            ),
           ),
         ),
         const CcSpaceXS(),
         CcText(
-          el.tr(CcLocaleKeys.report_ai_advice_loading),
+          el.tr(PrjLocaleKeys.report_ai_advice_loading),
           textStyle: context.ccTextTheme.bodySmall?.copyWith(
             color: context.ccColorScheme.onSurfaceVariant,
           ),
@@ -156,19 +184,19 @@ class AiAdviceSection extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(context.respDim(10)),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: context.brMd,
-        border: Border.all(color: color.withOpacity(0.15)),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          CcPackIcon(
             _statusIcon(section.status),
             size: context.respIconSize(baseSize: 16),
             color: color,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Expanded(child: _buildSectionText(context, section, color)),
         ],
       ),
@@ -203,9 +231,9 @@ class AiAdviceSection extends StatelessWidget {
   Color _statusColor(BuildContext context, AiAdviceSectionStatus status) {
     switch (status) {
       case AiAdviceSectionStatus.good:
-        return PrjColors.success;
+        return context.ccStatusColors.success;
       case AiAdviceSectionStatus.normal:
-        return PrjColors.info;
+        return context.ccStatusColors.info;
       case AiAdviceSectionStatus.bad:
         return context.ccColorScheme.error;
     }

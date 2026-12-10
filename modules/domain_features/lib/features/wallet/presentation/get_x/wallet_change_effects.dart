@@ -40,10 +40,19 @@ class WalletChangeEffects {
     }
   }
 
-  /// A wallet was deleted: drop it from the transaction picker and refresh
-  /// the reconciliation totals.
+  /// A wallet was deleted: drop it from the transaction picker, then re-read
+  /// every screen that showed its transactions. Deleting an investment
+  /// position also deletes its entries and moves money on the liquid wallets,
+  /// and the screens (the Report included) outlive their pages, so they keep
+  /// the old records until told to reload.
   void removed(String walletId) {
     _refresh.removeWalletFromTransactions(walletId);
+    unawaited(_reloadAfterRemoval(walletId));
+  }
+
+  Future<void> _reloadAfterRemoval(String walletId) async {
+    await _refresh.refreshAllLoaded();
+    await _refresh.refreshReport(showLoading: false);
   }
 
   void deletionConfirmed() => _refresh.refreshReconciliationBalances();
@@ -53,8 +62,8 @@ class WalletChangeEffects {
   Future<void> afterSheetSaved({required bool created}) async {
     _refresh.refreshBudgetAllocation();
     if (created &&
-        guideline.isAvailable &&
-        guideline.isTaskActive(balanceTask)) {
+        guideline.hasAvailable &&
+        guideline.hasTaskActive(balanceTask)) {
       await guideline.completeTask(balanceTask);
     }
   }

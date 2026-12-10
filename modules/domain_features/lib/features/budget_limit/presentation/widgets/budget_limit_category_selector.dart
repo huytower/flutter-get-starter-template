@@ -3,6 +3,8 @@ import 'package:domain_features/features/category/export_category.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 
 class BudgetLimitCategorySelector extends StatelessWidget {
@@ -33,7 +35,7 @@ class BudgetLimitCategorySelector extends StatelessWidget {
 
   Widget _buildTitle(BuildContext context) {
     return CcText(
-      el.tr(CcLocaleKeys.budget_category),
+      el.tr(PrjLocaleKeys.budget_category),
       textStyle: context.ccTextTheme.labelMedium?.copyWith(
         color: context.ccColorScheme.onSurfaceVariant,
         fontWeight: FontWeight.bold,
@@ -42,7 +44,7 @@ class BudgetLimitCategorySelector extends StatelessWidget {
   }
 
   Widget _buildCategoryList(BuildContext context) {
-    return HorizontalFadeScrollView(
+    return CcHorizontalFadeScrollView(
       height: context.respDim(80),
       builder: (scrollController) {
         onScrollControllerCreated?.call(scrollController);
@@ -53,12 +55,13 @@ class BudgetLimitCategorySelector extends StatelessWidget {
           separatorBuilder: (_, _) => const CcSpaceSM(),
           itemBuilder: (context, index) {
             final cat = categories[index];
-            final isSelected = selectedCategoryId == cat.id;
+            final hasSelected = selectedCategoryId == cat.id;
             return PrjCategoryItem(
               iconCode: cat.iconCode,
               iconFamily: cat.iconFamily,
               label: el.tr(cat.nameKey),
-              isSelected: isSelected,
+              popIcon: CategoryPopIcons.of(cat.nameKey),
+              hasSelected: hasSelected,
               onTap: () => onCategorySelected(cat),
             );
           },

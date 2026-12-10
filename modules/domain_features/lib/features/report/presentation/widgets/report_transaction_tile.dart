@@ -1,44 +1,66 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:domain_features/core/budget/budget_name_helper.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
-import 'package:domain_features/core/helper/budget_name_helper.dart';
 import 'package:domain_features/features/category/data/datasources/local/category_seed.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import 'delete_transaction_sheet.dart';
 import 'quick_edit_transaction_sheet.dart';
+import 'reconciled_transaction_sheet.dart';
 import 'report_daily_list_helpers.dart';
+import 'report_source_chip.dart';
 
-class TransactionTile extends StatelessWidget {
-  const TransactionTile({required this.transaction, required this.isEditMode});
+class ReportTransactionTile extends StatelessWidget {
+  const ReportTransactionTile({
+    required this.transaction,
+    required this.hasEditMode,
+    this.reconciledUntil,
+    this.sourceName,
+  });
 
   final TransactionEntity transaction;
-  final bool isEditMode;
+  final bool hasEditMode;
+
+  /// Name shown in a chip beside the title (the investment position of an
+  /// investment entry). Null hides the chip.
+  final String? sourceName;
+
+  /// Latest reconciliation; a transaction dated at or before it shows a lock
+  /// instead of edit/delete.
+  final DateTime? reconciledUntil;
 
   @override
   Widget build(BuildContext context) {
-    final isInflow = computeIsInflow(transaction);
+    final hasInflow = computeIsInflow(transaction);
     final amountColor = computeAmountColor(context, transaction);
     final amountText =
-        "${isInflow ? '+' : '-'}${TransactionFormHelpers.formatShortWithSymbol(transaction.amount, currencyCode: transaction.currencyCode)}";
+        "${hasInflow ? '+' : '-'}${TransactionFormHelpers.formatShortWithSymbol(transaction.amount, currencyCode: transaction.currencyCode)}";
 
     Widget getIcon() {
       if (transaction.categoryIconCode != null) {
-        return Icon(
-          iconDataFromCode(
-            transaction.categoryIconCode!,
-            fontFamily: transaction.categoryIconFamily,
+        return PrjStyleIcon(
+          popIcon: CategoryPopIcons.ofCode(transaction.categoryIconCode),
+          popSize: context.respDim(24),
+          child: CcPackIcon(
+            iconDataFromCode(
+              transaction.categoryIconCode!,
+              fontFamily: transaction.categoryIconFamily,
+            ),
+            size: context.respIconSize(baseSize: 20),
+            color: amountColor,
           ),
-          size: context.respIconSize(baseSize: 20),
-          color: amountColor,
         );
       }
-      return Icon(
-        isInflow ? Icons.north_east : Icons.south_west,
+      return CcPackIcon(
+        hasInflow ? Icons.north_east : Icons.south_west,
         size: context.respIconSize(baseSize: 20),
         color: amountColor,
       );
@@ -65,18 +87,32 @@ class TransactionTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CcText(
-                    BudgetNameHelper.getDisplayName(
-                      name: transaction.category,
-                      categoryNameKey: CategorySeed.categories
-                          .firstWhereOrNull(
-                            (c) => c.id == transaction.categoryId,
-                          )
-                          ?.nameKey,
-                    ),
-                    textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                  // A long chip moves below the title instead of squeezing it.
+                  Wrap(
+                    spacing: context.respDim(CcPaddingParams.SPACE_XS),
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IntrinsicWidth(
+                        child: CcText(
+                          BudgetNameHelper.getDisplayName(
+                            name: transaction.category,
+                            categoryNameKey: CategorySeed.categories
+                                .firstWhereOrNull(
+                                  (c) => c.id == transaction.categoryId,
+                                )
+                                ?.nameKey,
+                          ),
+                          textStyle: context.ccTextTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      if (sourceName != null)
+                        ReportSourceChip(
+                          label: sourceName!,
+                          color: amountColor,
+                        ),
+                    ],
                   ),
                   if (transaction.note != null)
                     CcText(
@@ -107,38 +143,39 @@ class TransactionTile extends StatelessWidget {
                 ),
               ],
             ),
-            if (isEditMode && isEditableTransaction(transaction)) ...[
+            if (hasEditMode &&
+                hasReconciledTransaction(transaction, reconciledUntil)) ...[
+              // Reconciled: no edit/delete; the info button explains why and
+              // how to correct it with an offsetting transaction.
               const CcSpaceXS(),
               CcIconButton.bouncing(
-                icon: Icon(
+                tooltip: el.tr(PrjLocaleKeys.transaction_reconciled_title),
+                icon: CcPackIcon(
+                  Icons.info_outline_rounded,
+                  size: context.respIconSize(baseSize: 16),
+                  color: context.ccColorScheme.primary,
+                ),
+                onTap: () => ReconciledTransactionSheet.show(context),
+              ),
+            ] else if (hasEditMode &&
+                hasEditableTransaction(
+                  transaction,
+                  reconciledUntil: reconciledUntil,
+                )) ...[
+              const CcSpaceXS(),
+              CcIconButton.bouncing(
+                icon: CcPackIcon(
                   Icons.delete_outline_rounded,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.error,
                 ),
-                onTap: () async {
-                  final result = await DeleteTransactionSheet.show(
-                    context,
-                    transaction,
-                  );
-                  if (result == null) return;
-
-                  result.when(
-                    (success) {
-                      // Success handled in bottom sheet
-                    },
-                    (failure) {
-                      if (context.mounted) {
-                        CcSnackBarHelper.showErrorSnackBar(
-                          context: context,
-                          message: failure.message,
-                        );
-                      }
-                    },
-                  );
-                },
+                onTap: () => DeleteTransactionSheet.confirmAndDelete(
+                  context,
+                  transaction,
+                ),
               ),
               CcIconButton.bouncing(
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.edit_rounded,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.primary,

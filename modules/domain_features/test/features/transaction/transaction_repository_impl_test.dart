@@ -3,7 +3,6 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
 import 'package:domain_features/features/transaction/data/datasources/local/transaction_local_datasource.dart';
-import 'package:domain_features/features/transaction/data/datasources/transaction_sync_datasource.dart';
 import 'package:domain_features/features/transaction/data/models/transaction_model.dart';
 import 'package:domain_features/features/transaction/data/repositories/transaction_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,11 +15,6 @@ class _FakeLocal implements TransactionLocalDataSource {
   @override
   Future<List<TransactionModel>> getAll() async => _models;
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeSync implements TransactionSyncDataSource {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -44,7 +38,6 @@ TransactionModel _model(String type, int index) => TransactionModel.fromEntity(
 TransactionRepositoryImpl _repository(List<TransactionModel> models) =>
     TransactionRepositoryImpl(
       local: _FakeLocal(models),
-      syncDataSource: _FakeSync(),
       syncService: _FakeSyncService(),
       crashReporter: const CcNoopCrashReporter(),
     );
@@ -63,7 +56,7 @@ void main() {
     test('returns every type newest first when no type is given', () async {
       final result = await _repository(
         mixed,
-      ).getTransactions(const PaginationRequest(page: 1, itemsPerPage: 100));
+      ).getTransactions(const CcPaginationRequest(page: 1, itemsPerPage: 100));
 
       expect(result.tryGetSuccess()!.map((t) => t.id).toList(), [
         '6_income',
@@ -77,7 +70,7 @@ void main() {
 
     test('returns only the requested type', () async {
       final result = await _repository(mixed).getTransactions(
-        const PaginationRequest(page: 1, itemsPerPage: 100),
+        const CcPaginationRequest(page: 1, itemsPerPage: 100),
         type: TransactionType.income,
       );
 
@@ -88,7 +81,7 @@ void main() {
 
     test('applies the page window after filtering by type', () async {
       final result = await _repository(mixed).getTransactions(
-        const PaginationRequest(page: 1, itemsPerPage: 2),
+        const CcPaginationRequest(page: 1, itemsPerPage: 2),
         type: TransactionType.expense,
       );
 
@@ -104,11 +97,11 @@ void main() {
       final repository = _repository(mixed);
 
       final first = await repository.getTransactions(
-        const PaginationRequest(page: 1, itemsPerPage: 1),
+        const CcPaginationRequest(page: 1, itemsPerPage: 1),
         type: TransactionType.expense,
       );
       final second = await repository.getTransactions(
-        const PaginationRequest(page: 2, itemsPerPage: 1),
+        const CcPaginationRequest(page: 2, itemsPerPage: 1),
         type: TransactionType.expense,
       );
 
@@ -118,7 +111,7 @@ void main() {
 
     test('returns an empty page past the filtered results', () async {
       final result = await _repository(mixed).getTransactions(
-        const PaginationRequest(page: 2, itemsPerPage: 2),
+        const CcPaginationRequest(page: 2, itemsPerPage: 2),
         type: TransactionType.income,
       );
 

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_view.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../transaction/domain/usecases/create_wallet_transfer_usecase.dart';
 import '../get_x/wallet_controller.dart';
@@ -31,7 +31,7 @@ class _LiquidWalletListPageState extends State<LiquidWalletListPage> {
     super.initState();
     controller = Get.find<WalletController>();
     // Ensure edit mode is always off when entering the page.
-    controller.isEditMode.value = false;
+    controller.hasEditMode.value = false;
   }
 
   @override
@@ -40,7 +40,7 @@ class _LiquidWalletListPageState extends State<LiquidWalletListPage> {
   }
 }
 
-class _LiquidWalletListView extends CcGetView<WalletController> {
+class _LiquidWalletListView extends PrjGetView<WalletController> {
   const _LiquidWalletListView({required this.controller});
 
   @override
@@ -51,12 +51,12 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
 
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
+    return CcGradientAppBar.create(
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
-            controller.isEditMode.value
+          icon: CcPackIcon(
+            controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
             color: context.ccColorScheme.onPrimary,
@@ -67,7 +67,7 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
       ),
       title: Center(
         child: CcText(
-          el.tr(CcLocaleKeys.wallet_your_wallets),
+          el.tr(PrjLocaleKeys.wallet_your_wallets),
           textStyle: context.ccTextTheme.titleMedium?.copyWith(
             color: context.ccColorScheme.onPrimary,
             fontWeight: CcTypographyParams.bold,
@@ -76,12 +76,12 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
       ),
       actions: [
         CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.add,
             color: context.ccColorScheme.onPrimary,
             size: context.respIconSize(baseSize: 24),
           ),
-          tooltip: el.tr(CcLocaleKeys.wallet_add_title),
+          tooltip: el.tr(PrjLocaleKeys.wallet_add_title),
           onTap: () => controller.openForm(context),
         ),
         Obx(() {
@@ -90,27 +90,27 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
             children: [
               CcIconButton.bouncing(
                 onTap: controller.toggleEditMode,
-                tooltip: controller.isEditMode.value
-                    ? el.tr(CcLocaleKeys.common_done)
-                    : el.tr(CcLocaleKeys.common_edit),
+                tooltip: controller.hasEditMode.value
+                    ? el.tr(PrjLocaleKeys.common_done)
+                    : el.tr(PrjLocaleKeys.common_edit),
                 icon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
-                  child: Icon(
-                    controller.isEditMode.value
+                  child: CcPackIcon(
+                    controller.hasEditMode.value
                         ? Icons.check_circle_outline_rounded
                         : Icons.tune_rounded,
-                    key: ValueKey(controller.isEditMode.value),
+                    key: ValueKey(controller.hasEditMode.value),
                     color: context.ccColorScheme.onPrimary,
                     size: context.respIconSize(baseSize: 24),
                   ),
                 ),
               ),
-              if (getIt<GuidelineProvider>().isAvailable)
+              if (getIt<GuidelineProvider>().hasAvailable)
                 Obx(() {
                   final guideline = getIt<GuidelineProvider>();
                   final showing =
-                      guideline.isTaskActive('wallet_balance') &&
-                      !controller.isEditMode.value;
+                      guideline.hasTaskActive('wallet_balance') &&
+                      !controller.hasEditMode.value;
                   return Positioned(
                     bottom: context.respDim(-10),
                     right: context.respDim(-10),
@@ -133,11 +133,11 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
   Widget? buildContent(BuildContext context) {
     return Obx(() {
       final liquidWallets = controller.liquidWallets;
-      final isEdit = controller.isEditMode.value;
+      final hasEdit = controller.hasEditMode.value;
 
       if (liquidWallets.isEmpty) {
         return CcText(
-          el.tr(CcLocaleKeys.wallet_empty),
+          el.tr(PrjLocaleKeys.wallet_empty),
           align: Alignment.center,
           textAlign: TextAlign.center,
           textStyle: context.ccTextTheme.bodySmall?.copyWith(
@@ -150,7 +150,7 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
         for (final wallet in liquidWallets)
           LiquidWalletListItem(
             wallet: wallet,
-            isEditMode: isEdit,
+            hasEditMode: hasEdit,
             canDelete: controller.canDeleteWallet(wallet),
             onEdit: () => controller.openForm(context, wallet: wallet),
             onDelete: () => controller.confirmDelete(context, wallet),
@@ -163,17 +163,17 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
       ];
 
       return PopScope(
-        canPop: !controller.isEditMode.value,
+        canPop: !controller.hasEditMode.value,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
             // Page popped normally, ensure edit mode is reset for next entry.
-            controller.isEditMode.value = false;
+            controller.hasEditMode.value = false;
             return;
           }
           // If we are here, didPop is false, which means pop was blocked by canPop: false.
           // This happens when isEditMode is true.
-          if (controller.isEditMode.value) {
-            controller.isEditMode.value = false;
+          if (controller.hasEditMode.value) {
+            controller.hasEditMode.value = false;
           }
         },
         child: LayoutBuilder(
@@ -182,7 +182,7 @@ class _LiquidWalletListView extends CcGetView<WalletController> {
             // flow across two columns instead of one stretched row each.
             final useGrid = CcWindowSizeClass.fromWidth(
               constraints.maxWidth,
-            ).isAtLeast(CcWindowSizeClass.medium);
+            ).hasAtLeast(CcWindowSizeClass.medium);
             return ListView(
               padding: EdgeInsets.all(
                 context.respPadding(CcPaddingParams.SPACE_MD),

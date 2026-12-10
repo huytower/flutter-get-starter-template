@@ -3,15 +3,22 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/currency/money_formatter.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/prj_flip_card.dart';
+import '../../../../features/wallet/presentation/helper/wallet_pop_icons.dart';
 import '../get_x/wallet_controller.dart';
 import 'wallet_display_name.dart';
 
 /// Horizontal list card for liquid wallets shown on the Wallet list page.
+///
+/// Tapping the card flips it up-down (flashcard style) to toggle between
+/// compacted balance (e.g. `3.6M`) and full exact balance (e.g. `3,596,693 đ`).
 class LiquidWalletListItem extends StatelessWidget {
   final WalletEntity wallet;
-  final bool isEditMode;
+  final bool hasEditMode;
   final bool canDelete;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -20,7 +27,7 @@ class LiquidWalletListItem extends StatelessWidget {
   const LiquidWalletListItem({
     super.key,
     required this.wallet,
-    this.isEditMode = false,
+    this.hasEditMode = false,
     this.canDelete = true,
     this.onEdit,
     this.onDelete,
@@ -33,18 +40,26 @@ class LiquidWalletListItem extends StatelessWidget {
       margin: EdgeInsets.only(
         bottom: context.respDim(CcPaddingParams.SPACE_MD),
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned.fill(child: CcGlassyGradientBackground()),
-          _buildMainCard(context),
-          if (isEditMode) ..._buildEditBadges(context),
-        ],
+      child: PrjFlipCard(
+        enabled: !hasEditMode,
+        front: _buildCardSide(context, showFullBalance: false),
+        back: _buildCardSide(context, showFullBalance: true),
       ),
     );
   }
 
-  Widget _buildMainCard(BuildContext context) {
+  Widget _buildCardSide(BuildContext context, {required bool showFullBalance}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Positioned.fill(child: CcGlassyGradientBackground()),
+        _buildMainCard(context, showFullBalance: showFullBalance),
+        if (hasEditMode) ..._buildEditBadges(context),
+      ],
+    );
+  }
+
+  Widget _buildMainCard(BuildContext context, {required bool showFullBalance}) {
     final scheme = context.ccColorScheme;
 
     return Container(
@@ -53,16 +68,21 @@ class LiquidWalletListItem extends StatelessWidget {
         color: scheme.primaryContainer.withValues(alpha: 0.1),
         borderRadius: context.brLg,
         border: context.borderSubtle,
+        boxShadow: context.softShadow,
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildIcon(context),
-          const CcSpaceMD(),
+          SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),
           _buildName(context),
-          _buildBalance(context),
-          const CcSpaceSM(),
+          const Spacer(),
+          _buildBalance(context, showFullBalance: showFullBalance),
+          SizedBox(width: context.respPadding(CcPaddingParams.SPACE_XS)),
           CcIconButton.bouncing(
-            icon: Icon(
+            width: context.respIconSize(baseSize: 20),
+            icon: CcPackIcon(
               Icons.swap_vert_rounded,
               color: scheme.primary,
               size: context.respIconSize(baseSize: 20),
@@ -87,7 +107,11 @@ class LiquidWalletListItem extends StatelessWidget {
             color: scheme.primary.withOpacity(0.12),
             shape: BoxShape.circle,
           ),
-          child: CcIconToken(iconDataFromCode(wallet.iconCode), size: 22),
+          child: PrjStyleIcon(
+            popIcon: WalletPopIcons.of(wallet.type),
+            popSize: context.respDim(26),
+            child: CcIconToken(iconDataFromCode(wallet.iconCode), size: 22),
+          ),
         ),
       ],
     );
@@ -97,6 +121,8 @@ class LiquidWalletListItem extends StatelessWidget {
     return Expanded(
       child: CcText(
         wallet.displayName(context),
+        align: Alignment.centerLeft,
+        textAlign: TextAlign.start,
         textStyle: context.ccTextTheme.titleSmall?.copyWith(
           fontWeight: CcTypographyParams.bold,
         ),
@@ -104,20 +130,27 @@ class LiquidWalletListItem extends StatelessWidget {
     );
   }
 
-  Widget _buildBalance(BuildContext context) {
+  Widget _buildBalance(BuildContext context, {required bool showFullBalance}) {
     final controller = Get.find<WalletController>();
     final scheme = context.ccColorScheme;
 
     return Obx(() {
       final balance = controller.displayBookBalanceOf(wallet.id);
-      final visible = controller.isBalanceVisible.value;
+      final visible = controller.hasBalanceVisible.value;
+      final code = controller.currencyCode.value;
+      final label = !visible
+          ? '*****'
+          : showFullBalance
+          ? formatCurrencyWithSymbol(balance, currencyCode: code)
+          : TransactionFormHelpers.formatShortWithSymbol(
+              balance,
+              currencyCode: code,
+            );
       return CcText(
-        visible
-            ? TransactionFormHelpers.formatShortWithSymbol(
-                balance,
-                currencyCode: controller.currencyCode.value,
-              )
-            : '*****',
+        label,
+        maxLines: 1,
+        align: Alignment.centerRight,
+        textAlign: TextAlign.end,
         textStyle: context.ccTextTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: balance >= 0 ? scheme.onSurface : scheme.error,

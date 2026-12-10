@@ -13,22 +13,26 @@ import 'package:message/export_message.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/entities/budget_limit_entity.dart';
+import '../../domain/entities/budget_limit_lock_reason.dart';
+import '../../domain/services/budget_limit_edit_policy.dart';
 import '../../domain/usecases/create_budget_limit_usecase.dart';
 import '../../domain/usecases/get_category_average_monthly_spend_usecase.dart';
-import '../../domain/usecases/update_budget_limit_usecase.dart';
 import '../get_x/budget_limit_controller.dart';
 
 @injectable
-class AddBudgetLimitSheetController extends CcGetController {
+class AddBudgetLimitSheetController extends PrjGetController {
   AddBudgetLimitSheetController(
     this._getCategories,
     this._getAverageSpend,
     this._budgetLimitController,
     this._guidelineProvider,
+    this._editPolicy,
   );
+
+  final BudgetLimitEditPolicy _editPolicy;
 
   final GuidelineProvider _guidelineProvider;
 
@@ -40,7 +44,7 @@ class AddBudgetLimitSheetController extends CcGetController {
   final RxString limitStr = '0'.obs;
   final RxnString nameError = RxnString();
   final RxBool showKeypad = false.obs;
-  final RxBool isSubmitting = false.obs;
+  final RxBool hasSubmitting = false.obs;
 
   final RxString currencyCode = CurrencyConstants.defaultCurrencyCode.obs;
   final RxList<int> quickAmounts = RxList<int>(
@@ -52,16 +56,19 @@ class AddBudgetLimitSheetController extends CcGetController {
   final GlobalKey amountFieldKey = GlobalKey();
   ScrollController categoryScrollController = ScrollController();
 
-  final RxBool isFixedPrice = false.obs;
+  final RxBool hasFixedPrice = false.obs;
   final RxnInt estimatedLimit = RxnInt();
 
   BudgetLimitEntity? _editTarget;
 
-  bool get isEdit => _editTarget != null;
+  bool get hasEdit => _editTarget != null;
 
-  bool get limitLocked => isEdit && !UpdateBudgetLimitUseCase.isLimitEditable;
+  /// Why the edited budget's limit is locked (null: editable, or creating).
+  final limitLockReason = Rxn<BudgetLimitLockReason>();
 
-  bool get isValid {
+  bool get limitLocked => hasEdit && limitLockReason.value != null;
+
+  bool get hasValid {
     final name = nameController.text.trim();
     if (name.isEmpty || selectedCategoryId.value == null) return false;
     if (limitLocked) return true;
@@ -82,7 +89,7 @@ class AddBudgetLimitSheetController extends CcGetController {
     quickAmounts.assignAll(amounts);
   }
 
-  void init(BudgetLimitEntity? editTarget) {
+  void prepareForm(BudgetLimitEntity? editTarget) {
     _editTarget = editTarget;
     nameController.text = editTarget?.name ?? '';
     nameController.removeListener(_onNameChanged);
@@ -96,12 +103,22 @@ class AddBudgetLimitSheetController extends CcGetController {
     });
 
     if (editTarget != null) {
+      _loadLimitLock(editTarget);
       selectedCategoryId.value = editTarget.categoryId;
       limitStr.value = editTarget.limit.toString();
-      isFixedPrice.value = editTarget.isFixedPrice;
+      hasFixedPrice.value = editTarget.hasFixedPrice;
     }
 
-    if (!isEdit) _loadCategories();
+    if (!hasEdit) _loadCategories();
+  }
+
+  /// The day rule applies at once; the spending check follows from storage.
+  Future<void> _loadLimitLock(BudgetLimitEntity budget) async {
+    limitLockReason.value = BudgetLimitEditPolicy.dayLockReason();
+    final reason = await _editPolicy.lockReasonFor(budget);
+    if (!isClosed && _editTarget?.id == budget.id) {
+      limitLockReason.value = reason;
+    }
   }
 
   void _onNameChanged() {
@@ -121,7 +138,7 @@ class AddBudgetLimitSheetController extends CcGetController {
 
       final enabled =
           cats
-              .where((c) => c.isEnabled && c.type == CategoryType.expense)
+              .where((c) => c.hasEnabled && c.type == CategoryType.expense)
               .toList()
             ..sort((a, b) {
               final indexA = seedIndexMap[a.id] ?? 999;
@@ -185,12 +202,12 @@ class AddBudgetLimitSheetController extends CcGetController {
   }
 
   Future<void> save(BuildContext context) async {
-    if (isSubmitting.value) return;
-    isSubmitting.value = true;
+    if (hasSubmitting.value) return;
+    hasSubmitting.value = true;
 
     final budgetName = nameController.text.trim();
-    final isDuplicate = _budgetLimitController.budgets.any((b) {
-      if (isEdit && b.budget.id == _editTarget!.id) return false;
+    final hasDuplicate = _budgetLimitController.budgets.any((b) {
+      if (hasEdit && b.budget.id == _editTarget!.id) return false;
       final sameName =
           b.budget.name.trim().toLowerCase() == budgetName.toLowerCase();
       final sameCategory =
@@ -199,61 +216,64 @@ class AddBudgetLimitSheetController extends CcGetController {
       return sameName || sameCategory;
     });
 
-    if (isDuplicate) {
-      nameError.value = el.tr(CcLocaleKeys.budget_name_duplicate_error);
-      isSubmitting.value = false;
+    if (hasDuplicate) {
+      nameError.value = el.tr(PrjLocaleKeys.budget_name_duplicate_error);
+      hasSubmitting.value = false;
       return;
     }
 
     final limit = int.tryParse(limitStr.value.trim()) ?? 0;
 
-    final error = isEdit
+    final error = hasEdit
         ? await _budgetLimitController.updateBudget(
             _editTarget!.id,
             name: nameController.text,
             limit: limitLocked ? null : limit,
-            isFixedPrice: isFixedPrice.value,
+            hasFixedPrice: hasFixedPrice.value,
           )
         : await _budgetLimitController.createBudget(
             CreateBudgetLimitParams(
               categoryId: selectedCategoryId.value ?? '',
               name: nameController.text,
               limit: limit,
-              isFixedPrice: isFixedPrice.value,
+              hasFixedPrice: hasFixedPrice.value,
             ),
           );
 
     if (!context.mounted) {
-      isSubmitting.value = false;
+      hasSubmitting.value = false;
       return;
     }
     if (error != null) {
-      CcSnackBarHelper.showErrorSnackBar(context: context, message: error);
-      isSubmitting.value = false;
+      CcSnackBarHelper.showErrorSnackBar(
+        context: context,
+        message: el.tr(error),
+      );
+      hasSubmitting.value = false;
       return;
     }
 
-    if (!isEdit) {
+    if (!hasEdit) {
       _guidelineProvider.completeTask('budget_limit');
-      if (isFixedPrice.value) {
+      if (hasFixedPrice.value) {
         _guidelineProvider.completeTask('min_living');
       }
     }
 
     CcSnackBarHelper.showSuccessSnackBar(
       context: context,
-      message: isEdit
-          ? el.tr(CcLocaleKeys.budget_updated, namedArgs: {'name': budgetName})
-          : el.tr(CcLocaleKeys.budget_added, namedArgs: {'name': budgetName}),
+      message: hasEdit
+          ? el.tr(PrjLocaleKeys.budget_updated, namedArgs: {'name': budgetName})
+          : el.tr(PrjLocaleKeys.budget_added, namedArgs: {'name': budgetName}),
     );
     Navigator.pop(context);
-    if (!isEdit && context.mounted) {
+    if (!hasEdit && context.mounted) {
       unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
     }
   }
 
   void toggleFixedPrice() {
-    isFixedPrice.value = !isFixedPrice.value;
+    hasFixedPrice.value = !hasFixedPrice.value;
   }
 
   void dismissEstimate() {

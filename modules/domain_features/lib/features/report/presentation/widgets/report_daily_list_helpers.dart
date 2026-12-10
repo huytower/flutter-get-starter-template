@@ -2,6 +2,8 @@ import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:theme/export_theme.dart';
 
+import '../../../transaction/domain/services/reconciled_period_lock.dart';
+
 bool computeIsInflow(TransactionEntity transaction) {
   final type = transaction.type;
   return type == TransactionType.income ||
@@ -10,11 +12,28 @@ bool computeIsInflow(TransactionEntity transaction) {
       type == TransactionType.debtCollect;
 }
 
-bool isEditableTransaction(TransactionEntity transaction) {
-  if (transaction.isDeleted) return false;
-  if (transaction.isTransfer) return false;
-  return DateTime.now().difference(transaction.date).inDays <=
-      transactionEditWindowDays;
+/// Whether [transaction] is closed by a reconciliation (dated at or before
+/// [reconciledUntil]): the report shows an info button instead of edit/delete.
+/// Transfers and deleted rows never offer actions, so they are left out.
+bool hasReconciledTransaction(
+  TransactionEntity transaction,
+  DateTime? reconciledUntil,
+) =>
+    !transaction.hasDeleted &&
+    !transaction.hasTransfer &&
+    ReconciledPeriodLock.hasLocked(transaction, reconciledUntil);
+
+/// Whether the report may offer edit/delete for [transaction]: the type allows
+/// it and it is not in a reconciled period (dated at or before
+/// [reconciledUntil], see `ReconciledPeriodLock`). There is no time limit:
+/// every unreconciled entry the selected range shows can be corrected.
+bool hasEditableTransaction(
+  TransactionEntity transaction, {
+  DateTime? reconciledUntil,
+}) {
+  if (transaction.hasDeleted) return false;
+  if (transaction.hasTransfer) return false;
+  return !ReconciledPeriodLock.hasLocked(transaction, reconciledUntil);
 }
 
 Color computeAmountColor(BuildContext context, TransactionEntity transaction) {

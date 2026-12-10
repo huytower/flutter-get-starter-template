@@ -2,10 +2,10 @@ import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
-import 'package:message/cc_locale_keys.dart';
+import 'package:message/prj_locale_keys.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/currency_constants.dart';
-import '../../../../core/helper/ai_fallback_preference_datasource.dart';
 import 'voice_ripple_animation_widget.dart';
 
 /// Phase 3.6 "NLP Simple" quick entry — a free-text field ("50k cafe") with
@@ -15,15 +15,16 @@ import 'voice_ripple_animation_widget.dart';
 /// Refactored to comply with a glassmorphic design pattern and AI context guardrails:
 /// [camera icon button] [input text] [audio icon button]
 ///
-/// Lock overlay is handled by the parent widget (TransactionHeaderBanner) using Stack.
+/// Locking (level, AI consent) is done by the parent `TransactionHeaderBanner`
+/// with `CcLockOverlay`.
 class QuickEntrySection extends StatelessWidget {
   const QuickEntrySection({
     super.key,
     required this.controller,
-    required this.isParsing,
-    required this.isListening,
+    required this.hasParsing,
+    required this.hasListening,
     required this.suggestionLabel,
-    required this.isCategoryMissing,
+    required this.hasCategoryMissing,
     required this.errorText,
     required this.activeColor,
     required this.onSubmitted,
@@ -31,16 +32,14 @@ class QuickEntrySection extends StatelessWidget {
     required this.onScanTap,
     required this.onApplySuggestion,
     required this.onDismissSuggestion,
-    required this.aiPreferences,
     this.onClear,
-    this.isLocked = false,
   });
 
   final TextEditingController controller;
-  final bool isParsing;
-  final bool isListening;
+  final bool hasParsing;
+  final bool hasListening;
   final String? suggestionLabel;
-  final bool isCategoryMissing;
+  final bool hasCategoryMissing;
   final String? errorText;
   final Color activeColor;
   final ValueChanged<String> onSubmitted;
@@ -48,11 +47,9 @@ class QuickEntrySection extends StatelessWidget {
   final VoidCallback onScanTap;
   final VoidCallback onApplySuggestion;
   final VoidCallback onDismissSuggestion;
-  final AiFallbackPreferenceDataSource aiPreferences;
   final VoidCallback? onClear;
-  final bool isLocked;
 
-  bool _isSupportedLanguageAndCurrency(BuildContext context) {
+  bool _hasSupportedLanguageAndCurrency(BuildContext context) {
     final languageCode = el.EasyLocalization.of(
       context,
     )?.locale.languageCode.toLowerCase();
@@ -63,20 +60,17 @@ class QuickEntrySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isSupportedLanguageAndCurrency(context)) {
+    if (!_hasSupportedLanguageAndCurrency(context)) {
       return const SizedBox.shrink();
     }
-    return Opacity(
-      opacity: isLocked ? 0.5 : 1.0,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildInputBar(context),
-          const CcSpaceXS(),
-          _buildSuggestionChip(context),
-          _buildErrorMessage(context),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildInputBar(context),
+        const CcSpaceXS(),
+        _buildSuggestionChip(context),
+        _buildErrorMessage(context),
+      ],
     );
   }
 
@@ -101,7 +95,7 @@ class QuickEntrySection extends StatelessWidget {
       builder: (context, child) {
         return TextField(
           controller: controller,
-          enabled: !isParsing,
+          enabled: !hasParsing,
           maxLines: 1,
           textAlign: TextAlign.start,
           textInputAction: TextInputAction.done,
@@ -112,8 +106,9 @@ class QuickEntrySection extends StatelessWidget {
           decoration: InputDecoration(
             isCollapsed: true,
             border: InputBorder.none,
-            hintText: el.tr(CcLocaleKeys.quick_entry_hint),
+            hintText: el.tr(PrjLocaleKeys.quick_entry_hint),
             hintStyle: textTheme.labelSmall?.copyWith(
+              fontWeight: context.popWeight(FontWeight.w500),
               color: scheme.onSurface.withValues(alpha: 0.4),
             ),
           ),
@@ -129,9 +124,9 @@ class QuickEntrySection extends StatelessWidget {
       children: [
         CcSuggestionChip(
           label: el.tr(
-            isCategoryMissing
-                ? CcLocaleKeys.quick_entry_category_missing
-                : CcLocaleKeys.quick_entry_parsed_result,
+            hasCategoryMissing
+                ? PrjLocaleKeys.quick_entry_category_missing
+                : PrjLocaleKeys.quick_entry_parsed_result,
             namedArgs: {'label': suggestionLabel!},
           ),
           accentColor: activeColor,
@@ -175,7 +170,7 @@ class QuickEntrySection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (hasText)
-              CcClearBtn(
+              CcClearButton(
                 onTap: () {
                   controller.clear();
                   onClear?.call();
@@ -196,12 +191,12 @@ class QuickEntrySection extends StatelessWidget {
     final buttonSize = context.respDim(30);
 
     void handleMicTap() {
-      '[VoiceWorkflow] 🎤 Mic button tapped | isListening=$isListening | text="${controller.text}"'
+      '[VoiceWorkflow] 🎤 Mic button tapped | isListening=$hasListening | text="${controller.text}"'
           .Log('QuickEntrySection');
       onMicTap();
     }
 
-    if (isListening) {
+    if (hasListening) {
       return VoiceRippleAnimationWidget(
         activeColor: activeColor,
         onTap: handleMicTap,
@@ -210,10 +205,14 @@ class QuickEntrySection extends StatelessWidget {
     }
 
     return CcIconButton.bouncing(
-      icon: Icon(
-        Icons.mic_none_rounded,
-        color: scheme.onSurface.withOpacity(0.45),
-        size: context.respDim(20),
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.mic,
+        popSize: context.respDim(27),
+        child: CcPackIcon(
+          Icons.mic_none_rounded,
+          color: scheme.onSurface.withOpacity(0.45),
+          size: context.respDim(20),
+        ),
       ),
       onTap: handleMicTap,
       width: buttonSize,
@@ -222,7 +221,7 @@ class QuickEntrySection extends StatelessWidget {
   }
 
   Widget _buildTrailingIcons(BuildContext context) {
-    if (isParsing) {
+    if (hasParsing) {
       return SizedBox(
         width: context.respDim(30),
         height: context.respDim(30),
@@ -241,24 +240,19 @@ class QuickEntrySection extends StatelessWidget {
 
     final buttonSize = context.respDim(30);
 
-    return FutureBuilder<bool>(
-      future: aiPreferences.isGeminiEnabled(),
-      builder: (context, snapshot) {
-        final isGeminiEnabled = snapshot.data ?? true;
-        if (!isGeminiEnabled) {
-          return const SizedBox.shrink();
-        }
-        return CcIconButton.bouncing(
-          icon: Icon(
-            Icons.camera_alt_outlined,
-            color: context.ccColorScheme.onSurface.withOpacity(0.45),
-            size: context.respDim(20),
-          ),
-          onTap: onScanTap,
-          width: buttonSize,
-          height: buttonSize,
-        );
-      },
+    return CcIconButton.bouncing(
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.camera,
+        popSize: context.respDim(27),
+        child: CcPackIcon(
+          Icons.camera_alt_outlined,
+          color: context.ccColorScheme.onSurface.withOpacity(0.45),
+          size: context.respDim(20),
+        ),
+      ),
+      onTap: onScanTap,
+      width: buttonSize,
+      height: buttonSize,
     );
   }
 }

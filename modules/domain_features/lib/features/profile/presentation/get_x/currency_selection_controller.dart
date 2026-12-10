@@ -6,10 +6,10 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/exchange_rates/currency_conversion_service.dart';
-import '../../../../core/getx/cc_get_controller.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 
 @injectable
-class CurrencySelectionController extends CcGetController {
+class CurrencySelectionController extends PrjGetController {
   CurrencySelectionController(this._conversionService);
 
   final CurrencyConversionService _conversionService;
@@ -17,12 +17,12 @@ class CurrencySelectionController extends CcGetController {
   final RxString primaryCurrencyCode = 'VND'.obs;
   final RxBool showHiddenTags = false.obs;
   final RxMap<String, int> convertedAmounts = <String, int>{}.obs;
-  final RxMap<String, bool> isLoadingRates = <String, bool>{}.obs;
+  final RxMap<String, bool> loadingRateByCurrency = <String, bool>{}.obs;
   bool _initialized = false;
 
-  bool get isInitialized => _initialized;
+  bool get hasInitialized => _initialized;
 
-  void init(String initialCurrencyCode) {
+  void loadInitialCurrency(String initialCurrencyCode) {
     if (_initialized) return;
     _initialized = true;
     primaryCurrencyCode.value = CurrencyConstants.validateCurrencyCode(
@@ -45,30 +45,30 @@ class CurrencySelectionController extends CcGetController {
   Future<void> loadConvertedRates() async {
     final requestCurrency = primaryCurrencyCode.value;
     convertedAmounts.clear();
-    isLoadingRates.clear();
+    loadingRateByCurrency.clear();
     final requestId = Object();
     _activeRequest = requestId;
     final baseCurrency = requestCurrency;
 
-    final bool isBaseVnd = baseCurrency.toUpperCase() == 'VND';
+    final bool hasBaseVnd = baseCurrency.toUpperCase() == 'VND';
     final otherCodes = CurrencyConstants.supportedCurrencyCodes
         .where((c) => c.toUpperCase() != baseCurrency.toUpperCase())
         .toList();
 
     for (final code in otherCodes) {
-      isLoadingRates[code] = true;
+      loadingRateByCurrency[code] = true;
     }
 
     final result = await _conversionService.convertAll(
       baseCurrency: baseCurrency,
       targetCurrencies: otherCodes,
-      isBaseVnd: isBaseVnd,
+      hasBaseVnd: hasBaseVnd,
     );
 
     if (!identical(_activeRequest, requestId)) return;
 
     for (final code in otherCodes) {
-      isLoadingRates[code] = false;
+      loadingRateByCurrency[code] = false;
     }
 
     result.when(

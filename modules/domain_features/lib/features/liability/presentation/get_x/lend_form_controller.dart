@@ -1,6 +1,3 @@
-import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
@@ -12,23 +9,23 @@ import 'package:message/export_message.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/helper/money_format_helper.dart';
-import '../../../../core/helper/quick_entry_intent.dart';
-import '../../../../core/helper/quick_entry_intent_util.dart';
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/quick_entry/quick_entry_intent.dart';
+import '../../../../core/quick_entry/quick_entry_intent_util.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/entities/liability_balance_entity.dart';
 import '../../domain/usecases/get_liability_balances_usecase.dart';
-import '../../domain/usecases/record_liability_payment_usecase.dart';
 import '../get_x/liability_base_form_controller.dart';
 import '../get_x/liability_installment_draft.dart';
+import '../get_x/liability_installment_input.dart';
 import '../get_x/liability_list_controller.dart';
+import '../get_x/liability_payment_submit.dart';
 
 /// Consolidated Lend form: handles completing a new loan's details (Lend)
 /// or recording additional lending against existing loan records.
 @lazySingleton
-class LendFormController extends LiabilityBaseFormController {
-  LendFormController(super.quickEntryHandler);
+class LendFormController extends LiabilityBaseFormController
+    with LiabilityInstallmentInput, LiabilityPaymentSubmit {
+  LendFormController(super.quickEntryHandler, super.reminderSync);
 
   @override
   String get quickEntryCategoryType => CategoryType.liability;
@@ -39,6 +36,11 @@ class LendFormController extends LiabilityBaseFormController {
   ];
 
   final RxList<int> quickAmounts = <int>[].obs;
+
+  @override
+  void onTabActivated() {
+    loadSuggestions();
+  }
 
   Future<void> loadSuggestions() async {
     final settings = await getIt<GetProfileSettingsUseCase>().call();
@@ -76,7 +78,7 @@ class LendFormController extends LiabilityBaseFormController {
   final RxList<LiabilityBalanceEntity> mergedItems =
       <LiabilityBalanceEntity>[].obs;
   @override
-  final RxBool isLoadingMerged = true.obs;
+  final RxBool hasLoadingMerged = true.obs;
   @override
   final RxnString selectedLiabilityId = RxnString();
 
@@ -101,26 +103,15 @@ class LendFormController extends LiabilityBaseFormController {
       .toList();
 
   @override
-  int get principalAmount => int.tryParse(amountStr.value) ?? 0;
-
-  @override
-  int get installmentsTotal =>
-      installmentDrafts.fold<int>(0, (sum, d) => sum + d.amount.value);
-
-  @override
-  bool get canAddInstallment =>
-      principalAmount > 0 && installmentsTotal < principalAmount;
-
-  @override
   void onInit() {
     super.onInit();
     _loadAll();
-    ever(CurrencyConstants.onCurrencyChanged, (_) => loadSuggestions());
+    follow(CurrencyConstants.onCurrencyChanged, (_) => loadSuggestions());
 
     // Listen to liability list changes to sync with deletions from list page
     if (Get.isRegistered<LiabilityListController>()) {
       final listController = Get.find<LiabilityListController>();
-      ever(listController.liabilities, (_) {
+      follow(listController.liabilities, (_) {
         loadLiabilities();
       });
     }
@@ -136,20 +127,20 @@ class LendFormController extends LiabilityBaseFormController {
   }
 
   Future<void> _loadAll() async {
-    isLoadingMerged.value = true;
+    hasLoadingMerged.value = true;
     final settings = await getIt<GetProfileSettingsUseCase>().call();
-    quickEntry.isVip.value = settings.isVip;
+    quickEntry.hasVip.value = settings.hasVipAccess;
     await loadSuggestions();
     await loadLiabilities();
-    isLoadingMerged.value = false;
-    quickEntry.initQuickEntry();
+    hasLoadingMerged.value = false;
+    if (!isClosed) quickEntry.initQuickEntry(); // closed meanwhile
   }
 
   Future<void> loadLiabilities() async {
     final result = await getIt<GetLiabilityBalancesUseCase>().call();
     result.when((balances) {
       liabilityBalances.assignAll(balances);
-      final filtered = balances.where((b) => b.liability.isLend).toList();
+      final filtered = balances.where((b) => b.liability.hasLend).toList();
 
       filtered.sort(
         (a, b) => b.liability.updatedAt.compareTo(a.liability.updatedAt),
@@ -242,151 +233,6 @@ class LendFormController extends LiabilityBaseFormController {
   }
 
   @override
-  void setRepaymentMethod(String value) {
-    repaymentMethod.value = value;
-  }
-
-  @override
-  void setReminderBeforeDueDate(bool value) {
-    reminderBeforeDueDate.value = value;
-  }
-
-  @override
-  Future<void> pickFinalDueDate(BuildContext context) async {
-    final picked = await _pickFutureDate(
-      context,
-      finalDueDate.value ?? DateTime.now(),
-    );
-    if (picked != null) finalDueDate.value = picked;
-  }
-
-  @override
-  Future<void> pickInstallmentDueDate(BuildContext context, int index) async {
-    final draft = installmentDrafts[index];
-    final picked = await _pickFutureDate(context, draft.dueDate.value);
-    if (picked != null) draft.dueDate.value = picked;
-  }
-
-  Future<DateTime?> _pickFutureDate(
-    BuildContext context,
-    DateTime initial,
-  ) async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    return TransactionFormHelpers.pickDate(
-      context,
-      initial.isBefore(today) ? today : initial,
-      firstDate: today,
-      lastDate: DateTime(now.year + 30, 12, 31),
-    );
-  }
-
-  @override
-  void addInstallmentPeriod() {
-    if (!canAddInstallment) return;
-
-    final DateTime lastDate;
-    if (installmentDrafts.isNotEmpty) {
-      lastDate = installmentDrafts.last.dueDate.value;
-    } else {
-      lastDate = date.value;
-    }
-
-    final remaining = principalAmount - installmentsTotal;
-    var defaultAmount = installmentDrafts.isNotEmpty
-        ? installmentDrafts.first.amount.value
-        : 0;
-    if (defaultAmount > remaining) defaultAmount = remaining;
-
-    final nextDate = DateTime(lastDate.year, lastDate.month + 1, lastDate.day);
-
-    final newDraft = LiabilityInstallmentDraft(nextDate);
-    newDraft.amount.value = defaultAmount;
-
-    installmentDrafts.add(newDraft);
-  }
-
-  @override
-  void removeInstallmentPeriod(int index) {
-    installmentDrafts.removeAt(index).dispose();
-    if (editingInstallmentIndex.value == index) {
-      hideKeypad();
-    }
-  }
-
-  @override
-  void handleKeyPress(String key) {
-    if (editingInstallmentIndex.value != null) {
-      final index = editingInstallmentIndex.value!;
-      if (index >= installmentDrafts.length) return;
-
-      final draft = installmentDrafts[index];
-      String current = draft.amount.value.toString();
-      if (current == '0') {
-        if (key != '0' && key != '000') current = key;
-      } else {
-        current += key;
-      }
-
-      draft.amount.value = int.tryParse(current) ?? 0;
-    } else {
-      super.handleKeyPress(key);
-    }
-  }
-
-  @override
-  void handleDelete() {
-    if (editingInstallmentIndex.value != null) {
-      final index = editingInstallmentIndex.value!;
-      if (index >= installmentDrafts.length) return;
-
-      final draft = installmentDrafts[index];
-      String current = draft.amount.value.toString();
-      if (current.length > 1) {
-        current = current.substring(0, current.length - 1);
-      } else {
-        current = '0';
-      }
-      draft.amount.value = int.tryParse(current) ?? 0;
-    } else {
-      super.handleDelete();
-    }
-  }
-
-  void handleClear() {
-    if (editingInstallmentIndex.value != null) {
-      final index = editingInstallmentIndex.value!;
-      if (index >= installmentDrafts.length) return;
-      installmentDrafts[index].amount.value = 0;
-    } else {
-      amountStr.value = '0';
-    }
-  }
-
-  void handleSuggestion(int value) {
-    if (editingInstallmentIndex.value != null) {
-      final index = editingInstallmentIndex.value!;
-      if (index >= installmentDrafts.length) return;
-      installmentDrafts[index].amount.value = value;
-    } else {
-      amountStr.value = value.toString();
-    }
-  }
-
-  @override
-  void showKeypadForInstallment(BuildContext context, int index) {
-    editingInstallmentIndex.value = index;
-    showKeypadAndScroll(context);
-  }
-
-  @override
-  void hideKeypad() {
-    super.hideKeypad();
-    editingInstallmentIndex.value = null;
-  }
-
-  @override
   final Rx<LiabilityDirectionForm> action = LiabilityDirectionForm.increase.obs;
 
   @override
@@ -410,7 +256,7 @@ class LendFormController extends LiabilityBaseFormController {
     if (intent != QuickEntryIntent.lend) return;
 
     setAction(
-      QuickEntryIntentUtil.isLendCollection(text)
+      QuickEntryIntentUtil.hasLendCollection(text)
           ? LiabilityDirectionForm.decrease
           : LiabilityDirectionForm.increase,
     );
@@ -420,8 +266,8 @@ class LendFormController extends LiabilityBaseFormController {
   String? composeNote() {
     final userNote = super.composeNote();
     final subsegment = action.value == LiabilityDirectionForm.increase
-        ? el.tr(CcLocaleKeys.transaction_liability_direction_lend)
-        : el.tr(CcLocaleKeys.transaction_record_collect);
+        ? el.tr(PrjLocaleKeys.transaction_liability_direction_lend)
+        : el.tr(PrjLocaleKeys.transaction_record_collect);
 
     if (userNote == null || userNote.isEmpty) return subsegment;
     return '$subsegment · $userNote';
@@ -441,66 +287,5 @@ class LendFormController extends LiabilityBaseFormController {
     selectedLiabilityId.value = null;
     await loadLiabilities();
     quickEntry.resetQuickEntry();
-  }
-
-  @override
-  Future<void> submitForm(BuildContext context) async {
-    if (isSubmitting.value || !canSubmit) return;
-    isSubmitting.value = true;
-
-    final liability = mergedItems
-        .firstWhereOrNull((b) => b.liability.id == selectedLiabilityId.value)
-        ?.liability;
-    if (liability == null) {
-      isSubmitting.value = false;
-      return;
-    }
-
-    final params = RecordLiabilityPaymentParams(
-      liabilityId: liability.id,
-      isSettlement: action.value == LiabilityDirectionForm.decrease,
-      walletId: selectedWalletId.value ?? '',
-      amount: int.tryParse(amountStr.value) ?? 0,
-      note: composeNote(),
-      date: date.value,
-      listedLiability: liability,
-      outstandingBalance: selectedBalance?.outstandingBalance,
-    );
-
-    final result = await getIt<RecordLiabilityPaymentUseCase>().call(params);
-    isSubmitting.value = false;
-
-    result.when(
-      (updatedLiability) async {
-        final settings = await getIt<GetProfileSettingsUseCase>().call();
-        final amount = int.tryParse(amountStr.value) ?? 0;
-        final savedAmount = MoneyFormatter.formatWithSymbol(
-          amount,
-          currencyCode: settings.currencyCode,
-        );
-        if (!context.mounted) return;
-        CcSnackBarHelper.showSuccessSnackBar(
-          context: context,
-          message: el.tr(
-            CcLocaleKeys.transaction_liability_payment_saved,
-            namedArgs: {'amount': savedAmount},
-          ),
-        );
-        await resetForm();
-        await refreshParent();
-
-        if (getIt<GuidelineProvider>().isAvailable) {
-          getIt<GuidelineProvider>().completeTask('liability');
-        }
-      },
-      (error) {
-        '[LIABILITY] ❌ Submit failed | liabilityId=${liability.id} | action=${action.value.name} | ${error.message}'
-            .Log(runtimeType.toString());
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: el.tr(error.message),
-        );
-      },
-    );
   }
 }

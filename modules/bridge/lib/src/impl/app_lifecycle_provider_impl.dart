@@ -3,6 +3,7 @@ import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:domain_features/features/crashlog/domain/usecases/upload_pending_crash_logs_usecase.dart';
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
 import 'package:domain_features/features/guideline/guideline_controller.dart';
+import 'package:domain_features/features/liability/domain/services/liability_reminder_sync.dart';
 import 'package:domain_features/features/notification/domain/usecases/check_audit_reminder_usecase.dart';
 import 'package:domain_features/features/notification/domain/usecases/check_cloud_backup_reminder_usecase.dart';
 import 'package:domain_features/features/profile/user_level/presentation/get_x/user_level_controller.dart';
@@ -35,7 +36,7 @@ class AppLifecycleProviderImpl implements AppLifecycleProvider {
   Future<void> syncAuthenticatedData() async {
     final session = getIt<SessionContract>();
 
-    if (session.isAuthenticated) {
+    if (session.hasAuthenticated) {
       try {
         await getIt<FinancialDataSyncService>().syncAuthenticatedData();
       } catch (e) {
@@ -55,6 +56,8 @@ class AppLifecycleProviderImpl implements AppLifecycleProvider {
     await getIt<CheckAuditReminderUseCase>().call();
 
     await getIt<CheckCloudBackupReminderUseCase>().call();
+
+    await getIt<LiabilityReminderSync>().syncAll();
   }
 
   @override

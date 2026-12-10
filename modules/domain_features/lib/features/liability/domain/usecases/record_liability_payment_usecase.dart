@@ -3,14 +3,16 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
+import 'package:domain_features/core/domain/services/entry_date.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/cc_locale_keys.dart';
+import 'package:message/prj_locale_keys.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../entities/liability_schedule.dart';
 import '../repositories/liability_repository.dart';
 import 'get_liability_balances_usecase.dart';
 
@@ -20,7 +22,7 @@ class RecordLiabilityPaymentParams {
 
   /// Whether this leg increases (Borrow/Lend) or decreases (Repay/Collect)
   /// the outstanding balance. Defaults to `true` (decrease).
-  final bool isSettlement;
+  final bool hasSettlement;
 
   /// Debited (repay/lend) or credited (collect/borrow).
   final String walletId;
@@ -38,15 +40,21 @@ class RecordLiabilityPaymentParams {
   /// the check (no balance known).
   final int? outstandingBalance;
 
+  /// The repayment schedule entered with a new borrowing / lending. Applied to
+  /// the stored liability on an increase (not on a repay / collect); null
+  /// leaves the liability's schedule as it is.
+  final LiabilitySchedule? schedule;
+
   const RecordLiabilityPaymentParams({
     required this.liabilityId,
-    this.isSettlement = true,
+    this.hasSettlement = true,
     required this.walletId,
     required this.amount,
     this.note,
     required this.date,
     this.listedLiability,
     this.outstandingBalance,
+    this.schedule,
   });
 }
 
@@ -73,17 +81,21 @@ class RecordLiabilityPaymentUseCase {
   ) async {
     if (params.amount <= 0) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_amount_required),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_amount_required,
+        ),
       );
     }
     if (params.walletId.isEmpty) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_wallet_required),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_wallet_required,
+        ),
       );
     }
     if (params.date.isAfter(DateTime.now())) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_future_date),
+        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
       );
     }
 
@@ -109,19 +121,19 @@ class RecordLiabilityPaymentUseCase {
         runtimeType.toString(),
       );
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_liability_not_found),
+        CcValidationFailure(PrjLocaleKeys.transaction_liability_not_found),
       );
     }
 
     final outstanding = params.outstandingBalance;
-    if (params.isSettlement &&
+    if (params.hasSettlement &&
         outstanding != null &&
         await _inCurrencyOf(liability, params.amount) > outstanding) {
       '[LIABILITY] ❌ Settlement ${params.amount} exceeds outstanding $outstanding | liabilityId=${liability.id}'
           .Log(runtimeType.toString());
       return const Error(
-        ValidationFailure(
-          CcLocaleKeys.transaction_liability_exceeds_outstanding,
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_liability_exceeds_outstanding,
         ),
       );
     }
@@ -148,22 +160,22 @@ class RecordLiabilityPaymentUseCase {
     }
 
     final String txnType;
-    if (liability.isBorrow) {
-      txnType = params.isSettlement
+    if (liability.hasBorrow) {
+      txnType = params.hasSettlement
           ? TransactionType.debtRepay
           : TransactionType.debtBorrow;
     } else {
-      txnType = params.isSettlement
+      txnType = params.hasSettlement
           ? TransactionType.debtCollect
           : TransactionType.debtLend;
     }
 
     // Check insufficient wallet balance for transactions where money leaves the wallet
-    final isMoneyLeavingWallet =
-        (liability.isBorrow && params.isSettlement) ||
-        (liability.isLend && !params.isSettlement);
+    final hasMoneyLeavingWallet =
+        (liability.hasBorrow && params.hasSettlement) ||
+        (liability.hasLend && !params.hasSettlement);
 
-    if (isMoneyLeavingWallet) {
+    if (hasMoneyLeavingWallet) {
       final balanceResult = await _getWalletBookBalance(params.walletId);
       if (balanceResult.isError()) {
         return Error(balanceResult.tryGetError()!);
@@ -171,8 +183,8 @@ class RecordLiabilityPaymentUseCase {
       final availableBalance = balanceResult.tryGetSuccess()!;
       if (finalAmount > availableBalance) {
         return const Error(
-          ValidationFailure(
-            CcLocaleKeys.transaction_validation_insufficient_balance,
+          CcValidationFailure(
+            PrjLocaleKeys.transaction_validation_insufficient_balance,
           ),
         );
       }
@@ -187,7 +199,7 @@ class RecordLiabilityPaymentUseCase {
       categoryIconCode: liability.categoryIconCode,
       categoryIconFamily: liability.categoryIconFamily,
       note: params.note,
-      date: params.date,
+      date: EntryDate.recordedAt(params.date),
       walletId: params.walletId,
       // An id made up for a synthetic group matches nothing; leaving it out
       // lets the transaction join its group by category label.
@@ -208,6 +220,10 @@ class RecordLiabilityPaymentUseCase {
       return Success(liability.copyWith(updatedAt: DateTime.now()));
     }
 
+    // A new borrowing / lending carries the repayment schedule the user
+    // entered; a repay / collect never changes it.
+    final schedule = params.hasSettlement ? null : params.schedule;
+
     // High Priority Logic: Update updatedAt so this liability jumps to the front
     // of the list on the dashboard next time.
     final updatedLiability = LiabilityEntity(
@@ -219,13 +235,18 @@ class RecordLiabilityPaymentUseCase {
       categoryIconCode: liability.categoryIconCode,
       categoryIconFamily: liability.categoryIconFamily,
       walletId: liability.walletId,
-      repaymentMethod: liability.repaymentMethod,
-      installments: liability.installments,
-      finalDueDate: liability.finalDueDate,
+      repaymentMethod: schedule?.repaymentMethod ?? liability.repaymentMethod,
+      installments: schedule != null
+          ? schedule.installments
+          : liability.installments,
+      finalDueDate: schedule != null
+          ? schedule.finalDueDate
+          : liability.finalDueDate,
       note: liability.note,
       createdAt: liability.createdAt,
       updatedAt: DateTime.now(),
-      reminderBeforeDueDate: liability.reminderBeforeDueDate,
+      reminderBeforeDueDate:
+          schedule?.reminderBeforeDueDate ?? liability.reminderBeforeDueDate,
       currencyCode: liability.currencyCode,
     );
     await _LiabilityRepository.updateLiability(updatedLiability);

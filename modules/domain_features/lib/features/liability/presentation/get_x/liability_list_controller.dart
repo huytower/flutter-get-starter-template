@@ -8,16 +8,16 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../budget_allocation/presentation/get_x/budget_allocation_controller.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../domain/entities/liability_balance_entity.dart';
 import '../../domain/usecases/delete_liability_usecase.dart';
 import '../../domain/usecases/get_liability_balances_usecase.dart';
-import 'liability_form_controller.dart';
+import 'borrow_form_controller.dart';
 
 @lazySingleton
-class LiabilityListController extends CcGetController {
+class LiabilityListController extends PrjGetController {
   LiabilityListController(
     this._getLiabilityBalances,
     this._deleteLiability,
@@ -33,13 +33,23 @@ class LiabilityListController extends CcGetController {
       <LiabilityBalanceEntity>[].obs;
 
   List<LiabilityBalanceEntity> get borrowBalances =>
-      liabilities.where((b) => b.liability.isBorrow).toList();
+      liabilities.where((b) => b.liability.hasBorrow).toList();
 
   List<LiabilityBalanceEntity> get lendBalances =>
-      liabilities.where((b) => b.liability.isLend).toList();
+      liabilities.where((b) => b.liability.hasLend).toList();
 
-  final RxBool isEditMode = false.obs;
-  final RxBool isVip = false.obs;
+  /// The currency the balances were converted to in [load].
+  String get currencyCode => Get.isRegistered<WalletController>()
+      ? Get.find<WalletController>().currencyCode.value
+      : CurrencyConstants.defaultCurrencyCode;
+
+  /// False while the user hides balances (read inside an `Obx`).
+  bool get hasBalanceVisible =>
+      !Get.isRegistered<WalletController>() ||
+      Get.find<WalletController>().hasBalanceVisible.value;
+
+  final RxBool hasEditMode = false.obs;
+  final RxBool hasVip = false.obs;
 
   @override
   void onInit() {
@@ -112,12 +122,12 @@ class LiabilityListController extends CcGetController {
   }
 
   void toggleEditMode() {
-    isEditMode.value = !isEditMode.value;
+    hasEditMode.value = !hasEditMode.value;
   }
 
   void onCloseEditMode(BuildContext context) {
-    if (isEditMode.value) {
-      isEditMode.value = false;
+    if (hasEditMode.value) {
+      hasEditMode.value = false;
     } else {
       Navigator.of(context).pop();
     }
@@ -146,14 +156,14 @@ class LiabilityListController extends CcGetController {
           _refresh.refreshWallets(showLoading: false);
         }
 
-        // Refresh LiabilityForm if it's open
-        if (Get.isRegistered<LiabilityFormController>()) {
-          Get.find<LiabilityFormController>().loadLiabilities();
+        // Refresh BorrowForm if it's open
+        if (Get.isRegistered<BorrowFormController>()) {
+          Get.find<BorrowFormController>().loadLiabilities();
         }
 
         CcSnackBarHelper.showSuccessSnackBar(
           context: context,
-          message: el.tr(CcLocaleKeys.common_done),
+          message: el.tr(PrjLocaleKeys.common_done),
         );
       },
       (error) => CcSnackBarHelper.showErrorSnackBar(

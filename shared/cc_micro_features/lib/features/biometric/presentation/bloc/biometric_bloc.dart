@@ -26,13 +26,13 @@ class BiometricBloc extends Bloc<BiometricEvent, BiometricState> {
     Emitter<BiometricState> emit,
   ) async {
     emit(BiometricLoading());
-    final isAvailableResult = await _repository.isBiometricAvailable();
+    final hasAvailableResult = await _repository.hasBiometricAvailable();
     final typesResult = await _repository.getAvailableBiometrics();
 
-    isAvailableResult.when((isAvailable) {
+    hasAvailableResult.when((hasAvailable) {
       typesResult.when(
         (types) =>
-            emit(BiometricAvailable(isAvailable: isAvailable, types: types)),
+            emit(BiometricAvailable(hasAvailable: hasAvailable, types: types)),
         (error) => emit(BiometricError(message: error.toString())),
       );
     }, (error) => emit(BiometricError(message: error.toString())));

@@ -15,11 +15,21 @@ class PhoneAuthGradientContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On a flip phone cover the gradient runs under the status column; the
+    // card keeps clear of it through its own padding.
+    final coverEnd = CcSideSafeArea.coverEndInsetOf(context);
+    final base =
+        padding ??
+        EdgeInsets.symmetric(
+          horizontal: context.respPadding(CcPaddingParams.PAGE_LG),
+          vertical: context.respPadding(CcPaddingParams.PAGE_LG),
+        );
     return Scaffold(
       backgroundColor: context.ccColorScheme.surface,
       body: SafeArea(
+        right: coverEnd == 0,
         child: CcGradientCardLayout(
-          padding: padding,
+          padding: base.copyWith(right: base.right + coverEnd),
           // Wider card when the body is laid out in two columns.
           maxWidth: AuthTwoColumnBody.cardMaxWidth(context),
           child: child,

@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/budget_name_helper.dart';
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../liability/domain/entities/liability_balance_entity.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 
@@ -23,7 +24,9 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     final liability = balance.liability;
-    final directionColor = context.liabilityAccent;
+    final directionColor = liability.hasLend
+        ? context.lendAccent
+        : context.borrowAccent;
 
     return CcBouncing(
       onTap: onTap,
@@ -49,17 +52,28 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
                   width: context.respDim(28),
                   height: context.respDim(28),
                   decoration: BoxDecoration(
-                    gradient: context.liabilityGradient,
+                    color: context.hasPopStyle
+                        ? context.ccColorScheme.surface
+                        : null,
+                    gradient: context.hasPopStyle
+                        ? null
+                        : context.liabilityGradient,
                     borderRadius: context.brLg,
                   ),
                   child: Center(
-                    child: CcIconToken(
-                      iconDataFromCode(
-                        liability.categoryIconCode ?? 0,
-                        fontFamily: liability.categoryIconFamily,
+                    child: PrjStyleIcon(
+                      popIcon: CategoryPopIcons.ofCode(
+                        liability.categoryIconCode,
                       ),
-                      size: 16,
-                      color: scheme.onPrimary,
+                      popSize: context.respDim(24),
+                      child: CcIconToken(
+                        iconDataFromCode(
+                          liability.categoryIconCode ?? 0,
+                          fontFamily: liability.categoryIconFamily,
+                        ),
+                        size: 16,
+                        color: scheme.onPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -87,15 +101,18 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
                 _buildCompactStat(
                   context,
                   color: directionColor,
-                  iconAsset: 'assets/icon/ic_remain.webp',
-                  value: balance.remainingToShow,
+                  // Repaid / received, same icon as the list card's first row.
+                  iconAsset: liability.hasBorrow
+                      ? 'assets/icon/ic_lend.webp'
+                      : 'assets/icon/ic_borrow.webp',
+                  value: balance.effectiveRepaidAmount,
                 ),
                 _buildCompactStat(
                   context,
-                  iconAsset: liability.isBorrow
+                  color: directionColor,
+                  iconAsset: liability.hasBorrow
                       ? 'assets/icon/ic_borrow.webp'
                       : 'assets/icon/ic_lend.webp',
-                  color: context.ccColorScheme.onSurface,
                   value: liability.principalAmount,
                 ),
               ],
@@ -119,14 +136,13 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
       children: [
         Image.asset(
           iconAsset,
-          color: color.withOpacity(0.8),
           width: context.respIconSize(baseSize: 24),
           height: context.respIconSize(baseSize: 24),
         ),
         const CcSpaceXS(),
         Obx(
           () => CcText(
-            controller.isBalanceVisible.value
+            controller.hasBalanceVisible.value
                 ? _formatStatValue(value, balance.liability.currencyCode)
                 : '*****',
             textStyle: context.ccTextTheme.labelSmall?.copyWith(
@@ -139,10 +155,13 @@ class LiabilityWalletPreviewCard extends StatelessWidget {
     );
   }
 
+  /// Short amount without a fraction: 261.83K reads as 261K, so the compact
+  /// card keeps to whole numbers.
   String _formatStatValue(int value, String currencyCode) {
-    return TransactionFormHelpers.formatShortWithSymbol(
+    final text = TransactionFormHelpers.formatShortWithSymbol(
       value,
       currencyCode: currencyCode,
     );
+    return text.replaceFirst(RegExp(r'[.,]\d+(?=\D*$)'), '');
   }
 }

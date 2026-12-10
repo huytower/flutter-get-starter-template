@@ -8,29 +8,29 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_view.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../report/presentation/get_x/report_controller.dart';
 import '../../../wallet/presentation/widgets/wallet_display_name.dart';
+import '../get_x/reconciliation_amount_input.dart';
 import '../get_x/reconciliation_controller.dart';
-import '../widgets/finance_line_art_background.dart';
-import '../widgets/reconciliation_confirm_button.dart';
-import '../widgets/reconciliation_guide_sheet.dart';
+import '../widgets/reconciliation_closed_cycle_body.dart';
+import '../widgets/reconciliation_description_banner.dart';
+import '../widgets/reconciliation_floating_card.dart';
 import '../widgets/reconciliation_history_section.dart';
-import '../widgets/reconciliation_mismatch_warning.dart';
-import '../widgets/reconciliation_summary.dart';
+import '../widgets/reconciliation_progress_bar.dart';
 import '../widgets/wallet_reconcile_tile.dart';
 
 @RoutePage()
-class ReconcilePage extends CcGetView<ReconciliationController> {
+class ReconcilePage extends PrjGetView<ReconciliationController> {
   const ReconcilePage({super.key});
 
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
+    return CcGradientAppBar.create(
       context,
       leading: CcIconButton.bouncing(
-        icon: Icon(
+        icon: CcPackIcon(
           Icons.arrow_back_ios_new_rounded,
           color: context.ccColorScheme.onPrimary,
           size: context.respIconSize(baseSize: 24),
@@ -38,14 +38,20 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
         onTap: () => Navigator.of(context).pop(),
       ),
       title: CcText(
-        el.tr(CcLocaleKeys.reconciliation_title),
+        el.tr(PrjLocaleKeys.reconciliation_title),
         textStyle: context.ccTextTheme.titleMedium?.copyWith(
           color: context.ccColorScheme.onPrimary,
           fontWeight: CcTypographyParams.bold,
         ),
       ),
-      // No confirm action here: the inline ReconciliationConfirmButton under
-      // the summary is the single place to confirm.
+      // Progress only matters while reconciling; a closed cycle (history
+      // view) has nothing left to match. Read inside the base class's Obx, so
+      // the bar goes away as soon as the cycle closes.
+      actions: controller.cycle.value?.hasReconciledThisCycle ?? false
+          ? null
+          : const [ReconciliationProgressBar()],
+      // No confirm action here: the button on the floating card is the single
+      // place to confirm.
     );
   }
 
@@ -57,12 +63,14 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
     controller.loadHistory();
   }
 
-  /// Mint gradient + finance line art behind the whole body.
+  /// Mint gradient + finance line art behind the whole body. The dark theme
+  /// keeps the plain page background of the other screens.
   @override
   Widget onPageBodyWrapper(BuildContext context, Widget body) {
+    if (context.ccColorScheme.brightness == Brightness.dark) return body;
     return Stack(
       children: [
-        const Positioned.fill(child: FinanceLineArtBackground()),
+        const Positioned.fill(child: CcFinanceLineArtBackground()),
         body,
       ],
     );
@@ -70,15 +78,22 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
 
   @override
   Widget? buildContent(BuildContext context) {
-    // The keypad always sits under the content (never as an extra column), so
-    // the tablet keeps its two-column body; the keypad itself is compact on
-    // tablets (see QuickNumericKeypad).
-    return Column(
-      children: [
-        Expanded(child: _buildScrollBody(context)),
-        _buildBottomSlot(context),
-      ],
-    );
+    return Obx(() {
+      // A closed cycle (reached through "View history", or just confirmed)
+      // must not offer another reconciliation.
+      if (controller.cycle.value?.hasReconciledThisCycle ?? false) {
+        return const ReconciliationClosedCycleBody();
+      }
+      // The keypad always sits under the content (never as an extra column),
+      // so the tablet keeps its two-column body; the keypad itself is compact
+      // on tablets (see CcNumericKeypad).
+      return Column(
+        children: [
+          Expanded(child: _buildScrollBody(context)),
+          _buildBottomSlot(context),
+        ],
+      );
+    });
   }
 
   Widget _buildKeypad(BuildContext context) {
@@ -98,7 +113,7 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
   /// Small tablet and up: the keypad floats over the page instead of pushing
   /// the content up.
   bool _floatingKeypad(BuildContext context) =>
-      context.windowSizeClass.isAtLeast(CcWindowSizeClass.medium);
+      context.windowSizeClass.hasAtLeast(CcWindowSizeClass.medium);
 
   /// Bottom room kept free while the floating keypad is up (chips + 4 key rows).
   static const double _floatingKeypadReserve = 280;
@@ -113,76 +128,76 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
             _floatingKeypad(context) && controller.editingWalletId.value != null
             ? _floatingKeypadReserve
             : 0.0;
+        final padding = EdgeInsets.fromLTRB(base, base, base, base + reserve);
+        if (CcTwoColumn.shouldUse(context)) {
+          return _buildTwoColumnBody(context, padding);
+        }
         return ListView(
-          padding: EdgeInsets.fromLTRB(base, base, base, base + reserve),
-          children: CcTwoColumn.shouldUse(context)
-              ? _buildTwoColumnChildren(context)
-              : [
-                  _buildSeeMoreDescription(context),
-                  _buildInstructionText(context),
-                  _buildWalletTiles(context),
-                  const ReconciliationMismatchWarning(),
-                  const CcSpaceXS(),
-                  const ReconciliationSummary(),
-                  const CcSpaceXS(),
-                  const ReconciliationConfirmButton(),
-                  const ReconciliationHistorySection(),
-                ],
+          padding: padding,
+          children: [
+            const ReconciliationDescriptionBanner(),
+            _buildInstructionText(context),
+            _buildWalletTiles(context),
+            const ReconciliationHistorySection(),
+          ],
         );
       }),
     );
   }
 
   /// Landscape tablet, two columns (3.5:1.5): the wallet tiles (the thing being
-  /// counted) flow across two sub-columns on the left; the totals, mismatch
-  /// warning, confirm button and history fill the right.
-  List<Widget> _buildTwoColumnChildren(BuildContext context) {
-    return [
-      _buildSeeMoreDescription(context),
-      // Own Row instead of CcTwoColumn: that widget forces a 1:1 split on small
-      // tablets, but this page always wants 3.5:1.5 (flex 7:3).
-      CcMaxWidth(
-        maxWidth: CcTwoColumn.defaultMaxWidth,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 7,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildInstructionText(context),
-                  _buildWalletTiles(context, columns: 2),
-                ],
+  /// counted) flow across two sub-columns on the left; the totals card with the
+  /// confirm button, and the history, sit in the right column. Each column
+  /// scrolls on its own, so the totals stay in view while the tiles scroll.
+  // Own Row instead of CcTwoColumn: that widget forces a 1:1 split on small
+  // tablets, but this page always wants 3.5:1.5 (flex 7:3).
+  Widget _buildTwoColumnBody(BuildContext context, EdgeInsets padding) {
+    final gap = context.respPadding(CcPaddingParams.SPACE_MD);
+    return CcMaxWidth(
+      maxWidth: CcTwoColumn.defaultMaxWidth,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Under ~900 dp (an unfolded foldable on its side, a small tablet) the
+          // tiles stay one per row and the totals get a wider column, so the
+          // card never squeezes its numbers.
+          final hasRoom = constraints.maxWidth >= 900;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: hasRoom ? 7 : 6,
+                child: ListView(
+                  padding: padding.copyWith(right: 0),
+                  children: [
+                    const ReconciliationDescriptionBanner(),
+                    _buildInstructionText(context),
+                    _buildWalletTiles(context, columns: hasRoom ? 2 : 1),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: context.respPadding(CcPaddingParams.SPACE_MD)),
-            const Expanded(
-              flex: 3,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ReconciliationMismatchWarning(),
-                  CcSpaceXS(),
-                  ReconciliationSummary(),
-                  CcSpaceXS(),
-                  ReconciliationConfirmButton(),
-                  ReconciliationHistorySection(),
-                ],
+              SizedBox(width: gap),
+              Expanded(
+                flex: hasRoom ? 3 : 4,
+                child: ListView(
+                  padding: padding.copyWith(left: 0),
+                  children: [
+                    const ReconciliationFloatingCard(isDocked: true),
+                    SizedBox(height: gap),
+                    const ReconciliationHistorySection(),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
-    ];
+    );
   }
 
   Widget _buildInstructionText(BuildContext context) {
     return CcPadding(
       CcText(
-        el.tr(CcLocaleKeys.reconciliation_instruction),
+        el.tr(PrjLocaleKeys.reconciliation_instruction),
         textStyle: context.ccTextTheme.labelMedium?.copyWith(
           color: context.ccColorScheme.onSurfaceVariant,
           fontWeight: FontWeight.bold,
@@ -192,54 +207,6 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
       0,
       0,
       CcPaddingParams.SPACE_SM,
-    );
-  }
-
-  Widget _buildSeeMoreDescription(BuildContext context) {
-    // The one-line preview is plain text: drop the `**keyword**` markers that
-    // the guide sheet turns into emphasis.
-    final text = el
-        .tr(CcLocaleKeys.reconciliation_description_line_1)
-        .replaceAll('**', '');
-    return CcBouncing(
-      onTap: () => ReconciliationGuideSheet.show(context),
-      borderRadius: context.brSm,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
-          vertical: context.respPadding(CcPaddingParams.SPACE_XS),
-        ),
-        decoration: BoxDecoration(
-          color: context.ccColorScheme.onSurface.withOpacity(0.05),
-          borderRadius: context.brSm,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: CcText(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                  color: context.ccColorScheme.onSurfaceVariant.withOpacity(
-                    0.5,
-                  ),
-                  fontSize: context.respFontSize(9),
-                ),
-              ),
-            ),
-            const CcSpaceXS(),
-            CcText(
-              el.tr(CcLocaleKeys.wallet_see_all),
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: context.ccColorScheme.primary,
-                fontSize: context.respFontSize(9),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -263,18 +230,26 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
     return Column(children: tiles);
   }
 
-  /// Shows the money keypad while a wallet amount is being edited.
-  ///
-  /// The confirm button lives inline under the summary rows, so when the
-  /// keypad is hidden this slot only reserves the system safe area — a
-  /// device-dependent inset, not a spacing token, hence the raw [SizedBox].
+  /// The money keypad while a wallet amount is being edited, otherwise the
+  /// floating totals + confirm card (which also keeps the safe area clear).
+  /// On a landscape tablet that card is docked in the right column instead.
   Widget _buildBottomSlot(BuildContext context) {
     return Obx(() {
       if (controller.editingWalletId.value == null) {
-        return const SizedBox.shrink();
+        return CcTwoColumn.shouldUse(context)
+            ? const SizedBox.shrink()
+            : const ReconciliationFloatingCard();
       }
 
-      return SafeArea(top: false, child: _buildKeypad(context));
+      // Full width like the entry forms: the keypad runs under a flip cover's
+      // status column (MoneyKeypadPanel insets itself); only the bottom is kept
+      // clear.
+      return SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        child: _buildKeypad(context),
+      );
     });
   }
 }
@@ -283,7 +258,7 @@ class ReconcilePage extends CcGetView<ReconciliationController> {
 /// daily transaction detail table, so the user can review that wallet's
 /// income/expense entries before committing a reconciliation adjustment.
 ///
-/// [ReportController] is a long-lived GetX singleton (see [CcGetView.build]),
+/// [ReportController] is a long-lived GetX singleton (see [PrjGetView.build]),
 /// so its filter must be set on the live instance before the route is
 /// pushed rather than passed as a route param — the same pattern other
 /// report entry points already use to force a refresh on re-entry.

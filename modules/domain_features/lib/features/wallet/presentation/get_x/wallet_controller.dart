@@ -3,22 +3,21 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
-import 'package:domain_features/core/getx/cc_get_controller.dart';
-import 'package:domain_features/features/wallet/domain/entities/wallet_totals.dart';
-import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
-import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
+import 'package:domain_features/core/get_x/prj_get_controller.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_deletion_rule.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_mutations.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/export_message.dart';
 
 import '../helper/wallet_ordering.dart';
+import 'coalesced_load.dart';
 import 'wallet_change_effects.dart';
+import 'wallet_totals_refresh.dart';
 
-/// Outcome of a wallet deletion attempt (rule: only empty wallets deletable).
-enum WalletDeleteOutcome { success, notEmpty, protected, error }
+export 'package:domain_features/features/wallet/domain/entities/wallet_delete_outcome.dart';
+export 'wallet_edits.dart';
 
 /// State of the wallet screens: the wallet list, each wallet's book and
 /// display balance, investment stats and the header totals.
@@ -28,19 +27,19 @@ enum WalletDeleteOutcome { success, notEmpty, protected, error }
 /// [WalletChangeEffects] tells other features about changes. The bottom
 /// sheets are opened through the `WalletSheets` extension.
 @lazySingleton
-class WalletController extends CcGetController {
+class WalletController extends PrjGetController {
   WalletController(
-    this._repository,
     this._loadOverview,
     this._ledger,
-    this._emergencyFund,
+    this.mutations,
     this.effects,
   );
 
-  final WalletRepository _repository;
   final LoadWalletOverviewUseCase _loadOverview;
   final WalletLedger _ledger;
-  final EmergencyFundAccess _emergencyFund;
+
+  /// The wallet writes (used by the wallet edits).
+  final WalletMutations mutations;
 
   /// Cross-feature effects of wallet changes (also used by the sheets).
   final WalletChangeEffects effects;
@@ -50,12 +49,12 @@ class WalletController extends CcGetController {
   CurrencyConversionService get conversionService => _ledger.conversionService;
 
   final RxInt currentNavIndex = 1.obs;
-  final RxBool isBalanceVisible = true.obs;
+  final RxBool hasBalanceVisible = true.obs;
 
   /// When true, the wallet list shows edit/delete affordances on each item.
-  final RxBool isEditMode = false.obs;
+  final RxBool hasEditMode = false.obs;
 
-  final RxBool isVip = false.obs;
+  final RxBool hasVip = false.obs;
   final RxString currencyCode = CurrencyConstants.defaultCurrencyCode.obs;
   final RxMap<String, int> displayBalances = <String, int>{}.obs;
 
@@ -99,13 +98,9 @@ class WalletController extends CcGetController {
   final RxMap<String, InvestmentStats> _monthlyInvestmentStats =
       <String, InvestmentStats>{}.obs;
 
-  bool _isTransactionDataDirty = true;
+  bool _hasTransactionDataDirty = true;
 
-  /// The load in progress, if any.
-  Future<void>? _loading;
-
-  /// One load queued behind [_loading], shared by every call made meanwhile.
-  Future<void>? _followUp;
+  final CoalescedLoad _loads = CoalescedLoad();
 
   @override
   void onInit() {
@@ -122,9 +117,9 @@ class WalletController extends CcGetController {
     loadWallets();
   }
 
-  void toggleEditMode() => isEditMode.toggle();
+  void toggleEditMode() => hasEditMode.toggle();
 
-  void toggleBalanceVisibility() => isBalanceVisible.toggle();
+  void toggleBalanceVisibility() => hasBalanceVisible.toggle();
 
   void setNavIndex(int index) => currentNavIndex.value = index;
 
@@ -155,14 +150,15 @@ class WalletController extends CcGetController {
   List<WalletEntity> get recentInvestmentWallets =>
       WalletOrdering.recentInvestment(wallets);
 
-  bool canDeleteWallet(WalletEntity wallet) => WalletOrdering.canDelete(wallet);
+  bool canDeleteWallet(WalletEntity wallet) =>
+      !WalletDeletionRule.isProtected(wallet);
 
   /// Marks the transaction data dirty so the next [loadWallets] will recompute derived balances.
   void markDirty() {
     '[WalletController] 🧹 Wallet transaction data marked dirty'.Log(
       'WalletController',
     );
-    _isTransactionDataDirty = true;
+    _hasTransactionDataDirty = true;
   }
 
   /// Reloads wallets and their derived book balances.
@@ -175,27 +171,12 @@ class WalletController extends CcGetController {
   Future<void> loadWallets({
     bool showLoading = true,
     bool forceRefresh = false,
-  }) {
-    final running = _loading;
-    if (running == null) {
-      return _startLoad(showLoading: showLoading, forceRefresh: forceRefresh);
-    }
-    return _followUp ??= running.catchError((_) {}).then((_) {
-      _followUp = null;
-      return _startLoad(showLoading: false, forceRefresh: false);
-    });
-  }
-
-  Future<void> _startLoad({
-    required bool showLoading,
-    required bool forceRefresh,
-  }) {
-    final load = _load(showLoading: showLoading, forceRefresh: forceRefresh);
-    _loading = load;
-    return load.whenComplete(() {
-      if (identical(_loading, load)) _loading = null;
-    });
-  }
+  }) => _loads.request(
+    (isFollowUp) => _load(
+      showLoading: showLoading && !isFollowUp,
+      forceRefresh: forceRefresh && !isFollowUp,
+    ),
+  );
 
   Future<void> _load({
     required bool showLoading,
@@ -210,19 +191,19 @@ class WalletController extends CcGetController {
       return;
     }
     final (:settings, wallets: list) = result.tryGetSuccess()!;
-    isVip.value = settings.isVip;
+    hasVip.value = settings.hasVipAccess;
     final currencyChanged = currencyCode.value != settings.currencyCode;
     currencyCode.value = settings.currencyCode;
 
-    if (_isTransactionDataDirty ||
+    if (_hasTransactionDataDirty ||
         forceRefresh ||
         currencyChanged ||
         wallets.isEmpty) {
-      '[WalletController] 🔄 Rebuilding derived balances | dirty=$_isTransactionDataDirty | force=$forceRefresh | currencyChanged=$currencyChanged | empty=${wallets.isEmpty}'
+      '[WalletController] 🔄 Rebuilding derived balances | dirty=$_hasTransactionDataDirty | force=$forceRefresh | currencyChanged=$currencyChanged | empty=${wallets.isEmpty}'
           .Log('WalletController');
       // Cleared before the ledger reads transactions: a markDirty() from here
       // on means data this build may miss, so the follow-up load rebuilds.
-      _isTransactionDataDirty = false;
+      _hasTransactionDataDirty = false;
       try {
         final snapshot = await _ledger.build(list, currencyCode.value);
         _walletsWithTxns
@@ -232,7 +213,7 @@ class WalletController extends CcGetController {
         _investmentStats.assignAll(snapshot.investmentStats);
         _monthlyInvestmentStats.assignAll(snapshot.monthlyInvestmentStats);
       } catch (_) {
-        _isTransactionDataDirty = true;
+        _hasTransactionDataDirty = true;
         rethrow;
       }
     }
@@ -240,153 +221,17 @@ class WalletController extends CcGetController {
     displayBalances.assignAll(
       await _ledger.displayBalances(list, bookBalanceOf, currencyCode.value),
     );
-    _calculateTotalBalance();
+    recalculateTotals();
 
     layoutStatus.value = CcLayoutStatus.success;
   }
 
-  Future<void> reorderInvestments(int oldIndex, int newIndex) async {
-    final items = investmentWallets;
-    if (newIndex > oldIndex) newIndex -= 1;
-    if (oldIndex == newIndex) return;
+  /// Sets [id]'s book balance (used by the wallet edits).
+  void applyBookBalance(String id, int balance) => _bookBalances[id] = balance;
 
-    final item = items.removeAt(oldIndex);
-    items.insert(newIndex, item);
-
-    for (int i = 0; i < items.length; i++) {
-      final updated = items[i].copyWith(
-        displayOrder: i,
-        updatedAt: DateTime.now(),
-      );
-      await _repository.updateWallet(updated);
-
-      final localIdx = wallets.indexWhere((w) => w.id == updated.id);
-      if (localIdx != -1) wallets[localIdx] = updated;
-    }
-
-    _calculateTotalBalance();
-  }
-
-  Future<void> addWallet({
-    required String name,
-    required int initialBalance,
-    required int iconCode,
-    required String type,
-    String? categoryId,
-  }) async {
-    if (type == WalletType.emergencyFund &&
-        !await _emergencyFund.isUnlocked()) {
-      errorMessage.value = el.tr(
-        CcLocaleKeys.wallet_emergency_fund_locked_hint,
-      );
-      return;
-    }
-
-    final now = DateTime.now();
-    final newWallet = WalletEntity(
-      id: now.microsecondsSinceEpoch.toString(),
-      name: name,
-      balance: initialBalance,
-      iconCode: iconCode,
-      type: type,
-      categoryId: categoryId,
-      createdAt: now,
-      updatedAt: now,
-      displayOrder: wallets.length,
-      currencyCode: currencyCode.value,
-    );
-
-    final result = await _repository.addWallet(newWallet);
-    result.when((_) {
-      wallets.add(newWallet);
-      _bookBalances[newWallet.id] = newWallet.balance;
-      _calculateTotalBalance();
-      layoutStatus.value = CcLayoutStatus.success;
-      effects.added(newWallet);
-    }, (error) => errorMessage.value = error.message);
-  }
-
-  Future<void> updateWallet(WalletEntity wallet) async {
-    final index = wallets.indexWhere((e) => e.id == wallet.id);
-    final original = index != -1 ? wallets[index] : null;
-    // Once a wallet has activity its opening balance and currency are fixed.
-    final keepOpening =
-        original != null &&
-        walletHasTransactions(wallet.id) &&
-        bookBalanceOf(wallet.id) != 0;
-    final toSave = WalletEntity(
-      id: wallet.id,
-      name: wallet.name,
-      balance: keepOpening ? original.balance : wallet.balance,
-      iconCode: wallet.iconCode,
-      type: wallet.type,
-      createdAt: wallet.createdAt,
-      updatedAt: DateTime.now(),
-      categoryId: wallet.categoryId,
-      currencyCode: keepOpening ? original.currencyCode : wallet.currencyCode,
-    );
-
-    final result = await _repository.updateWallet(toSave);
-    result.when((_) {
-      if (original == null) return;
-      _bookBalances[wallet.id] =
-          bookBalanceOf(wallet.id) + (toSave.balance - original.balance);
-      wallets[index] = toSave;
-      _calculateTotalBalance();
-      effects.updated(toSave, original);
-    }, (error) => errorMessage.value = error.message);
-  }
-
-  Future<WalletDeleteOutcome> deleteWallet(String id) async {
-    final wallet = wallets.firstWhereOrNull((w) => w.id == id);
-    if (wallet == null) return WalletDeleteOutcome.error;
-    if (!canDeleteWallet(wallet)) return WalletDeleteOutcome.protected;
-    if (wallet.type != WalletType.investment && _walletsWithTxns.contains(id)) {
-      return WalletDeleteOutcome.notEmpty;
-    }
-
-    final softDelete = await _ledger.removeTransactionsOf(id);
-    if (softDelete.isError()) {
-      errorMessage.value = softDelete.tryGetError()!.message;
-      return WalletDeleteOutcome.error;
-    }
-    final result = await _repository.deleteWallet(id);
-    if (result.isError()) {
-      errorMessage.value = result.tryGetError()!.message;
-      return WalletDeleteOutcome.error;
-    }
-
-    wallets.removeWhere((e) => e.id == id);
+  /// Drops what is cached for a deleted wallet.
+  void forgetWallet(String id) {
     _walletsWithTxns.remove(id);
     _bookBalances.remove(id);
-    _calculateTotalBalance();
-    effects.removed(id);
-
-    layoutStatus.value = wallets.isEmpty
-        ? CcLayoutStatus.empty
-        : CcLayoutStatus.success;
-    return WalletDeleteOutcome.success;
-  }
-
-  void _calculateTotalBalance() {
-    final totals = WalletTotals.of(
-      wallets,
-      displayBalanceOf: displayBookBalanceOf,
-      statsOf: investmentStatsOf,
-      monthlyStatsOf: monthlyInvestmentStatsOf,
-    );
-    totalBalance.value = totals.total;
-    liquidBalance.value = totals.liquid;
-    investmentBalance.value = totals.allTimeInvested;
-    allTimeInvested.value = totals.allTimeInvested;
-    allTimeReturned.value = totals.allTimeReturned;
-    monthlyInvested.value = totals.monthlyInvested;
-    monthlyReturned.value = totals.monthlyReturned;
-    investmentRoiPercent.value = totals.roiPercent;
-    investmentBreakevenPercent.value = totals.breakevenPercent;
-    monthlyRoiPercent.value = totals.monthlyRoiPercent;
-    monthlyBreakevenPercent.value = totals.monthlyBreakevenPercent;
-    emergencyFundBalance.value = totals.emergencyFund;
-    liabilityBalance.value = 0;
   }
 }

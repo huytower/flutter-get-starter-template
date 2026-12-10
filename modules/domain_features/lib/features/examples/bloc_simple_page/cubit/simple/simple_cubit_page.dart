@@ -3,7 +3,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../../core/di/di.dart';
+import '../../../../../core/di/di.dart';
 import 'simple_cubit.dart';
 import 'simple_cubit_interface.dart';
 import 'simple_cubit_state.dart';
@@ -24,7 +24,7 @@ class SimpleCubitPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.ccColorScheme.surface,
       body: SafeArea(
-        child: FadePageWrapper(
+        child: CcFadePageWrapper(
           child: BlocProvider<SimpleCubitInterface>(
             create: (BuildContext context) => getIt<SimpleCubitInterface>(),
             child: Builder(builder: (context) => buildPage(context)),

@@ -1,0 +1,1 @@
+enum LiabilityDirectionForm { increase, decrease }

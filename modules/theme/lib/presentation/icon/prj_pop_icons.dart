@@ -1,0 +1,17 @@
+/// File names (without extension) of the Pop icons in `assets/pop_icons/`
+/// that widgets ask for by role. Category icons are looked up by category.
+abstract final class PrjPopIcons {
+  static const String moneybag = 'moneybag';
+  static const String bank = 'bank';
+  static const String phone = 'phone';
+  static const String wallet = 'wallet';
+  static const String camera = 'camera';
+  static const String mic = 'mic';
+  static const String arrowDown = 'arrow_down';
+  static const String arrowUp = 'arrow_up';
+  static const String chart = 'chart';
+  static const String user = 'user';
+
+  /// The asset path of the icon [name] inside the `theme` package.
+  static String assetOf(String name) => 'assets/pop_icons/$name.svg';
+}

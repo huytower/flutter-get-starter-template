@@ -1,10 +1,11 @@
+import 'package:domain_features/core/budget/budget_name_helper.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:domain_features/core/helper/budget_name_helper.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_deletion_rule.dart';
 
 /// How the wallet screens order and group wallets.
 abstract final class WalletOrdering {
   /// Id of the built-in bank wallet, listed right after Cash.
-  static const String defaultBankId = 'wallet_bank';
+  static const String defaultBankId = WalletDeletionRule.defaultBankId;
 
   static const List<String> _liquidTypeOrder = [
     WalletType.cash,
@@ -21,8 +22,8 @@ abstract final class WalletOrdering {
     liquid.sort((a, b) {
       if (a.type == WalletType.cash && b.type != WalletType.cash) return -1;
       if (b.type == WalletType.cash && a.type != WalletType.cash) return 1;
-      if (_isDefaultBank(a) && b.type != WalletType.cash) return -1;
-      if (_isDefaultBank(b) && a.type != WalletType.cash) return 1;
+      if (_hasDefaultBank(a) && b.type != WalletType.cash) return -1;
+      if (_hasDefaultBank(b) && a.type != WalletType.cash) return 1;
 
       final typeCompare = _liquidTypeOrder
           .indexOf(a.type)
@@ -67,9 +68,9 @@ abstract final class WalletOrdering {
 
   /// Cash and the default bank wallet cannot be deleted.
   static bool canDelete(WalletEntity wallet) =>
-      wallet.type != WalletType.cash && !_isDefaultBank(wallet);
+      !WalletDeletionRule.isProtected(wallet);
 
-  static bool _isDefaultBank(WalletEntity w) =>
+  static bool _hasDefaultBank(WalletEntity w) =>
       w.type == WalletType.bank && w.id == defaultBankId;
 
   static List<WalletEntity> _uniqueInvestments(Iterable<WalletEntity> all) => {

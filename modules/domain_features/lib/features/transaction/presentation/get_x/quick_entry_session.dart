@@ -6,24 +6,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/quick_entry_parser_helper.dart';
+import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import '../../domain/usecases/parse_smart_entry_usecase.dart';
 import '../helper/receipt_image_picker_helper.dart';
-import '../widgets/smart_entry_preview_sheet.dart';
 import 'quick_entry_auto_save_helper.dart';
 import 'quick_entry_category_cache.dart';
+import 'quick_entry_cloud_runner.dart';
 import 'quick_entry_handler.dart';
 import 'quick_entry_image_input.dart';
+import 'quick_entry_preview.dart';
 import 'quick_entry_text_input.dart';
 import 'quick_entry_voice_input.dart';
 import 'smart_entry_preview_state.dart';
 import 'transaction_form_controller.dart';
-
-typedef QuickEntryCloudResult = ({
-  List<ParsedTransactionEntity> rows,
-  String? errorKey,
-});
 
 /// Shared "AI Smart Entry" quick-entry capability: a free-text field with
 /// mic dictation and receipt-photo scan, parsed locally then always
@@ -45,21 +41,21 @@ class QuickEntrySession with WidgetsBindingObserver {
   final TextEditingController quickEntryController = TextEditingController();
   final Rx<ParsedTransactionEntity?> quickEntrySuggestion =
       Rx<ParsedTransactionEntity?>(null);
-  final RxBool isParsingQuickEntry = false.obs;
-  final RxBool isListeningQuickEntry = false.obs;
+  final RxBool hasParsingQuickEntry = false.obs;
+  final RxBool hasListeningQuickEntry = false.obs;
 
   final QuickEntryAutoSaveHelper _autoSaveHelper = QuickEntryAutoSaveHelper();
 
   /// Remaining seconds until auto-save triggers. VIP only.
   RxInt get autoSaveCountdown => _autoSaveHelper.autoSaveCountdown;
-  final RxBool isVip = false.obs;
+  final RxBool hasVip = false.obs;
 
   /// Locale key for an inline status message; null means nothing to show.
   final Rx<String?> quickEntryErrorKey = Rx<String?>(null);
 
   bool _quickEntryDisposed = false;
 
-  bool get isQuickEntryDisposed => _quickEntryDisposed;
+  bool get hasQuickEntryDisposed => _quickEntryDisposed;
 
   /// Bumped by [resetQuickEntry] to invalidate any submission still in
   /// flight, so a stale cloud response can't overwrite a newer entry.
@@ -77,12 +73,12 @@ class QuickEntrySession with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _quickEntryDisposed = true;
     _text.dispose();
-    _cancelAutoSave();
+    cancelAutoSaveCountdown();
     quickEntryController
       ..removeListener(_text.onTextChanged)
       ..dispose();
     // Only stop it if this instance holds it — the recognizer is a global singleton.
-    if (isListeningQuickEntry.value) {
+    if (hasListeningQuickEntry.value) {
       unawaited(handler.speech.stopListening());
     }
   }
@@ -92,29 +88,25 @@ class QuickEntrySession with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {
-      _cancelAutoSave();
+      cancelAutoSaveCountdown();
     }
   }
 
   /// Bumps the generation to invalidate any in-flight cloud call.
   void resetQuickEntry() {
-    _cancelAutoSave();
+    cancelAutoSaveCountdown();
     host.pendingPrefillCategoryId.value = null;
     quickEntrySuggestion.value = null;
     quickEntryErrorKey.value = null;
     quickEntryController.clear();
     _quickEntryGeneration++;
-    isParsingQuickEntry.value = false;
+    hasParsingQuickEntry.value = false;
   }
 
-  void _cancelAutoSave() {
-    _autoSaveHelper.cancelAutoSave();
-  }
-
-  void cancelAutoSaveCountdown() => _cancelAutoSave();
+  void cancelAutoSaveCountdown() => _autoSaveHelper.cancelAutoSave();
 
   void cancelAutoSaveManually() {
-    _cancelAutoSave();
+    cancelAutoSaveCountdown();
     // Also clear the suggestion so it doesn't linger after a manual cancel
     quickEntrySuggestion.value = null;
   }
@@ -154,19 +146,18 @@ class QuickEntrySession with WidgetsBindingObserver {
       _categories.labelFor(result);
 
   /// Whether the published suggestion's category is unusable in this form.
-  bool get isQuickEntryCategoryMissing {
+  bool get hasQuickEntryCategoryMissing {
     final suggestion = quickEntrySuggestion.value;
     if (suggestion == null) return false;
-    return isCategoryMissingFor(suggestion);
+    return hasCategoryMissingFor(suggestion);
   }
 
-  /// Like [isQuickEntryCategoryMissing], for a parse not yet published to
+  /// Like [hasQuickEntryCategoryMissing], for a parse not yet published to
   /// [quickEntrySuggestion] (that getter would score the previous keystroke).
-  bool isCategoryMissingFor(ParsedTransactionEntity result) =>
-      _categories.isMissingFor(result);
+  bool hasCategoryMissingFor(ParsedTransactionEntity result) =>
+      _categories.hasMissingFor(result);
 
-  /// Alias of [isQuickEntryCategoryMissing] for the suggestion chip.
-  bool get isQuickEntryCategoryInvalid => isQuickEntryCategoryMissing;
+  bool get hasQuickEntryCategoryInvalid => hasQuickEntryCategoryMissing;
 
   /// The default for [TransactionFormController.quickEntryAvailableCategoryIds].
   List<String> get loadedCategoryIds => _categories.ids;
@@ -174,35 +165,31 @@ class QuickEntrySession with WidgetsBindingObserver {
   /// Cancels auto-save and reports why when this form has nothing to save
   /// into. Returns true when auto-save was blocked.
   ///
-  /// No snackbar, no error key: the published suggestion chip already renders
-  /// [CcLocaleKeys.quick_entry_category_missing] once this form reports
-  /// [isQuickEntryCategoryInvalid], so the user still gets the message — a
-  /// second copy on top of it would just be noise.
-  bool _blockAutoSaveWhenNoCategory(String stage) {
+  /// No snackbar: the suggestion chip already shows
+  /// [PrjLocaleKeys.quick_entry_category_missing] via
+  /// [hasQuickEntryCategoryInvalid].
+  bool blockAutoSaveWhenNoCategory(String stage) {
     if (host.quickEntryHasSelectableCategory) return false;
 
-    _cancelAutoSave();
+    cancelAutoSaveCountdown();
     '[AI_PARSING] ⛔ Auto-save blocked | stage=$stage | '
             'no category/asset defined for this tab'
         .Log('QuickEntrySession');
     return true;
   }
 
-  bool blockAutoSaveWhenNoCategory(String stage) =>
-      _blockAutoSaveWhenNoCategory(stage);
-
   /// One submission's generation token: `isCurrent` reports whether
   /// [resetQuickEntry] has since invalidated it; `resetIfCurrent` clears
-  /// [isParsingQuickEntry] only if it's still the active one.
+  /// [hasParsingQuickEntry] only if it's still the active one.
   (bool Function(), VoidCallback) trackQuickEntryGeneration() {
     final generation = _quickEntryGeneration;
-    bool isCurrent() =>
+    bool hasCurrent() =>
         !_quickEntryDisposed && generation == _quickEntryGeneration;
     void resetIfCurrent() {
-      if (isCurrent()) isParsingQuickEntry.value = false;
+      if (hasCurrent()) hasParsingQuickEntry.value = false;
     }
 
-    return (isCurrent, resetIfCurrent);
+    return (hasCurrent, resetIfCurrent);
   }
 
   late final QuickEntryTextInput _text = QuickEntryTextInput(this);
@@ -217,7 +204,6 @@ class QuickEntrySession with WidgetsBindingObserver {
 
   /// Reentrancy gate for receipt-photo entry; see [QuickEntryImageInput].
   bool beginQuickEntryImage() => _image.beginQuickEntryImage();
-
   void cancelQuickEntryImage() => _image.cancelQuickEntryImage();
 
   Future<void> submitQuickEntryFromImage(
@@ -238,10 +224,8 @@ class QuickEntrySession with WidgetsBindingObserver {
   void applyCategoryDefault(String categoryId) {
     host.pendingPrefillCategoryId.value = categoryId;
 
-    // Proactive resolution: if we can find the real CategoryEntity in our
-    // local cache, tell the host controller to select it immediately.
-    // This ensures the form is valid (canSubmit = true) for auto-save
-    // without waiting for the UI selection-grid to remount.
+    // Select it right away when cached, so canSubmit is true for auto-save
+    // without waiting for the category grid to remount.
     final category = findQuickEntryCategory(categoryId);
     if (category != null) {
       host.applyResolvedCategory(category);
@@ -251,7 +235,7 @@ class QuickEntrySession with WidgetsBindingObserver {
   /// Pre-fills whichever fields [result] resolved; a null field is left at
   /// the form's existing default for the user to fill in by hand.
   void applyQuickEntryParse(ParsedTransactionEntity result) {
-    _cancelAutoSave();
+    cancelAutoSaveCountdown();
     '[AI_PARSING] 📥 Applying parse result | result=${result.toJson()}'.Log(
       'QuickEntrySession',
     );
@@ -267,7 +251,7 @@ class QuickEntrySession with WidgetsBindingObserver {
     if (result.walletId != null) {
       host.setWalletId(result.walletId!);
     }
-    if (result.date != null) host.setDate(result.date!);
+    host.setParsedDate(result.date);
     if (result.note != null) host.noteController.text = result.note!;
     quickEntrySuggestion.value = null;
     quickEntryController.clear();
@@ -289,74 +273,22 @@ class QuickEntrySession with WidgetsBindingObserver {
     required SmartEntryInput input,
     required ParsedTransactionEntity local,
     String? languageCode,
-  }) async {
-    final result = await handler.parser.parseSmart(
+  }) {
+    return QuickEntryCloudRunner.run(
+      handler.parser,
       input: input,
+      local: local,
       categoryTypes: quickEntryCloudCategoryTypes,
       groupIds: host.quickEntryCategoryGroupIds,
-      languageCode: languageCode,
       maxTransactions: quickEntryCloudMaxTransactions,
-      localResult: local,
-    );
-    final failure = result.tryGetError();
-    if (failure != null) {
-      '[AI_PARSING] [GEMINI] ❌ Smart entry failed | ${failure.message}'.Log(
-        'QuickEntrySession',
-      );
-    }
-    return (
-      rows: result.tryGetSuccess() ?? const [],
-      errorKey: switch (failure?.message) {
-        ParseSmartEntryUseCase.geminiDisabledReason =>
-          CcLocaleKeys.report_ai_advice_gemini_disabled,
-        ParseSmartEntryUseCase.deviceNotGenuineReason =>
-          CcLocaleKeys.quick_entry_device_not_genuine,
-        ParseSmartEntryUseCase.dailyLimitReachedReason =>
-          CcLocaleKeys.quick_entry_daily_limit_reached,
-        _ => null,
-      },
+      languageCode: languageCode,
     );
   }
 
   Future<void> presentQuickEntryPreview(
     BuildContext context,
     List<ParsedTransactionEntity> rows,
-  ) async {
-    quickEntrySuggestion.value = null;
-    final types = quickEntryCloudCategoryTypes;
-    final groupIds = host.quickEntryCategoryGroupIds;
-    final categories =
-        (await handler.parser.loadCategories()).tryGetSuccess() ??
-        const <CategoryEntity>[];
-    if (!context.mounted || _quickEntryDisposed) return;
-
-    final state = SmartEntryPreviewState(
-      parsed: rows,
-      categories: [
-        for (final category in categories)
-          if (category.isEnabled &&
-              types.contains(category.type) &&
-              (groupIds == null || groupIds.contains(category.groupId)))
-            category,
-      ],
-      wallets: host.wallets.toList(),
-      config: SmartEntryPreviewConfig(
-        types: types,
-        currencyCode: host.currencyCode.value,
-        showCategory: host.quickEntryShowsCategoryInLabel,
-        appliesToForm: !quickEntryCommitsDirectly,
-      ),
-      defaultWalletId: host.selectedWalletId.value ?? '',
-    );
-    final committed = await SmartEntryPreviewSheet.show(
-      context,
-      state: state,
-      onConfirm: (edited) => commitQuickEntryRows(context, edited),
-    );
-    if (committed == true && !_quickEntryDisposed) {
-      quickEntryController.clear();
-    }
-  }
+  ) => QuickEntryPreview.present(this, context, rows);
 
   Future<SmartEntryCommitResult> commitQuickEntryRows(
     BuildContext context,

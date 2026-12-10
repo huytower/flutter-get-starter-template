@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 
 /// Hero banner displaying a specific asset category with its balance.
@@ -59,13 +59,7 @@ class LiquidHeroBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: context.brXl,
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.25),
-                blurRadius: context.respDim(20),
-                offset: Offset(0, context.respDim(10)),
-              ),
-            ],
+            boxShadow: context.glowShadow(color),
           ),
           padding: EdgeInsets.symmetric(
             horizontal: context.respPadding(CcPaddingParams.SPACE_LG),
@@ -83,8 +77,8 @@ class LiquidHeroBanner extends StatelessWidget {
                       color: scheme.onPrimary.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      walletController.isBalanceVisible.value
+                    child: CcPackIcon(
+                      walletController.hasBalanceVisible.value
                           ? Icons.visibility_rounded
                           : Icons.visibility_off_rounded,
                       color: scheme.onPrimary,
@@ -114,7 +108,7 @@ class LiquidHeroBanner extends StatelessWidget {
                             const SizedBox(width: 4),
                           ],
                           CcText(
-                            walletController.isBalanceVisible.value
+                            walletController.hasBalanceVisible.value
                                 ? TransactionFormHelpers.formatShortWithSymbol(
                                     balance.value,
                                     currencyCode:

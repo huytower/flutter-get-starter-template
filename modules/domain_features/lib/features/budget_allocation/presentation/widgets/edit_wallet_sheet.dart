@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
 import '../../../guideline/export_guideline.dart';
 
 /// Bottom sheet for wallet actions (edit/delete).
@@ -29,11 +28,9 @@ class EditWalletSheet extends StatelessWidget {
     required VoidCallback onEdit,
     required VoidCallback onDelete,
   }) {
-    return showAdaptiveBottomSheet<void>(
+    return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      isScrollControlled: false,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: context.brXl),
+      hasScrollControlled: false,
       builder: (_) =>
           EditWalletSheet(wallet: wallet, onEdit: onEdit, onDelete: onDelete),
     );
@@ -42,26 +39,32 @@ class EditWalletSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
-    return SafeArea(
+    return CcSheetCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          CcSheetHeader(
+            title: wallet.name,
+            titleMaxLines: 1,
+            icon: Icons.account_balance_wallet_rounded,
+            compact: true,
+          ),
           Stack(
             clipBehavior: Clip.none,
             children: [
               ListTile(
-                leading: Icon(Icons.edit_outlined, color: scheme.primary),
-                title: CcText(el.tr(CcLocaleKeys.common_edit)),
+                leading: CcPackIcon(Icons.edit_outlined, color: scheme.primary),
+                title: CcText(el.tr(PrjLocaleKeys.common_edit)),
                 onTap: () {
                   Navigator.pop(context);
                   onEdit();
                 },
               ),
-              if (getIt<GuidelineProvider>().isAvailable)
+              if (getIt<GuidelineProvider>().hasAvailable)
                 Obx(() {
                   final guideline = getIt<GuidelineProvider>();
                   final showing =
-                      guideline.isTaskActive('wallet_balance') &&
+                      guideline.hasTaskActive('wallet_balance') &&
                       wallet.type == WalletType.cash;
                   return Positioned(
                     top: context.respDim(-10),
@@ -77,9 +80,9 @@ class EditWalletSheet extends StatelessWidget {
             ],
           ),
           ListTile(
-            leading: Icon(Icons.delete_outline, color: scheme.error),
+            leading: CcPackIcon(Icons.delete_outline, color: scheme.error),
             title: CcText(
-              el.tr(CcLocaleKeys.common_delete),
+              el.tr(PrjLocaleKeys.common_delete),
               textStyle: TextStyle(color: scheme.error),
             ),
             onTap: () {
@@ -87,6 +90,7 @@ class EditWalletSheet extends StatelessWidget {
               onDelete();
             },
           ),
+          const CcSpaceSM(),
         ],
       ),
     );

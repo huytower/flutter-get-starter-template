@@ -5,7 +5,7 @@ import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/getx/cc_get_controller.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../profile/domain/entities/profile_settings_entity.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/domain/usecases/update_profile_settings_usecase.dart';
@@ -16,7 +16,7 @@ import '../../domain/usecases/get_category_groups_usecase.dart';
 import '../../domain/usecases/toggle_category_enabled_usecase.dart';
 
 @injectable
-class CategorySettingsController extends CcGetController {
+class CategorySettingsController extends PrjGetController {
   CategorySettingsController(
     this._getGroups,
     this._getCategories,
@@ -111,7 +111,7 @@ class CategorySettingsController extends CcGetController {
     final futures = <Future>[];
     for (final cat in allCategories) {
       final shouldBeEnabled = recommendedKeys.contains(cat.nameKey);
-      if (cat.isEnabled != shouldBeEnabled) {
+      if (cat.hasEnabled != shouldBeEnabled) {
         futures.add(_toggleEnabled(cat.id, shouldBeEnabled));
       }
     }
@@ -154,7 +154,7 @@ class CategorySettingsController extends CcGetController {
         for (final cat in categories) {
           if (cat.id.startsWith('d') || cat.id.startsWith('inv')) {
             // This triggers an update in CategoryLocalDataSource using the latest seed data
-            await _toggleEnabled(cat.id, cat.isEnabled);
+            await _toggleEnabled(cat.id, cat.hasEnabled);
           }
         }
         await load(); // Recursive reload to pick up fixed data
@@ -167,7 +167,7 @@ class CategorySettingsController extends CcGetController {
         seedIndexMap[CategorySeed.categories[i].id] = i;
       }
 
-      final bg = <String, List<CategoryEntity>>{};
+      final groupedCategories = <String, List<CategoryEntity>>{};
       final ibg = <String, List<CategoryEntity>>{};
       final dlbg = <String, List<CategoryEntity>>{};
       final invbg = <String, List<CategoryEntity>>{};
@@ -179,12 +179,12 @@ class CategorySettingsController extends CcGetController {
         } else if (cat.type == CategoryType.investment) {
           invbg.putIfAbsent(cat.groupId, () => []).add(cat);
         } else {
-          bg.putIfAbsent(cat.groupId, () => []).add(cat);
+          groupedCategories.putIfAbsent(cat.groupId, () => []).add(cat);
         }
       }
 
       // Sort each group by seed order to preserve the UX-optimized arrangement
-      for (final group in bg.values) {
+      for (final group in groupedCategories.values) {
         group.sort((a, b) {
           final indexA = seedIndexMap[a.id] ?? 999;
           final indexB = seedIndexMap[b.id] ?? 999;
@@ -213,7 +213,7 @@ class CategorySettingsController extends CcGetController {
         });
       }
 
-      byGroup.assignAll(bg);
+      byGroup.assignAll(groupedCategories);
       incomeByGroup.assignAll(ibg);
       liabilityByGroup.assignAll(dlbg);
       investmentByGroup.assignAll(invbg);
@@ -228,16 +228,16 @@ class CategorySettingsController extends CcGetController {
     layoutStatus.value = CcLayoutStatus.success;
 
     // Guideline: Mark task as completed once the settings are reached/loaded.
-    if (_guidelineProvider.isAvailable) {
+    if (_guidelineProvider.hasAvailable) {
       _guidelineProvider.completeTask('categories');
     }
   }
 
-  bool isEnabled(CategoryEntity cat) =>
-      pending.containsKey(cat.id) ? pending[cat.id]! : cat.isEnabled;
+  bool hasEnabled(CategoryEntity cat) =>
+      pending.containsKey(cat.id) ? pending[cat.id]! : cat.hasEnabled;
 
   void toggle(CategoryEntity cat) async {
-    final current = isEnabled(cat);
+    final current = hasEnabled(cat);
     final next = !current;
 
     pending[cat.id] = next;

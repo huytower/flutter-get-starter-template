@@ -12,10 +12,10 @@ import '../../domain/repositories/app_update_repository.dart';
 
 @LazySingleton(as: AppUpdateRepository)
 class AppUpdateRepositoryImpl implements AppUpdateRepository {
-  bool get _isAndroid =>
+  bool get _hasAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  bool get _hasIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
   Future<Result<InstalledAppEntity, CcFailure>> getInstalledApp() async {
@@ -28,17 +28,17 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
           AppVersionEntity.tryParse(raw) ??
           AppVersionEntity.tryParse(info.version);
       if (version == null) {
-        return Error(DeviceFailure('Unreadable app version "$raw"'));
+        return Error(CcDeviceFailure('Unreadable app version "$raw"'));
       }
       return Success(
         InstalledAppEntity(
           version: version,
           packageName: info.packageName,
-          isStoreDistributed: _isAndroid || _isIOS,
+          hasStoreDistributed: _hasAndroid || _hasIOS,
         ),
       );
     } catch (e) {
-      return Error(DeviceFailure('Failed to read app version: $e'));
+      return Error(CcDeviceFailure('Failed to read app version: $e'));
     }
   }
 
@@ -49,16 +49,16 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
   }) async {
     try {
       final List<Uri> candidates;
-      if (_isIOS) {
+      if (_hasIOS) {
         final id = iosAppStoreId?.trim() ?? '';
         if (id.isEmpty) {
-          return const Error(ValidationFailure('Missing App Store id'));
+          return const Error(CcValidationFailure('Missing App Store id'));
         }
         candidates = [
           Uri.parse('itms-apps://itunes.apple.com/app/id$id'),
           Uri.parse('https://apps.apple.com/app/id$id'),
         ];
-      } else if (_isAndroid) {
+      } else if (_hasAndroid) {
         var package = androidPackageName?.trim() ?? '';
         if (package.isEmpty) {
           package = (await PackageInfo.fromPlatform()).packageName;
@@ -68,7 +68,7 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
           Uri.parse('https://play.google.com/store/apps/details?id=$package'),
         ];
       } else {
-        return const Error(DeviceFailure('No app store on this platform'));
+        return const Error(CcDeviceFailure('No app store on this platform'));
       }
 
       for (final uri in candidates) {
@@ -78,10 +78,10 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
         ).catchError((_) => false);
         if (opened) return const Success(unit);
       }
-      return const Error(DeviceFailure('Could not open the app store'));
+      return const Error(CcDeviceFailure('Could not open the app store'));
     } catch (e) {
       'Open store failed: $e'.Log('AppUpdate');
-      return Error(DeviceFailure('Could not open the app store: $e'));
+      return Error(CcDeviceFailure('Could not open the app store: $e'));
     }
   }
 }

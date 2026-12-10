@@ -1,9 +1,10 @@
 import 'package:cc_sdk/export_cc_sdk.dart' show CcCrashReporter;
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
-import 'package:domain_features/core/data/repository/cc_base_repository.dart';
+import 'package:domain_features/core/data/repositories/prj_base_repository.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
-import 'package:domain_features/features/firestore/model/sync_metadata.dart';
+import 'package:domain_features/features/firestore/models/sync_metadata.dart';
+import 'package:domain_features/features/firestore/pending_cloud_deletes.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
@@ -15,7 +16,7 @@ import '../models/category_model.dart';
 
 @LazySingleton(as: CategoryRepository)
 class CategoryRepositoryImpl
-    with CcBaseRepository
+    with PrjBaseRepository
     implements CategoryRepository {
   @factoryMethod
   CategoryRepositoryImpl({
@@ -87,7 +88,9 @@ class CategoryRepositoryImpl
   @override
   Future<Result<void, CcFailure>> deleteCategory(String id) {
     return safeRequest(() async {
+      final model = await _local.getCategory(id);
       await _local.deleteCategory(id);
+      await PendingCloudDeletes.add('categories', [id, model?.remoteId]);
       _syncService.syncAll();
     });
   }
@@ -95,10 +98,10 @@ class CategoryRepositoryImpl
   @override
   Future<Result<void, CcFailure>> updateCategoryEnabled(
     String id,
-    bool isEnabled,
+    bool hasEnabled,
   ) {
     return safeRequest(() async {
-      await _local.updateCategoryEnabled(id, isEnabled);
+      await _local.updateCategoryEnabled(id, hasEnabled);
       _syncService.syncAll();
     });
   }

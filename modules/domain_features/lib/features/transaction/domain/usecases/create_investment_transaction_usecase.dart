@@ -2,21 +2,20 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/core/domain/services/entry_date.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/cc_locale_keys.dart';
+import 'package:message/prj_locale_keys.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../../wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
+import '../entities/investment_direction.dart';
 import '../repositories/transaction_repository.dart';
-
-/// Chi ra (capital into a position) vs Thu vào (return/profit recorded on it).
-enum InvestmentDirectionForm { contribute, returnProfit }
 
 /// Input for [CreateInvestmentTransactionUseCase].
 class CreateInvestmentTransactionParams {
-  final InvestmentDirectionForm direction;
+  final InvestmentDirection direction;
 
   /// The real (cash/bank/ewallet/emergency fund) wallet involved. Required
   /// for both directions: for [contribute] capital leaves this wallet; for
@@ -78,12 +77,12 @@ class CreateInvestmentTransactionUseCase {
   ) async {
     if (params.amount <= 0) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_amount_required),
+        CcValidationFailure(PrjLocaleKeys.transaction_validation_amount_required),
       );
     }
     if (params.date.isAfter(DateTime.now())) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_future_date),
+        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
       );
     }
 
@@ -99,7 +98,7 @@ class CreateInvestmentTransactionUseCase {
       );
     }
 
-    if (params.direction == InvestmentDirectionForm.contribute) {
+    if (params.direction == InvestmentDirection.contribute) {
       return _contribute(params, investmentWallet);
     }
     return _recordReturn(params, investmentWallet);
@@ -138,8 +137,8 @@ class CreateInvestmentTransactionUseCase {
     }
     if (finalLiquidAmount > balanceResult.tryGetSuccess()!) {
       return const Error(
-        ValidationFailure(
-          CcLocaleKeys.transaction_validation_insufficient_balance,
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_insufficient_balance,
         ),
       );
     }
@@ -167,7 +166,7 @@ class CreateInvestmentTransactionUseCase {
       categoryIconCode: params.categoryIconCode,
       categoryIconFamily: params.categoryIconFamily,
       note: params.note,
-      date: params.date,
+      date: EntryDate.recordedAt(params.date),
       walletId: liquidWalletId,
       transferId: linkId,
       investmentWalletId: investmentWallet.id,
@@ -231,7 +230,7 @@ class CreateInvestmentTransactionUseCase {
       categoryIconCode: params.categoryIconCode,
       categoryIconFamily: params.categoryIconFamily,
       note: params.note,
-      date: params.date,
+      date: EntryDate.recordedAt(params.date),
       walletId: liquidWalletId,
       investmentWalletId: investmentWallet.id,
       currencyCode: liquidWallet.currencyCode,

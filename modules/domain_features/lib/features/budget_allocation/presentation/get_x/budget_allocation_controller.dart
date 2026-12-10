@@ -4,18 +4,14 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
-import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/export_message.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
 import '../../../budget_limit/domain/usecases/get_budget_insights_usecase.dart';
@@ -27,21 +23,21 @@ import '../../../liability/presentation/widgets/add_liability_sheet.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../../wallet/presentation/widgets/add_investment_sheet.dart';
 import '../../../wallet/presentation/widgets/add_liquid_sheet.dart';
-import '../widgets/edit_wallet_sheet.dart';
-import '../widgets/wallet_delete_confirmation_sheet.dart';
+
+export 'budget_allocation_wallet_actions.dart';
 
 @lazySingleton
-class BudgetAllocationController extends CcGetController {
+class BudgetAllocationController extends PrjGetController {
   BudgetAllocationController(
     this.walletController,
     this.budgetLimitController,
     this._getLiabilityBalances,
     this.userLevel,
     this._getBudgetInsights,
-    this._refresh,
+    this.financialRefresh,
   );
 
-  final FinancialRefreshProvider _refresh;
+  final FinancialRefreshProvider financialRefresh;
 
   final WalletController walletController;
   final BudgetLimitController budgetLimitController;
@@ -56,25 +52,21 @@ class BudgetAllocationController extends CcGetController {
       <LiabilityBalanceEntity>[].obs;
 
   /// Whether the Lend card is currently in front in the Liability section.
-  final RxBool isLendSectionFront = false.obs;
+  final RxBool hasLendSectionFront = false.obs;
 
   void toggleLiabilityCardStack() {
-    isLendSectionFront.toggle();
+    hasLendSectionFront.toggle();
   }
 
   List<LiabilityBalanceEntity> get borrowBalances =>
-      liabilityBalances.where((b) => b.liability.isBorrow).toList();
+      liabilityBalances.where((b) => b.liability.hasBorrow).toList();
 
   List<LiabilityBalanceEntity> get lendBalances =>
-      liabilityBalances.where((b) => !b.liability.isBorrow).toList();
+      liabilityBalances.where((b) => !b.liability.hasBorrow).toList();
 
   /// Phase 3.4 "AI Actions" — null while loading/on error, in which case the
   /// insights panel simply doesn't render (see [BudgetInsightsEntity.hasAnything]).
   final Rx<BudgetInsightsEntity?> insights = Rx<BudgetInsightsEntity?>(null);
-
-  void navigateToReconcile(BuildContext context) {
-    context.router.push(const ReconcileRoute());
-  }
 
   void navigateToInvestmentList(BuildContext context) {
     context.router.push(InvestmentListRoute());
@@ -89,23 +81,15 @@ class BudgetAllocationController extends CcGetController {
   }
 
   void openAddWallet(BuildContext context) {
-    showAdaptiveBottomSheet<void>(
+    CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const AddLiquidSheet(),
     );
   }
 
   void openAddInvestment(BuildContext context) {
-    showAdaptiveBottomSheet<void>(
+    CcAdaptiveBottomSheet.show<void>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const AddInvestmentSheet(),
     );
   }
@@ -113,7 +97,7 @@ class BudgetAllocationController extends CcGetController {
   void openAddLiability(BuildContext context, {String? initialDirection}) {
     final direction =
         initialDirection ??
-        (isLendSectionFront.value
+        (hasLendSectionFront.value
             ? LiabilityDirection.lend
             : LiabilityDirection.borrow);
     AddLiabilitySheet.show(
@@ -130,83 +114,6 @@ class BudgetAllocationController extends CcGetController {
     // TODO(Huy): Implement liability edit/delete actions similar to wallet actions
     // For now, navigate to liability list for details
     navigateToLiabilityList(context);
-  }
-
-  void openWalletActions(BuildContext context, WalletEntity wallet) {
-    EditWalletSheet.show(
-      context,
-      wallet: wallet,
-      onEdit: () => wallet.type == WalletType.investment
-          ? _editInvestment(context, wallet)
-          : _editWallet(context, wallet),
-      onDelete: () => _confirmDelete(context, wallet),
-    );
-  }
-
-  void _editWallet(BuildContext context, WalletEntity wallet) {
-    showAdaptiveBottomSheet<void>(
-      context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => AddLiquidSheet(wallet: wallet),
-    );
-  }
-
-  void _editInvestment(BuildContext context, WalletEntity wallet) {
-    showAdaptiveBottomSheet<void>(
-      context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => AddInvestmentSheet(wallet: wallet),
-    );
-  }
-
-  void _confirmDelete(BuildContext context, WalletEntity wallet) {
-    WalletDeleteConfirmationSheet.show(
-      context,
-      wallet: wallet,
-      onConfirm: () async {
-        final outcome = await walletController.deleteWallet(wallet.id);
-        if (!context.mounted) return;
-        _handleDeleteOutcome(context, outcome);
-      },
-    );
-  }
-
-  void _handleDeleteOutcome(BuildContext context, WalletDeleteOutcome outcome) {
-    switch (outcome) {
-      case WalletDeleteOutcome.success:
-        _refresh.refreshReconciliationBalances();
-        CcSnackBarHelper.showSuccessSnackBar(
-          context: context,
-          message: el.tr(CcLocaleKeys.common_done),
-        );
-        break;
-      case WalletDeleteOutcome.notEmpty:
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: el.tr(CcLocaleKeys.wallet_delete_error_not_empty),
-        );
-        break;
-      case WalletDeleteOutcome.protected:
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: el.tr(CcLocaleKeys.wallet_delete_error_protected),
-        );
-        break;
-      case WalletDeleteOutcome.error:
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: walletController.errorMessage.value.isNotEmpty
-              ? walletController.errorMessage.value
-              : el.tr(CcLocaleKeys.app_error_general),
-        );
-        break;
-    }
   }
 
   @override
@@ -324,8 +231,8 @@ class BudgetAllocationController extends CcGetController {
 
         unique[b.liability.id] = convertedBalanceEntity;
 
-        if (convertedOutstanding != 0 && !b.isSettled) {
-          if (b.liability.isBorrow) {
+        if (convertedOutstanding != 0 && !b.hasSettled) {
+          if (b.liability.hasBorrow) {
             newBorrow += convertedOutstanding;
           } else {
             newLend += convertedOutstanding;
@@ -344,7 +251,7 @@ class BudgetAllocationController extends CcGetController {
       liabilityBalance.value = newBorrow - newLend;
 
       // Refresh transaction form if it's already active
-      _refresh.refreshLiabilityForm();
+      financialRefresh.refreshBorrowForm();
     }, (error) {});
   }
 }

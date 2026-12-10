@@ -4,42 +4,43 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
-import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
-import '../../../../core/helper/quick_entry_intent.dart';
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/get_x/followed_workers_mixin.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
+import '../../../../core/presentation/helper/last_entry_wallet.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/quick_entry/quick_entry_intent.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import 'quick_entry_session.dart';
 import 'transaction_controller.dart';
+import 'wallet_selection_mixin.dart';
 
-abstract class TransactionFormController extends CcGetController {
+abstract class TransactionFormController extends PrjGetController
+    with WalletSelectionMixin, FollowedWorkersMixin {
   final RxString amountStr = '0'.obs;
   final TextEditingController noteController = TextEditingController();
   final ScrollController scrollController = ScrollController();
   final GlobalKey amountFieldKey = GlobalKey();
 
-  final RxList<WalletEntity> wallets = <WalletEntity>[].obs;
   final Rx<DateTime> date = DateTime.now().obs;
-  final RxBool isSubmitting = false.obs;
+
+  /// Whether the user (or a quick entry) chose [date] since the last reset.
+  bool _hasChosenDate = false;
+  final RxBool hasSubmitting = false.obs;
   final RxBool showKeypad = false.obs;
-  final RxBool showMoreDetails = false.obs;
   final RxBool hasNoteText = false.obs;
   final RxString currencyCode = CurrencyConstants.defaultCurrencyCode.obs;
-
-  final Rx<String?> selectedWalletId = Rx<String?>(null);
-
-  Worker? _walletsWorker;
 
   /// Set (via [loadForEdit]) when this controller instance is editing an
   /// existing transaction rather than recording a new one.
   TransactionEntity? editingTransaction;
 
-  bool get isEditing => editingTransaction != null;
+  @override
+  bool get hasEditing => editingTransaction != null;
 
   /// Called by [submitForm] after a successful edit — the edit sheet uses
   /// this to close itself instead of the create flow's reset-and-stay.
@@ -50,7 +51,7 @@ abstract class TransactionFormController extends CcGetController {
     super.onInit();
     _loadWallets();
     _loadCurrency();
-    ever(CurrencyConstants.onCurrencyChanged, (_) => _loadCurrency());
+    follow(CurrencyConstants.onCurrencyChanged, (_) => _loadCurrency());
     noteController.addListener(_updateNoteState);
     layoutStatus.value = CcLayoutStatus.success;
   }
@@ -66,31 +67,13 @@ abstract class TransactionFormController extends CcGetController {
 
   @override
   void onClose() {
-    _walletsWorker?.dispose();
     noteController.removeListener(_updateNoteState);
     noteController.dispose();
     scrollController.dispose();
     super.onClose();
   }
 
-  void _loadWallets() {
-    final parentController = Get.find<TransactionController>();
-    wallets.assignAll(_liquidOnly(parentController.wallets));
-
-    if (selectedWalletId.value == null && wallets.isNotEmpty) {
-      selectedWalletId.value = wallets.first.id;
-    }
-
-    // Listen to changes in parent's wallets
-    _walletsWorker = ever(parentController.wallets, (
-      List<WalletEntity> newWallets,
-    ) {
-      wallets.assignAll(_liquidOnly(newWallets));
-      if (selectedWalletId.value == null && wallets.isNotEmpty) {
-        selectedWalletId.value = wallets.first.id;
-      }
-    });
-  }
+  void _loadWallets() => bindWallets(Get.find<TransactionController>().wallets);
 
   /// Prefills the form from [transaction] for editing. Category selection is
   /// left to the category picker itself (pass `transaction.categoryId` as
@@ -101,14 +84,10 @@ abstract class TransactionFormController extends CcGetController {
     editingTransaction = transaction;
     amountStr.value = transaction.amount.toString();
     selectedWalletId.value = transaction.walletId;
+    ensureValidWalletSelection();
     date.value = transaction.date;
     noteController.text = transaction.note ?? '';
   }
-
-  /// Investment positions (`WalletType.investment`) aren't spendable/receivable
-  /// like a normal wallet, so they never appear as a liquid-wallet choice here.
-  List<WalletEntity> _liquidOnly(List<WalletEntity> source) =>
-      source.where((w) => w.type != WalletType.investment).toList();
 
   void handleKeyPress(String key) {
     if (amountStr.value == '0') {
@@ -119,6 +98,16 @@ abstract class TransactionFormController extends CcGetController {
       amountStr.value += key;
     }
   }
+
+  /// Quick-amount chips shown above the keypad and in the amount field.
+  RxList<int> get quickAmounts;
+
+  /// Clears the amount. Borrow and lend override it to clear an installment
+  /// draft while one is being edited.
+  void handleClear() => amountStr.value = '0';
+
+  /// Applies a tapped quick amount (borrow and lend route it to a draft).
+  void handleSuggestion(int value) => amountStr.value = value.toString();
 
   void handleDelete() {
     if (amountStr.value.length > 1) {
@@ -134,6 +123,7 @@ abstract class TransactionFormController extends CcGetController {
   Future<void> pickDate(BuildContext context) async {
     final picked = await TransactionFormHelpers.pickDate(context, date.value);
     if (picked == null) return;
+    _hasChosenDate = true;
     date.value = TransactionFormHelpers.updateDatePreserveTime(
       date.value,
       picked,
@@ -145,8 +135,10 @@ abstract class TransactionFormController extends CcGetController {
   }
 
   Future<void> resetForm() async {
+    if (!hasEditing) await LastEntryWallet.remember(selectedWalletId.value);
     amountStr.value = '0';
     noteController.clear();
+    _hasChosenDate = false;
     date.value = DateTime.now();
     showKeypad.value = false;
     _notifyParentKeypad(false);
@@ -155,7 +147,18 @@ abstract class TransactionFormController extends CcGetController {
 
   Future<void> onReset();
 
+  /// Moves an untouched date on to now: a form left open since an earlier day
+  /// would otherwise record the new entry on that day.
+  void followToday() {
+    if (!hasEditing && !_hasChosenDate) date.value = DateTime.now();
+  }
+
+  /// The date a quick entry read, or now when it mentions none.
+  void setParsedDate(DateTime? parsed) =>
+      parsed == null ? followToday() : setDate(parsed);
+
   void showKeypadAndScroll(BuildContext context, {GlobalKey? fieldKey}) {
+    followToday();
     FocusScope.of(context).unfocus();
     showKeypad.value = true;
     _notifyParentKeypad(true);
@@ -179,21 +182,12 @@ abstract class TransactionFormController extends CcGetController {
 
   void _notifyParentKeypad(bool open) {
     if (Get.isRegistered<TransactionController>()) {
-      Get.find<TransactionController>().isKeypadOpen.value = open;
+      Get.find<TransactionController>().hasKeypadOpen.value = open;
     }
-  }
-
-  void setWalletId(String id) {
-    if (wallets.any((w) => w.id == id)) {
-      selectedWalletId.value = id;
-    }
-  }
-
-  void toggleMoreDetails() {
-    showMoreDetails.value = !showMoreDetails.value;
   }
 
   void setDate(DateTime newDate) {
+    _hasChosenDate = true;
     date.value = DateTime(
       newDate.year,
       newDate.month,
@@ -227,6 +221,14 @@ abstract class TransactionFormController extends CcGetController {
 
     await Future.wait(futures);
   }
+
+  /// The user came back to this form's tab. Refresh what can go stale while
+  /// away (suggestions, regional amounts). Not called on the first visit: the
+  /// form loads itself when it is built.
+  void onTabActivated() {}
+
+  /// The user moved to another tab.
+  void onTabDeactivated() {}
 
   bool get canSubmit;
 

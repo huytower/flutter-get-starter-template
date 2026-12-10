@@ -1,14 +1,11 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/presentation/widgets/entry_submit_button.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
 import '../get_x/smart_entry_preview_state.dart';
 import 'smart_entry_preview_row_card.dart';
-import 'smart_entry_sheet_header.dart';
 
 class SmartEntryPreviewSheet extends StatelessWidget {
   const SmartEntryPreviewSheet({
@@ -25,9 +22,8 @@ class SmartEntryPreviewSheet extends StatelessWidget {
     required SmartEntryPreviewState state,
     required SmartEntryCommit onConfirm,
   }) {
-    return showAdaptiveBottomSheet<bool>(
+    return CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: null,
       builder: (_) =>
           SmartEntryPreviewSheet(state: state, onConfirm: onConfirm),
     );
@@ -35,37 +31,26 @@ class SmartEntryPreviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.ccColorScheme;
     final mediaQuery = MediaQuery.of(context);
     final topInset = mediaQuery.padding.top + kToolbarHeight;
 
     return Obx(
       () => PopScope(
-        canPop: !state.isCommitting.value,
+        canPop: !state.hasCommitting.value,
         child: Padding(
           padding: EdgeInsets.only(
             top: topInset,
             bottom: mediaQuery.viewInsets.bottom,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildHeader(context),
-              Flexible(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: _buildRows(context)),
-                      _buildFooter(context),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          child: CcSheetCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildHeader(context),
+                Flexible(child: _buildRows(context)),
+                _buildFooter(context),
+              ],
+            ),
           ),
         ),
       ),
@@ -75,19 +60,21 @@ class SmartEntryPreviewSheet extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     final count = state.rows.length;
 
-    return SmartEntrySheetHeader(
+    return CcSheetHeader(
       title: count > 1
           ? el.tr(
-              CcLocaleKeys.smart_entry_preview_title_many,
+              PrjLocaleKeys.smart_entry_preview_title_many,
               namedArgs: {'count': '$count'},
             )
-          : el.tr(CcLocaleKeys.smart_entry_preview_title_one),
-      subtitle: el.tr(CcLocaleKeys.smart_entry_preview_subtitle),
-      trailing: CcCancelBtn.bouncing(
+          : el.tr(PrjLocaleKeys.smart_entry_preview_title_one),
+      subtitle: el.tr(PrjLocaleKeys.smart_entry_preview_subtitle),
+      icon: Icons.auto_awesome_rounded,
+      compact: true,
+      trailing: CcCancelButton.bouncing(
         onTap: () {
-          if (!state.isCommitting.value) Navigator.of(context).pop(false);
+          if (!state.hasCommitting.value) Navigator.of(context).pop(false);
         },
-        iconColor: context.ccColorScheme.onPrimary,
+        iconColor: context.ccColorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -108,12 +95,12 @@ class SmartEntryPreviewSheet extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final row = state.rows[index];
-        final isEven = index.isEven;
+        final hasEven = index.isEven;
         final scheme = context.ccColorScheme;
 
         return Container(
           decoration: BoxDecoration(
-            color: isEven
+            color: hasEven
                 ? scheme.surfaceVariant.withValues(alpha: 0.9)
                 : scheme.surfaceVariant.withValues(alpha: 0.5),
             borderRadius: context.brLg,
@@ -164,10 +151,10 @@ class SmartEntryPreviewSheet extends StatelessWidget {
   }
 
   Widget _buildConfirmButton(BuildContext context) {
-    return EntrySubmitButton(
+    return CcSubmitButton(
       text: _confirmLabel(),
-      isSubmitting: state.isCommitting.value,
-      isEnabled: state.canConfirm,
+      hasSubmitting: state.hasCommitting.value,
+      hasEnabled: state.canConfirm,
       onTap: () => _confirm(context),
       activeColor: context.ccColorScheme.primary,
       widthFactor: 0.5,
@@ -179,25 +166,25 @@ class SmartEntryPreviewSheet extends StatelessWidget {
 
   String _confirmLabel() {
     if (state.config.appliesToForm) {
-      return el.tr(CcLocaleKeys.smart_entry_preview_apply_form);
+      return el.tr(PrjLocaleKeys.smart_entry_preview_apply_form);
     }
     final count = state.rows.length;
     return count > 1
         ? el.tr(
-            CcLocaleKeys.smart_entry_preview_confirm_many,
+            PrjLocaleKeys.smart_entry_preview_confirm_many,
             namedArgs: {'count': '$count'},
           )
-        : el.tr(CcLocaleKeys.smart_entry_preview_confirm_one);
+        : el.tr(PrjLocaleKeys.smart_entry_preview_confirm_one);
   }
 
   Future<void> _confirm(BuildContext context) async {
     if (!state.canConfirm) return;
-    state.isCommitting.value = true;
+    state.hasCommitting.value = true;
     state.errorText.value = null;
 
     final result = await onConfirm(state.toEntities());
 
-    state.isCommitting.value = false;
+    state.hasCommitting.value = false;
     state.dropSaved(result.saved);
     if (result.error == null || state.rows.isEmpty) {
       if (context.mounted) Navigator.of(context).pop(true);

@@ -32,7 +32,7 @@ mixin NavigationLogicMixin<T extends StatefulWidget> on State<T> {
 
   void initNavigationLogic() {
     const startRoute = PrjEnv.autoRouteStart;
-    showQuickTestAsSecondTab = _isQuickTestRoute(startRoute);
+    showQuickTestAsSecondTab = _hasQuickTestRoute(startRoute);
     checkSplash();
 
     // 1. Critical but non-blocking (User level drives UI availability)
@@ -92,6 +92,11 @@ mixin NavigationLogicMixin<T extends StatefulWidget> on State<T> {
     unawaited(_mainShell.refreshTab(MainTab.fromIndex(index)));
   }
 
+  /// Called once the splash is over and the tab shows its real content, so
+  /// the navigation can announce itself. Does nothing by default.
+  @protected
+  void onContentReady() {}
+
   Future<void> checkSplash() async {
     final shouldShow = await SplashManager.shouldShowSplash();
     if (!mounted) return;
@@ -101,14 +106,16 @@ mixin NavigationLogicMixin<T extends StatefulWidget> on State<T> {
       Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted) {
           setState(() => showSplash = false);
+          onContentReady();
         }
       });
     } else {
       setState(() => showSplash = false);
+      onContentReady();
     }
   }
 
-  bool _isQuickTestRoute(String? route) {
+  bool _hasQuickTestRoute(String? route) {
     return route?.toUpperCase() == QuickTestTabContent.routeName;
   }
 }

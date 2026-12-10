@@ -7,7 +7,7 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/presentation/widgets/asset_stat_item.dart';
-import '../../../../core/presentation/widgets/base_asset_list_item.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../get_x/wallet_controller.dart';
 import 'wallet_display_name.dart';
 
@@ -15,7 +15,7 @@ class InvestmentWalletListItem extends StatelessWidget {
   final WalletEntity wallet;
   final int contributed;
   final int returned;
-  final bool isEditMode;
+  final bool hasEditMode;
   final bool canDelete;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -26,7 +26,7 @@ class InvestmentWalletListItem extends StatelessWidget {
     required this.wallet,
     required this.contributed,
     required this.returned,
-    this.isEditMode = false,
+    this.hasEditMode = false,
     this.canDelete = true,
     required this.onEdit,
     required this.onDelete,
@@ -43,35 +43,35 @@ class InvestmentWalletListItem extends StatelessWidget {
     );
   }
 
-  BaseAssetListItem _buildMainCard(BuildContext context) {
-    return BaseAssetListItem(
-      isEditMode: isEditMode,
-      canDelete: canDelete,
+  CcEditableListItem _buildMainCard(BuildContext context) {
+    return CcEditableListItem(
+      hasEditMode: hasEditMode,
+      hasDeletable: canDelete,
       onEdit: onEdit,
       onDelete: onDelete,
       dragHandle: dragHandle,
       header: _buildHeader(context),
       stats: [
         AssetStatItem(
-          label: el.tr(CcLocaleKeys.report_investment_returned),
+          label: el.tr(PrjLocaleKeys.report_investment_returned),
           value: returned,
-          color: PrjColors.success,
-          icon: const Icon(Icons.auto_graph_rounded),
+          color: context.ccStatusColors.success,
+          icon: const CcPackIcon(Icons.auto_graph_rounded),
           currencyCode: Get.isRegistered<WalletController>()
               ? Get.find<WalletController>().currencyCode.value
               : wallet.currencyCode,
         ),
         const CcSpaceXS(),
         Divider(
-          color: context.ccColorScheme.onSurface.withOpacity(0.06),
+          color: context.ccColorScheme.onSurface.withValues(alpha: 0.06),
           height: 1,
         ),
         const CcSpaceXS(),
         AssetStatItem(
-          label: el.tr(CcLocaleKeys.report_investment_contributed),
+          label: el.tr(PrjLocaleKeys.report_investment_contributed),
           value: contributed,
           color: context.ccColorScheme.onSurfaceVariant,
-          icon: const Icon(Icons.eco),
+          icon: const CcPackIcon(Icons.eco),
           currencyCode: Get.isRegistered<WalletController>()
               ? Get.find<WalletController>().currencyCode.value
               : wallet.currencyCode,
@@ -90,16 +90,23 @@ class InvestmentWalletListItem extends StatelessWidget {
           height: context.respDim(30),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: context.investmentGoldGradient,
+            color: context.hasPopStyle ? context.ccColorScheme.surface : null,
+            gradient: context.hasPopStyle
+                ? null
+                : context.investmentGoldGradient,
             borderRadius: context.brMd,
           ),
-          child: CcIconToken(
-            iconDataFromCode(wallet.iconCode),
-            size: 14,
-            color: context.onInvestmentGold,
+          child: PrjStyleIcon(
+            popIcon: CategoryPopIcons.ofCode(wallet.iconCode),
+            popSize: context.respDim(26),
+            child: CcIconToken(
+              iconDataFromCode(wallet.iconCode),
+              size: 14,
+              color: context.onInvestmentGold,
+            ),
           ),
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcText(
             wallet.displayName(context),

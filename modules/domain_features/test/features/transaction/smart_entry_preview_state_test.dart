@@ -167,8 +167,8 @@ void main() {
       ]);
 
       expect(state.canConfirm, isFalse);
-      expect(state.isValid(state.rows.first), isTrue);
-      expect(state.isValid(state.rows.last), isFalse);
+      expect(state.hasValid(state.rows.first), isTrue);
+      expect(state.hasValid(state.rows.last), isFalse);
     });
 
     test('is false with no rows left, or while saving', () {
@@ -176,10 +176,10 @@ void main() {
         const ParsedTransactionEntity(amount: 5, categoryId: 'food'),
       ]);
 
-      state.isCommitting.value = true;
+      state.hasCommitting.value = true;
       expect(state.canConfirm, isFalse);
 
-      state.isCommitting.value = false;
+      state.hasCommitting.value = false;
       state.remove(state.rows.single.id);
       expect(state.canConfirm, isFalse);
     });

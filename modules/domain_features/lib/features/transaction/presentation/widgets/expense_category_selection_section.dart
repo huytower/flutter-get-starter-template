@@ -1,7 +1,10 @@
 import 'package:domain_features/core/domain/entities/category_entity.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:message/export_message.dart';
 
+import '../../../../core/presentation/widgets/ticket/ticket_titled_content.dart';
 import '../../../budget_limit/domain/entities/budget_limit_entity.dart';
 import '../../../category/presentation/pages/category_settings_page.dart';
 import '../get_x/expense_form_controller.dart';
@@ -30,8 +33,8 @@ class ExpenseCategorySelectionSection extends StatelessWidget {
       final selectedBudget = controller.selectedBudget.value;
       final selectedCategory = controller.selectedCategory.value;
 
-      return CategorySelectionLayout(
-        isLoading: controller.isLoadingUnified.value,
+      final grid = CategorySelectionLayout(
+        hasLoading: controller.hasLoadingUnified.value,
         items: items,
         scrollController: controller.categoryScrollController,
         onCustomize: () => CategorySettingsPage.open(
@@ -42,7 +45,7 @@ class ExpenseCategorySelectionSection extends StatelessWidget {
           final item = items[index];
           final key = ValueKey('expense_${item.id}');
 
-          final isSelected = _isItemSelected(
+          final hasSelected = _hasItemSelected(
             item,
             selectedCategory,
             selectedBudget,
@@ -51,10 +54,10 @@ class ExpenseCategorySelectionSection extends StatelessWidget {
           return UnifiedCategoryItemWidget(
             key: key,
             item: item,
-            isSelected: isSelected,
+            hasSelected: hasSelected,
             activeColor: activeColor,
             onTap: () {
-              if (item.isBudget) {
+              if (item.hasBudget) {
                 final realBudget = controller.budgets
                     .firstWhereOrNull((b) => b.budget.id == item.budgetId)
                     ?.budget;
@@ -71,6 +74,11 @@ class ExpenseCategorySelectionSection extends StatelessWidget {
           );
         },
       );
+
+      return TicketTitledContent(
+        title: el.tr(PrjLocaleKeys.transaction_category),
+        child: grid,
+      );
     });
   }
 
@@ -78,13 +86,13 @@ class ExpenseCategorySelectionSection extends StatelessWidget {
   /// budget item alone, so that card is the selected one whenever the category
   /// is selected — including the default selection, where the budget may not be
   /// resolved yet.
-  bool _isItemSelected(
+  bool _hasItemSelected(
     UnifiedCategoryItem item,
     CategoryEntity? selectedCategory,
     BudgetLimitEntity? selectedBudget,
   ) {
     final categoryMatches = selectedCategory?.id == item.categoryId;
-    if (item.isBudget) {
+    if (item.hasBudget) {
       return selectedBudget?.id == item.budgetId ||
           (selectedBudget == null && categoryMatches);
     }

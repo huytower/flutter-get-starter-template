@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../get_x/quick_entry_session.dart';
 import '../get_x/transaction_controller.dart';
@@ -54,11 +55,12 @@ class TransactionHeaderTitle extends StatelessWidget {
 
   Widget _buildPageTitle(BuildContext context) {
     return CcText(
-      el.tr(CcLocaleKeys.transaction_title),
+      el.tr(PrjLocaleKeys.transaction_title),
       key: const ValueKey('transaction_title'),
       textStyle: context.ccTextTheme.titleLarge?.copyWith(
         color: context.ccColorScheme.onPrimary,
-        fontWeight: CcTypographyParams.bold,
+        fontWeight:
+            context.popWeight(FontWeight.w800) ?? CcTypographyParams.bold,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

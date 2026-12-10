@@ -22,22 +22,22 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<LoginBloc>(),
-      child: LoginView(showGradient: showGradient),
+      child: _LoginView(showGradient: showGradient),
     );
   }
 }
 
-class LoginView extends StatefulWidget {
-  const LoginView({super.key, this.showGradient = true});
+class _LoginView extends StatefulWidget {
+  const _LoginView({this.showGradient = true});
 
   final bool showGradient;
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  State<_LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
-  bool get _isLinking => FirebaseAuth.instance.currentUser != null;
+class _LoginViewState extends State<_LoginView> {
+  bool get _hasLinking => FirebaseAuth.instance.currentUser != null;
 
   @override
   Widget build(BuildContext context) {
@@ -61,17 +61,17 @@ class _LoginViewState extends State<LoginView> {
           CcDialogHelper.showMessageBottomSheet(
             context: context,
             content: state.message,
-            isOnlyConfirm: true,
+            hasOnlyConfirm: true,
           );
         }
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: buildDomainGradientAppBar(
+        appBar: CcGradientAppBar.create(
           context,
           title: const SizedBox.shrink(),
           leading: CcIconButton.bouncing(
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.arrow_back_ios_rounded,
               color: context.ccColorScheme.onPrimary,
               size: context.respIconSize(baseSize: 24),
@@ -85,23 +85,19 @@ class _LoginViewState extends State<LoginView> {
               return CcGradientCardLayout(
                 maxWidth:
                     AuthTwoColumnBody.cardMaxWidth(context) ??
-                    (CcContextExtension(context).isPortrait
+                    (CcContextExtension(context).hasPortrait
                         ? context.respDim(400)
                         : context.respDim(600)),
                 child: LoginCardContent(
                   onPhoneLogin: () =>
                       getIt<AuthCoordinator>().navigateToPhoneAuth(context),
-                  loginTitle: _isLinking
+                  loginTitle: _hasLinking
                       ? el.tr(CcMfLocaleKeys.auth_link_account)
                       : el.tr(CcMfLocaleKeys.auth_login),
-                  phoneLoginTitle: _isLinking
+                  phoneLoginTitle: _hasLinking
                       ? el.tr(CcMfLocaleKeys.auth_link_phone)
                       : el.tr(CcMfLocaleKeys.auth_login_phone),
-                  // `auth_terms_and_privacy` is already a full sentence, so
-                  // it must not be prefixed with `auth_agree_prefix`.
-                  agreeText: '',
-                  termsText: el.tr(CcMfLocaleKeys.auth_terms_and_privacy),
-                  isLinking: _isLinking,
+                  hasLinking: _hasLinking,
                 ),
               );
             },

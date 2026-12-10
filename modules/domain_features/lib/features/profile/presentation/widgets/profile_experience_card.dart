@@ -5,26 +5,27 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 class ProfileExperienceCard extends StatelessWidget {
   final int level;
   final UserLevelStatusEntity levelStatus;
   final VoidCallback? onTap;
-  final bool isImmersive;
+  final bool hasImmersive;
 
   const ProfileExperienceCard({
     super.key,
     required this.level,
     required this.levelStatus,
     this.onTap,
-    this.isImmersive = false,
+    this.hasImmersive = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isVip = levelStatus.isVip;
-    final themeColor = isVip
-        ? const Color(0xFFF59E0B)
+    final hasVip = levelStatus.hasVip;
+    final themeColor = hasVip
+        ? context.ccColorScheme.vipAccent
         : context.ccColorScheme.primary;
 
     return CcBouncing(
@@ -32,18 +33,19 @@ class ProfileExperienceCard extends StatelessWidget {
       borderRadius: context.brLg,
       child: Container(
         width: double.infinity,
-        decoration: isImmersive
+        decoration: hasImmersive
             ? null
             : BoxDecoration(
                 color: context.ccColorScheme.surface,
                 borderRadius: context.brLg,
-                boxShadow: [
-                  BoxShadow(
-                    color: context.ccColorScheme.onSurface.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                boxShadow: context.themedShadow(
+                  const CcShadowToken(
+                    opacity: 0.1,
+                    blur: 10,
+                    offset: Offset(0, 4),
                   ),
-                ],
+                  color: context.ccColorScheme.onSurface,
+                ),
               ),
         child: ClipRRect(
           borderRadius: context.brLg,
@@ -124,7 +126,7 @@ class ProfileExperienceCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           CcText(
-            el.tr(CcLocaleKeys.profile_experience_level_progress),
+            el.tr(PrjLocaleKeys.profile_experience_level_progress),
             textStyle: context.ccTextTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: context.ccColorScheme.onSurface,
@@ -134,7 +136,7 @@ class ProfileExperienceCard extends StatelessWidget {
             children: [
               CcText(
                 el.tr(
-                  CcLocaleKeys.profile_level_title,
+                  PrjLocaleKeys.profile_level_title,
                   namedArgs: {'level': '$level', 'title': _getLevelTitle()},
                 ),
                 textStyle: context.ccTextTheme.titleLarge?.copyWith(
@@ -147,7 +149,7 @@ class ProfileExperienceCard extends StatelessWidget {
             ],
           ),
           CcText(
-            el.tr(CcLocaleKeys.profile_tap_to_return),
+            el.tr(PrjLocaleKeys.profile_tap_to_return),
             textStyle: context.ccTextTheme.labelSmall?.copyWith(
               color: context.ccColorScheme.onSurfaceVariant,
             ),
@@ -161,9 +163,9 @@ class ProfileExperienceCard extends StatelessWidget {
     final double progress;
     final String progressText;
 
-    if (levelStatus.isVip) {
+    if (levelStatus.hasVip) {
       progress = 1.0;
-      progressText = el.tr(CcLocaleKeys.profile_unlocked);
+      progressText = el.tr(PrjLocaleKeys.profile_unlocked);
     } else if (level < 2) {
       // LV1 -> LV2: 6 guideline tasks + 2 reconciliations = 8 steps
       final streak = levelStatus.reconciliationStreak.clamp(0, 2);
@@ -178,7 +180,7 @@ class ProfileExperienceCard extends StatelessWidget {
           .Log('ProfileExperienceCard');
 
       progressText = el.tr(
-        CcLocaleKeys.profile_progress_steps,
+        PrjLocaleKeys.profile_progress_steps,
         namedArgs: {'completed': '$completed', 'total': '8'},
       );
     } else {
@@ -188,7 +190,7 @@ class ProfileExperienceCard extends StatelessWidget {
           UserLevelStatusEntity.lv3RequiredStreak;
 
       progressText = el.tr(
-        CcLocaleKeys.profile_streak_weeks,
+        PrjLocaleKeys.profile_streak_weeks,
         namedArgs: {'count': '${levelStatus.reconciliationStreak}'},
       );
     }
@@ -200,7 +202,7 @@ class ProfileExperienceCard extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: context.ccColorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: context.brXs,
           ),
           child: TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 1200),
@@ -213,17 +215,20 @@ class ProfileExperienceCard extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [themeColor, themeColor.withOpacity(0.7)],
+                      colors: [themeColor, themeColor.withValues(alpha: 0.7)],
                     ),
-                    borderRadius: BorderRadius.circular(4),
-                    boxShadow: [
-                      if (value > 0)
-                        BoxShadow(
-                          color: themeColor.withOpacity(0.3),
-                          blurRadius: 4,
-                          spreadRadius: 1,
-                        ),
-                    ],
+                    borderRadius: context.brXs,
+                    boxShadow: value > 0
+                        ? context.themedShadow(
+                            const CcShadowToken(
+                              opacity: 0.3,
+                              blur: 4,
+                              offset: Offset.zero,
+                              spread: 1,
+                            ),
+                            color: themeColor,
+                          )
+                        : null,
                   ),
                 ),
               );
@@ -242,8 +247,8 @@ class ProfileExperienceCard extends StatelessWidget {
   }
 
   String _getLevelTitle() {
-    if (level >= 3) return el.tr(CcLocaleKeys.profile_level_master);
-    if (level >= 2) return el.tr(CcLocaleKeys.profile_level_intermediate);
-    return el.tr(CcLocaleKeys.profile_level_novice);
+    if (level >= 3) return el.tr(PrjLocaleKeys.profile_level_master);
+    if (level >= 2) return el.tr(PrjLocaleKeys.profile_level_intermediate);
+    return el.tr(PrjLocaleKeys.profile_level_novice);
   }
 }

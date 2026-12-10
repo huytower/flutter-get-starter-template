@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/money_format_helper.dart';
+import '../../../../core/currency/money_formatter.dart';
 import '../get_x/transaction_controller.dart';
 
 class TransactionWalletSummary extends StatelessWidget {
@@ -18,16 +18,16 @@ class TransactionWalletSummary extends StatelessWidget {
       () => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          CcPackIcon(
             Icons.account_balance_wallet_outlined,
             size: context.respIconSize(baseSize: 14),
             color: context.ccColorScheme.onPrimary.withOpacity(0.8),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           // Use a fixed width or let the parent Expanded handle overflow
           // Avoid using Flexible here if it's placed inside AnimatedSwitcher/Stack
           CcText(
-            '${el.tr(CcLocaleKeys.transaction_wallet)}  ${formatShortCurrencyWithSymbol(controller.walletTotal.value)}',
+            '${el.tr(PrjLocaleKeys.transaction_wallet)}  ${formatShortCurrencyWithSymbol(controller.walletTotal.value)}',
             textStyle: context.ccTextTheme.bodyMedium?.copyWith(
               color: context.ccColorScheme.onPrimary.withOpacity(0.9),
               fontWeight: CcTypographyParams.semiBold,

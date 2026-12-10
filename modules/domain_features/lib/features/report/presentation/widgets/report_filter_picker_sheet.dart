@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
 import '../get_x/report_controller.dart';
+import 'report_filter_chip.dart';
 
 class ReportFilterPickerSheet extends StatefulWidget {
   const ReportFilterPickerSheet({
@@ -26,7 +26,9 @@ class ReportFilterPickerSheet extends StatefulWidget {
     required String? selectedWalletId,
     required ReportFilterType selectedType,
   }) {
-    return showAdaptiveBottomSheet<({ReportFilterType type, String? walletId})>(
+    return CcAdaptiveBottomSheet.show<
+      ({ReportFilterType type, String? walletId})
+    >(
       context: context,
       backgroundColor: null,
       builder: (_) => ReportFilterPickerSheet(
@@ -74,159 +76,113 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
 
-    return SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(
-              context.respPadding(CcPaddingParams.SPACE_LG),
+    return CcPickerSheetFrame(
+      title: el.tr(PrjLocaleKeys.common_edit),
+      icon: Icons.tune_rounded,
+      headerTrailing: CcTextButton(
+        text: el.tr(PrjLocaleKeys.common_done),
+        textColor: scheme.primary,
+        onTap: () => Navigator.of(
+          context,
+        ).pop((type: _currentType, walletId: _currentWalletId)),
+      ),
+      hasScrollableBody: true,
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          vertical: context.respPadding(CcPaddingParams.SPACE_MD),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSectionHeader(
+              context,
+              el.tr(PrjLocaleKeys.report_filter_by_type),
             ),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [scheme.primary, scheme.primaryContainer],
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
               ),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(context.respDim(16)),
-                topRight: Radius.circular(context.respDim(16)),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CcText(
-                  el.tr(
-                    CcLocaleKeys.common_edit,
-                  ), // "Lọc" would be better but using existing keys
-                  textStyle: context.ccTextTheme.titleMedium?.copyWith(
-                    color: scheme.onPrimary,
-                    fontWeight: CcTypographyParams.bold,
-                  ),
-                ),
-                CcTextButton(
-                  text: el.tr(CcLocaleKeys.common_done),
-                  textColor: context.ccColorScheme.onPrimary,
-                  onTap: () => Navigator.of(
+              child: Wrap(
+                spacing: context.respDim(8),
+                runSpacing: context.respDim(8),
+                children: [
+                  _buildTypeRow(
                     context,
-                  ).pop((type: _currentType, walletId: _currentWalletId)),
-                ),
-              ],
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.7,
+                    ReportFilterType.all,
+                    icon: Icons.apps_rounded,
+                    label: el.tr(PrjLocaleKeys.report_filter_all_types),
+                  ),
+                  _buildTypeRow(
+                    context,
+                    ReportFilterType.expense,
+                    icon: Icons.south_west,
+                    label: el.tr(PrjLocaleKeys.common_expense),
+                    color: scheme.error,
+                  ),
+                  _buildTypeRow(
+                    context,
+                    ReportFilterType.income,
+                    icon: Icons.north_east,
+                    label: el.tr(PrjLocaleKeys.common_income),
+                    color: context.ccStatusColors.success,
+                  ),
+                  _buildTypeRow(
+                    context,
+                    ReportFilterType.investment,
+                    icon: Icons.eco_outlined,
+                    label: el.tr(PrjLocaleKeys.transaction_investment),
+                    color: scheme.investment,
+                  ),
+                  _buildTypeRow(
+                    context,
+                    ReportFilterType.liability,
+                    iconAsset: 'assets/icon/ic_borrow.webp',
+                    label: el.tr(PrjLocaleKeys.liability_title),
+                    color: scheme.liability,
+                  ),
+                  _buildTypeRow(
+                    context,
+                    ReportFilterType.lend,
+                    iconAsset: 'assets/icon/ic_lend.webp',
+                    label: el.tr(PrjLocaleKeys.liability_lend),
+                    color: scheme.liabilitySecondary,
+                  ),
+                ],
               ),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  vertical: context.respPadding(CcPaddingParams.SPACE_MD),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSectionHeader(
-                      context,
-                      el.tr(CcLocaleKeys.report_filter_by_type),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.respPadding(
-                          CcPaddingParams.PAGE_MD,
-                        ),
-                      ),
-                      child: Wrap(
-                        spacing: context.respDim(8),
-                        runSpacing: context.respDim(8),
-                        children: [
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.all,
-                            icon: Icons.apps_rounded,
-                            label: el.tr(CcLocaleKeys.report_filter_all_types),
-                          ),
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.expense,
-                            icon: Icons.south_west,
-                            label: el.tr(CcLocaleKeys.common_expense),
-                            color: scheme.error,
-                          ),
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.income,
-                            icon: Icons.north_east,
-                            label: el.tr(CcLocaleKeys.common_income),
-                            color: PrjColors.success,
-                          ),
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.investment,
-                            icon: Icons.eco_outlined,
-                            label: el.tr(CcLocaleKeys.transaction_investment),
-                            color: scheme.investment,
-                          ),
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.liability,
-                            iconAsset: 'assets/icon/ic_borrow.webp',
-                            label: el.tr(CcLocaleKeys.liability_title),
-                            color: scheme.liability,
-                          ),
-                          _buildTypeRow(
-                            context,
-                            ReportFilterType.lend,
-                            iconAsset: 'assets/icon/ic_lend.webp',
-                            label: el.tr(CcLocaleKeys.liability_lend),
-                            color: scheme.liabilitySecondary,
-                          ),
-                        ],
-                      ),
-                    ),
+            ),
 
-                    const CcSpaceLG(),
-                    _buildSectionHeader(
+            const CcSpaceLG(),
+            _buildSectionHeader(
+              context,
+              el.tr(PrjLocaleKeys.report_filter_by_wallet),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
+              ),
+              child: Wrap(
+                spacing: context.respDim(8),
+                runSpacing: context.respDim(8),
+                children: [
+                  _buildWalletRow(
+                    context,
+                    null,
+                    Icons.account_balance_wallet_outlined,
+                    el.tr(PrjLocaleKeys.report_filter_all_wallets),
+                  ),
+                  for (final wallet in _orderedWallets)
+                    _buildWalletRow(
                       context,
-                      el.tr(CcLocaleKeys.report_filter_by_wallet),
+                      wallet.id,
+                      iconDataFromCode(wallet.iconCode),
+                      wallet.name,
                     ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.respPadding(
-                          CcPaddingParams.PAGE_MD,
-                        ),
-                      ),
-                      child: Wrap(
-                        spacing: context.respDim(8),
-                        runSpacing: context.respDim(8),
-                        children: [
-                          _buildWalletRow(
-                            context,
-                            null,
-                            Icons.account_balance_wallet_outlined,
-                            el.tr(CcLocaleKeys.report_filter_all_wallets),
-                          ),
-                          for (final wallet in _orderedWallets)
-                            _buildWalletRow(
-                              context,
-                              wallet.id,
-                              iconDataFromCode(wallet.iconCode),
-                              wallet.name,
-                            ),
-                        ],
-                      ),
-                    ),
-                    const CcSpaceLG(),
-                  ],
-                ),
+                ],
               ),
             ),
-          ),
-        ],
+            const CcSpaceLG(),
+          ],
+        ),
       ),
     );
   }
@@ -255,58 +211,13 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     required String label,
     Color? color,
   }) {
-    final isSelected = _currentType == type;
-    final scheme = context.ccColorScheme;
-    final accentColor = color ?? scheme.primary;
-
-    return CcBouncing(
+    return ReportFilterChip(
+      label: label,
+      icon: icon,
+      iconAsset: iconAsset,
+      color: color,
+      hasSelected: _currentType == type,
       onTap: () => setState(() => _currentType = type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-          vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-        ),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: isSelected ? 0.12 : 0.04),
-          borderRadius: context.brMd,
-          border: Border.all(
-            color: isSelected
-                ? accentColor.withValues(alpha: 0.2)
-                : Colors.transparent,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (iconAsset != null)
-              Image.asset(
-                iconAsset,
-                width: context.respIconSize(baseSize: 16),
-                height: context.respIconSize(baseSize: 16),
-                color: accentColor,
-              )
-            else
-              CcIconToken(
-                icon ?? Icons.help_outline,
-                color: accentColor,
-                size: 16,
-              ),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: isSelected ? accentColor : scheme.onSurface,
-                fontWeight: isSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -316,46 +227,11 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     IconData icon,
     String label,
   ) {
-    final isSelected = _currentWalletId == walletId;
-    final scheme = context.ccColorScheme;
-    final accentColor = scheme.primary;
-
-    return CcBouncing(
+    return ReportFilterChip(
+      label: label,
+      icon: icon,
+      hasSelected: _currentWalletId == walletId,
       onTap: () => setState(() => _currentWalletId = walletId),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-          vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-        ),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: isSelected ? 0.12 : 0.04),
-          borderRadius: context.brMd,
-          border: Border.all(
-            color: isSelected
-                ? accentColor.withValues(alpha: 0.2)
-                : Colors.transparent,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CcIconToken(icon, color: accentColor, size: 16),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: isSelected ? accentColor : scheme.onSurface,
-                fontWeight: isSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

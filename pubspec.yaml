@@ -1,7 +1,7 @@
 name: mobile_flutter_template
 description: Mobile Flutter Template's Overview
 publish_to: none
-version: 1.0.0+25
+version: 2.0.0+27
 
 environment:
   sdk: '^3.12.0'
@@ -84,9 +84,11 @@ dependencies:
     path: modules/message
   path_provider: ^2.1.5
   provider: ^6.1.5+1
+  shared_preferences: ^2.5.5
 
   theme:
     path: modules/theme
+  cloud_functions: ^7.1.0
 
 dev_dependencies:
   auto_route_generator: ^10.6.0
@@ -140,6 +142,7 @@ flutter:
     - assets/lottie/
     - assets/bg/
     - assets/legal/terms_of_service.html
+    - assets/legal/privacy_policy.html
 
 flutter_launcher_icons:
   android: true
@@ -180,14 +183,6 @@ melos:
     test:
       run: melos exec --dir-exists="test" --concurrency=1 -- "flutter test"
       description: Run tests for all packages.
-
-    check:imports:
-      run: dart scripts/check_imports.dart
-      description: >-
-        Enforce import boundaries (AGENTS.md "VI. Enforcement"): SDK barrels
-        only, no private src/ imports, state-agnostic and vendor-free SDK
-        core, project-blind shared code, layer purity, no flutter_dotenv,
-        no new package cycles.
 
     setup:firebase:
       run: bash scripts/setup_firebase_configs.sh

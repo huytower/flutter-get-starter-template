@@ -4,7 +4,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../../core/di/di.dart';
+import '../../../../../core/di/di.dart';
 import 'advance_bloc.dart';
 import 'advance_bloc_state.dart';
 import 'widgets/advance_counter_item.dart';
@@ -15,7 +15,7 @@ class AdvanceBlocPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FadePageWrapper(
+    return CcFadePageWrapper(
       child: BlocProvider(
         create: (BuildContext context) => getIt<AdvanceBloc>(),
         child: Builder(builder: (context) => buildPage(context)),

@@ -3,42 +3,23 @@ import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
+import 'package:domain_features/features/transaction/domain/services/reconciled_period_lock.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
-/// Capital put into an investment wallet and profit taken out of it.
-typedef InvestmentStats = ({int contributed, int returned});
+import 'wallet_ledger_snapshot.dart';
 
-/// Balances derived from every transaction, per wallet id.
-class WalletLedgerSnapshot {
-  const WalletLedgerSnapshot({
-    required this.walletsWithTransactions,
-    required this.bookBalances,
-    required this.investmentStats,
-    required this.monthlyInvestmentStats,
-  });
-
-  /// Wallets with at least one (non-deleted) transaction.
-  final Set<String> walletsWithTransactions;
-
-  /// Opening balance ± transactions, in each wallet's own currency.
-  final Map<String, int> bookBalances;
-
-  /// All-time stats of investment wallets, in the target currency.
-  final Map<String, InvestmentStats> investmentStats;
-
-  /// Current-month stats of investment wallets, in the target currency.
-  final Map<String, InvestmentStats> monthlyInvestmentStats;
-}
+export 'wallet_ledger_snapshot.dart';
 
 /// Wallet ↔ transaction arithmetic: book balances, investment stats, display
 /// balances in the user's currency, and removing a wallet's transactions.
 @injectable
 class WalletLedger {
-  WalletLedger(this._transactions, this._conversion);
+  WalletLedger(this._transactions, this._conversion, this._periodLock);
 
   final TransactionRepository _transactions;
   final CurrencyConversionService _conversion;
+  final ReconciledPeriodLock _periodLock;
 
   /// Exposed for screens that still convert amounts through the wallet
   /// controller; new code injects [CurrencyConversionService] directly.
@@ -133,9 +114,38 @@ class WalletLedger {
     return Map.fromEntries(entries);
   }
 
-  /// Soft-deletes every transaction of [walletId] (before the wallet itself).
-  Future<Result<void, CcFailure>> removeTransactionsOf(String walletId) =>
-      _transactions.softDeleteByWallet(walletId);
+  /// Soft-deletes transactions of [walletId] in the open period.
+  ///
+  /// For an investment position that also means the legs living on a liquid
+  /// wallet (Chi ra out-leg, Thu vào), matched by `investmentWalletId`.
+  /// Deleting open legs gives the Chi ra money back to that liquid wallet,
+  /// removes open Thu vào from it, and updates ROI accordingly.
+  ///
+  /// Transactions in a reconciled period ([ReconciledPeriodLock]) are preserved
+  /// (not deleted) to protect closed historical balances.
+  Future<Result<void, CcFailure>> removeTransactionsOf(String walletId) async {
+    final lockedUntil = await _periodLock.lockedUntil();
+    final all = (await _transactions.getListTransactions()).tryGetSuccess();
+    final targets = (all ?? const <TransactionEntity>[])
+        .where(
+          (t) =>
+              !t.hasDeleted &&
+              (t.walletId == walletId || t.investmentWalletId == walletId),
+        )
+        .toList();
+
+    final openTargets = targets
+        .where((t) => !ReconciledPeriodLock.hasLocked(t, lockedUntil))
+        .toList();
+
+    if (openTargets.isNotEmpty) {
+      final ids = openTargets.map((t) => t.id).toList();
+      final result = await _transactions.softDeleteByIds(ids);
+      if (result.isError()) return result;
+    }
+
+    return const Success(null);
+  }
 
   /// Opening balance ± each transaction, converted to the wallet's currency.
   Future<int> _bookBalance(
@@ -199,4 +209,12 @@ class WalletLedger {
     TransactionType.debtRepay => -1,
     _ => 0,
   };
+
+  /// Whether [walletId] has at least one (non-deleted) transaction.
+  Future<bool> hasTransactions(String walletId) async {
+    final all = (await _transactions.getListTransactions()).tryGetSuccess();
+    return (all ?? const <TransactionEntity>[]).any(
+      (t) => t.walletId == walletId,
+    );
+  }
 }

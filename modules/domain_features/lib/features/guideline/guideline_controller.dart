@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_config/export_app_config.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
+import 'package:domain_features/core/domain/entities/user_level_status_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:theme/export_theme.dart';
 
 import '../budget_allocation/presentation/get_x/budget_allocation_controller.dart';
 import '../wallet/presentation/get_x/wallet_controller.dart';
@@ -19,34 +21,27 @@ class GuidelineController extends GetxController {
 
   final UserLevelProvider _userLevelController;
 
+  /// The 6 LV1 tasks (the LV2 requirement, one shared list), then the two
+  /// unlocked later. Where each is done: birth_year → Profile birth year;
+  /// categories → CategorySettingsPage; wallet_balance → edit Cash wallet;
+  /// budget_limit → BudgetLimitListPage; min_living → AddBudgetLimitSheet
+  /// (bolt); first_transaction → ExpenseForm; investment / liability → Budget
+  /// Allocation add sheet + the Transaction tab.
   final List<String> taskSequence = [
-    'birth_year',
-    // Profile -> _pickBirthYear
-    'categories',
-    // Profile -> CategorySettingsPage
-    'wallet_balance',
-    // Liquid Wallet List -> Edit Cash Wallet
-    'budget_limit',
-    // Budget Allocation -> BudgetLimitListPage
-    'min_living',
-    // Budget Allocation -> AddBudgetLimitSheet (storm icon)
-    'first_transaction',
-    // Transaction -> ExpenseForm
+    ...UserLevelStatusEntity.lv1GuidelineTaskIds,
     'investment',
-    // Budget Allocation -> Add Investment + Transaction -> Investment tab
     'liability',
-    // Budget Allocation -> Add Liability + Transaction -> Debt/Loan tab
   ];
 
   final Map<String, Color> taskColors = {
-    'birth_year': Colors.purple,
-    'categories': Colors.deepOrange,
-    'wallet_balance': Colors.indigo,
-    'budget_limit': Colors.cyan,
-    'min_living': Colors.amber,
-    'first_transaction': Colors.pink,
-    'investment': Colors.green,
-    'liability': Colors.deepPurple,
+    'birth_year': PrjColors.guidelineBirthYear,
+    'categories': PrjColors.guidelineCategories,
+    'wallet_balance': PrjColors.guidelineWalletBalance,
+    'budget_limit': PrjColors.guidelineBudgetLimit,
+    'min_living': PrjColors.guidelineMinLiving,
+    'first_transaction': PrjColors.guidelineFirstTransaction,
+    'investment': PrjColors.guidelineInvestment,
+    'liability': PrjColors.guidelineLiability,
   };
 
   final RxList<String> completedTasks = <String>[].obs;
@@ -56,11 +51,11 @@ class GuidelineController extends GetxController {
 
   /// Whether the descriptive text labels on guideline badges are hidden.
   /// Users can tap a bubble to hide all of them.
-  final RxBool isDescriptionHidden = false.obs;
+  final RxBool hasDescriptionHidden = false.obs;
 
   /// Whether the large guideline banner in the page header is hidden.
   /// Users can swipe to hide it.
-  final RxBool isBannerHidden = false.obs;
+  final RxBool hasBannerHidden = false.obs;
 
   /// True once the user has created their first investment position.
   /// Controls where the investment guideline badge points:
@@ -77,7 +72,7 @@ class GuidelineController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    final saved = CcAppStorage.instance.completedGuidelineTaskIds;
+    final saved = PrjAppStorage.instance.completedGuidelineTaskIds;
     if (saved != null) {
       completedTasks.assignAll(saved);
     }
@@ -87,8 +82,8 @@ class GuidelineController extends GetxController {
     // This ensures the description/banner is shown for the new step even if
     // the user dismissed them for the previous step.
     ever(completedTasks, (_) {
-      isDescriptionHidden.value = false;
-      isBannerHidden.value = false;
+      hasDescriptionHidden.value = false;
+      hasBannerHidden.value = false;
     });
   }
 
@@ -149,7 +144,7 @@ class GuidelineController extends GetxController {
     }).toList();
   }
 
-  bool isTaskCompleted(String taskId) => completedTasks.contains(taskId);
+  bool hasTaskCompleted(String taskId) => completedTasks.contains(taskId);
 
   String? get currentTaskId {
     for (final taskId in activeTaskSequence) {
@@ -162,8 +157,8 @@ class GuidelineController extends GetxController {
 
   Color get currentColor {
     final activeId = currentTaskId;
-    if (activeId == null) return Colors.green;
-    return taskColors[activeId] ?? Colors.green;
+    if (activeId == null) return PrjColors.guidelineInvestment;
+    return taskColors[activeId] ?? PrjColors.guidelineInvestment;
   }
 
   int get currentStep {
@@ -174,7 +169,7 @@ class GuidelineController extends GetxController {
         : active.length + 1;
   }
 
-  bool isTaskActive(String taskId) => currentTaskId == taskId;
+  bool hasTaskActive(String taskId) => currentTaskId == taskId;
 
   /// Returns 0: Budget Allocation, 1: Transaction, 2: Profile
   int get activeTabIndex {
@@ -210,8 +205,8 @@ class GuidelineController extends GetxController {
     if (completedTasks.contains(taskId)) return;
 
     completedTasks.add(taskId);
-    CcAppStorage.instance.completedGuidelineTaskIds = completedTasks.toList();
-    await CcAppStorage.instance.save();
+    PrjAppStorage.instance.completedGuidelineTaskIds = completedTasks.toList();
+    await PrjAppStorage.instance.save();
 
     unawaited(_userLevelController.refresh());
   }
@@ -239,14 +234,23 @@ class GuidelineController extends GetxController {
 
   /// Resets all completed guideline tasks, showing the guide banner again.
   Future<void> resetGuideline() async {
-    completedTasks.clear();
-    CcAppStorage.instance.completedGuidelineTaskIds = [];
-    await CcAppStorage.instance.save();
+    PrjAppStorage.instance.completedGuidelineTaskIds = [];
+    await PrjAppStorage.instance.save();
+    await reloadForAccount();
+  }
+
+  /// Re-reads progress from storage (another account's settings were loaded);
+  /// first investment / liability are re-derived from that account's data.
+  Future<void> reloadForAccount() async {
+    completedTasks.assignAll(
+      PrjAppStorage.instance.completedGuidelineTaskIds ?? const [],
+    );
     hasCreatedFirstInvestment.value = false;
     hasCreatedFirstLiability.value = false;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('has_created_first_investment');
     await prefs.remove('has_created_first_liability');
+    await _restoreTaskStatus();
     triggerBounce();
   }
 
@@ -258,36 +262,34 @@ class GuidelineController extends GetxController {
     return (active.length - activeCompletedCount).clamp(0, active.length);
   }
 
-  String get bannerTitle {
-    return el.tr(
-      CcLocaleKeys.guideline_banner_title_in_progress,
-      namedArgs: {'remaining': remainingGuidelineStep.toString()},
-    );
-  }
+  String get bannerTitle => el.tr(
+    PrjLocaleKeys.guideline_banner_title_in_progress,
+    namedArgs: {'remaining': remainingGuidelineStep.toString()},
+  );
 
   String get bannerDescription {
     if (currentTaskId == null) {
-      return el.tr(CcLocaleKeys.guideline_banner_desc_completed);
+      return el.tr(PrjLocaleKeys.guideline_banner_desc_completed);
     }
     switch (currentTaskId) {
       case 'birth_year':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_birth_year);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_birth_year);
       case 'categories':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_categories);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_categories);
       case 'wallet_balance':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_wallet_balance);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_wallet_balance);
       case 'budget_limit':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_budget_limit);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_budget_limit);
       case 'min_living':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_min_living);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_min_living);
       case 'first_transaction':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_first_transaction);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_first_transaction);
       case 'investment':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_investment);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_investment);
       case 'liability':
-        return el.tr(CcLocaleKeys.guideline_banner_desc_liability);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_liability);
       default:
-        return el.tr(CcLocaleKeys.guideline_banner_desc_default);
+        return el.tr(PrjLocaleKeys.guideline_banner_desc_default);
     }
   }
 }

@@ -1,134 +1,65 @@
-import 'dart:math' as math;
-
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/budget_name_helper.dart';
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
+import '../../../../core/presentation/widgets/prj_flip_card.dart';
 import '../../domain/entities/budget_limit_stats_entity.dart';
 import 'budget_limit_grid_card_detail.dart';
-import 'budget_limit_pie_chart.dart';
 
-/// Grid card for a budget item — uses the exact same 3D flip card effect as [ProfilePageHeader]
-/// to reveal [BudgetLimitGridCardDetail].
+/// Grid card for a budget item — uses an up-down 3D flashcard flip via
+/// [PrjFlipCard] to reveal [BudgetLimitGridCardDetail].
 ///
 /// View mode: tapping flips between front summary and back detail layout; holding 300ms allows drag-to-reorder.
 /// Edit mode: shows red (−) delete and primary edit badges; drag handle and flip are disabled.
-class BudgetLimitGridCard extends StatefulWidget {
+class BudgetLimitGridCard extends StatelessWidget {
   final BudgetLimitStatsEntity stats;
-  final bool isEditMode;
-  final bool isDragging;
+  final bool hasEditMode;
+  final bool hasDragging;
   final bool showDragHandle;
-  final bool isFlippable;
+  final bool hasFlippable;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   const BudgetLimitGridCard({
     super.key,
     required this.stats,
-    this.isEditMode = false,
-    this.isDragging = false,
+    this.hasEditMode = false,
+    this.hasDragging = false,
     this.showDragHandle = true,
-    this.isFlippable = true,
+    this.hasFlippable = true,
     this.onEdit,
     this.onDelete,
   });
 
   @override
-  State<BudgetLimitGridCard> createState() => _BudgetLimitGridCardState();
-}
-
-class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _animation;
-  bool _isFrontVisible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 500),
-      vsync: this,
-    );
-    _animation = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleFlip() {
-    if (widget.isEditMode || !widget.isFlippable || _controller.isAnimating) {
-      return;
-    }
-
-    if (_isFrontVisible) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
-    }
-    setState(() {
-      _isFrontVisible = !_isFrontVisible;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (!widget.isFlippable) {
+    if (!hasFlippable) {
       return _buildFrontCard(context);
     }
 
-    return GestureDetector(
-      onTap: _toggleFlip,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final angle = _animation.value * math.pi;
-          final isUnder = angle > (math.pi / 2);
-
-          return Transform(
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.001) // perspective
-              ..rotateY(angle),
-            alignment: Alignment.center,
-            child: isUnder
-                ? Transform(
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    alignment: Alignment.center,
-                    child: BudgetLimitGridCardDetail(
-                      stats: widget.stats,
-                      isEditMode: widget.isEditMode,
-                      onEdit: widget.onEdit,
-                      onDelete: widget.onDelete,
-                    ),
-                  )
-                : _buildFrontCard(context),
-          );
-        },
+    return PrjFlipCard(
+      enabled: !hasEditMode,
+      front: _buildFrontCard(context),
+      back: BudgetLimitGridCardDetail(
+        stats: stats,
+        hasEditMode: hasEditMode,
+        onEdit: onEdit,
+        onDelete: onDelete,
       ),
     );
   }
 
   Widget _buildFrontCard(BuildContext context) {
-    final stats = widget.stats;
-    final isEditMode = widget.isEditMode;
-    final showDragHandle = widget.showDragHandle;
-
     final scheme = context.ccColorScheme;
     final iconColor = stats.color ?? scheme.primary;
     final accent = switch (stats.status) {
       BudgetLimitStatus.over => scheme.error,
-      BudgetLimitStatus.nearLimit => PrjColors.warning,
+      BudgetLimitStatus.nearLimit => context.ccStatusColors.warning,
       BudgetLimitStatus.safe => iconColor,
     };
     final pct = (stats.percentUsed * 100).round();
@@ -147,12 +78,12 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
         // ── Indicator icons ────────────────────────────────────────────────
         _buildIndicatorIcons(
           context,
-          isEditMode: isEditMode,
+          hasEditMode: hasEditMode,
           showDragHandle: showDragHandle,
         ),
 
         // ── Edit mode badges ───────────────────────────────────────────────
-        if (isEditMode) ..._buildEditBadges(context),
+        if (hasEditMode) ..._buildEditBadges(context),
       ],
     );
   }
@@ -170,7 +101,7 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
       padding: EdgeInsets.all(context.respDim(12)),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: _cardBackgroundColor(context, widget.stats.color),
+        color: _cardBackgroundColor(context, stats.color),
         borderRadius: context.brLg,
         border: context.borderSubtle,
       ),
@@ -178,7 +109,7 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _buildHeader(context, iconColor, iconData),
-          CcDividerLine(color: scheme.onSurface.withOpacity(0.06)),
+          CcDividerLine(color: scheme.onSurface.withValues(alpha: 0.06)),
           _buildFooter(context, pct, accent),
         ],
       ),
@@ -198,7 +129,7 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
           width: context.respDim(35),
           height: context.respDim(35),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.12),
+            color: iconColor.withValues(alpha: 0.12),
             borderRadius: context.brLg,
           ),
           child: Stack(
@@ -210,10 +141,14 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
                   endColor: iconColor.withAlpha(20),
                 ),
               ),
-              Icon(
-                iconData,
-                size: context.respIconSize(baseSize: 20),
-                color: iconColor,
+              PrjStyleIcon(
+                popIcon: CategoryPopIcons.ofCode(iconData.codePoint),
+                popSize: context.respIconSize(baseSize: 24),
+                child: CcPackIcon(
+                  iconData,
+                  size: context.respIconSize(baseSize: 20),
+                  color: iconColor,
+                ),
               ),
             ],
           ),
@@ -235,11 +170,11 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
                 ),
                 CcText(
                   TransactionFormHelpers.formatShortWithSymbol(
-                    widget.stats.budget.limit,
-                    currencyCode: widget.stats.budget.currencyCode,
+                    stats.budget.limit,
+                    currencyCode: stats.budget.currencyCode,
                   ),
                   textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant.withOpacity(0.6),
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -252,32 +187,32 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
 
   String _getDisplayName(BuildContext context) {
     return BudgetNameHelper.getDisplayName(
-      name: widget.stats.budget.name,
-      categoryNameKey: widget.stats.categoryNameKey,
+      name: stats.budget.name,
+      categoryNameKey: stats.categoryNameKey,
     );
   }
 
   Widget _buildFooter(BuildContext context, int pct, Color accent) {
     final scheme = context.ccColorScheme;
-    final inPenalty = widget.stats.penaltyTier != BudgetPenaltyTier.none;
+    final inPenalty = stats.penaltyTier != BudgetPenaltyTier.none;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         CcText(
           el.tr(
-            CcLocaleKeys.budget_percent_used,
+            PrjLocaleKeys.budget_percent_used,
             namedArgs: {'percent': '$pct'},
           ),
           textStyle: context.ccTextTheme.labelSmall?.copyWith(
             color: inPenalty
                 ? scheme.error
-                : scheme.onSurfaceVariant.withOpacity(0.6),
+                : scheme.onSurfaceVariant.withValues(alpha: 0.6),
             fontWeight: inPenalty ? FontWeight.bold : null,
           ),
         ),
-        BudgetLimitPieChart(
-          progress: widget.stats.progress,
+        CcProgressPie(
+          progress: stats.progress,
           color: accent,
           size: context.respDim(20),
         ),
@@ -287,10 +222,10 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
 
   Widget _buildIndicatorIcons(
     BuildContext context, {
-    required bool isEditMode,
+    required bool hasEditMode,
     required bool showDragHandle,
   }) {
-    final rightOffset = isEditMode
+    final rightOffset = hasEditMode
         ? context.respDim(8) + context.respDim(24) + context.respDim(2)
         : context.respDim(8);
     return Positioned(
@@ -299,20 +234,20 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.stats.status != BudgetLimitStatus.safe) ...[
-            Icon(
-              widget.stats.status == BudgetLimitStatus.over
+          if (stats.status != BudgetLimitStatus.safe) ...[
+            CcPackIcon(
+              stats.status == BudgetLimitStatus.over
                   ? Icons.error_rounded
                   : Icons.warning_amber_rounded,
-              color: widget.stats.status == BudgetLimitStatus.over
+              color: stats.status == BudgetLimitStatus.over
                   ? context.ccColorScheme.error
-                  : PrjColors.warning,
+                  : context.ccStatusColors.warning,
               size: context.respIconSize(baseSize: 14),
             ),
             const CcSpaceXS(),
           ],
-          if (widget.stats.budget.isFixedPrice) ...[
-            Icon(
+          if (stats.budget.hasFixedPrice) ...[
+            CcPackIcon(
               Icons.bolt_rounded,
               color: context.ccColorScheme.primary,
               size: context.respIconSize(baseSize: 14),
@@ -320,9 +255,11 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
             if (showDragHandle) const CcSpaceXS(),
           ],
           if (showDragHandle)
-            Icon(
+            CcPackIcon(
               Icons.drag_indicator,
-              color: context.ccColorScheme.onSurfaceVariant.withOpacity(0.2),
+              color: context.ccColorScheme.onSurfaceVariant.withValues(
+                alpha: 0.2,
+              ),
               size: context.respIconSize(baseSize: 12),
             ),
         ],
@@ -340,7 +277,7 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
           icon: Icons.remove,
           color: scheme.error,
           foregroundColor: scheme.onError,
-          onTap: widget.onDelete,
+          onTap: onDelete,
         ),
       ),
       Positioned(
@@ -350,7 +287,7 @@ class _BudgetLimitGridCardState extends State<BudgetLimitGridCard>
           icon: Icons.edit,
           color: scheme.primary,
           foregroundColor: scheme.onPrimary,
-          onTap: widget.onEdit,
+          onTap: onEdit,
         ),
       ),
     ];

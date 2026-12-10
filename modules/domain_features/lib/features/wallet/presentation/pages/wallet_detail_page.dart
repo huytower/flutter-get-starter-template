@@ -6,8 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/money_format_helper.dart';
-import '../../../../core/presentation/widgets/prj_page_background.dart';
+import '../../../../core/currency/money_formatter.dart';
 import '../get_x/wallet_controller.dart';
 import '../widgets/wallet_display_name.dart';
 
@@ -25,10 +24,10 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
 
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
+    return CcGradientAppBar.create(
       context,
       leading: CcIconButton.bouncing(
-        icon: Icon(
+        icon: CcPackIcon(
           Icons.arrow_back_ios_new_rounded,
           color: context.ccColorScheme.onPrimary,
           size: context.respIconSize(baseSize: 24),
@@ -49,7 +48,7 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
 
   @override
   Widget onPageBodyWrapper(BuildContext context, Widget body) =>
-      PrjPageBackground(child: body);
+      CcGradientBackground.page(child: body);
 
   @override
   Widget? buildContent(BuildContext context) {
@@ -86,13 +85,13 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
             context.ccColorScheme.primary.withOpacity(0.8),
           ],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: context.brXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CcText(
-            el.tr(CcLocaleKeys.wallet_total_assets),
+            el.tr(PrjLocaleKeys.wallet_total_assets),
             textStyle: context.ccTextTheme.labelMedium?.copyWith(
               color: context.ccColorScheme.onPrimary.withOpacity(0.8),
             ),
@@ -156,7 +155,7 @@ class WalletDetailPage extends StatelessWidget with CcViewConfigMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           CcIconToken(icon, size: 16),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

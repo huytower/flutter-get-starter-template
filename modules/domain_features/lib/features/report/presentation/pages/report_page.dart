@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_view.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../get_x/report_controller.dart';
 import '../widgets/report_daily_detail_shortcut.dart';
 import '../widgets/report_investment_section.dart';
@@ -34,7 +34,7 @@ class _ReportPageState extends State<ReportPage> {
     }
     controller = Get.find<ReportController>();
     // Ensure edit mode is always off when entering the page.
-    controller.isEditMode.value = false;
+    controller.hasEditMode.value = false;
   }
 
   @override
@@ -43,7 +43,7 @@ class _ReportPageState extends State<ReportPage> {
   }
 }
 
-class _ReportView extends CcGetView<ReportController> {
+class _ReportView extends PrjGetView<ReportController> {
   const _ReportView({required this.controller});
 
   @override
@@ -60,26 +60,31 @@ class _ReportView extends CcGetView<ReportController> {
     final keyboardUp = MediaQuery.of(context).viewInsets.bottom > 0;
 
     final headerHeight = context.respHeaderHeight(0.26);
+    // Where the tab bar (half its height into the header) starts.
+    final tabBarTop = context.respHeaderHeight(0.29) - context.respDim(90) / 2;
+    final bottomReserve =
+        (headerHeight - tabBarTop).clamp(0, headerHeight).toDouble() +
+        context.respPadding(CcPaddingParams.SPACE_XS);
 
     return Obx(
       () => PopScope(
-        canPop: !controller.isEditMode.value,
+        canPop: !controller.hasEditMode.value,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
-            controller.isEditMode.value = false;
+            controller.hasEditMode.value = false;
             return;
           }
-          if (controller.isEditMode.value) {
-            controller.isEditMode.value = false;
+          if (controller.hasEditMode.value) {
+            controller.hasEditMode.value = false;
           }
         },
         child: DefaultTabController(
           length: 3,
-          child: FadePageWrapper(
+          child: CcFadePageWrapper(
             child: Stack(
               children: [
                 Obx(() {
-                  final hidden = controller.isHeaderHidden.value || keyboardUp;
+                  final hidden = controller.hasHeaderHidden.value || keyboardUp;
                   return AnimatedOpacity(
                     opacity: hidden ? 0 : 1,
                     duration: const Duration(milliseconds: 200),
@@ -93,8 +98,9 @@ class _ReportView extends CcGetView<ReportController> {
                           maxHeight: headerHeight,
                           child: ReportPageHeader(
                             controller: controller,
-                            title: el.tr(CcLocaleKeys.report_title),
+                            title: el.tr(PrjLocaleKeys.report_title),
                             onBackPressed: () => controller.onBack(context),
+                            bottomReserve: bottomReserve,
                           ),
                         ),
                       ),
@@ -129,14 +135,14 @@ class _ReportView extends CcGetView<ReportController> {
           if (data == null) return const SizedBox.shrink();
 
           final keyboardUp = MediaQuery.of(context).viewInsets.bottom > 0;
-          final hidden = controller.isHeaderHidden.value || keyboardUp;
+          final hidden = controller.hasHeaderHidden.value || keyboardUp;
 
           final topPadding = MediaQuery.of(context).padding.top;
 
           // Landscape tablet: the tab bar stays at the content width while the
           // cards below use the wider two-column block, laid out as pairs
           // (expense | income, contributed | returned, ...) — see
-          // ReportCardPair. Phones and portrait tablets: one capped column.
+          // CcTwoColumnPair. Phones and portrait tablets: one capped column.
           final wide = CcTwoColumn.shouldUse(context);
           final sections = <Widget>[
             const CcSpaceXS(),
@@ -190,7 +196,11 @@ class _ReportView extends CcGetView<ReportController> {
               ),
             ],
           );
-          return wide ? content : CcMaxWidth.content(child: content);
+          // Clear of a side cutout (the page draws behind the system bars).
+          return CcSideSafeArea(
+            bleedCoverEnd: true,
+            child: wide ? content : CcMaxWidth.content(child: content),
+          );
         });
       },
     );

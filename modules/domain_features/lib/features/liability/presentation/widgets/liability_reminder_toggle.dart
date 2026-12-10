@@ -21,12 +21,12 @@ class LiabilityReminderToggle extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Icon(
+        CcPackIcon(
           Icons.notifications_active_outlined,
           size: context.respIconSize(baseSize: 14),
           color: accentColor,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(label, maxLines: 2, textStyle: context.ccTextTheme.bodySmall),
         const CcSpaceXS(),
         Obx(() {
@@ -35,7 +35,7 @@ class LiabilityReminderToggle extends StatelessWidget {
               !controller.reminderBeforeDueDate.value,
             ),
             child: CcCheckBox(
-              isChecked: controller.reminderBeforeDueDate.value,
+              hasChecked: controller.reminderBeforeDueDate.value,
               onChanged: (value) => controller.setReminderBeforeDueDate(value),
               checkedColor: accentColor,
               uncheckedBorderColor: context.ccColorScheme.outline,

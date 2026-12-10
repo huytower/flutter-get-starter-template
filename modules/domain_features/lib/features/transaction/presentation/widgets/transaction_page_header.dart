@@ -34,18 +34,18 @@ class TransactionPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = context.ccColorScheme;
-    final assetPath = isDark
+    final assetPath = hasDark
         ? 'assets/bg/bg_header_dark.webp'
         : 'assets/bg/bg_header_light.webp';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+      value: (hasDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
           .copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: scheme.background,
-            systemNavigationBarIconBrightness: isDark
+            systemNavigationBarIconBrightness: hasDark
                 ? Brightness.light
                 : Brightness.dark,
           ),
@@ -58,8 +58,8 @@ class TransactionPageHeader extends StatelessWidget {
             // as one surface with the rail instead of a floating card.
             bottomLeft: CcNavigationRailScope.railVisibleOf(context)
                 ? Radius.zero
-                : Radius.circular(context.respDim(16)),
-            bottomRight: Radius.circular(context.respDim(16)),
+                : context.brLg.topLeft,
+            bottomRight: context.brLg.topLeft,
           ),
           image: DecorationImage(
             image: AssetImage(assetPath),
@@ -67,11 +67,14 @@ class TransactionPageHeader extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        // Background full-bleed, foreground capped on wide windows.
-        child: CcMaxWidth.content(
-          child: useInlineLayout(context)
-              ? _buildInlineForeground(context)
-              : _buildHeroForeground(context),
+        // Background full-bleed, foreground capped on wide windows and clear
+        // of side cutouts.
+        child: CcSideSafeArea(
+          child: CcMaxWidth.content(
+            child: useInlineLayout(context)
+                ? _buildInlineForeground(context)
+                : _buildHeroForeground(context),
+          ),
         ),
       ),
     );
@@ -81,8 +84,8 @@ class TransactionPageHeader extends StatelessWidget {
   /// < 900 dp tall): title, banner and actions share one row so the header
   /// stays low and the tab bar never covers the banner.
   static bool useInlineLayout(BuildContext context) =>
-      context.windowSizeClass.isAtLeast(CcWindowSizeClass.expanded) &&
-      !context.windowHeightClass.isAtLeast(CcWindowHeightClass.expanded);
+      context.windowSizeClass.hasAtLeast(CcWindowSizeClass.expanded) &&
+      !context.windowHeightClass.hasAtLeast(CcWindowHeightClass.expanded);
 
   Widget _buildInlineForeground(BuildContext context) {
     final guideline = getIt<GuidelineProvider>();

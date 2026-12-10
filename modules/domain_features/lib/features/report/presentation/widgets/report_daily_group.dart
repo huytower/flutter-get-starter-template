@@ -5,34 +5,36 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
+import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/helper/money_format_helper.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
+import '../../../wallet/presentation/widgets/wallet_display_name.dart';
 import 'report_daily_list_helpers.dart';
 import 'report_transaction_tile.dart';
 
-class DailyGroup extends StatefulWidget {
-  const DailyGroup({
+class ReportDailyGroup extends StatefulWidget {
+  const ReportDailyGroup({
     super.key,
     required this.date,
     required this.transactions,
     required this.includeInvestmentAndLiability,
-    required this.isEditMode,
+    required this.hasEditMode,
+    this.reconciledUntil,
   });
 
   final DateTime date;
   final List<TransactionEntity> transactions;
   final bool includeInvestmentAndLiability;
-  final bool isEditMode;
+  final bool hasEditMode;
+  final DateTime? reconciledUntil;
 
   @override
-  State<DailyGroup> createState() => _DailyGroupState();
+  State<ReportDailyGroup> createState() => _ReportDailyGroupState();
 }
 
-class _DailyGroupState extends State<DailyGroup> {
-  late bool _isExpanded;
+class _ReportDailyGroupState extends State<ReportDailyGroup> {
+  late bool _hasExpanded;
 
   @override
   void initState() {
@@ -47,12 +49,12 @@ class _DailyGroupState extends State<DailyGroup> {
     final differenceInDays = today.difference(groupDate).inDays;
 
     // Recent 15 days: default expanded, otherwise collapsed
-    _isExpanded = differenceInDays <= 15;
+    _hasExpanded = differenceInDays <= 15;
   }
 
   void _toggleExpand() {
     setState(() {
-      _isExpanded = !_isExpanded;
+      _hasExpanded = !_hasExpanded;
     });
   }
 
@@ -73,8 +75,8 @@ class _DailyGroupState extends State<DailyGroup> {
         totalDaily,
         currencyCode: currencyCode,
       );
-      '[DailyGroup] date=${widget.date} totalDaily=$totalDaily currencyCode=$currencyCode formatted=$amountText'
-          .Log('DailyGroup');
+      '[ReportDailyGroup] date=${widget.date} totalDaily=$totalDaily currencyCode=$currencyCode formatted=$amountText'
+          .Log('ReportDailyGroup');
 
       return Container(
         margin: EdgeInsets.only(bottom: context.respDim(16)),
@@ -106,7 +108,7 @@ class _DailyGroupState extends State<DailyGroup> {
                           Builder(
                             builder: (context) {
                               final weekdayNames = el
-                                  .tr(CcLocaleKeys.common_weekday_names)
+                                  .tr(PrjLocaleKeys.common_weekday_names)
                                   .split('|');
                               final weekdayIndex = widget.date.weekday - 1;
                               final weekdayText =
@@ -127,8 +129,8 @@ class _DailyGroupState extends State<DailyGroup> {
                           ),
                           const CcSpaceXS(),
                           CcIconButton.bouncing(
-                            icon: Icon(
-                              _isExpanded
+                            icon: CcPackIcon(
+                              _hasExpanded
                                   ? Icons.keyboard_arrow_up_rounded
                                   : Icons.keyboard_arrow_down_rounded,
                               size: context.respIconSize(baseSize: 18),
@@ -157,21 +159,28 @@ class _DailyGroupState extends State<DailyGroup> {
                     textStyle: context.ccTextTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: totalDaily >= 0
-                          ? PrjColors.success
-                          : PrjColors.error,
+                          ? context.ccStatusColors.success
+                          : context.ccStatusColors.error,
                     ),
                   ),
                 ],
               ),
             ),
-            if (_isExpanded) ...[
+            if (_hasExpanded) ...[
               CcDividerLine(
                 color: context.ccColorScheme.outlineVariant.withValues(
                   alpha: 0.1,
                 ),
               ),
               for (final tx in widget.transactions)
-                TransactionTile(transaction: tx, isEditMode: widget.isEditMode),
+                ReportTransactionTile(
+                  transaction: tx,
+                  sourceName: walletController.wallets
+                      .firstWhereOrNull((w) => w.id == tx.investmentWalletId)
+                      ?.displayName(context),
+                  hasEditMode: widget.hasEditMode,
+                  reconciledUntil: widget.reconciledUntil,
+                ),
             ],
           ],
         ),

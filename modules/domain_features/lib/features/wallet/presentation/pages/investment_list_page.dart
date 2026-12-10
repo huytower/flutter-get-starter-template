@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_view.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
+import '../../../../core/get_x/prj_get_view.dart';
 import '../get_x/wallet_controller.dart';
 import '../get_x/wallet_sheets.dart';
 import '../widgets/add_investment_sheet.dart';
@@ -41,7 +40,7 @@ class _InvestmentListPageState extends State<InvestmentListPage> {
     super.initState();
     controller = Get.find<WalletController>();
     // Ensure edit mode is always off when entering the page.
-    controller.isEditMode.value = false;
+    controller.hasEditMode.value = false;
 
     if (widget.openAddOnStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -56,7 +55,7 @@ class _InvestmentListPageState extends State<InvestmentListPage> {
   }
 }
 
-class _InvestmentListView extends CcGetView<WalletController> {
+class _InvestmentListView extends PrjGetView<WalletController> {
   const _InvestmentListView({required this.controller});
 
   @override
@@ -64,12 +63,12 @@ class _InvestmentListView extends CcGetView<WalletController> {
 
   @override
   PreferredSizeWidget buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
+    return CcGradientAppBar.create(
       context,
       leading: Obx(
         () => CcIconButton.bouncing(
-          icon: Icon(
-            controller.isEditMode.value
+          icon: CcPackIcon(
+            controller.hasEditMode.value
                 ? Icons.close_rounded
                 : Icons.arrow_back_ios_new_rounded,
             color: context.ccColorScheme.onPrimary,
@@ -79,7 +78,7 @@ class _InvestmentListView extends CcGetView<WalletController> {
         ),
       ),
       title: CcText(
-        el.tr(CcLocaleKeys.wallet_investments),
+        el.tr(PrjLocaleKeys.wallet_investments),
         textStyle: context.ccTextTheme.titleMedium?.copyWith(
           fontWeight: CcTypographyParams.bold,
           color: context.ccColorScheme.onPrimary,
@@ -87,7 +86,7 @@ class _InvestmentListView extends CcGetView<WalletController> {
       ),
       actions: [
         CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.add_circle_outline_rounded,
             color: context.ccColorScheme.onPrimary,
             size: context.respIconSize(baseSize: 24),
@@ -95,20 +94,20 @@ class _InvestmentListView extends CcGetView<WalletController> {
           onTap: () => _openAddInvestment(context),
         ),
         Obx(() {
-          if (!controller.isVip.value) return const SizedBox.shrink();
+          if (!controller.hasVip.value) return const SizedBox.shrink();
 
           return CcIconButton.bouncing(
             onTap: controller.toggleEditMode,
-            tooltip: controller.isEditMode.value
-                ? el.tr(CcLocaleKeys.common_done)
-                : el.tr(CcLocaleKeys.common_edit),
+            tooltip: controller.hasEditMode.value
+                ? el.tr(PrjLocaleKeys.common_done)
+                : el.tr(PrjLocaleKeys.common_edit),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(
-                controller.isEditMode.value
+              child: CcPackIcon(
+                controller.hasEditMode.value
                     ? Icons.check_circle_outline_rounded
                     : Icons.tune_rounded,
-                key: ValueKey(controller.isEditMode.value),
+                key: ValueKey(controller.hasEditMode.value),
                 color: context.ccColorScheme.onPrimary,
                 size: context.respIconSize(baseSize: 24),
               ),
@@ -124,11 +123,11 @@ class _InvestmentListView extends CcGetView<WalletController> {
   Widget buildContent(BuildContext context) {
     return Obx(() {
       final wallets = controller.investmentWallets;
-      final isEdit = controller.isEditMode.value;
+      final hasEdit = controller.hasEditMode.value;
 
       if (wallets.isEmpty) {
         return CcText(
-          el.tr(CcLocaleKeys.wallet_investment_empty),
+          el.tr(PrjLocaleKeys.wallet_investment_empty),
           align: Alignment.center,
           textAlign: TextAlign.center,
           textStyle: context.ccTextTheme.bodyMedium?.copyWith(
@@ -138,14 +137,14 @@ class _InvestmentListView extends CcGetView<WalletController> {
       }
 
       return PopScope(
-        canPop: !controller.isEditMode.value,
+        canPop: !controller.hasEditMode.value,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) {
-            controller.isEditMode.value = false;
+            controller.hasEditMode.value = false;
             return;
           }
-          if (controller.isEditMode.value) {
-            controller.isEditMode.value = false;
+          if (controller.hasEditMode.value) {
+            controller.hasEditMode.value = false;
           }
         },
         child: ReorderableListView.builder(
@@ -172,11 +171,11 @@ class _InvestmentListView extends CcGetView<WalletController> {
                   wallet: wallet,
                   contributed: stats.contributed,
                   returned: stats.returned,
-                  isEditMode: isEdit,
+                  hasEditMode: hasEdit,
                   canDelete: controller.canDeleteWallet(wallet),
                   onEdit: () => _openAddInvestment(context, wallet: wallet),
                   onDelete: () => controller.confirmDelete(context, wallet),
-                  dragHandle: isEdit
+                  dragHandle: hasEdit
                       ? ReorderableDragStartListener(
                           index: index,
                           child: CcEditBadge(
@@ -202,12 +201,8 @@ class _InvestmentListView extends CcGetView<WalletController> {
 }
 
 void _showAddInvestmentSheet(BuildContext context, {dynamic wallet}) {
-  showAdaptiveBottomSheet<void>(
+  CcAdaptiveBottomSheet.show<void>(
     context: context,
-    backgroundColor: context.ccColorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (_) => AddInvestmentSheet(wallet: wallet),
   );
 }

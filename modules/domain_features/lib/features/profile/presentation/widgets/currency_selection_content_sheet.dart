@@ -4,12 +4,14 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
-import '../../../../../core/constant/currency_constants.dart';
-import '../../../../../core/di/di.dart';
-import '../../../../../core/helper/money_format_helper.dart';
+import '../../../../core/constant/currency_constants.dart';
+import '../../../../core/currency/money_formatter.dart';
+import '../../../../core/di/di.dart';
 import '../get_x/currency_selection_controller.dart';
+import 'currency_default_notice.dart';
+import 'currency_hidden_tags_section.dart';
+import 'currency_provider_attribution.dart';
 
 String getCurrencyFlag(String code) {
   switch (code.toUpperCase()) {
@@ -45,53 +47,18 @@ class CurrencySelectionContentSheet extends StatelessWidget {
         : Get.put(getIt<CurrencySelectionController>());
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!controller.isInitialized) {
-        controller.init(initialCurrencyCode);
+      if (!controller.hasInitialized) {
+        controller.loadInitialCurrency(initialCurrencyCode);
       }
     });
 
     final scheme = context.ccColorScheme;
 
-    // Scrolls in landscape (short window) instead of overflowing.
-    return CcLandscapeScrollable(
-      child: Obx(
-        () => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildHeader(context, scheme),
-            _buildBody(context, scheme, controller),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, ColorScheme scheme) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-        vertical: context.respPadding(CcPaddingParams.SPACE_LG),
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.primaryContainer],
-        ),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(context.respDim(24)),
-          topRight: Radius.circular(context.respDim(24)),
-        ),
-      ),
-      child: CcText(
-        el.tr(CcLocaleKeys.profile_currency),
-        maxLines: 1,
-        textStyle: context.ccTextTheme.titleLarge?.copyWith(
-          color: scheme.onPrimary,
-          fontWeight: CcTypographyParams.semiBold,
-        ),
-      ),
+    // The actions sit in the body, so the frame has no action row.
+    return CcPickerSheetFrame(
+      title: el.tr(PrjLocaleKeys.profile_currency),
+      icon: Icons.attach_money_rounded,
+      body: Obx(() => _buildBody(context, scheme, controller)),
     );
   }
 
@@ -108,33 +75,28 @@ class CurrencySelectionContentSheet extends StatelessWidget {
         )
         .toList();
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildCurrencyList(context, scheme, currencies, controller),
-          if (_useGrid(context))
-            ..._buildInlineFooter(context, scheme, controller)
-          else ...[
-            _buildDefaultCurrencyNotice(context, scheme, controller),
-            _buildProviderAttribution(context, scheme),
-            const CcSpaceXS(),
-            _buildHiddenTagsSection(context, scheme, controller),
-            _buildActions(context, scheme, controller),
-          ],
-          const CcSpaceXL(),
-          // Keep the last row clear of the system navigation bar / taskbar.
-          SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildCurrencyList(context, scheme, currencies, controller),
+        if (_useGrid(context))
+          ..._buildInlineFooter(context, scheme, controller)
+        else ...[
+          CurrencyDefaultNotice(controller: controller),
+          const CurrencyProviderAttribution(),
+          const CcSpaceXS(),
+          CurrencyHiddenTagsSection(controller: controller),
+          _buildActions(context, scheme, controller),
         ],
-      ),
+        const CcSpaceXL(),
+      ],
     );
   }
 
   // The sheet is capped narrower than the window, so the decision uses the
   // window class (small tablet and up, >= 600 dp), not the sheet's width.
   bool _useGrid(BuildContext context) =>
-      context.windowSizeClass.isAtLeast(CcWindowSizeClass.medium);
+      context.windowSizeClass.hasAtLeast(CcWindowSizeClass.medium);
 
   /// Tablet footer: the notice + attribution share one row with the actions.
   List<Widget> _buildInlineFooter(
@@ -154,13 +116,8 @@ class CurrencySelectionContentSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildDefaultCurrencyNotice(
-                    context,
-                    scheme,
-                    controller,
-                    inline: true,
-                  ),
-                  _buildProviderAttribution(context, scheme, inline: true),
+                  CurrencyDefaultNotice(controller: controller, inline: true),
+                  const CurrencyProviderAttribution(inline: true),
                 ],
               ),
             ),
@@ -168,161 +125,8 @@ class CurrencySelectionContentSheet extends StatelessWidget {
           ],
         ),
       ),
-      _buildHiddenTagsSection(context, scheme, controller),
+      CurrencyHiddenTagsSection(controller: controller),
     ];
-  }
-
-  Widget _buildDefaultCurrencyNotice(
-    BuildContext context,
-    ColorScheme scheme,
-    CurrencySelectionController controller, {
-    bool inline = false,
-  }) {
-    return Padding(
-      padding: inline
-          ? EdgeInsets.zero
-          : EdgeInsets.symmetric(
-              horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-              vertical: context.respPadding(CcPaddingParams.SPACE_XS),
-            ),
-      child: Row(
-        mainAxisAlignment: inline
-            ? MainAxisAlignment.start
-            : MainAxisAlignment.center,
-        children: [
-          RichText(
-            text: TextSpan(
-              text:
-                  'Primary currency is ${controller.primaryCurrencyCode.value}, ',
-              style: context.ccTextTheme.bodySmall?.copyWith(
-                color: scheme.onSurface.withOpacity(0.7),
-              ),
-              children: [
-                WidgetSpan(
-                  child: GestureDetector(
-                    onTap: () => controller.toggleHiddenTags(),
-                    child: Text(
-                      'change it?',
-                      style: context.ccTextTheme.bodySmall?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProviderAttribution(
-    BuildContext context,
-    ColorScheme scheme, {
-    bool inline = false,
-  }) {
-    return CcText(
-      'Exchange rates provided by Frankfurter service',
-      align: inline ? Alignment.centerLeft : Alignment.center,
-      textAlign: inline ? TextAlign.start : TextAlign.center,
-      textStyle: context.ccTextTheme.labelSmall?.copyWith(
-        color: scheme.onSurface.withOpacity(0.5),
-      ),
-    );
-  }
-
-  Widget _buildHiddenTagsSection(
-    BuildContext context,
-    ColorScheme scheme,
-    CurrencySelectionController controller,
-  ) {
-    if (!controller.showHiddenTags.value) return const SizedBox.shrink();
-
-    final currencies = CurrencyConstants.supportedCurrencyCodes
-        .where(
-          (code) =>
-              code.toUpperCase() !=
-              controller.primaryCurrencyCode.value.toUpperCase(),
-        )
-        .toList();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.respPadding(CcPaddingParams.PAGE_MD),
-        0,
-        context.respPadding(CcPaddingParams.PAGE_MD),
-        context.respPadding(CcPaddingParams.SPACE_XS),
-      ),
-      child: Wrap(
-        spacing: context.respDim(8),
-        runSpacing: context.respDim(8),
-        children: currencies.map((code) {
-          final isSelected =
-              code.toUpperCase() ==
-              controller.primaryCurrencyCode.value.toUpperCase();
-          final symbol = MoneyFormatter.getSymbol(code);
-          return InkWell(
-            onTap: () {
-              controller.setPrimaryCurrency(code);
-            },
-            borderRadius: context.brMd,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respDim(10),
-                vertical: context.respDim(6),
-              ),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                border: Border.all(
-                  color: isSelected
-                      ? scheme.primary
-                      : scheme.outline.withOpacity(0.3),
-                  width: isSelected ? 1.5 : 1,
-                ),
-                borderRadius: context.brMd,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: Checkbox(
-                      value: isSelected,
-                      onChanged: (_) {
-                        controller.setPrimaryCurrency(code);
-                      },
-                      activeColor: scheme.primary,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  CcText(
-                    symbol,
-                    textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isSelected ? scheme.primary : scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  CcText(
-                    code,
-                    textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      color: isSelected ? scheme.primary : scheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
   }
 
   Widget _buildCurrencyList(
@@ -346,7 +150,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
   ) {
     final tiles = [
       for (final code in currencies)
-        _buildCurrencyTile(context, scheme, code, controller),
+        _buildCurrencyTile(context, code, controller),
     ];
     if (!_useGrid(context)) return Column(children: tiles);
     return CcMultiColumn(
@@ -358,24 +162,23 @@ class CurrencySelectionContentSheet extends StatelessWidget {
 
   Widget _buildCurrencyTile(
     BuildContext context,
-    ColorScheme scheme,
     String code,
     CurrencySelectionController controller,
   ) {
     final definition = CurrencyCatalog.getDefinition(code);
 
-    final isSelected =
+    final hasSelected =
         code.toUpperCase() ==
         controller.primaryCurrencyCode.value.toUpperCase();
-    final isLoading = controller.isLoadingRates[code] ?? false;
+    final hasLoading = controller.loadingRateByCurrency[code] ?? false;
     final convertedAmount = controller.convertedAmounts[code];
     final String displayAmount;
 
     final baseCurrency = controller.primaryCurrencyCode.value;
-    final bool isBaseVnd = baseCurrency.toUpperCase() == 'VND';
-    final formatCurrencyCode = isBaseVnd ? baseCurrency : code;
+    final bool hasBaseVnd = baseCurrency.toUpperCase() == 'VND';
+    final formatCurrencyCode = hasBaseVnd ? baseCurrency : code;
 
-    if (isLoading && convertedAmount == null) {
+    if (hasLoading && convertedAmount == null) {
       displayAmount = '...';
     } else if (convertedAmount != null) {
       displayAmount = MoneyFormatter.formatWithSymbol(
@@ -388,87 +191,14 @@ class CurrencySelectionContentSheet extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: context.respDim(8)),
-      child: CcBouncing(
-        onTap: () {
-          controller.setPrimaryCurrency(code);
-        },
-        borderRadius: context.brMd,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Positioned.fill(child: CcGlassyGradientBackground()),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              height: context.respDim(60),
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(CcPaddingParams.PAGE_XS),
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? scheme.primary.withValues(alpha: 0.15)
-                    : scheme.primaryContainer.withValues(alpha: 0.1),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: context.respDim(32),
-                    height: context.respDim(32),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: CcText(
-                      getCurrencyFlag(code),
-                      textAlign: TextAlign.center,
-                      align: Alignment.center,
-                      textStyle: TextStyle(fontSize: context.respFontSize(16)),
-                    ),
-                  ),
-                  const CcSpaceSM(),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CcText(
-                          code,
-                          textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: scheme.onSurfaceVariant.withOpacity(0.7),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        CcText(
-                          el.tr(definition.nameKey),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                            fontWeight: isSelected
-                                ? CcTypographyParams.bold
-                                : CcTypographyParams.regular,
-                            color: isSelected
-                                ? scheme.primary
-                                : scheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const CcSpaceSM(),
-                  CcText(
-                    displayAmount,
-                    textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isSelected ? scheme.primary : PrjColors.success,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: CcOptionTile(
+        leading: Text(getCurrencyFlag(code)),
+        overline: code,
+        title: el.tr(definition.nameKey),
+        trailingText: displayAmount,
+        trailingColor: context.ccStatusColors.success,
+        hasSelected: hasSelected,
+        onTap: () => controller.setPrimaryCurrency(code),
       ),
     );
   }
@@ -501,7 +231,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
           Navigator.of(context).pop(null);
         },
         child: CcText(
-          el.tr(CcLocaleKeys.common_cancel),
+          el.tr(PrjLocaleKeys.common_cancel),
           textStyle: context.ccTextTheme.titleMedium?.copyWith(
             color: scheme.primary,
             fontWeight: CcTypographyParams.semiBold,
@@ -515,7 +245,7 @@ class CurrencySelectionContentSheet extends StatelessWidget {
           Navigator.of(context).pop(selectedCode);
         },
         child: CcText(
-          el.tr(CcLocaleKeys.common_ok),
+          el.tr(PrjLocaleKeys.common_ok),
           textStyle: context.ccTextTheme.titleMedium?.copyWith(
             color: scheme.primary,
             fontWeight: CcTypographyParams.semiBold,

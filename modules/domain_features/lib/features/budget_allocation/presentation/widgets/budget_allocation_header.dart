@@ -5,51 +5,67 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../report/presentation/widgets/report_daily_detail_shortcut.dart';
-import '../get_x/budget_allocation_controller.dart';
 
-PreferredSizeWidget buildBudgetAllocationHeader(BuildContext context) {
-  final controller = Get.find<BudgetAllocationController>();
-
-  return buildDomainGradientAppBar(
+/// [onReconcile] opens the reconciliation page (through its entry guard).
+PreferredSizeWidget buildBudgetAllocationHeader(
+  BuildContext context, {
+  required VoidCallback onReconcile,
+}) {
+  return CcGradientAppBar.create(
     context,
     title: CcText(
-      el.tr(CcLocaleKeys.nav_budget_allocation),
+      el.tr(PrjLocaleKeys.nav_budget_allocation),
       textStyle: context.ccTextTheme.titleMedium?.copyWith(
         color: context.ccColorScheme.onPrimary,
         fontWeight: CcTypographyParams.bold,
       ),
     ),
     actions: [
-      CcBouncing(
-        onTap: () => controller.navigateToReconcile(context),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CcText(
-              el.tr(CcLocaleKeys.reconciliation_title),
-              textStyle: context.ccTextTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+      // Shrinks instead of running under a cutout on a narrow window (a flip
+      // phone's cover screen).
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CcBouncing(
+                onTap: onReconcile,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CcText(
+                      el.tr(PrjLocaleKeys.reconciliation_title),
+                      textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: context.ccColorScheme.onPrimary,
+                      ),
+                    ),
+                    const CcSpaceSM(),
+                    CcPackIcon(
+                      Icons.fact_check_outlined,
+                      color: context.ccColorScheme.onPrimary,
+                      size: context.respIconSize(baseSize: 20),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const CcSpaceXS(),
-            Icon(
-              Icons.fact_check_outlined,
-              color: context.ccColorScheme.onPrimary,
-              size: context.respIconSize(baseSize: 20),
-            ),
-          ],
+              const CcSpaceSM(),
+              ReportDailyDetailShortcut(color: context.ccColorScheme.onPrimary),
+            ],
+          ),
         ),
       ),
-      const CcSpaceSM(),
-      const ReportDailyDetailShortcut(color: Colors.white),
     ],
   );
 }
 
 class BudgetAllocationHeader extends StatelessWidget
     implements PreferredSizeWidget {
-  const BudgetAllocationHeader({super.key});
+  const BudgetAllocationHeader({super.key, required this.onReconcile});
+
+  final VoidCallback onReconcile;
 
   @override
   Size get preferredSize {
@@ -61,6 +77,6 @@ class BudgetAllocationHeader extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    return buildBudgetAllocationHeader(context);
+    return buildBudgetAllocationHeader(context, onReconcile: onReconcile);
   }
 }

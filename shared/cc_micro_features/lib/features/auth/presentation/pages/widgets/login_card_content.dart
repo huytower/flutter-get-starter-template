@@ -17,25 +17,21 @@ class LoginCardContent extends StatefulWidget {
     required this.onPhoneLogin,
     this.loginTitle,
     this.phoneLoginTitle,
-    this.termsText,
-    this.agreeText,
-    this.isLinking = false,
+    this.hasLinking = false,
   });
 
   final VoidCallback onPhoneLogin;
 
   final String? loginTitle;
   final String? phoneLoginTitle;
-  final String? agreeText;
-  final String? termsText;
-  final bool isLinking;
+  final bool hasLinking;
 
   @override
   State<LoginCardContent> createState() => _LoginCardContentState();
 }
 
 class _LoginCardContentState extends State<LoginCardContent> {
-  bool _isAgreed = false;
+  bool _hasAgreed = false;
 
   /// Set when a login button is tapped before the terms are accepted, so the
   /// terms row turns to the error color instead of the tap doing nothing.
@@ -48,17 +44,17 @@ class _LoginCardContentState extends State<LoginCardContent> {
   }
 
   Future<void> _loadPreference() async {
-    final accepted = await getIt<AuthPreferenceDataSource>().isTermsAccepted();
+    final accepted = await getIt<AuthPreferenceDataSource>().hasTermsAccepted();
     if (mounted && accepted) {
-      setState(() => _isAgreed = true);
+      setState(() => _hasAgreed = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool isDisabled = widget.isLinking;
-    final double opacity = isDisabled ? 0.3 : (_isAgreed ? 1.0 : 0.5);
-    final bool needsAgreement = !isDisabled && !_isAgreed;
+    final bool hasDisabled = widget.hasLinking;
+    final double opacity = hasDisabled ? 0.3 : (_hasAgreed ? 1.0 : 0.5);
+    final bool needsAgreement = !hasDisabled && !_hasAgreed;
 
     return AuthTwoColumnBody(
       header: [
@@ -66,7 +62,7 @@ class _LoginCardContentState extends State<LoginCardContent> {
         const CcSpeechBubbleIcon(),
         const CcSpaceLG(),
         CcText(
-          widget.isLinking
+          widget.hasLinking
               ? (widget.loginTitle ?? el.tr(CcMfLocaleKeys.auth_link_account))
               : (widget.loginTitle ?? el.tr(CcMfLocaleKeys.auth_login)),
           textStyle: context.ccTextTheme.headlineMedium?.copyWith(
@@ -87,33 +83,33 @@ class _LoginCardContentState extends State<LoginCardContent> {
           behavior: HitTestBehavior.opaque,
           onTap: needsAgreement ? _nudgeTerms : null,
           child: IgnorePointer(
-            ignoring: isDisabled || !_isAgreed,
+            ignoring: hasDisabled || !_hasAgreed,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Opacity(
                   opacity: opacity,
-                  child: LoginSocialButtons(isLinking: widget.isLinking),
+                  child: LoginSocialButtons(hasLinking: widget.hasLinking),
                 ),
                 const CcSpaceXL(),
                 LoginOrDivider(orText: el.tr(CcMfLocaleKeys.common_or)),
                 const CcSpaceXL(),
                 Opacity(
                   opacity: opacity,
-                  child: CcBaseBtn(
-                    onTap: (isDisabled || !_isAgreed)
+                  child: CcBaseButton(
+                    onTap: (hasDisabled || !_hasAgreed)
                         ? null
                         : widget.onPhoneLogin,
-                    title: widget.isLinking
+                    title: widget.hasLinking
                         ? (widget.phoneLoginTitle ??
                               el.tr(CcMfLocaleKeys.auth_link_phone))
                         : (widget.phoneLoginTitle ??
                               el.tr(CcMfLocaleKeys.auth_login_phone)),
-                    bgColor: [
+                    backgroundColor: [
                       context.ccColorScheme.primary,
                       context.ccColorScheme.primary,
                     ],
-                    textColor: CcBaseColors.white100,
+                    textColor: context.ccColorScheme.onPrimary,
                   ),
                 ),
               ],
@@ -121,9 +117,26 @@ class _LoginCardContentState extends State<LoginCardContent> {
           ),
         ),
         const CcSpaceLG(),
-        _buildTermsCheckbox(context, isDisabled: isDisabled),
+        _buildTermsCheckbox(context, hasDisabled: hasDisabled),
         const CcSpaceLG(),
       ],
+    );
+  }
+
+  TextSpan _buildLegalLink(
+    BuildContext context, {
+    required String text,
+    required Color? hintColor,
+    required VoidCallback? onTap,
+  }) {
+    return TextSpan(
+      text: text,
+      style: context.ccTextTheme.bodySmall?.copyWith(
+        color: hintColor ?? context.ccColorScheme.primary,
+        fontWeight: CcTypographyParams.bold,
+        decoration: TextDecoration.underline,
+      ),
+      recognizer: TapGestureRecognizer()..onTap = onTap,
     );
   }
 
@@ -132,19 +145,22 @@ class _LoginCardContentState extends State<LoginCardContent> {
     setState(() => _showAgreeHint = true);
   }
 
-  Widget _buildTermsCheckbox(BuildContext context, {required bool isDisabled}) {
-    final bool highlight = _showAgreeHint && !_isAgreed;
+  Widget _buildTermsCheckbox(
+    BuildContext context, {
+    required bool hasDisabled,
+  }) {
+    final bool highlight = _showAgreeHint && !_hasAgreed;
     final Color? hintColor = highlight ? context.ccColorScheme.error : null;
 
     return Row(
       children: [
-        Checkbox(
-          value: _isAgreed,
+        CcPackCheckbox(
+          value: _hasAgreed,
           isError: highlight,
-          onChanged: isDisabled
+          onChanged: hasDisabled
               ? null
               : (value) => setState(() {
-                  _isAgreed = value ?? false;
+                  _hasAgreed = value ?? false;
                   _showAgreeHint = false;
                 }),
           activeColor: context.ccColorScheme.primary,
@@ -153,24 +169,31 @@ class _LoginCardContentState extends State<LoginCardContent> {
         Expanded(
           child: Text.rich(
             TextSpan(
-              text: widget.agreeText ?? el.tr(CcMfLocaleKeys.auth_agree_prefix),
+              text: el.tr(CcMfLocaleKeys.auth_agree_prefix),
               style: context.ccTextTheme.bodySmall?.copyWith(color: hintColor),
               children: [
+                _buildLegalLink(
+                  context,
+                  text: el.tr(CcMfLocaleKeys.auth_terms_of_service),
+                  hintColor: hintColor,
+                  onTap: hasDisabled
+                      ? null
+                      : () => getIt<AuthCoordinator>().navigateToTerms(context),
+                ),
                 TextSpan(
-                  text:
-                      widget.termsText ??
-                      el.tr(CcMfLocaleKeys.auth_terms_of_service),
-                  style: context.ccTextTheme.bodySmall?.copyWith(
-                    color: hintColor ?? context.ccColorScheme.primary,
-                    fontWeight: CcTypographyParams.bold,
-                    decoration: TextDecoration.underline,
-                  ),
-                  recognizer: TapGestureRecognizer()
-                    ..onTap = isDisabled
-                        ? null
-                        : () {
-                            getIt<AuthCoordinator>().navigateToTerms(context);
-                          },
+                  text: el.tr(CcMfLocaleKeys.auth_terms_privacy_connector),
+                ),
+                // Separate link so the Privacy Policy is one tap away before
+                // sign-in (App Store guideline 5.1.1(i)).
+                _buildLegalLink(
+                  context,
+                  text: el.tr(CcMfLocaleKeys.auth_privacy_policy),
+                  hintColor: hintColor,
+                  onTap: hasDisabled
+                      ? null
+                      : () => getIt<AuthCoordinator>().navigateToPrivacyPolicy(
+                          context,
+                        ),
                 ),
               ],
             ),

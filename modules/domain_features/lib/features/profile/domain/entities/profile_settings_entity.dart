@@ -8,16 +8,16 @@ class ProfileSettingsEntity {
     this.currencySelectionSource,
     this.currencyDetectionCountryCode,
     this.birthYear,
-    this.isDarkMode,
     this.weeklyAuditDayChangedAt,
     this.levelFeatureAnchorAt,
-    this.isVip = false,
+    this.hasVipSwitch = false,
+    this.hasPaidVip = false,
     this.highestUserLevelReached = 1,
     this.firstLaunchAt,
     this.cloudBackupReminderSentAt,
     this.hasViewedEmergencyFundEbook = false,
     this.hasSeenTutorial = false,
-    this.isHeaderFlipped = false,
+    this.hasHeaderFlipped = false,
     this.hasCustomizedCategories = false,
     this.completedGuidelineTaskIds = const [],
   });
@@ -34,9 +34,6 @@ class ProfileSettingsEntity {
   /// Used to pick age-appropriate income suggestions; null until set.
   final int? birthYear;
 
-  /// Theme mode preference: true for dark, false for light, null for system default
-  final bool? isDarkMode;
-
   /// Last time the user changed [weeklyAuditDayIndex]; null if never changed.
   /// User-level reconciliation-streak progress only counts data from this
   /// point forward (changing the audit day resets the streak).
@@ -47,9 +44,24 @@ class ProfileSettingsEntity {
   /// forward, so pre-existing dev/test data can't grant an instant level.
   final DateTime? levelFeatureAnchorAt;
 
-  /// Manual VIP flag (no real IAP/store billing infra exists yet). Lifts the
-  /// free-tier cap on the number of Investment items / Loan records.
-  final bool isVip;
+  /// The free "Unlock Invest, Liability, AI (experiment)" switch in Profile (Hive field 14, synced as
+  /// `hasVip`). Temporary: it exists until paid VIP ships, then the switch is
+  /// hidden and [hasVipAccess] stops reading it. The stored values are simply
+  /// ignored from then on, so no migration is needed.
+  final bool hasVipSwitch;
+
+  /// Paid VIP (Hive field 32). Set only by the purchase / entitlement check,
+  /// never by a Profile control, and never synced from the device: a client
+  /// copy is not proof of payment. Always false until billing exists.
+  final bool hasPaidVip;
+
+  /// Whether the user has VIP: the second, independent unlock path next to
+  /// the earned level (see `UserLevelStatusEntity`). Also lifts the free-tier
+  /// limits on Investment items / Loan records (custom names).
+  ///
+  /// When paid VIP ships, drop `|| hasVipSwitch` here (or keep it for debug /
+  /// QA builds only); nothing else changes.
+  bool get hasVipAccess => hasPaidVip || hasVipSwitch;
 
   /// Highest LV1-3 user level ever computed. Level is monotonic — never
   /// decreases once reached — so the user-level usecase re-applies this
@@ -73,7 +85,7 @@ class ProfileSettingsEntity {
 
   /// Whether the profile header card is currently showing the back surface
   /// (experience chart).
-  final bool isHeaderFlipped;
+  final bool hasHeaderFlipped;
 
   /// Whether the user has manually customized their category settings.
   /// When true, age-based recommendations won't override their choices.
@@ -89,16 +101,16 @@ class ProfileSettingsEntity {
     String? currencySelectionSource,
     String? currencyDetectionCountryCode,
     int? birthYear,
-    bool? isDarkMode,
     DateTime? weeklyAuditDayChangedAt,
     DateTime? levelFeatureAnchorAt,
-    bool? isVip,
+    bool? hasVipSwitch,
+    bool? hasPaidVip,
     int? highestUserLevelReached,
     DateTime? firstLaunchAt,
     DateTime? cloudBackupReminderSentAt,
     bool? hasViewedEmergencyFundEbook,
     bool? hasSeenTutorial,
-    bool? isHeaderFlipped,
+    bool? hasHeaderFlipped,
     bool? hasCustomizedCategories,
     List<String>? completedGuidelineTaskIds,
   }) => ProfileSettingsEntity(
@@ -110,11 +122,11 @@ class ProfileSettingsEntity {
     currencyDetectionCountryCode:
         currencyDetectionCountryCode ?? this.currencyDetectionCountryCode,
     birthYear: birthYear ?? this.birthYear,
-    isDarkMode: isDarkMode ?? this.isDarkMode,
     weeklyAuditDayChangedAt:
         weeklyAuditDayChangedAt ?? this.weeklyAuditDayChangedAt,
     levelFeatureAnchorAt: levelFeatureAnchorAt ?? this.levelFeatureAnchorAt,
-    isVip: isVip ?? this.isVip,
+    hasVipSwitch: hasVipSwitch ?? this.hasVipSwitch,
+    hasPaidVip: hasPaidVip ?? this.hasPaidVip,
     highestUserLevelReached:
         highestUserLevelReached ?? this.highestUserLevelReached,
     firstLaunchAt: firstLaunchAt ?? this.firstLaunchAt,
@@ -123,7 +135,7 @@ class ProfileSettingsEntity {
     hasViewedEmergencyFundEbook:
         hasViewedEmergencyFundEbook ?? this.hasViewedEmergencyFundEbook,
     hasSeenTutorial: hasSeenTutorial ?? this.hasSeenTutorial,
-    isHeaderFlipped: isHeaderFlipped ?? this.isHeaderFlipped,
+    hasHeaderFlipped: hasHeaderFlipped ?? this.hasHeaderFlipped,
     hasCustomizedCategories:
         hasCustomizedCategories ?? this.hasCustomizedCategories,
     completedGuidelineTaskIds:

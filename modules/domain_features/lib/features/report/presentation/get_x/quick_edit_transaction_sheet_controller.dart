@@ -9,27 +9,27 @@ import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
+import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/getx/cc_get_controller.dart';
-import '../../../../core/helper/budget_name_helper.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
+import '../../../liability/presentation/get_x/borrow_form_controller.dart';
 import '../../../liability/presentation/get_x/lend_form_controller.dart';
-import '../../../liability/presentation/get_x/liability_form_controller.dart';
 import '../../../transaction/domain/usecases/update_transaction_usecase.dart';
 import '../../../transaction/presentation/get_x/investment_form_controller.dart';
 
 @injectable
-class QuickEditTransactionSheetController extends CcGetController {
+class QuickEditTransactionSheetController extends PrjGetController {
   late final TransactionEntity transaction;
   late final VoidCallback _onCloseSheet;
 
   final RxString amountStr = '0'.obs;
-  final RxBool isSubmitting = false.obs;
+  final RxBool hasSubmitting = false.obs;
   final Rxn<CategoryEntity> selectedCategory = Rxn<CategoryEntity>();
   final TextEditingController noteController = TextEditingController();
 
   InvestmentFormController? investmentController;
-  LiabilityFormController? liabilityController;
+  BorrowFormController? liabilityController;
   LendFormController? lendController;
 
   String get currencyCode {
@@ -40,15 +40,15 @@ class QuickEditTransactionSheetController extends CcGetController {
     }
   }
 
-  bool get isInvestment => transaction.isInvestmentActivity;
+  bool get hasInvestment => transaction.hasInvestmentActivity;
 
-  bool get isDebt => transaction.isDebtActivity;
+  bool get hasDebt => transaction.hasDebtActivity;
 
-  bool get isLend =>
+  bool get hasLend =>
       transaction.type == TransactionType.debtLend ||
       transaction.type == TransactionType.debtCollect;
 
-  bool get isBorrow =>
+  bool get hasBorrow =>
       transaction.type == TransactionType.debtBorrow ||
       transaction.type == TransactionType.debtRepay;
 
@@ -93,15 +93,17 @@ class QuickEditTransactionSheetController extends CcGetController {
     }
   }
 
-  void init(TransactionEntity tx, VoidCallback onCloseSheet) {
+  void prepareForm(TransactionEntity tx, VoidCallback onCloseSheet) {
     transaction = tx;
     _onCloseSheet = onCloseSheet;
     amountStr.value = tx.amount.toString();
     noteController.text = tx.note ?? '';
 
     final tag = 'quick_edit_${tx.id}';
-    if (isInvestment) {
-      investmentController = Get.put(
+    // The type argument is needed: put into a nullable field without it, GetX
+    // keys the form as `Type?`, so [onClose] could not delete it.
+    if (hasInvestment) {
+      investmentController = Get.put<InvestmentFormController>(
         getIt<InvestmentFormController>(),
         tag: tag,
       );
@@ -113,8 +115,11 @@ class QuickEditTransactionSheetController extends CcGetController {
           }
         });
       }
-    } else if (isBorrow) {
-      liabilityController = Get.put(getIt<LiabilityFormController>(), tag: tag);
+    } else if (hasBorrow) {
+      liabilityController = Get.put<BorrowFormController>(
+        getIt<BorrowFormController>(),
+        tag: tag,
+      );
       if (tx.liabilityId != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (liabilityController != null) {
@@ -122,8 +127,11 @@ class QuickEditTransactionSheetController extends CcGetController {
           }
         });
       }
-    } else if (isLend) {
-      lendController = Get.put(getIt<LendFormController>(), tag: tag);
+    } else if (hasLend) {
+      lendController = Get.put<LendFormController>(
+        getIt<LendFormController>(),
+        tag: tag,
+      );
       if (tx.liabilityId != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (lendController != null) {
@@ -178,8 +186,8 @@ class QuickEditTransactionSheetController extends CcGetController {
   }
 
   Future<void> save(BuildContext context) async {
-    if (isSubmitting.value) return;
-    isSubmitting.value = true;
+    if (hasSubmitting.value) return;
+    hasSubmitting.value = true;
 
     try {
       final updateUseCase = getIt<UpdateTransactionUseCase>();
@@ -191,7 +199,7 @@ class QuickEditTransactionSheetController extends CcGetController {
       final int? categoryIconCode;
       final String? categoryIconFamily;
 
-      if (isInvestment && investmentController != null) {
+      if (hasInvestment && investmentController != null) {
         final selectedCat = investmentController!.selectedCategory.value;
         categoryId = selectedCat?.id ?? transaction.categoryId;
         categoryLabel = selectedCat != null
@@ -201,27 +209,10 @@ class QuickEditTransactionSheetController extends CcGetController {
             selectedCat?.iconCode ?? transaction.categoryIconCode;
         categoryIconFamily =
             selectedCat?.iconFamily ?? transaction.categoryIconFamily;
-      } else if (isBorrow && liabilityController != null) {
-        final selectedLiabilityId =
-            liabilityController!.selectedLiabilityId.value;
-        final balance = liabilityController!.mergedItems.firstWhereOrNull(
-          (b) => b.liability.id == selectedLiabilityId,
-        );
-        categoryId = balance?.liability.categoryId ?? transaction.categoryId;
-        categoryLabel = balance != null
-            ? BudgetNameHelper.getDisplayName(
-                name: balance.liability.categoryLabel,
-                categoryNameKey: balance.liability.categoryNameKey,
-              )
-            : transaction.category;
-        categoryIconCode =
-            balance?.liability.categoryIconCode ?? transaction.categoryIconCode;
-        categoryIconFamily =
-            balance?.liability.categoryIconFamily ??
-            transaction.categoryIconFamily;
-      } else if (isLend && lendController != null) {
-        final selectedLiabilityId = lendController!.selectedLiabilityId.value;
-        final balance = lendController!.mergedItems.firstWhereOrNull(
+      } else if (liabilityController != null || lendController != null) {
+        final form = liabilityController ?? lendController!;
+        final selectedLiabilityId = form.selectedLiabilityId.value;
+        final balance = form.mergedItems.firstWhereOrNull(
           (b) => b.liability.id == selectedLiabilityId,
         );
         categoryId = balance?.liability.categoryId ?? transaction.categoryId;
@@ -263,7 +254,7 @@ class QuickEditTransactionSheetController extends CcGetController {
       if (result.isSuccess()) {
         CcSnackBarHelper.showSuccessSnackBar(
           context: context,
-          message: el.tr(CcLocaleKeys.common_save),
+          message: el.tr(PrjLocaleKeys.common_save),
         );
         final refresh = getIt<FinancialRefreshProvider>();
         await refresh.refreshTransactions();
@@ -273,13 +264,13 @@ class QuickEditTransactionSheetController extends CcGetController {
       } else {
         CcSnackBarHelper.showErrorSnackBar(
           context: context,
-          message:
-              result.tryGetError()?.message ??
-              el.tr(CcLocaleKeys.app_error_general),
+          message: el.tr(
+            result.tryGetError()?.message ?? PrjLocaleKeys.app_error_general,
+          ),
         );
       }
     } finally {
-      isSubmitting.value = false;
+      hasSubmitting.value = false;
     }
   }
 
@@ -291,7 +282,7 @@ class QuickEditTransactionSheetController extends CcGetController {
       Get.delete<InvestmentFormController>(tag: tag);
     }
     if (liabilityController != null) {
-      Get.delete<LiabilityFormController>(tag: tag);
+      Get.delete<BorrowFormController>(tag: tag);
     }
     if (lendController != null) {
       Get.delete<LendFormController>(tag: tag);

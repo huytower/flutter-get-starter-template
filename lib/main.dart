@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:message/export_message.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:theme/core/helper/theme_helper.dart';
+import 'package:theme/export_theme.dart';
 
 import 'core/di/di.dart';
 import 'core/di/hive_registrar.dart';
@@ -37,11 +37,11 @@ void main() async {
 
     // Orientation: phones portrait-only, tablets/foldables free. Applied
     // before the first frame (fire-and-forget) so a phone held sideways never
-    // flashes a landscape UI; OrientationPolicyScope keeps it current after.
+    // flashes a landscape UI; CcOrientationPolicyScope keeps it current after.
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     if (view != null) {
       unawaited(
-        CcDeviceHelper.applyOrientationPolicy(
+        CcOrientationPolicy.apply(
           view.physicalSize / view.devicePixelRatio,
         ),
       );
@@ -70,15 +70,15 @@ void main() async {
     '❌ FATAL BOOTSTRAP ERROR | error=$error'.Log('Main');
     stackTrace.Log('Main');
     // Bootstrap failed before the app shell (and its MaterialApp) existed, so
-    // ErrorPage needs its own MaterialApp for Directionality/Theme/Overlay.
+    // CcErrorPage needs its own MaterialApp for Directionality/Theme/Overlay.
     runApp(
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: createLightTheme(),
-        home: ErrorPage(message: error.toString()),
+        home: CcErrorPage(message: error.toString()),
       ),
     );
-    '✅ ErrorPage launched'.Log('Main');
+    '✅ CcErrorPage launched'.Log('Main');
   }
 }
 
@@ -124,5 +124,5 @@ Future<void> _bootHive() async {
 }
 
 Future<void> _bootLocalization() async {
-  await CcLocalization.initialize();
+  await PrjLocalization.initialize();
 }

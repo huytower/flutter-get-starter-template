@@ -5,7 +5,11 @@ import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
-import 'package:domain_features/core/exchange_rates/exchange_rate_types.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_failure.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_result.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_table.dart';
+import 'package:domain_features/core/exchange_rates/rate_provenance.dart';
 import 'package:domain_features/features/budget_limit/domain/entities/budget_limit_entity.dart';
 import 'package:domain_features/features/budget_limit/domain/repositories/budget_limit_repository.dart';
 import 'package:domain_features/features/liability/domain/repositories/liability_repository.dart';
@@ -16,6 +20,8 @@ import 'package:domain_features/features/wallet/domain/repositories/wallet_repos
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
+
+import '../../support/no_reconciliations.dart';
 
 // The app shows every amount in the user's primary currency; arithmetic must
 // be exact in it. Rate used by the app for VND: 1 USD = 25,982.5 đ.
@@ -173,7 +179,7 @@ void main() {
     liabilities = _Liabilities();
     budgets = _Budgets();
     conversion = CurrencyConversionService(rates);
-    ledger = WalletLedger(txns, conversion);
+    ledger = WalletLedger(txns, conversion, noReconciliationLock());
     aligner = BookCurrencyAligner(
       wallets,
       txns,

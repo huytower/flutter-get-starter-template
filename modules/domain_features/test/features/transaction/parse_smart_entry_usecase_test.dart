@@ -1,14 +1,18 @@
 import 'dart:convert';
 
 import 'package:cc_sdk/export_cc_sdk.dart';
+import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart';
 import 'package:domain_features/core/ai/smart_entry_context.dart';
 import 'package:domain_features/core/ai/smart_entry_response_parser.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
-import 'package:domain_features/core/exchange_rates/exchange_rate_types.dart';
-import 'package:domain_features/core/helper/ai_fallback_preference_datasource.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_failure.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_result.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_table.dart';
+import 'package:domain_features/core/exchange_rates/rate_provenance.dart';
 import 'package:domain_features/features/category/domain/usecases/get_categories_usecase.dart';
 import 'package:domain_features/features/transaction/domain/entities/parsed_transaction_entity.dart';
 import 'package:domain_features/features/transaction/domain/usecases/parse_smart_entry_usecase.dart';
@@ -270,11 +274,8 @@ void main() {
       },
     );
 
-    test('leaves the amount empty when only fallback rates exist', () async {
-      for (final provenance in [
-        RateProvenance.staleCache,
-        RateProvenance.offlineFallback,
-      ]) {
+    test('leaves the amount empty when only stale rates exist', () async {
+      for (final provenance in [RateProvenance.staleCache]) {
         final merged = await finalizeOne(
           _json([_row(amount: 5, currencyCode: 'USD', categoryId: 'food')]),
           primary: 'VND',
@@ -309,13 +310,14 @@ void main() {
       expect(repository.calls, 0);
     });
 
-    test('leaves the amount empty when it converts to zero', () async {
+    test('an amount under 1 unit after conversion becomes 1 unit', () async {
+      // WholeUnitRounding: a non-zero amount never converts to 0 (BR §5).
       final merged = await finalizeOne(
         _json([_row(amount: 1, currencyCode: 'VND', categoryId: 'food')]),
         primary: 'USD',
       );
 
-      expect(merged!.amount, isNull);
+      expect(merged!.amount, 1);
     });
 
     test('survives a rate lookup that throws', () async {

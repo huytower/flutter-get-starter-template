@@ -1,13 +1,13 @@
-import 'package:app_config/data/datasource/local/box/cc_hive_box.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/firestore/enum/sync_status.dart';
-import 'package:domain_features/features/firestore/model/sync_metadata.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+export 'transaction_model_sync.dart';
 part 'transaction_model.g.dart';
 
-@HiveType(typeId: CcHiveBox.TRANSACTION_TYPE_ID)
+@HiveType(typeId: PrjHiveBox.TRANSACTION_TYPE_ID)
 @JsonSerializable()
 class TransactionModel {
   @HiveField(0)
@@ -201,68 +201,6 @@ class TransactionModel {
     lng: lng,
     currencyCode: currencyCode ?? 'VND',
   );
-
-  SyncMetadata get syncMetadata => SyncMetadata(
-    localId: id ?? '',
-    remoteId: remoteId,
-    status: syncStatus != null
-        ? SyncStatus.values.firstWhere(
-            (e) => e.name == syncStatus,
-            orElse: () => SyncStatus.pending,
-          )
-        : SyncStatus.pending,
-    lastSyncedAt: lastSyncedAt,
-    lastModifiedAt: lastModifiedAt,
-  );
-
-  TransactionModel copyWithSyncMetadata(SyncMetadata metadata) {
-    return TransactionModel(
-      id: id,
-      type: type,
-      amount: amount,
-      category: category,
-      budgetId: budgetId,
-      note: note,
-      date: date,
-      walletId: walletId,
-      categoryId: categoryId,
-      categoryIconCode: categoryIconCode,
-      categoryIconFamily: categoryIconFamily,
-      transferId: transferId,
-      liabilityId: liabilityId,
-      investmentWalletId: investmentWalletId,
-      deletedAt: deletedAt,
-      lat: lat,
-      lng: lng,
-      currencyCode: currencyCode,
-      remoteId: metadata.remoteId,
-      syncStatus: metadata.status.name,
-      lastSyncedAt: metadata.lastSyncedAt,
-      lastModifiedAt: metadata.lastModifiedAt,
-    );
-  }
-
-  Map<String, dynamic> toFirestoreData() {
-    return {
-      'type': type,
-      'amount': amount,
-      'category': category,
-      'categoryId': categoryId,
-      'budgetId': budgetId,
-      'note': note,
-      'date': date,
-      'walletId': walletId,
-      'categoryIconCode': categoryIconCode,
-      'categoryIconFamily': categoryIconFamily,
-      'transferId': transferId,
-      'liabilityId': liabilityId,
-      'investmentWalletId': investmentWalletId,
-      'deletedAt': deletedAt,
-      'lat': lat,
-      'lng': lng,
-      'currencyCode': currencyCode ?? 'VND',
-    };
-  }
 
   factory TransactionModel.fromFirestoreData(
     Map<String, dynamic> data,

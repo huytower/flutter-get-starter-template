@@ -17,9 +17,9 @@ class CategoryCustomizeTile extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final foreground = scheme.onSurfaceVariant.withValues(alpha: 0.6);
 
-    return CcInteractBtnWrapper(
+    return CcInteractionWrapper(
       onTap: onTap,
-      isBouncing: true,
+      hasBouncing: true,
       useDebounce: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -34,14 +34,14 @@ class CategoryCustomizeTile extends StatelessWidget {
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.local_offer_outlined,
                 color: foreground,
                 size: context.respIconSize(baseSize: 20),
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               CcText(
-                el.tr(CcLocaleKeys.budget_customize_category),
+                el.tr(PrjLocaleKeys.budget_customize_category),
                 textAlign: TextAlign.center,
                 align: Alignment.center,
                 maxLines: 2,

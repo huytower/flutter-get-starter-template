@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../enum/environment.dart';
-import '../env/base.dart';
-import '../env/prod.dart';
+import '../env/http_base.dart';
+import '../env/http_prod.dart';
 
 /// Central configuration manager for the application.
 /// Handles environment-specific configurations and feature flags.
@@ -47,5 +47,5 @@ class HttpClientConfig {
   static Map<String, String> get apiHeaders => httpConfig.apiHeaders;
 
   /// Check if the current environment is production
-  static bool get isProduction => environment == Environment.PROD;
+  static bool get hasProduction => environment == Environment.PROD;
 }

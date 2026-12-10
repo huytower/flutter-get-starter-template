@@ -53,6 +53,8 @@ xcuserdata
 
 *.pyc
 *sync/
+# ...but never Dart source folders named *sync (e.g. lib/core/data/sync/)
+!**/lib/**/*sync/
 Icon?
 .tags*
 
@@ -162,4 +164,10 @@ vendor/bundle/
 /macos/Flutter/GeneratedPluginRegistrant.swift
 
 # Product specification is kept out of version control (local only)
-docs/BUSINESS_REQUIREMENT.md
+#docs/BUSINESS_REQUIREMENT.md
+# Widget Preview related
+.widget_preview/
+
+# Cloud Functions
+functions/node_modules/
+functions/firebase-debug.log

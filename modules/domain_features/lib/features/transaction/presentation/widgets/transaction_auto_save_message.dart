@@ -20,15 +20,15 @@ class TransactionAutoSaveMessage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       key: const ValueKey('auto_save_message'),
       children: [
-        Icon(
+        CcPackIcon(
           Icons.auto_awesome,
           size: context.respIconSize(baseSize: 18),
           color: context.ccColorScheme.primary,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcText(
           el.tr(
-            CcLocaleKeys.transaction_auto_save_countdown,
+            PrjLocaleKeys.transaction_auto_save_countdown,
             namedArgs: {'countdown': countdown.toString()},
           ),
           textStyle: context.ccTextTheme.labelMedium?.copyWith(
@@ -40,7 +40,7 @@ class TransactionAutoSaveMessage extends StatelessWidget {
         ),
         const CcSpaceXS(),
         CcIconButton.bouncing(
-          icon: Icon(
+          icon: CcPackIcon(
             Icons.close_rounded,
             size: context.respIconSize(baseSize: 16),
             color: context.ccColorScheme.primary.withOpacity(0.8),

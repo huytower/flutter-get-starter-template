@@ -38,12 +38,12 @@ class AuthSecurityWarningCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
+              CcPackIcon(
                 Icons.security_rounded,
                 size: context.respIconSize(baseSize: 18),
                 color: scheme.primary,
               ),
-              const CcSpaceXS(),
+              const CcSpaceSM(),
               Expanded(
                 child: CcText(
                   headerText,
@@ -66,7 +66,12 @@ class AuthSecurityWarningCard extends StatelessWidget {
             borderRadius: context.brMd,
             child: Container(
               width: double.infinity,
-              height: context.respDim(40),
+              // Grows when the label wraps on a narrow card.
+              constraints: BoxConstraints(minHeight: context.respDim(40)),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respDim(8),
+                vertical: context.respDim(4),
+              ),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: scheme.surface,
@@ -80,17 +85,21 @@ class AuthSecurityWarningCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  CcPackIcon(
                     Icons.login_rounded,
                     size: context.respIconSize(baseSize: 16),
                     color: scheme.primary,
                   ),
-                  const CcSpaceXS(),
-                  CcText(
-                    otherLoginText,
-                    textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                      fontWeight: CcTypographyParams.bold,
-                      color: scheme.primary,
+                  const CcSpaceSM(),
+                  Flexible(
+                    child: CcText(
+                      otherLoginText,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      textStyle: context.ccTextTheme.labelMedium?.copyWith(
+                        fontWeight: CcTypographyParams.bold,
+                        color: scheme.primary,
+                      ),
                     ),
                   ),
                 ],
@@ -109,12 +118,12 @@ class AuthSecurityWarningCard extends StatelessWidget {
   ) {
     return Row(
       children: [
-        Icon(
+        CcPackIcon(
           Icons.check_circle_rounded,
           size: context.respIconSize(baseSize: 16),
-          color: CcBaseColors.successGreen,
+          color: context.ccStatusColors.success,
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(
           child: CcText(
             text,

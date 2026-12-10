@@ -1,22 +1,22 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:collection/collection.dart';
-import 'package:domain_features/core/presentation/helper/horizontal_row_reveal.dart';
 import 'package:domain_features/features/category/export_category.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
-import '../../../../core/presentation/widgets/category/prj_category_shimmer_list.dart';
 import '../get_x/category_selection_controller.dart';
 import 'base/category_selection_layout.dart';
 
 class CategorySelectionSection extends StatelessWidget {
   final Function(CategoryEntity)? onCategorySelected;
-  final Color activeColor;
+
+  /// The selection accent; null takes the scheme's primary.
+  final Color? activeColor;
 
   /// Which categories to offer: [CategoryType.expense] or
   /// [CategoryType.income].
@@ -46,7 +46,7 @@ class CategorySelectionSection extends StatelessWidget {
   const CategorySelectionSection({
     super.key,
     this.onCategorySelected,
-    this.activeColor = PrjColors.primary,
+    this.activeColor,
     this.type = CategoryType.expense,
     this.groupIds,
     this.categoryIds,
@@ -54,6 +54,9 @@ class CategorySelectionSection extends StatelessWidget {
     this.title,
     this.initialSelectedCategoryId,
   });
+
+  Color _activeColorOf(BuildContext context) =>
+      activeColor ?? context.ccColorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +102,8 @@ class CategorySelectionSection extends StatelessWidget {
         children: [
           _buildTitle(context),
           const CcSpaceXS(),
-          controller.isLoading.value
-              ? const PrjCategoryShimmerList()
+          controller.hasLoading.value
+              ? const CcShimmerList()
               : _buildCategoryList(context, controller),
         ],
       );
@@ -111,7 +114,7 @@ class CategorySelectionSection extends StatelessWidget {
     return CcSymmetricPadding(
       horizontal: CcPaddingParams.PAGE_SM,
       child: CcText(
-        title ?? el.tr(CcLocaleKeys.transaction_category),
+        title ?? el.tr(PrjLocaleKeys.transaction_category),
         textStyle: context.ccTextTheme.labelMedium?.copyWith(
           color: context.ccColorScheme.onSurfaceVariant,
           fontWeight: FontWeight.bold,
@@ -124,7 +127,7 @@ class CategorySelectionSection extends StatelessWidget {
     BuildContext context,
     CategorySelectionController controller,
   ) {
-    return HorizontalFadeScrollView(
+    return CcHorizontalFadeScrollView(
       height: context.respDim(80),
       builder: (scrollController) => Obx(() {
         if (controller.pendingReveal) {
@@ -137,14 +140,13 @@ class CategorySelectionSection extends StatelessWidget {
           // card into view (it may sit past the right edge, e.g. when editing).
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!context.mounted) return;
-            revealRowCard(
+            CcScrollReveal.reveal(
               scrollController: scrollController,
               index: index,
               itemWidth: categoryItemWidth,
               itemGap: categoryItemGap,
               leadingPadding: CcPaddingParams.PAGE_SM,
               context: context,
-              tag: 'CategorySelectionSection',
               attemptsLeft: 6,
             );
           });
@@ -159,14 +161,15 @@ class CategorySelectionSection extends StatelessWidget {
           separatorBuilder: (context, index) => const CcSpaceSM(),
           itemBuilder: (context, index) {
             final category = controller.categories[index];
-            final isSelected =
+            final hasSelected =
                 controller.selectedCategoryId.value == category.id;
             return PrjCategoryItem(
               iconCode: category.iconCode,
               iconFamily: category.iconFamily,
               label: el.tr(category.nameKey),
-              isSelected: isSelected,
-              activeColor: activeColor,
+              popIcon: CategoryPopIcons.of(category.nameKey),
+              hasSelected: hasSelected,
+              activeColor: _activeColorOf(context),
               onTap: () {
                 controller.selectCategory(category);
                 onCategorySelected?.call(category);

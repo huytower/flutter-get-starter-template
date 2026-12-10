@@ -2,6 +2,7 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/core/domain/services/entry_date.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
@@ -45,22 +46,22 @@ class CreateWalletTransferUseCase {
   ) async {
     if (params.amount <= 0) {
       return const Error(
-        ValidationFailure('transaction.validation.amount_required'),
+        CcValidationFailure('transaction.validation.amount_required'),
       );
     }
     if (params.sourceWalletId.isEmpty || params.destinationWalletId.isEmpty) {
       return const Error(
-        ValidationFailure('transaction.validation.wallet_required'),
+        CcValidationFailure('transaction.validation.wallet_required'),
       );
     }
     if (params.sourceWalletId == params.destinationWalletId) {
       return const Error(
-        ValidationFailure('transaction.validation.transfer_wallets_different'),
+        CcValidationFailure('transaction.validation.transfer_wallets_different'),
       );
     }
     if (params.date.isAfter(DateTime.now())) {
       return const Error(
-        ValidationFailure('transaction.validation.future_date'),
+        CcValidationFailure('transaction.validation.future_date'),
       );
     }
 
@@ -80,7 +81,7 @@ class CreateWalletTransferUseCase {
     if (source.type == WalletType.investment ||
         destination.type == WalletType.investment) {
       return const Error(
-        ValidationFailure('transaction.validation.transfer_liquid_wallets'),
+        CcValidationFailure('transaction.validation.transfer_liquid_wallets'),
       );
     }
 
@@ -98,17 +99,18 @@ class CreateWalletTransferUseCase {
 
     if (sourceAmount > currentBookBal) {
       return const Error(
-        ValidationFailure('transaction.validation.insufficient_balance'),
+        CcValidationFailure('transaction.validation.insufficient_balance'),
       );
     }
 
     final transferId = DateTime.now().microsecondsSinceEpoch.toString();
+    final recordedAt = EntryDate.recordedAt(params.date);
     final sourceLeg = TransactionEntity(
       id: '${transferId}_out',
       type: TransactionType.transferOut,
       amount: sourceAmount,
       category: params.categoryLabel,
-      date: params.date,
+      date: recordedAt,
       walletId: source.id,
       transferId: transferId,
       currencyCode: source.currencyCode,
@@ -118,7 +120,7 @@ class CreateWalletTransferUseCase {
       type: TransactionType.transferIn,
       amount: destinationAmount,
       category: params.categoryLabel,
-      date: params.date,
+      date: recordedAt,
       walletId: destination.id,
       transferId: transferId,
       currencyCode: destination.currencyCode,

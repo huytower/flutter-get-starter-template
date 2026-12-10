@@ -3,16 +3,11 @@ import 'dart:ui';
 import 'package:equatable/equatable.dart';
 
 import 'budget_limit_entity.dart';
+import 'budget_limit_status.dart';
+import 'budget_penalty_tier.dart';
 
-enum BudgetLimitStatus { safe, nearLimit, over }
-
-/// Phase 3.4 "Over-budget Penalties" (see `docs/BUSINESS_REQUIREMENT.md`'s
-/// Smart Budgeting section): level point deductions at 3 escalating
-/// over-limit thresholds, shown on the budget chart. Deliberately kept
-/// separate from [BudgetLimitStatus] (which only drives the card's
-/// safe/warning/over color) so the gamification tiers can change later
-/// without touching the core warning logic.
-enum BudgetPenaltyTier { none, tier120, tier150, tier200 }
+export 'budget_limit_status.dart';
+export 'budget_penalty_tier.dart';
 
 /// A budget paired with its computed spending and the category's display data.
 class BudgetLimitStatsEntity extends Equatable {
@@ -61,7 +56,7 @@ class BudgetLimitStatsEntity extends Equatable {
 
   /// True only once spending exceeds the limit ("tiêu quá hạn mức");
   /// spending exactly the limit stays safe.
-  bool get isOver => spent > budget.limit;
+  bool get hasOver => spent > budget.limit;
 
   /// Spent as a fraction of the limit, uncapped (can exceed 1.0) — the raw
   /// input for [status]/[penaltyTier], unlike [progress] which is clamped
@@ -72,12 +67,12 @@ class BudgetLimitStatsEntity extends Equatable {
   }
 
   /// True from 80% up to (not including) the limit — "sắp chạm hạn mức".
-  bool get isNearLimit => !isOver && percentUsed >= nearLimitThreshold;
+  bool get hasNearLimit => !hasOver && percentUsed >= nearLimitThreshold;
 
   /// Discrete state for the UI (card color/warning row).
   BudgetLimitStatus get status {
-    if (isOver) return BudgetLimitStatus.over;
-    if (isNearLimit) return BudgetLimitStatus.nearLimit;
+    if (hasOver) return BudgetLimitStatus.over;
+    if (hasNearLimit) return BudgetLimitStatus.nearLimit;
     return BudgetLimitStatus.safe;
   }
 

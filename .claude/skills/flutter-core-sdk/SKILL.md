@@ -88,6 +88,7 @@ structural change: present a plan and get the user's confirmation first (`AGENTS
 | `cc_sdk_ui` → `cc_sdk` (and re-export of `export_cc_sdk.dart`) | a design system pulled device/network/storage plugins and the whole core API | **Done (Unreleased):** `CcScale` / `CcWindowSizeClass` moved into `cc_sdk_ui`; no dependency, no re-export |
 | `CcRewardCompletionBanner`, `CcGuidelineBadge` | a showcase banner and the app's onboarding badge in the design system | **Done (Unreleased):** moved to the app (`RewardCompletionBanner`, `GuidelineBadgeView`) |
 | `flutter_udid` in `cc_sdk` (+ a `CcDeviceEntity` pre-resolved at boot) | a long-lived hardware id is a per-app privacy decision; the boot lookup was unused | **Done (Unreleased):** `CcDeviceIdProvider` in core, `CcUdidDeviceIdProvider` in `cc_sdk_device`; no boot pre-resolve |
+| `buildDomainGradientAppBar` in `cc_sdk_ui` | a domain word in an SDK name, and a top-level function | **Done (Unreleased):** `CcGradientAppBar.create` |
 | `BiometricFailure`, `CurlFailure` in `cc_sdk_data`; `flutter` runtime dependency | feature / tool-named failures in the core; a pure-Dart package depending on Flutter | **Done (Unreleased):** removed; `cc_sdk_data` is pure Dart at runtime |
 
 ## Stability and versioning
@@ -114,7 +115,7 @@ structural change: present a plan and get the user's confirmation first (`AGENTS
 | Package | Owns | Entry point |
 |---|---|---|
 | `cc_sdk` | Network/device helpers, DI core, `CcSdkConfig` (app name, logger switch), capability interfaces, crash-reporter interface and log file path, the `.Log()` extension | `export_cc_sdk.dart` |
-| `cc_sdk_ui` | Design system and widget catalog (adaptive layout, buttons, cards, dialogs, inputs, text, shimmer, navigation, `CcLoadMoreList`), tokens (`CcBaseColors`, `CcSpace*`), `CcScale`, `CcWindowSizeClass`, `CcContextExtension`, `CcMaxWidth`, `CcTwoColumn`, widget-building mixins (view config, pull-to-refresh, load-more, curved navigation). Does not depend on `cc_sdk`: import both barrels when you need both | `export_cc_sdk_ui.dart` |
+| `cc_sdk_ui` | Design system and widget catalog (adaptive layout, buttons, cards, dialogs, inputs, text, shimmer, navigation incl. `CcAdaptiveNavigationScaffold`, `CcLoadMoreList`), tokens (`CcBaseColors`, `CcSpace*`), `CcScale`, `CcWindowSizeClass`, `CcContextExtension`, `CcMaxWidth`, `CcTwoColumn`, widget-building mixins (view config, pull-to-refresh, load-more). Does not depend on `cc_sdk`: import both barrels when you need both | `export_cc_sdk_ui.dart` |
 | `cc_mixin` | Behavior-only mixins: pagination, back-button | `export_cc_mixin.dart` |
 | `cc_sdk_data` | Core entities/models, `CcFailure` hierarchy, shared domain services | `export_cc_sdk_data.dart` |
 | `cc_sdk_firebase` | Capability ring: Firebase implementations of core interfaces (`CcFirebaseAiClient`, `CcFirebaseAnalytics`, `CcFirebaseCrashReporter`, `CcFirebaseAppAttestation`). Only package allowed to import Firebase SDKs (migration in progress) | `export_cc_sdk_firebase.dart` |
@@ -127,7 +128,7 @@ Dependency direction (verified from `pubspec.yaml` and imports): `cc_sdk` → `c
 `cc_sdk_ui` → Flutter only (no SDK package); `cc_mixin` → `cc_sdk_data`; capability packages (`cc_sdk_firebase`, `cc_sdk_catcher`, `cc_sdk_slack`,
 `cc_sdk_device`, `cc_sdk_phone`) → `cc_sdk`. Never the reverse, never a cycle. A mixin that builds widgets goes in
 `cc_sdk_ui/lib/src/mixins/`; `cc_mixin` stays free of the design system (presentation goes through an overridable
-hook, e.g. `DoubleBackToExitMixin.showBackPressHint`).
+hook, e.g. `CcDoubleBackToExitMixin.showBackPressHint`).
 
 Third-party widget code: prefer writing it in the SDK over adding a small, rarely maintained widget package. When
 adapting an existing package's code, keep its license notice on each file and a `LICENSE` in the folder
@@ -159,7 +160,8 @@ consumers need is exported from the barrel.
    One `lib/core/di/di.dart` per package; annotate classes in place. Collaborators come in through the
    constructor; `getIt` is used only in the package's `di.dart` (root `AGENTS.md` section IV).
 9. **Naming and files.** Suffix-first `lower_snake_case`, `Cc` class prefix, ~200–300 lines per file, `const`
-   wherever possible, export through the package's `export_*.dart` barrel only.
+   wherever possible, export through the package's `export_*.dart` barrel only. File = type, no
+   abbreviations (`Btn`, `Bg`), boolean `has` prefix: root `AGENTS.md` rule 12.
 
 ## Reuse-first workflow
 
@@ -180,7 +182,7 @@ Before writing any widget, helper, extension, or mixin:
 ## Adding to the SDK: checklist
 
 - [ ] Passes the second-domain test, ring placement and dependency budget above.
-- [ ] Passes the Hard rules above: `melos run check:imports` is clean (barrels, vendor-free core, no app imports,
+- [ ] Passes the Hard rules above: barrels, vendor-free core, no app imports,
       no reactive state), and grep the new files for `Colors.` and `print(`.
 - [ ] Exported from the correct `export_*.dart` barrel; no consumer imports a deep file path.
 - [ ] Public API documented with a `///` doc comment and a one-line usage example.
@@ -237,13 +239,38 @@ the parent repo.
 5. Import only through the barrels: `package:cc_sdk/export_cc_sdk.dart`,
    `package:cc_sdk_ui/export_cc_sdk_ui.dart`, `package:cc_mixin/export_cc_mixin.dart`,
    `package:cc_sdk_data/export_cc_sdk_data.dart`.
+6. Multi-screen support (phones, foldables, 7"/10" tablets, iPad, landscape) — the SDK widgets adapt by
+   themselves; the app adds:
+   - **Orientation:** call `CcOrientationPolicy.apply(MediaQuery.sizeOf(...))` once before `runApp`, and wrap
+     the app in `CcOrientationPolicyScope` (in `MaterialApp.builder`) so it re-applies on every window change
+     (phones portrait, tablets free).
+   - **iOS `Info.plist`:** `UISupportedInterfaceOrientations` = portrait (iPhone);
+     `UISupportedInterfaceOrientations~ipad` = all four; do **not** set `UIRequiresFullScreen`, so iPad Split
+     View / Slide Over work (the layouts follow the window width).
+   - **Android `AndroidManifest.xml`:** no `android:screenOrientation` on the activity (a manifest lock also
+     locks tablets, and Android 16+ ignores it on screens >= 600 dp); keep `configChanges` including
+     `orientation|screenSize|smallestScreenSize|screenLayout` so resizing does not restart the activity.
+   - **Navigation shell:** `CcAdaptiveNavigationScaffold` (bottom bar below the expanded window class, rail
+     from it, page state kept across the switch); the app passes its tabs, colours and badges (this
+     template: `lib/presentation/main_navigation/navigation_bar.dart`).
+   - **Tests:** lay each screen out on `CcReferenceWindows.all`.
 
 ## Quick reference
 
 - Logging: `value.Log('tag')` (maps and lists as JSON). No serializer in the SDK: models use `json_serializable`.
 - Uncaught errors: `CcCatcherBootstrap` (`cc_sdk_catcher`) → `CcCrashReporter`; caught ones: `recordError`.
-- Paged lists: `PaginationMixin` (`cc_mixin`) + `CcLoadMoreList` / `CcLoadMoreMixin` (`cc_sdk_ui`).
+- Paged lists: `CcPaginationMixin` (`cc_mixin`) + `CcLoadMoreList` / `CcLoadMoreMixin` (`cc_sdk_ui`).
 - Spacing tokens: `CcSpaceXS/SM/MD/LG/XL` (4/8/12/16/24).
+- Themable tokens (visual styles): `CcShapeTheme`, `CcSurfaceTheme`, `CcMotionTheme`, `CcStatusColors` —
+  `ThemeExtension`s with a `standard` fallback; widgets read `X.of(context)`, never `CcBaseColors` directly
+  (brand marks and illustrations excepted). The app registers them in `createThemeExtensions` (`modules/theme`).
+  Shadows: `context.softShadow` / `raisedShadow` / `glowShadow(color)`, or `context.themedShadow(const CcShadowToken(...))`
+  for a one-off; never a hand-built `BoxShadow` (`shadowStrength: 0` must turn every shadow off).
 - Content cap: `CcMaxWidth.content` (840 dp); scroll views use `padding: CcMaxWidth.insetFor(width)`.
-- Landscape tablets: `CcTwoColumn` (check `CcTwoColumn.shouldUse(context)`); list pages: `CcMultiColumn`.
+- Landscape tablets: `CcTwoColumn` (check `CcTwoColumn.shouldUse(context)`: landscape and shortest side
+  >= 600 dp, so never a phone held sideways); list pages: `CcMultiColumn`.
+- Reference windows for tests: `CcReferenceWindows` (phones, foldables, a flip cover with a side cutout, Android
+  7"/10", iPad mini / 11" / 13", iPad Split View, landscape, desktop); each carries its system insets
+  (`CcReferenceWindow.padding`), and `sideInsets` lists the ones with a side cutout.
+- Side insets: foregrounds drawn behind the system bars go in `CcSideSafeArea` (`CcGradientAppBar` does it).
 - Window classes: compact < 600, medium 600–840, expanded 840–1200, large 1200–1600, extraLarge ≥ 1600.

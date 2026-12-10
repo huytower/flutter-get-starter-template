@@ -1,8 +1,13 @@
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
-import 'package:domain_features/core/exchange_rates/exchange_rate_types.dart';
+import 'package:domain_features/core/exchange_rates/conversion_use.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_failure.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart';
+import 'package:domain_features/core/exchange_rates/whole_unit_rounding.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
+
+export 'currency_conversion_totals.dart';
 
 /// Service for converting amounts between currencies using exchange rates.
 @lazySingleton
@@ -33,7 +38,7 @@ class CurrencyConversionService {
     final toDef = CurrencyCatalog.tryGetDefinition(toUpper);
     if (fromDef == null || toDef == null) {
       return const Error(
-        ValidationFailure('Unsupported currency code for conversion'),
+        CcValidationFailure('Unsupported currency code for conversion'),
       );
     }
 
@@ -42,7 +47,7 @@ class CurrencyConversionService {
         _memoryRateCache.containsKey(fromDef.code) &&
         _memoryRateCache[fromDef.code]!.containsKey(toDef.code)) {
       final cachedRate = _memoryRateCache[fromDef.code]![toDef.code]!;
-      return Success((amount * cachedRate).round());
+      return Success(WholeUnitRounding.round(amount * cachedRate));
     }
 
     final result = await _repository.getExchangeRates(
@@ -55,8 +60,10 @@ class CurrencyConversionService {
       final failure = result.tryGetError()!;
       return Error(
         failure is NetworkExchangeRateFailure
-            ? ServerFailure(failure.message ?? 'Failed to fetch exchange rates')
-            : CacheFailure(
+            ? CcServerFailure(
+                failure.message ?? 'Failed to fetch exchange rates',
+              )
+            : CcCacheFailure(
                 failure is CacheExchangeRateFailure
                     ? failure.message ?? 'Failed to load cached exchange rates'
                     : 'Exchange rate error',
@@ -66,19 +73,19 @@ class CurrencyConversionService {
 
     final rateResult = result.tryGetSuccess()!;
     final allowed = switch (use) {
-      ConversionUse.display => rateResult.isUsableForDisplay,
-      ConversionUse.persist => rateResult.isSafeForPersistedConversion,
+      ConversionUse.display => rateResult.hasUsableForDisplay,
+      ConversionUse.persist => rateResult.hasSafeForPersistedConversion,
     };
     if (!allowed) {
       return const Error(
-        CacheFailure('No sufficiently fresh exchange rate is available'),
+        CcCacheFailure('No sufficiently fresh exchange rate is available'),
       );
     }
 
     final rate = rateResult.table.rates[toDef.code];
     if (rate == null) {
       return Error(
-        ValidationFailure('Exchange rate not available for ${toDef.code}'),
+        CcValidationFailure('Exchange rate not available for ${toDef.code}'),
       );
     }
 
@@ -86,7 +93,7 @@ class CurrencyConversionService {
       _memoryRateCache.putIfAbsent(fromDef.code, () => {})[toDef.code] = rate;
     }
 
-    final convertedAmount = (amount * rate).round();
+    final convertedAmount = WholeUnitRounding.round(amount * rate);
     return Success(convertedAmount);
   }
 
@@ -94,13 +101,13 @@ class CurrencyConversionService {
   Future<Result<Map<String, int>, CcFailure>> convertAll({
     required String baseCurrency,
     required List<String> targetCurrencies,
-    bool isBaseVnd = false,
+    bool hasBaseVnd = false,
     DateTime? date,
     ConversionUse use = ConversionUse.display,
   }) async {
     final baseDef = CurrencyCatalog.tryGetDefinition(baseCurrency);
     if (baseDef == null) {
-      return const Error(ValidationFailure('Unsupported base currency'));
+      return const Error(CcValidationFailure('Unsupported base currency'));
     }
 
     final uniqueTargets = targetCurrencies
@@ -112,8 +119,8 @@ class CurrencyConversionService {
     }
 
     // If base is VND, fetch rates with USD base and convert quote-to-VND in batch
-    final effectiveBase = isBaseVnd ? 'USD' : baseDef.code;
-    final effectiveQuotes = isBaseVnd
+    final effectiveBase = hasBaseVnd ? 'USD' : baseDef.code;
+    final effectiveQuotes = hasBaseVnd
         ? [...uniqueTargets, 'VND'].map((s) => s.toUpperCase()).toSet().toList()
         : uniqueTargets;
 
@@ -127,44 +134,44 @@ class CurrencyConversionService {
       final failure = result.tryGetError()!;
       return Error(
         failure is NetworkExchangeRateFailure
-            ? ServerFailure(failure.message ?? 'Failed to fetch exchange rates')
-            : const CacheFailure('Exchange rate error'),
+            ? CcServerFailure(
+                failure.message ?? 'Failed to fetch exchange rates',
+              )
+            : const CcCacheFailure('Exchange rate error'),
       );
     }
 
     final rateResult = result.tryGetSuccess()!;
     final allowed = switch (use) {
-      ConversionUse.display => rateResult.isUsableForDisplay,
-      ConversionUse.persist => rateResult.isSafeForPersistedConversion,
+      ConversionUse.display => rateResult.hasUsableForDisplay,
+      ConversionUse.persist => rateResult.hasSafeForPersistedConversion,
     };
     if (!allowed) {
       return const Error(
-        CacheFailure('No sufficiently fresh exchange rate is available'),
+        CcCacheFailure('No sufficiently fresh exchange rate is available'),
       );
     }
 
     final table = rateResult.table;
     final converted = <String, int>{};
 
-    if (isBaseVnd) {
-      final vndRateAgainstBase = table.rates['VND'] ?? 25982.50;
+    if (hasBaseVnd) {
+      // Provider rates only: a missing rate is skipped, never hard-coded.
+      final vndRateAgainstBase = table.rates['VND'];
+      if (vndRateAgainstBase == null) {
+        return const Error(CcValidationFailure('Exchange rate not available'));
+      }
       for (final target in uniqueTargets) {
-        final toDef = CurrencyCatalog.tryGetDefinition(target);
-        if (toDef == null) continue;
-
-        final targetRateAgainstBase = table.rates[toDef.code] ?? 1.0;
-        final rateToVnd = vndRateAgainstBase / targetRateAgainstBase;
-        converted[target.toUpperCase()] = rateToVnd.round();
+        final rate =
+            table.rates[CurrencyCatalog.tryGetDefinition(target)?.code];
+        if (rate == null) continue;
+        converted[target.toUpperCase()] = (vndRateAgainstBase / rate).round();
       }
     } else {
       for (final target in uniqueTargets) {
-        final toDef = CurrencyCatalog.tryGetDefinition(target);
-        if (toDef == null) continue;
-
-        final rate = table.rates[toDef.code];
-        if (rate != null) {
-          converted[target.toUpperCase()] = rate.round();
-        }
+        final rate =
+            table.rates[CurrencyCatalog.tryGetDefinition(target)?.code];
+        if (rate != null) converted[target.toUpperCase()] = rate.round();
       }
     }
 
@@ -185,7 +192,7 @@ class CurrencyConversionService {
     final targetDef = CurrencyCatalog.tryGetDefinition(targetCurrency);
     if (targetDef == null) {
       return const Error(
-        ValidationFailure('Unsupported target currency code for conversion'),
+        CcValidationFailure('Unsupported target currency code for conversion'),
       );
     }
 
@@ -201,7 +208,7 @@ class CurrencyConversionService {
     for (final c in uniqueCurrencies) {
       final qDef = CurrencyCatalog.tryGetDefinition(c);
       if (qDef == null) {
-        return Error(ValidationFailure('Unsupported currency code: $c'));
+        return Error(CcValidationFailure('Unsupported currency code: $c'));
       }
       quoteDefs.add(qDef);
     }
@@ -216,8 +223,10 @@ class CurrencyConversionService {
       final failure = result.tryGetError()!;
       return Error(
         failure is NetworkExchangeRateFailure
-            ? ServerFailure(failure.message ?? 'Failed to fetch exchange rates')
-            : CacheFailure(
+            ? CcServerFailure(
+                failure.message ?? 'Failed to fetch exchange rates',
+              )
+            : CcCacheFailure(
                 failure is CacheExchangeRateFailure
                     ? failure.message ?? 'Failed to load cached exchange rates'
                     : 'Exchange rate error',
@@ -227,12 +236,12 @@ class CurrencyConversionService {
 
     final rateResult = result.tryGetSuccess()!;
     final allowed = switch (use) {
-      ConversionUse.display => rateResult.isUsableForDisplay,
-      ConversionUse.persist => rateResult.isSafeForPersistedConversion,
+      ConversionUse.display => rateResult.hasUsableForDisplay,
+      ConversionUse.persist => rateResult.hasSafeForPersistedConversion,
     };
     if (!allowed) {
       return const Error(
-        CacheFailure('No sufficiently fresh exchange rate is available'),
+        CcCacheFailure('No sufficiently fresh exchange rate is available'),
       );
     }
 
@@ -252,109 +261,14 @@ class CurrencyConversionService {
       final rate = table.rates[currDef.code];
       if (rate == null) {
         return Error(
-          ValidationFailure('Exchange rate not available for $currency'),
+          CcValidationFailure('Exchange rate not available for $currency'),
         );
       }
 
       final invertedRate = 1.0 / rate;
-      converted[currency] = (amount * invertedRate).round();
+      converted[currency] = WholeUnitRounding.round(amount * invertedRate);
     }
 
     return Success(converted);
-  }
-
-  Future<Result<int, CcFailure>> convertTotal({
-    required Map<String, int> amountsByCurrency,
-    required String targetCurrency,
-    DateTime? date,
-    ConversionUse use = ConversionUse.display,
-  }) async {
-    if (amountsByCurrency.isEmpty) return const Success(0);
-
-    final targetDef = CurrencyCatalog.tryGetDefinition(targetCurrency);
-    if (targetDef == null) {
-      return const Error(
-        ValidationFailure('Unsupported target currency code for conversion'),
-      );
-    }
-
-    final grouped = <String, int>{};
-    for (final entry in amountsByCurrency.entries) {
-      final definition = CurrencyCatalog.tryGetDefinition(entry.key);
-      if (definition == null) {
-        return Error(
-          ValidationFailure('Unsupported currency code: ${entry.key}'),
-        );
-      }
-      grouped.update(
-        definition.code,
-        (value) => value + entry.value,
-        ifAbsent: () => entry.value,
-      );
-    }
-
-    final convertedGroups = await convertBatch(
-      amountsByCurrency: grouped,
-      targetCurrency: targetDef.code,
-      date: date,
-      use: use,
-    );
-    if (convertedGroups.isError()) {
-      return Error(convertedGroups.tryGetError()!);
-    }
-
-    return Success(
-      convertedGroups.tryGetSuccess()!.values.fold<int>(
-        0,
-        (sum, amount) => sum + amount,
-      ),
-    );
-  }
-
-  Future<Result<List<int>, CcFailure>> convertAmounts({
-    required List<CurrencyAmount> amounts,
-    required String targetCurrency,
-    DateTime? date,
-    ConversionUse use = ConversionUse.display,
-  }) async {
-    if (amounts.isEmpty) return const Success([]);
-
-    final totals = <String, int>{};
-    for (final item in amounts) {
-      final code = CurrencyCatalog.tryGetDefinition(item.currencyCode)?.code;
-      if (code == null) {
-        return Error(
-          ValidationFailure('Unsupported currency code: ${item.currencyCode}'),
-        );
-      }
-      totals.update(
-        code,
-        (value) => value + item.amount,
-        ifAbsent: () => item.amount,
-      );
-    }
-
-    final converted = await convertBatch(
-      amountsByCurrency: totals,
-      targetCurrency: targetCurrency,
-      date: date,
-      use: use,
-    );
-    if (converted.isError()) return Error(converted.tryGetError()!);
-
-    final convertedTotals = converted.tryGetSuccess()!;
-    return Success([
-      for (final item in amounts)
-        _scaleConvertedAmount(
-          item.amount,
-          totals[item.currencyCode.toUpperCase()]!,
-          convertedTotals[item.currencyCode.toUpperCase()]!,
-        ),
-    ]);
-  }
-
-  int _scaleConvertedAmount(int amount, int sourceTotal, int convertedTotal) {
-    if (sourceTotal == 0) return 0;
-    return (amount * convertedTotal / sourceTotal).round();
   }
 }

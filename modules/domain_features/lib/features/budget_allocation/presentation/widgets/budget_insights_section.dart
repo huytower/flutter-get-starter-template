@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
-import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/budget_name_helper.dart';
-import '../../../../core/helper/money_format_helper.dart';
+import '../../../../core/budget/budget_name_helper.dart';
+import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
+import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
 import '../get_x/budget_allocation_controller.dart';
 import 'budget_insight_card.dart';
@@ -42,17 +42,32 @@ class BudgetInsightsSection extends StatelessWidget {
           ? cards.take(4).toList()
           : cards;
 
+      final hasOthers = visibleCards.length > 1 || hasMore;
+
+      // The title is a ticket over the gap between the first and second card.
       return CcSymmetricPadding(
-        horizontal: CcPaddingParams.PAGE_SM,
         vertical: CcPaddingParams.SPACE_XS,
-        child: Column(
-          children: [
-            ...visibleCards,
-            if (hasMore) ...[
-              const CcSpaceXS(),
-              const BudgetInsightsSeeMoreShortcut(),
-            ],
-          ],
+        child: SeamTicketSection(
+          hero: CcSymmetricPadding(
+            horizontal: CcPaddingParams.PAGE_SM,
+            child: visibleCards.first,
+          ),
+          body: hasOthers
+              ? CcSymmetricPadding(
+                  horizontal: CcPaddingParams.PAGE_SM,
+                  child: Column(
+                    children: [
+                      ...visibleCards.skip(1),
+                      if (hasMore) ...[
+                        const CcSpaceXS(),
+                        const BudgetInsightsSeeMoreShortcut(),
+                      ],
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
+          actions: const SizedBox.shrink(),
         ),
       );
     });
@@ -64,14 +79,14 @@ class BudgetInsightsSection extends StatelessWidget {
   ) {
     final cards = <Widget>[];
 
-    if (insights.isDeficit) {
+    if (insights.hasDeficit) {
       cards.add(
         _buildConvertedInsightCard(
           context,
-          title: el.tr(CcLocaleKeys.budget_insights_title),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
           rawVndAmount: insights.deficitAmount,
           descriptionBuilder: (formattedAmount) => el.tr(
-            CcLocaleKeys.budget_deficit_warning,
+            PrjLocaleKeys.budget_deficit_warning,
             namedArgs: {'amount': formattedAmount},
           ),
           icon: Icons.error_outline_rounded,
@@ -81,14 +96,14 @@ class BudgetInsightsSection extends StatelessWidget {
       );
     }
 
-    if (insights.isInflowDebtDriven) {
+    if (insights.hasInflowDebtDriven) {
       cards.add(
         _buildConvertedInsightCard(
           context,
-          title: el.tr(CcLocaleKeys.budget_insights_title),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
           rawVndAmount: insights.debtInflowAmount,
           descriptionBuilder: (formattedAmount) => el.tr(
-            CcLocaleKeys.budget_debt_inflow_warning,
+            PrjLocaleKeys.budget_debt_inflow_warning,
             namedArgs: {
               'percent': '${insights.debtInflowPercent}',
               'amount': formattedAmount,
@@ -101,21 +116,21 @@ class BudgetInsightsSection extends StatelessWidget {
       );
     }
 
-    if (insights.isOutflowDebtDriven) {
+    if (insights.hasOutflowDebtDriven) {
       cards.add(
         _buildConvertedInsightCard(
           context,
-          title: el.tr(CcLocaleKeys.budget_insights_title),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
           rawVndAmount: insights.debtOutflowAmount,
           descriptionBuilder: (formattedAmount) => el.tr(
-            CcLocaleKeys.budget_debt_outflow_warning,
+            PrjLocaleKeys.budget_debt_outflow_warning,
             namedArgs: {
               'percent': '${insights.debtOutflowPercent}',
               'amount': formattedAmount,
             },
           ),
           icon: Icons.account_balance_outlined,
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
           onTap: () => context.router.push(const ReportRoute()),
         ),
       );
@@ -132,7 +147,7 @@ class BudgetInsightsSection extends StatelessWidget {
             return BudgetInsightCard(
               title: name,
               description: el.tr(
-                CcLocaleKeys.budget_penalty_warning,
+                PrjLocaleKeys.budget_penalty_warning,
                 namedArgs: {'name': name, 'percent': '${warning.percentUsed}'},
               ),
               icon: Icons.warning_amber_rounded,
@@ -157,7 +172,7 @@ class BudgetInsightsSection extends StatelessWidget {
               title: name,
               rawVndAmount: warning.suggestedDailySpend,
               descriptionBuilder: (formattedAmount) => el.tr(
-                CcLocaleKeys.budget_pacing_hint,
+                PrjLocaleKeys.budget_pacing_hint,
                 namedArgs: {
                   'name': name,
                   'days': '${warning.daysRemaining}',
@@ -165,7 +180,7 @@ class BudgetInsightsSection extends StatelessWidget {
                 },
               ),
               icon: Icons.info_outline_rounded,
-              color: PrjColors.info,
+              color: context.ccStatusColors.info,
               onTap: () => context.router.push(const ReportRoute()),
             );
           },
@@ -176,13 +191,13 @@ class BudgetInsightsSection extends StatelessWidget {
     if (insights.anomalyCount > 0) {
       cards.add(
         BudgetInsightCard(
-          title: el.tr(CcLocaleKeys.budget_insights_title),
+          title: el.tr(PrjLocaleKeys.budget_insights_title),
           description: el.tr(
-            CcLocaleKeys.budget_anomaly_hint,
+            PrjLocaleKeys.budget_anomaly_hint,
             namedArgs: {'count': '${insights.anomalyCount}'},
           ),
           icon: Icons.auto_awesome_outlined,
-          color: PrjColors.info,
+          color: context.ccStatusColors.info,
           onTap: () => context.router.push(const ReportRoute()),
         ),
       );

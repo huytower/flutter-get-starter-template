@@ -37,7 +37,6 @@ melos run gen                # dart run build_runner build --delete-conflicting-
 melos run rebuild            # flutter clean && flutter pub get && build_runner build, across all packages
 melos run analyze            # flutter analyze, across all packages
 melos run test                # flutter test, across all packages
-melos run check:imports       # import boundaries (section VI), also the first CI quality-gate step
 ```
 
 - **Workspace scripts are defined once**, in root `pubspec.yaml` under `melos.scripts` — melos 8.10.0 reads
@@ -47,8 +46,9 @@ melos run check:imports       # import boundaries (section VI), also the first C
 - Run a single test file: `flutter test path/to/foo_test.dart` (from the package root that owns it).
 - Run the app: `flutter run -d <device> --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json` (flavor: `prod`; entry point `lib/main_prod.dart` delegating to `lib/main.dart` via `EnvironmentRunner`).
 - App settings are `--dart-define`s from `env/prod.json` (git-ignored copy of `env/prod.example.json`; generated in CI
-  from GitHub Variables + Secrets, the single source of truth). Only `PrjEnv` (`modules/app_config`) reads them; the
-  SDK gets its share via `CcSdkConfig.configure()` in `initEnv()`. No code reads `.env` files or `flutter_dotenv`.
+  from GitHub Variables + Secrets, the single source of truth). Only `PrjEnv` (`modules/app_config`) reads them
+  (one exception: `CrashLogDevOverlay` reads `ENABLE_DEV_CRASH_LOG_VIEWER`); the SDK gets its share via
+  `CcSdkConfig.configure()` in `initEnv()`. No code reads `.env` files or `flutter_dotenv`.
 - Firebase config is git-ignored; `melos run setup:firebase` copies `.template` files into
   `android/app/src/{flavor}/google-services.json` and `ios/Firebase/{flavor}/GoogleService-Info.plist`.
 - CI (`.github/workflows/firebase-app-distribution.yml`) is **active**. It runs on push/PR to `qltc` (docs-only
@@ -76,16 +76,16 @@ modules/
                                    # MainShellProvider, RegionalSettingsContract), every coordinator impl, and
                                    # the impls of the cross-feature *Provider contracts (see rule 4).
                                    # NOT a duplicate of cc_bridge (which holds project-blind contracts only).
-  theme/                          # SSOT for colors/typography (PrjColors, CcTextStyle, CcThemes)
-  message/                        # SSOT for i18n strings (CcLocaleKeys)
+  theme/                          # SSOT for colors/typography (PrjColors, PrjTextStyle, createLightTheme / createDarkTheme)
+  message/                        # SSOT for i18n strings (PrjLocaleKeys)
 shared/
-  cc_micro_features/lib/features/ # Project-blind, reusable-across-apps verticals (app_update, auth,
-                                   # biometric, crash_log, messaging, splash, web)
+  cc_micro_features/lib/features/ # Project-blind, reusable-across-apps verticals (app_review, app_update,
+                                   # auth, biometric, crash_log, language, messaging, splash, web)
   cc_core_sdk/                    # GIT SUBMODULE (huytower/cc_core_sdk) — universal engine:
-    cc_sdk/                       #   network, failures, logging (.Log()), crash-reporter interface
+    cc_sdk/                       #   network, device, logging (.Log()), capability + crash-reporter interfaces
     cc_sdk_ui/                    #   design system / widget catalog (CcContextExtension) + widget-building mixins
     cc_mixin/                     #   behavior-only mixins (pagination, back-button); depends on cc_sdk_data only
-    cc_sdk_data/                  #   core data entities/models
+    cc_sdk_data/                  #   core data entities/models, the CcFailure hierarchy (pure Dart)
     cc_sdk_firebase/              #   capability ring: Firebase impls of core interfaces (CcAnalytics, ...)
     cc_sdk_catcher/               #   capability ring: uncaught-error handling on catcher_2 (CcCatcherBootstrap)
     cc_sdk_slack/                 #   capability ring: Slack webhook impls (crash alerts, user feedback)
@@ -107,10 +107,11 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 
 ## I. Architectural integrity (the laws)
 
-1. **Hybrid-Modular Super App Design (CRITICAL)** — three layers, strictly separated: App Shell (`lib/`, pure
-   orchestrator, no business logic/feature UI), Domain Features (`modules/domain_features/`, app-specific
-   verticals), Micro-Features (`shared/cc_micro_features/`, project-blind reusable verticals), Shared Core
-   (`shared/cc_core_sdk/`, universal engine), Bridge Layer (`cc_bridge/`, cross-module contracts).
+1. **Hybrid-Modular Super App Design (CRITICAL)** — four layers plus a bridge, strictly separated: App Shell
+   (`lib/`, pure orchestrator, no business logic/feature UI), Domain Features (`modules/domain_features/`,
+   app-specific verticals), Micro-Features (`shared/cc_micro_features/`, project-blind reusable verticals), Shared
+   Core (`shared/cc_core_sdk/`, universal engine); the Bridge (`cc_bridge/` contracts + `modules/bridge` impls,
+   rule 4) connects them.
 2. **Project-Blind Dependency Rules (STRICT)**:
     - `cc_micro_features` and `domain_features` **must not** import from `lib/` (App Shell) or `modules/data_config`.
     - `cc_micro_features` must not import from `domain_features` or any app module (`modules/*`).
@@ -129,12 +130,12 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
     - Repository interfaces are **not** moved to `core/` just because several features use them — only shared
       *entities* are (`core/domain/entities/`: `TransactionEntity`, `WalletEntity`, `CategoryEntity`,
       `LiabilityEntity`, `UserLevelStatusEntity`).
-    - **No package cycles.** Workspace packages form a DAG (`data_config` → `domain_features` → `app_config`;
-      `app_config` depends on neither). A new import that adds a back-edge between packages is a bug: move the
-      shared type down into the lower package instead. Enforced by `check:imports` (`package-cycle`).
+    - **No package cycles.** Workspace packages form a DAG (for example `data_config` → `domain_features` →
+      `app_config`; `app_config` depends on neither; `bridge` sits above `domain_features`). A new import that adds a back-edge between packages is a bug: move the
+      shared type down into the lower package instead.
 3. **State-Management Agnostic Core (STRICT)**:
-    - `cc_core_sdk` (`cc_sdk`, `cc_sdk_ui`, `cc_mixin`) and `cc_bridge` must stay state-management agnostic — no
-      Bloc/GetX reactive state.
+    - `cc_core_sdk` (every package: `cc_sdk`, `cc_sdk_ui`, `cc_mixin`, `cc_sdk_data` and the capability packages)
+      and `cc_bridge` must stay state-management agnostic — no Bloc/GetX reactive state.
     - The SDK does not depend on the `get` package at all (dialog and keyboard helpers take a `BuildContext`
       or use `Navigator` / `FocusManager`); don't add it back, not even for navigation helpers.
     - Presentation layers are free to use Bloc or GetX; the project deliberately supports both, chosen per feature.
@@ -161,11 +162,12 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `@LazySingleton(as: XProvider)`. Receive providers like any other dependency — see **section IV,
       "Injecting dependencies"**. New cross-feature need → add a method to the matching provider (or a new
       `*Provider` + bridge impl); never route by string/event keys.
-    - **Legacy, do not copy:** 46 older uses of other features' controllers still exist (mainly
+    - **Legacy, do not copy:** older uses of other features' controllers still exist (45 at the time of writing;
+      the baseline file has the current count) (mainly
       `WalletController`, the liability/lend form controllers hosted by `transaction`, `TransactionController`,
       `BudgetLimitController`, `BudgetAllocationController`, `CategorySettingsController`). They are debt to
-      migrate, not a pattern: they are frozen per file in `scripts/check_imports_baseline.txt`, and
-      `check:imports` fails on any new one (`feature-controller`); route the new need through a provider instead.
+      migrate, not a pattern:
+      route the new need through a provider instead.
     - Contracts the features consume stay in `domain_features` or `cc_bridge` — a contract in `modules/bridge`
       that `domain_features` imports would be a package cycle.
     - **CodeGraph-friendly hops** (each contract → impl → destination must be a static edge an indexer can
@@ -183,7 +185,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 6. **Clean Bootstrap Integrity (CRITICAL PERF)** — `main.dart` stays a lean, service-only entry point. Startup
    target **< 2 seconds**. Boot sequence (STRICT):
     1. `await initEnv()` first and alone (hands `PrjEnv` values to `CcSdkConfig`, which DI and logging read).
-    2. `await Future.wait([Firebase.initializeApp(), initializeDependencies(), _initHive(), CcLocalization.initialize()])`
+    2. `await Future.wait([Firebase.initializeApp(), initializeDependencies(), _initHive(), PrjLocalization.initialize()])`
        — parallel, not sequential.
     3. `getIt<CcAppAttestation>().activate()` (App Check) and other non-critical services fire-and-forget,
        non-blocking.
@@ -195,7 +197,20 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 ## II. Design system & UI (non-negotiable)
 
 7. **Colors & Typography (SSOT)**: `CcBaseColors` → `PrjColors` → `context.ccColorScheme`. NEVER hardcode hex or
-   use `Colors.*`. Typography via `context.ccTextTheme` (Plus Jakarta Sans) — never hardcode font size/weight/family.
+   use `Colors.*` (`Colors.transparent` is fine). Status colours via `context.ccStatusColors`; app-specific ones via the
+   `PrjSemanticColorScheme` / `PrjFormAccent` accessors. Corner radii via `context.br*`; shadows via
+   `context.softShadow` / `raisedShadow` / `glowShadow(color)` / `themedShadow(token)`, never a hand-built `BoxShadow`
+   — so a visual style can restyle the whole app. Typography via `context.ccTextTheme` — never
+   hardcode font size/weight/family.
+   **App style** (`AppStyle.standard` / `pop`, `modules/theme`): Pop changes only icons and the font (Plus Jakarta
+   Sans), never layout. Pop draws no Material glyph: draw **every** icon with `CcPackIcon` / `CcIconToken`, never
+   `Icon`, and a check box with `CcPackCheckbox` / `CcCheckBox`, never `Checkbox`. The Pop theme's `PrjPopIconPack`
+   maps an illustrating glyph to colour art, and a control (back, close, chevrons, add, check, copy, filter, radio,
+   ...) to a 3D ball from `PrjPopControls`, in the glyph's colour (a frosted ball when it is white, on a coloured
+   fill). A new glyph needs a pair in one of the two; only brand marks (Apple, Facebook) stay glyphs. When data picks the icon (category, wallet type), wrap it in
+   `PrjStyleIcon` (Standard icon as `child`). A heavier Pop label uses `context.popWeight(...)`. A new default category needs an entry in `CategoryPopIcons` (a test enforces it).
+   Pop artwork fills its icon box edge to edge, where a Material glyph leaves air of its own: a gap between an
+   icon and the text next to it is `CcSpaceSM`, never `CcSpaceXS`, and an icon next to text always gets one.
 8. **Spacing** — use `CcSpace*` (XS=4, SM=8, MD=12, LG=16, XL=24) instead of raw `SizedBox(height: context.respDim(N))`
    for token values. Raw `SizedBox` is fine only for non-token gaps or sizing shapes/icons/charts.
 9. **Responsiveness (Adaptive-First)** — two separate concerns, never mixed:
@@ -215,29 +230,56 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `base + CcContentInset.of(context)` and an end padding of `base` — it starts aligned with the content and
       scrolls out to the screen edge instead of being cut at the content edge. (Transaction page is the reference.)
     - **Landscape tablets use left / right**: pages and forms split into two columns with `CcTwoColumn`
-      (3:2, capped at 1200 dp; `CcTwoColumn.shouldUse(context)` = landscape and >= 600 dp wide), primary content on
-      the left, secondary content / actions on the right. Phones and portrait tablets keep the single column.
+      (3:2, capped at 1200 dp; 1:1 on a ~7" tablet whose shortest side is < 720 dp;
+      `CcTwoColumn.shouldUse(context)` = landscape and shortest side >= 600 dp), primary content on the left,
+      secondary content / actions on the right. Phones (even held sideways) and portrait tablets keep the single
+      column. 10–11" tablets held upright (800–834 dp) are a *medium* window, not expanded.
       List pages use three columns instead: `CcMultiColumn` (items of any height, left to right then down) or a
       3-column grid, inside `CcMaxWidth(maxWidth: CcTwoColumn.defaultMaxWidth)`.
     - **Layout** (navigation, pane count, grid columns) branches on Material 3 window size classes
       (`CcWindowSizeClass`: compact <600, medium 600–840, expanded 840–1200, large 1200–1600, extraLarge ≥1600),
       measured from the **space a widget is given**: `CcAdaptiveBuilder` / `CcResponsiveFlex` (LayoutBuilder-based),
-      or `context.windowSizeClass` only for whole-window decisions (the navigation shell). Use
-      `CcWindowHeightClass` for vertical-room decisions instead of fixed percentages of screen height. Never branch
-      on device type or `Platform`.
-    - Check every new screen against the shared matrix in `modules/domain_features/test/adaptive/` (phones,
-      foldables, 7"/10" tablets, landscape, web desktop): touch-target size, text overflow, no layout overflow.
-10. **Localization** — `el.tr(CcLocaleKeys.key)`, never hardcoded strings. New strings require all three kept in
+      or `context.windowSizeClass` only for whole-window decisions (the navigation shell, built on
+      `CcAdaptiveNavigationScaffold`). Use `CcWindowHeightClass` for vertical-room decisions instead of fixed
+      percentages of screen height. Never branch on device type or `Platform`.
+    - **Side insets (flip-phone covers, cutouts, landscape notches)**: a flip phone's outer screen (the
+      iPhone Duo kind) is short and keeps a camera cutout and the status column down its **right side**, reported
+      as `MediaQuery.padding.right`. Backgrounds and headers may run under side insets; text and controls must
+      not. Pages with `useSafeArea: false` (drawn behind the status bar) wrap their header foreground **and** their
+      content in `CcSideSafeArea`; `CcGradientAppBar` already does it. Header actions that may not fit a narrow
+      cover go in a `Flexible` + `FittedBox(fit: BoxFit.scaleDown)` instead of a fixed row. Never detect the
+      device: read the insets.
+    - **iPhone Duo / foldables (App Store)**: build with Xcode 27.1 or newer (CI pins 27.2), otherwise the app runs
+      in compatibility mode with a black bar. `ios/Runner/Info.plist` lists portrait **and** both landscapes for
+      iPhone: `CcOrientationPolicy` keeps phone-sized screens (covers, regular iPhones) in portrait at run time,
+      while the unfolded inner screen rotates. Lay out by window size class, never by orientation or device (the
+      inner screen may ignore the supported orientations). Leave `UIRequiresFullScreen` unset so Split View works.
+      Keep text and controls off a fold or hinge: `CcTwoColumn` splits along `MediaQuery.displayFeatures`.
+    - **Floating layers never cover a value**: guideline hints, title tickets and tab bars that straddle a header
+      are placed beside or under what they point at (e.g. the hint goes under its settings row, the header leaves
+      `bottomReserve` for the tab bar), or drawn faint until opened (`PeekingTitleTicket`). The entry forms' "More details" ticket floats over the submit button's row (`EntrySubmitSection`, every window) instead of taking a row of its own.
+    - **The bottom bar floats**: on phones and upright tablets the app uses `CcNavigationBarStyle.glass`
+      (`CcGlassNavigationBar`, a frosted pill), so `CcAdaptiveNavigationScaffold` sets `Scaffold.extendBody` and
+      every page receives the bar's height as `MediaQuery.paddingOf(context).bottom`. A page leaves that much
+      room at its bottom — `CcSideSafeArea(padVertical: true)` already does, a scroll view adds it to its
+      padding — or its last row sits under the bar. Tablets held sideways keep the rail and are unaffected.
+    - Check every new screen against the shared window matrix `CcReferenceWindows` (`cc_sdk_ui`: phones,
+      foldables, a flip cover with a side cutout, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View,
+      landscape, web desktop) — use `setTestDevice` from `modules/domain_features/test/adaptive/`, which also sets
+      each window's system insets (`CcReferenceWindow.padding`) — for touch-target size, text overflow, layout
+      overflow and text under a cutout (`CcReferenceWindows.sideInsets`). "Web desktop" is a window size only: the app ships on Android and iOS, and has no web
+      target yet.
+10. **Localization** — `el.tr(PrjLocaleKeys.key)`, never hardcoded strings. New strings require all three kept in
     sync (no build step enforces this — treat drift as a bug):
     1. `modules/message/assets/translations/en.json`
     2. `modules/message/assets/translations/vi.json`
-    3. `modules/message/lib/cc_locale_keys.dart` (the key constant **and** its `CodegenLoader` map entry).
+    3. `modules/message/lib/prj_locale_keys.dart` (the key constant **and** its `CodegenLoader` map entry).
 
     `message` is app-specific: `cc_core_sdk` and `cc_micro_features` must not import it (`cc_sdk` no longer
     re-exports it — import `package:message/export_message.dart` directly). Shared widgets take user-facing text
     as parameters; `cc_micro_features` owns its strings in `shared/cc_micro_features/lib/l10n/`
     (`CcMfLocaleKeys` + `CcMfTranslations`, all keys under `mf.*`), which the App Shell merges in through
-    `CcLocalization.wrapWithLocalization(packageTranslations: [...])`. Keys missing in a locale fall back to `en`.
+    `PrjLocalization.wrapWithLocalization(packageTranslations: [...])`. Keys missing in a locale fall back to `en`.
 11. **SDK-First Reuse** — prioritize extending `cc_core_sdk/cc_sdk_ui` components before hand-rolling new widgets.
 
 ## III. Code quality & naming
@@ -245,6 +287,32 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 12. **Suffix-First Naming, `lower_snake_case` files**: `*_entity.dart`, `*_usecase.dart`, `*_repository.dart` /
     `*_repository_impl.dart`, `*_model.dart`, `*_page.dart`, `*_bloc.dart`/`*_cubit.dart`,
     `*_state.dart`/`*_event.dart`.
+    - **File = type.** A file is named after the public type it declares (`money_formatter.dart` →
+      `MoneyFormatter`). `*_usecase.dart` holds `*UseCase`, `*_datasource.dart` holds `*DataSource`. A
+      use case's own `*Params` / result type may share its file; any other type (widget, entity, enum, failure,
+      repository interface) gets its own file. A sealed family stays in one file (Dart requires it), as do Bloc
+      `*_event.dart` / `*_state.dart` families. Private helpers (`_Foo`, a widget's `State`) stay with their
+      class. The few deliberate family files (`CcSpace*`, `CcRow*`/`CcCol*`, ...) are listed in
+      keep that list short.
+    - **Folders:** plural layer folders (`datasources/`, `models/`, `entities/`, `repositories/`,
+      `usecases/`), `get_x/` for GetX controllers, `pages/` + `widgets/` (not `ui/`). Shared code goes in a
+      folder named after what it does (`quick_entry/`, `suggestion/`, `budget/`, `currency/`, `ai/`), not
+      in `helper/` / `util/`; `presentation/helper/` holds presentation-only helpers.
+    - **Prefixes:** `Cc` only for types in the SDK (`shared/cc_core_sdk`) and `cc_micro_features`; app
+      types use `Prj` when they need one, or no prefix. A widget whose name could clash with another
+      feature's carries its feature name (`ReportTransactionTile`, not `TransactionTile`).
+    - **Say what it is:** no abbreviations in names (`button`, not `btn`; `repository`, not `repo`;
+      `controller`, not `ctrl`; `background`, not `bg`); established API such as `respDim` stays.
+      Booleans the project names start with `has` (`hasDismissedFinalWarning`, `hasShownFirstReminder`), one
+      prefix for every flag; names fixed by Flutter or a package (`mounted`, `isEmpty`, an `@override`) stay
+      as they are, and widget flags such as `dense` / `inline` are fine. No magic numbers in names (`prompt15Dismissed` → `hasDismissedFinalWarning`).
+      Avoid `Helper` / `Util` / `Manager` / `Data` / `Info` as a whole name or a catch-all suffix: name the
+      job (`MoneyFormatter`, `MerchantMatcher`). Single-letter variables only for loop indices and math.
+    -
+    - **Liability family:** `Borrow*` = Vay nợ (borrowing side only), `Lend*` = Cho mượn (lending side only),
+      `Liability*` = the direction-agnostic concept or shared base (feature folder `liability/`,
+      `LiabilityBaseFormController`). Borrow and Lend are independent features: do not merge their
+      controllers or forms, and do not name a one-sided class `Liability*`.
 13. **Import Hygiene** — prefer centralized package exports (e.g. `package:cc_micro_features/export_micro_features.dart`)
     over reaching into a specific file inside another module; never import both the export and a specific file
     from the same module. Order: Flutter/Dart → external packages → project modules → local relative
@@ -252,8 +320,11 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 14. **Functional Results** — all UseCases/Repositories return `Result<T, CcFailure>` (`multiple_result` package;
     `CcFailure` lives in `cc_sdk_data`, import `package:cc_sdk_data/export_cc_sdk_data.dart`).
 15. **Logging** — the `.Log()` extension from `cc_sdk` only. NEVER `print()` or `developer.log()` in production code.
-16. **File size & composition** — keep files ~200–300 lines; split large `build()` methods into
-    `_buildHeader`/`_buildListItem`/etc. helpers. `const` everything that can be const.
+16. **File size & composition** — keep files ~200–300 lines; **300 is the hard limit** for source files under
+    `lib/` (translation maps and generated files are exempt). Split in this
+    order: large `build()` methods into `_buildHeader`/`_buildListItem`/etc. helpers; a widget into its own
+    file (file = type); a controller or service by extracting one responsibility into its own `@injectable`
+    class (section IV.3). `const` everything that can be const.
 17. `analysis_options.yaml` disables many default lints deliberately — don't re-enable them piecemeal without
     checking why they were turned off first.
 
@@ -265,7 +336,7 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
 | Method name | Always `initMicroPackage()` |
 | Locator name | Always `getIt` |
 | Generated file | `di.module.dart` (or `di.config.dart` at the App Shell level) |
-| Annotation style | Annotate the class directly (`@LazySingleton(as: XRepository)` on `XRepositoryImpl`), not a `@module` block |
+| Annotation style | Annotate the class directly (`@LazySingleton(as: XRepository)` on `XRepositoryImpl`), not a `@module` block. `@module` is only for third-party types you cannot annotate (`Dio`, `SharedPreferences`, a vendor SDK instance), inside the package's `core/di/` or a capability package |
 
 There is **no per-feature DI module file** — `@InjectableInit.microPackage()` on the package's single
 `initMicroPackage()` scans the whole package for annotations. The App Shell consolidates everything in
@@ -307,7 +378,7 @@ class ProfileAppActions {                      // one concern (AI consent + feed
 }
 
 @lazySingleton
-class ProfileController extends CcGetController {
+class ProfileController extends PrjGetController {
   ProfileController(this._settingsActions, this._account, this._onboarding, this._app, this.userLevel); // 5
   final ProfileAppActions _app;
   final ProfileAccountActions _account;
@@ -321,8 +392,7 @@ The session itself only holds state and orchestration; each flow is a small clas
 `QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, plus the stateless
 `QuickEntryIntentRouter`.
 **Legacy, do not copy:** controllers above 5 dependencies (`ReportController`, ...) and widgets below the page that
-still call `getIt` are debt to migrate, not patterns. The `getIt` calls are frozen per file in
-`scripts/check_imports_baseline.txt` (`di-composition-root`); `check:imports` fails on any new one.
+still call `getIt` are debt to migrate, not patterns. Do not add new ones.
 **Reference for points 1–3:** `wallet`. `WalletController` takes 5 collaborators: `LoadWalletOverviewUseCase`,
 `WalletLedger` (balances from transactions), `EmergencyFundAccess` (the unlock rule shared with the add sheet),
 `WalletChangeEffects` (what other features see, through `FinancialRefreshProvider` / `GuidelineProvider`),
@@ -337,49 +407,19 @@ and the repository. Its sheets are an extension (`WalletSheets`), not a mixin.
     present a clear plan and proceed after developer confirmation.
 21. **Verification checklist before delivery**:
     - [ ] No hardcoded strings/colors/typography.
-    - [ ] Functional responsiveness (`context.resp*`) checked at all four breakpoints, both orientations.
+    - [ ] Functional responsiveness (`context.resp*`) checked in every window size class (rule 9), both orientations.
     - [ ] Import hygiene and suffix-first naming.
     - [ ] Spacing uses `CcSpace*` (not raw `SizedBox(respDim(N))` gaps).
-    - [ ] Localization: JSONs + `CcLocaleKeys` + `CodegenLoader` updated and in sync.
+    - [ ] Localization: JSONs + `PrjLocaleKeys` + `CodegenLoader` updated and in sync.
     - [ ] `melos run analyze` (or package-local `flutter analyze`) is clean.
     - [ ] DI: new classes annotated in place, no per-feature module file added, `melos run gen` was run.
 
 ## VI. Enforcement (machine-checkable, prefer this over re-reading docs)
 
-Several rules above are currently only enforced by human/agent review — prefer running these checks over relying
-on any doc having been read:
+Rules above are enforced by human/agent review and the analyzer:
 
-22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10): run `melos run check:imports` (`scripts/check_imports.dart`)
-    before finishing a change; CI runs it first in the quality gate and fails on any violation. It checks:
-    - `sdk-barrel` / `private-src`: other packages import an SDK package only through its `export_*.dart` barrel
-      (or `core/di/`), and never any workspace package's `src/`.
-    - `state-agnostic-core`: the SDK core ring and `cc_bridge` use no `bloc`, `flutter_bloc` or reactive GetX
-      (no `package:get` either).
-    - `sdk-core-vendor`: the SDK core ring imports no vendor SDK (Firebase, ML Kit, location, speech, phone parser,
-      `catcher_2`, ...); those live in the capability packages.
-    - `project-blind`: SDK, `cc_bridge` and `cc_micro_features` import no app package (`message`, `theme`,
-      `domain_features`, `data_config`, `app_config`, `bridge`, the app shell); the SDK and `cc_bridge` import no
-      `cc_micro_features`.
-    - `layer-purity`: `features/*/domain/` and `data/` import no `presentation/` layer.
-    - `no-dotenv`: no `flutter_dotenv` anywhere.
-    - `no-developer-log` (rule #15): no `dart:developer` outside the `.Log()` extension itself (`print` is the
-      analyzer's `avoid_print`).
-    - `package-cycle`: `lib/` imports between workspace packages form no cycle (rule #2). `_knownBackEdges` in the
-      script is empty and must stay so; a new cycle is fixed by moving the shared type down, not by an exception.
-    - `shell-via-bridge` (rule #4): the App Shell imports from `domain_features` only the wiring files
-      (`_shellWiringIntoFeatures`); every call goes through `package:bridge/export_bridge.dart`.
-    - `bridge-barrel`: other packages import `bridge` only through `export_bridge.dart` (or `core/di/`), and that
-      barrel exports contracts, never a `*_impl.dart`.
-    - `coordinator-home`: a `*_coordinator_impl.dart` file lives only in `modules/bridge`.
-    - `feature-controller` (rule #4): a feature (or `domain_features/lib/core/`) uses no other feature's
-      `*_controller` / `*_bloc` / `*_cubit`, whether imported by package path, relative path, or through a
-      barrel that re-exports it. Only `modules/bridge` may.
-    - `di-composition-root` (section IV.2): `getIt` only in `core/di/`, the App Shell, a page (`*_page.dart`,
-      `presentation/pages/`), or as `getIt<XController|XBloc|XCubit>()` at the entry point creating it.
-    Existing `feature-controller` / `di-composition-root` debt is frozen per file in
-    `scripts/check_imports_baseline.txt`: a file may not exceed its count, and a count that went down must be
-    lowered (`dart scripts/check_imports.dart --write-baseline`), so the file only shrinks. Never add a line to it.
-    A new rule goes into the script, not only into this file.
+22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): no script enforces these; they are checked in
+    review. Use `rg` on `import` lines to check them when adding imports.
 23. **Import order** (rule #13): rely on `dart analyze` with `directives_ordering` enabled, `dart fix --apply` to
     auto-sort.
 24. **Pre-delivery checklist** (rule #21): treat each unchecked box as a blocking issue, not an FYI.

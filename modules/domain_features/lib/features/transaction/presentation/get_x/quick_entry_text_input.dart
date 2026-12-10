@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/quick_entry_parser_helper.dart';
+import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import 'quick_entry_intent_router.dart';
 import 'quick_entry_session.dart';
@@ -23,7 +23,7 @@ class QuickEntryTextInput {
 
   void onTextChanged() {
     _session.cancelAutoSaveCountdown();
-    if (_session.isListeningQuickEntry.value) {
+    if (_session.hasListeningQuickEntry.value) {
       // While dictating voice, ignore text change events to avoid launching duplicate parse timers
       return;
     }
@@ -40,7 +40,7 @@ class QuickEntryTextInput {
       return;
     }
 
-    if (await _session.handler.parser.aiPreferences.isGeminiEnabled()) {
+    if (await _session.handler.parser.aiPreferences.hasGeminiEnabled()) {
       _session.quickEntrySuggestion.value = null;
       return;
     }
@@ -64,7 +64,7 @@ class QuickEntryTextInput {
       categoryType: _session.host.quickEntryCategoryType,
       groupIds: _session.host.quickEntryCategoryGroupIds,
     );
-    if (_session.isQuickEntryDisposed ||
+    if (_session.hasQuickEntryDisposed ||
         text != _session.quickEntryController.text.trim()) {
       return;
     }
@@ -78,8 +78,8 @@ class QuickEntryTextInput {
     // Score the fresh parse, not [_session.isQuickEntryCategoryMissing] — the Rx still
     // holds the previous keystroke's result at this point.
     final hasAmount = local.amount != null && local.amount! > 0;
-    final categoryMissing = _session.isCategoryMissingFor(local);
-    final isComplete = local.isComplete && !categoryMissing;
+    final categoryMissing = _session.hasCategoryMissingFor(local);
+    final hasComplete = local.hasComplete && !categoryMissing;
 
     // Publish the suggestion whenever an amount resolved, even if the category
     // didn't: the chip renders the "category missing (need +)" wording from
@@ -87,7 +87,7 @@ class QuickEntryTextInput {
     // here would leave the user with no feedback at all.
     _session.quickEntrySuggestion.value = hasAmount ? local : null;
 
-    '[AI_PARSING] [LOCAL] ✅ Local parse completed | isComplete=$isComplete | categoryMissing=$categoryMissing | categoryId=${local.categoryId} | amount=${local.amount}'
+    '[AI_PARSING] [LOCAL] ✅ Local parse completed | isComplete=$hasComplete | categoryMissing=$categoryMissing | categoryId=${local.categoryId} | amount=${local.amount}'
         .Log('QuickEntryTextInput');
 
     // Proactive Prefill: Update form fields (amount and category) immediately
@@ -107,7 +107,7 @@ class QuickEntryTextInput {
     // Auto-save should only trigger if we have BOTH a valid category and a
     // non-zero amount.
     final bool canAutoSave =
-        isComplete && hasAmount && local.categoryId != null;
+        hasComplete && hasAmount && local.categoryId != null;
 
     if (canAutoSave && Get.context != null) {
       _session.startAutoSaveTimer(Get.context!);
@@ -121,10 +121,10 @@ class QuickEntryTextInput {
     if (!_session.handler.parser.canUseAiSmartEntry) return;
     final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
     final prefs = _session.handler.parser.aiPreferences;
-    final geminiEnabled = await prefs.isGeminiEnabled();
-    final cloudAllowed = geminiEnabled && await prefs.isUnderDailyLimit();
+    final geminiEnabled = await prefs.hasGeminiEnabled();
+    final cloudAllowed = geminiEnabled && await prefs.hasUnderDailyLimit();
     // Guards a fast double-submit from firing two concurrent cloud calls.
-    if (_session.isParsingQuickEntry.value) return;
+    if (_session.hasParsingQuickEntry.value) return;
     final text = _session.quickEntryController.text.trim();
     if (text.isEmpty) return;
 
@@ -149,7 +149,7 @@ class QuickEntryTextInput {
 
     _debounce?.cancel();
     _session.quickEntryErrorKey.value = null;
-    _session.isParsingQuickEntry.value = true;
+    _session.hasParsingQuickEntry.value = true;
     final (isCurrentGeneration, resetParsingIfCurrent) = _session
         .trackQuickEntryGeneration();
 
@@ -170,7 +170,7 @@ class QuickEntryTextInput {
 
       // Proactively prefill form fields so the UI highlights the match immediately
       _session.host.amountStr.value = local.amount!.toString();
-      if (local.categoryId != null && !_session.isCategoryMissingFor(local)) {
+      if (local.categoryId != null && !_session.hasCategoryMissingFor(local)) {
         _session.host.applyQuickEntryCategory(local.categoryId!);
       }
 
@@ -178,7 +178,7 @@ class QuickEntryTextInput {
       // wording even when auto-save is blocked.
       _session.quickEntrySuggestion.value = local;
       if (_session.blockAutoSaveWhenNoCategory('local')) return;
-      if (!_session.isQuickEntryCategoryMissing && context.mounted) {
+      if (!_session.hasQuickEntryCategoryMissing && context.mounted) {
         _session.startAutoSaveTimer(context);
       }
       return;
@@ -219,9 +219,9 @@ class QuickEntryTextInput {
     '[AI_PARSING] [GEMINI] ↩️ Cloud returned nothing, using local result | result=${suggestion.toJson()}'
         .Log('QuickEntryTextInput');
 
-    if (suggestion.isEmpty) {
+    if (suggestion.hasEmpty) {
       _session.quickEntryErrorKey.value =
-          CcLocaleKeys.quick_entry_could_not_parse;
+          PrjLocaleKeys.quick_entry_could_not_parse;
       return;
     }
 
@@ -230,7 +230,7 @@ class QuickEntryTextInput {
       _session.host.amountStr.value = suggestion.amount!.toString();
     }
     if (suggestion.categoryId != null &&
-        !_session.isCategoryMissingFor(suggestion)) {
+        !_session.hasCategoryMissingFor(suggestion)) {
       _session.host.applyQuickEntryCategory(suggestion.categoryId!);
     }
 
@@ -238,7 +238,7 @@ class QuickEntryTextInput {
     // wording even when auto-save is blocked.
     _session.quickEntrySuggestion.value = suggestion;
     if (_session.blockAutoSaveWhenNoCategory('cloud')) return;
-    if (!_session.isQuickEntryCategoryMissing && context.mounted) {
+    if (!_session.hasQuickEntryCategoryMissing && context.mounted) {
       _session.startAutoSaveTimer(context);
     }
   }

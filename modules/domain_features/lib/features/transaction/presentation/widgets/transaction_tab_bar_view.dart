@@ -2,14 +2,14 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart' show CcContentPadding;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../liability/presentation/widgets/borrow_form.dart';
 import '../../../liability/presentation/widgets/lend_form.dart';
-import '../../../liability/presentation/widgets/liability_form.dart';
 import '../get_x/transaction_controller.dart';
-import 'cc_level_lock_placeholder.dart';
 import 'expense_form.dart';
 import 'income_form.dart';
 import 'investment_form.dart';
-import 'transaction_tab_bar.dart';
+import 'prj_level_lock_placeholder.dart';
+import 'transaction_tab_kind_style.dart';
 
 class TransactionTabBarView extends StatelessWidget {
   const TransactionTabBarView({
@@ -46,9 +46,18 @@ class TransactionTabBarView extends StatelessWidget {
               ),
             ),
           ),
-          TabBarView(
-            controller: tabController,
-            children: [for (final tab in tabs) _buildPage(context, tab)],
+          // The floating navigation bar hovers over the page
+          // (Scaffold.extendBody), so its height arrives as the bottom inset:
+          // the forms and the keypad stop above it, while the tinted
+          // backdrop above keeps running to the window's edge behind it.
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: TabBarView(
+              controller: tabController,
+              children: [for (final tab in tabs) _buildPage(context, tab)],
+            ),
           ),
         ],
       );
@@ -56,16 +65,16 @@ class TransactionTabBarView extends StatelessWidget {
   }
 
   Widget _buildPage(BuildContext context, TransactionTabKind tab) {
-    final isUnlocked = controller.isTabUnlocked(tab);
-    if (!isUnlocked) {
-      return CcContentPadding(child: CcLevelLockPlaceholder(tab: tab));
+    final hasUnlocked = controller.hasTabUnlocked(tab);
+    if (!hasUnlocked) {
+      return CcContentPadding(child: PrjLevelLockPlaceholder(tab: tab));
     }
 
     return switch (tab) {
       TransactionTabKind.expense => const ExpenseForm(),
       TransactionTabKind.income => const IncomeForm(),
       TransactionTabKind.investment => const InvestmentForm(),
-      TransactionTabKind.liability => const LiabilityForm(),
+      TransactionTabKind.borrow => const BorrowForm(),
       TransactionTabKind.lend => const LendForm(),
     };
   }

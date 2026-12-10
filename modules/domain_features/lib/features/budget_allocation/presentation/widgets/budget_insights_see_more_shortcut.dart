@@ -27,13 +27,13 @@ class BudgetInsightsSeeMoreShortcut extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           CcTextButton(
-            text: el.tr(CcLocaleKeys.budget_see_all),
+            text: el.tr(PrjLocaleKeys.budget_see_all),
             onTap: handleTap,
           ),
           const CcSpaceXS(),
           CcBouncing(
             onTap: handleTap,
-            child: Icon(
+            child: CcPackIcon(
               Icons.chevron_right_rounded,
               size: context.respIconSize(baseSize: 20),
               color: scheme.primary,

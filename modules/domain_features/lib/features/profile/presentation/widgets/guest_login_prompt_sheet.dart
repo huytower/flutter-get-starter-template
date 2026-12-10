@@ -2,10 +2,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
-import '../../../budget_allocation/presentation/widgets/budget_insight_card.dart';
 import '../../../firestore/guest_login_prompt_service.dart';
 
 /// Bottom sheet widget prompting guests to log in with an account.
@@ -28,13 +25,9 @@ class GuestLoginPromptSheet extends StatelessWidget {
     BuildContext context, {
     required GuestLoginPrompt prompt,
   }) {
-    return showAdaptiveBottomSheet<bool>(
+    return CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      isDismissible: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      hasDismissible: false,
       builder: (sheetContext) => GuestLoginPromptSheet(
         prompt: prompt,
         onCancel: () => Navigator.of(sheetContext).pop(false),
@@ -45,156 +38,137 @@ class GuestLoginPromptSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isFinal = prompt == GuestLoginPrompt.finalWarning;
+    final hasFinal = prompt == GuestLoginPrompt.finalWarning;
     final scheme = context.ccColorScheme;
 
-    final bullet1Key = isFinal
-        ? CcLocaleKeys.profile_guest_login_final_bullet1
-        : CcLocaleKeys.profile_guest_login_bullet1;
-    final bullet2Key = isFinal
-        ? CcLocaleKeys.profile_guest_login_final_bullet2
-        : CcLocaleKeys.profile_guest_login_bullet2;
-    final bullet3Key = isFinal
-        ? CcLocaleKeys.profile_guest_login_final_bullet3
-        : CcLocaleKeys.profile_guest_login_bullet3;
+    final bullet1Key = hasFinal
+        ? PrjLocaleKeys.profile_guest_login_final_bullet1
+        : PrjLocaleKeys.profile_guest_login_bullet1;
+    final bullet2Key = hasFinal
+        ? PrjLocaleKeys.profile_guest_login_final_bullet2
+        : PrjLocaleKeys.profile_guest_login_bullet2;
+    final bullet3Key = hasFinal
+        ? PrjLocaleKeys.profile_guest_login_final_bullet3
+        : PrjLocaleKeys.profile_guest_login_bullet3;
 
-    // Scrolls in landscape (short window) instead of overflowing.
-    return CcLandscapeScrollable(
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            context.respPadding(CcPaddingParams.PAGE_LG),
-            context.respPadding(CcPaddingParams.PAGE_LG),
-            context.respPadding(CcPaddingParams.PAGE_LG),
-            context.respPadding(CcPaddingParams.PAGE_MD),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: context.respDim(64),
-                  height: context.respDim(64),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withOpacity(0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isFinal
-                        ? Icons.workspace_premium_outlined
-                        : Icons.cloud_outlined,
-                    size: context.respIconSize(baseSize: 32),
-                    color: scheme.primary,
-                  ),
-                ),
+    // Scrolls when the content is taller than the window.
+    return SingleChildScrollView(
+      child: CcSheetCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CcSheetHeader(
+              title: el.tr(
+                hasFinal
+                    ? PrjLocaleKeys.profile_guest_login_final_title
+                    : PrjLocaleKeys.profile_guest_login_title,
               ),
-              const CcSpaceMD(),
-              CcText(
-                el.tr(
-                  isFinal
-                      ? CcLocaleKeys.profile_guest_login_final_title
-                      : CcLocaleKeys.profile_guest_login_title,
-                ),
-                align: Alignment.center,
-                maxLines: 3,
-                textAlign: TextAlign.center,
-                textStyle: context.ccTextTheme.titleLarge?.copyWith(
-                  fontWeight: CcTypographyParams.bold,
-                  color: scheme.onSurface,
-                ),
+              icon: hasFinal
+                  ? Icons.workspace_premium_outlined
+                  : Icons.cloud_outlined,
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                context.respPadding(CcPaddingParams.PAGE_LG),
+                0,
+                context.respPadding(CcPaddingParams.PAGE_LG),
+                context.respPadding(CcPaddingParams.PAGE_MD),
               ),
-              const CcSpaceLG(),
-              Column(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildInsightCard(
-                    context: context,
-                    textKey: bullet1Key,
-                    icon: isFinal
-                        ? Icons.stars_outlined
-                        : Icons.thumb_up_alt_outlined,
-                    color: PrjColors.info,
-                    scheme: scheme,
-                  ),
-                  _buildInsightCard(
-                    context: context,
-                    textKey: bullet2Key,
-                    icon: Icons.warning_amber_rounded,
-                    color: scheme.error,
-                    scheme: scheme,
-                  ),
-                  _buildInsightCard(
-                    context: context,
-                    textKey: bullet3Key,
-                    icon: Icons.info_outline_rounded,
-                    color: PrjColors.info,
-                    scheme: scheme,
-                  ),
-                ],
-              ),
-              const CcSpaceMD(),
-              Row(
-                children: [
-                  Expanded(
-                    child: CcBouncing(
-                      onTap: onCancel,
-                      borderRadius: BorderRadius.circular(context.respDim(12)),
-                      child: Container(
-                        height: context.respDim(48),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: scheme.onSurface.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(
-                            context.respDim(12),
-                          ),
-                        ),
-                        child: CcText(
-                          el.tr(
-                            isFinal
-                                ? CcLocaleKeys.common_guest_login_continue_local
-                                : CcLocaleKeys.common_later,
-                          ),
-                          align: Alignment.center,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          textStyle: context.ccTextTheme.labelLarge?.copyWith(
-                            fontWeight: CcTypographyParams.bold,
-                            color: scheme.onSurface,
-                          ),
-                        ),
+                  Column(
+                    children: [
+                      _buildInsightCard(
+                        context: context,
+                        textKey: bullet1Key,
+                        icon: hasFinal
+                            ? Icons.stars_outlined
+                            : Icons.thumb_up_alt_outlined,
+                        color: context.ccStatusColors.info,
+                        scheme: scheme,
                       ),
-                    ),
+                      _buildInsightCard(
+                        context: context,
+                        textKey: bullet2Key,
+                        icon: Icons.warning_amber_rounded,
+                        color: scheme.error,
+                        scheme: scheme,
+                      ),
+                      _buildInsightCard(
+                        context: context,
+                        textKey: bullet3Key,
+                        icon: Icons.info_outline_rounded,
+                        color: context.ccStatusColors.info,
+                        scheme: scheme,
+                      ),
+                    ],
                   ),
                   const CcSpaceMD(),
-                  Expanded(
-                    child: CcBouncing(
-                      onTap: onLogin,
-                      borderRadius: BorderRadius.circular(context.respDim(12)),
-                      child: Container(
-                        height: context.respDim(48),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: scheme.primary,
-                          borderRadius: BorderRadius.circular(
-                            context.respDim(12),
-                          ),
-                        ),
-                        child: CcText(
-                          el.tr(CcLocaleKeys.common_guest_login_action),
-                          align: Alignment.center,
-                          textAlign: TextAlign.center,
-                          textStyle: context.ccTextTheme.labelLarge?.copyWith(
-                            fontWeight: CcTypographyParams.bold,
-                            color: scheme.onPrimary,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CcBouncing(
+                          onTap: onCancel,
+                          borderRadius: context.brMd,
+                          child: Container(
+                            height: context.respDim(48),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: scheme.onSurface.withValues(alpha: 0.06),
+                              borderRadius: context.brMd,
+                            ),
+                            child: CcText(
+                              el.tr(
+                                hasFinal
+                                    ? PrjLocaleKeys
+                                          .common_guest_login_continue_local
+                                    : PrjLocaleKeys.common_later,
+                              ),
+                              align: Alignment.center,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              textStyle: context.ccTextTheme.labelLarge
+                                  ?.copyWith(
+                                    fontWeight: CcTypographyParams.bold,
+                                    color: scheme.onSurface,
+                                  ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const CcSpaceMD(),
+                      Expanded(
+                        child: CcBouncing(
+                          onTap: onLogin,
+                          borderRadius: context.brMd,
+                          child: Container(
+                            height: context.respDim(48),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: scheme.primary,
+                              borderRadius: context.brMd,
+                            ),
+                            child: CcText(
+                              el.tr(PrjLocaleKeys.common_guest_login_action),
+                              align: Alignment.center,
+                              textAlign: TextAlign.center,
+                              textStyle: context.ccTextTheme.labelLarge
+                                  ?.copyWith(
+                                    fontWeight: CcTypographyParams.bold,
+                                    color: scheme.onPrimary,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -212,9 +186,9 @@ class GuestLoginPromptSheet extends StatelessWidget {
       margin: EdgeInsets.only(bottom: context.respDim(10)),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: color.withValues(alpha: 0.05),
         borderRadius: context.brLg,
-        border: Border.all(color: color.withOpacity(0.12)),
+        border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
       child: Stack(
         children: [
@@ -223,7 +197,7 @@ class GuestLoginPromptSheet extends StatelessWidget {
             top: 0,
             bottom: 0,
             width: context.respDim(80),
-            child: CustomPaint(painter: GridPatternPainter(color: color)),
+            child: CustomPaint(painter: CcGridPatternPainter(color: color)),
           ),
           Padding(
             padding: EdgeInsets.all(context.respDim(12)),
@@ -232,10 +206,10 @@ class GuestLoginPromptSheet extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(context.respDim(8)),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: CcPackIcon(
                     icon,
                     color: color,
                     size: context.respIconSize(baseSize: 18),

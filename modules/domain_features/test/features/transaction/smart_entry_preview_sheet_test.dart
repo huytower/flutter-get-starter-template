@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart' show CcCancelBtn;
+import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
+    show CcCancelButton, CcReferenceWindows, CcSubmitButton;
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:domain_features/core/presentation/widgets/entry_submit_button.dart';
 import 'package:domain_features/features/transaction/domain/entities/parsed_transaction_entity.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/smart_entry_preview_state.dart';
 import 'package:domain_features/features/transaction/presentation/widgets/smart_entry_amount_field.dart';
@@ -19,8 +19,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:message/export_message.dart';
-
-import '../../adaptive/adaptive_test_devices.dart';
 
 const _food = CategoryEntity(
   id: 'food',
@@ -47,18 +45,18 @@ final _wallet = WalletEntity(
 );
 
 String _confirmMany(int count) => el.tr(
-  CcLocaleKeys.smart_entry_preview_confirm_many,
+  PrjLocaleKeys.smart_entry_preview_confirm_many,
   namedArgs: {'count': '$count'},
 );
 
 String _titleMany(int count) => el.tr(
-  CcLocaleKeys.smart_entry_preview_title_many,
+  PrjLocaleKeys.smart_entry_preview_title_many,
   namedArgs: {'count': '$count'},
 );
 
-String get _confirmOne => el.tr(CcLocaleKeys.smart_entry_preview_confirm_one);
+String get _confirmOne => el.tr(PrjLocaleKeys.smart_entry_preview_confirm_one);
 
-String get _income => el.tr(CcLocaleKeys.common_income);
+String get _income => el.tr(PrjLocaleKeys.common_income);
 
 Finder _text(String value) => find.text(value, findRichText: true);
 
@@ -146,7 +144,7 @@ Future<void> _flushDebounce(WidgetTester tester) =>
     tester.pump(const Duration(seconds: 1));
 
 Future<void> _tapConfirm(WidgetTester tester) async {
-  await tester.tap(find.byType(EntrySubmitButton));
+  await tester.tap(find.byType(CcSubmitButton));
   await tester.pumpAndSettle();
   await _flushDebounce(tester);
 }
@@ -180,7 +178,7 @@ void main() {
 
     final firstCardRemove = find.descendant(
       of: find.byType(SmartEntryPreviewRowCard).first,
-      matching: find.byType(CcCancelBtn),
+      matching: find.byType(CcCancelButton),
     );
     await tester.tap(firstCardRemove);
     await tester.pumpAndSettle();
@@ -191,7 +189,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SmartEntryPreviewRowCard),
-        matching: find.byType(CcCancelBtn),
+        matching: find.byType(CcCancelButton),
       ),
       findsNothing,
     );
@@ -303,8 +301,8 @@ void main() {
   });
 
   final screens = [
-    ...AdaptiveTestDevices.all,
-    AdaptiveTestDevices.smallPhone.landscape,
+    ...CcReferenceWindows.all,
+    CcReferenceWindows.smallPhone.landscape,
   ];
   for (final screen in screens) {
     testWidgets('lays out without overflow on $screen', (tester) async {
@@ -313,7 +311,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(SmartEntryPreviewRowCard), findsWidgets);
-      expect(find.byType(EntrySubmitButton), findsOneWidget);
+      expect(find.byType(CcSubmitButton), findsOneWidget);
     });
   }
 
@@ -326,7 +324,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(EntrySubmitButton), findsOneWidget);
+    expect(find.byType(CcSubmitButton), findsOneWidget);
   });
 
   testWidgets('the type toggle only exists for a mixed scope', (tester) async {

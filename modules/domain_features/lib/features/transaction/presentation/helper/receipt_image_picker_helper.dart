@@ -3,43 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
-/// A receipt/screenshot image picked via [ReceiptImagePickerHelper.pickReceiptImage]
-/// — carries the file path plus the raw bytes
-/// and real [mimeType] (the cloud vision parser needs both). Not
-/// [XFile] itself, so callers never need a direct `image_picker` dependency.
-class ReceiptImage {
-  const ReceiptImage({
-    required this.path,
-    required this.bytes,
-    required this.mimeType,
-  });
+import 'receipt_image.dart';
+import 'receipt_image_batch_pick_result.dart';
+import 'receipt_image_pick_result.dart';
 
-  final String path;
-  final Uint8List bytes;
-  final String mimeType;
-}
-
-/// Outcome of [ReceiptImagePickerHelper.pickReceiptImage] — distinguishes *why*
-/// [image] is null so callers can show "permission denied" vs. silently
-/// no-op on a plain cancel.
-class ReceiptImagePickResult {
-  const ReceiptImagePickResult({this.image, this.permissionDenied = false});
-
-  final ReceiptImage? image;
-  final bool permissionDenied;
-}
-
-class ReceiptImageBatchPickResult {
-  const ReceiptImageBatchPickResult({
-    this.images = const [],
-    this.permissionDenied = false,
-    this.failed = false,
-  });
-
-  final List<ReceiptImage> images;
-  final bool permissionDenied;
-  final bool failed;
-}
+export 'receipt_image.dart';
+export 'receipt_image_batch_pick_result.dart';
+export 'receipt_image_pick_result.dart';
 
 /// Picks receipt images (camera or gallery) as [ReceiptImage]s.
 /// Fails silently on any error — backs a best-effort local extraction that
@@ -66,7 +36,7 @@ abstract final class ReceiptImagePickerHelper {
       if (image == null) return const ReceiptImagePickResult();
       return ReceiptImagePickResult(image: image);
     } on PlatformException catch (e) {
-      return ReceiptImagePickResult(permissionDenied: _isPermissionDenied(e));
+      return ReceiptImagePickResult(permissionDenied: _hasPermissionDenied(e));
     } catch (_) {
       return const ReceiptImagePickResult();
     }
@@ -92,7 +62,7 @@ abstract final class ReceiptImagePickerHelper {
       return ReceiptImageBatchPickResult(images: images);
     } on PlatformException catch (e) {
       return ReceiptImageBatchPickResult(
-        permissionDenied: _isPermissionDenied(e),
+        permissionDenied: _hasPermissionDenied(e),
       );
     } catch (_) {
       return const ReceiptImageBatchPickResult(failed: true);
@@ -108,7 +78,7 @@ abstract final class ReceiptImagePickerHelper {
 
   // image_picker_android/image_picker_ios both use these exact codes
   // for a denied camera or photo-library permission.
-  static bool _isPermissionDenied(PlatformException e) =>
+  static bool _hasPermissionDenied(PlatformException e) =>
       e.code == 'camera_access_denied' || e.code == 'photo_access_denied';
 
   /// Sniffs the format from the magic-number header; null (not a guessed

@@ -2,38 +2,11 @@ import 'dart:ui';
 
 import 'package:cc_sdk/export_cc_sdk.dart';
 
-/// ISO 4217 codes of the currencies the app supports. The single source for
-/// these codes; `CurrencyConstants` re-exposes them.
-abstract final class CurrencyCodes {
-  static const String vnd = 'VND';
-  static const String usd = 'USD';
-  static const String jpy = 'JPY';
-  static const String eur = 'EUR';
-  static const String krw = 'KRW';
-  static const String cny = 'CNY';
-}
+import 'currency_codes.dart';
+import 'currency_definition.dart';
 
-class CurrencyDefinition {
-  const CurrencyDefinition({
-    required this.code,
-    required this.nameKey,
-    required this.symbol,
-    required this.sampleAmount,
-    required this.locale,
-    required this.decimalDigits,
-    required this.isPrefixSymbol,
-    this.aliases = const [],
-  });
-
-  final String code;
-  final String nameKey;
-  final String symbol;
-  final int sampleAmount;
-  final String locale;
-  final int decimalDigits;
-  final bool isPrefixSymbol;
-  final List<String> aliases;
-}
+export 'currency_codes.dart';
+export 'currency_definition.dart';
 
 /// Centralized catalog and privacy-first initial currency detection
 /// using device region and app locale (without requesting GPS permissions).
@@ -49,7 +22,7 @@ class CurrencyCatalog {
       sampleAmount: 2500000,
       locale: 'vi_VN',
       decimalDigits: 0,
-      isPrefixSymbol: false,
+      hasPrefixSymbol: false,
       aliases: ['vnd', 'dong', 'd', 'đ'],
     ),
     CurrencyDefinition(
@@ -59,7 +32,7 @@ class CurrencyCatalog {
       sampleAmount: 100,
       locale: 'en_US',
       decimalDigits: 0,
-      isPrefixSymbol: true,
+      hasPrefixSymbol: true,
       aliases: ['usd', 'dollar', 'dollars', '\$'],
     ),
     CurrencyDefinition(
@@ -69,7 +42,7 @@ class CurrencyCatalog {
       sampleAmount: 85,
       locale: 'en_US',
       decimalDigits: 0,
-      isPrefixSymbol: true,
+      hasPrefixSymbol: true,
       aliases: ['eur', 'euro', 'euros', '€'],
     ),
     CurrencyDefinition(
@@ -79,7 +52,7 @@ class CurrencyCatalog {
       sampleAmount: 11347,
       locale: 'ja_JP',
       decimalDigits: 0,
-      isPrefixSymbol: true,
+      hasPrefixSymbol: true,
       aliases: ['jpy', 'yen', '¥'],
     ),
     CurrencyDefinition(
@@ -89,7 +62,7 @@ class CurrencyCatalog {
       sampleAmount: 135000,
       locale: 'ko_KR',
       decimalDigits: 0,
-      isPrefixSymbol: true,
+      hasPrefixSymbol: true,
       aliases: ['krw', 'won', '₩'],
     ),
     CurrencyDefinition(
@@ -99,7 +72,7 @@ class CurrencyCatalog {
       sampleAmount: 639,
       locale: 'zh_CN',
       decimalDigits: 0,
-      isPrefixSymbol: true,
+      hasPrefixSymbol: true,
       aliases: ['cny', 'rmb', 'yuan', '¥'],
     ),
   ];
@@ -216,5 +189,5 @@ class CurrencyCatalog {
   }
 
   /// Checks whether a given currency code is supported strictly.
-  static bool isSupported(String? code) => tryGetDefinition(code) != null;
+  static bool hasSupported(String? code) => tryGetDefinition(code) != null;
 }

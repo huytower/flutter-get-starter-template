@@ -6,10 +6,13 @@ This guide explains how to set up the automated CI/CD pipeline for this modular 
 
 The CI/CD pipeline automatically:
 
-- **Validates**: Runs Linting (`melos run analyze`) and Unit Tests (`melos run test`) across all workspace packages using **Melos 8.10.0**.
+- **Validates**: runs, in order code generation
+  (`melos run gen`), linting (`melos run analyze`) and unit tests (`melos run test`) across all workspace packages
+  using **Melos 8.10.0**.
 - **Android**:
   - Builds Release AAB and uploads directly to **Google Play Console (Alpha / Closed Testing track)** via Fastlane `upload_to_play_store`.
-  - Automatically auto-increments build numbers (`25 + github.run_number`).
+  - Sets the build number (`versionCode`) to `25 + github.run_number` (at least 26). It overrides the `+N` in
+    `pubspec.yaml`, which only applies to local builds (see `docs/tech/development/BUILD.md`).
 - **iOS**:
   - Fetches the latest build number from TestFlight via `latest_testflight_build_number` and auto-increments dynamically (`latest + 1`).
   - Auto-imports the `.p12` Distribution Certificate and downloads the App Store Provisioning Profile.
@@ -68,8 +71,6 @@ value. To add a setting: add the key to `env/prod.example.json`, read it in `Prj
 
 | Secret / Variable Name         | Description                                              | Format                                  |
 |:-------------------------------|:---------------------------------------------------------|:----------------------------------------|
-| `SLACK_CRASH_WEBHOOK_URL`      | Slack webhook for crash reports                          | `https://hooks.slack.com/...`           |
-| `SLACK_FEEDBACK_WEBHOOK_URL`   | Slack webhook for user feedback                          | `https://hooks.slack.com/...`           |
 | `GEMINI_MODEL_NAME`            | Gemini model used by AI features                         | e.g. `gemini-3.8-flash`                 |
 | `IS_FORCE_UPDATE`              | **Default** for the forced app update switch             | `true` / `false` (anything else = off)  |
 | `MINIMUM_OS_VERSION_HAS_FORCE` | **Default** minimum app version                          | semver, e.g. `1.2.0`                    |
@@ -158,9 +159,10 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 
 ### Jobs & Auto-versioning:
 
-1. **Quality Check**: Runs `melos run analyze` and `melos run test`. Must pass clean before deployments start.
+1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.
+   Must pass clean before deployments start.
 2. **Android Distribute** (fails if `FIREBASE_SERVICE_CREDENTIALS` is missing; it no longer skips the Play upload silently):
-   - Auto-calculates build number: `25 + github.run_number`.
+   - Auto-calculates build number: `25 + github.run_number` (at least 26).
    - Builds Release AAB and uploads directly to **Google Play Console (Alpha track)** via `upload_to_play_store`.
 3. **iOS Distribute**:
    - Queries App Store Connect for the latest TestFlight build number and auto-increments (`latest + 1`). If the query fails the lane stops immediately instead of guessing a number.
@@ -222,3 +224,27 @@ cd android && bundle exec fastlane build_release flavor:prod
 # iOS - TestFlight
 cd ios && bundle exec fastlane beta flavor:prod
 ```
+
+---
+
+## Slack relay (Cloud Function)
+
+Ratings, user feedback and crash alerts reach Slack through the `relaySlack` Cloud Function (`functions/`), so no
+Slack webhook URL is compiled into the app. The function accepts only calls carrying a valid **App Check** token.
+
+One-time setup, from the repository root (needs the Blaze plan and `firebase-tools`):
+
+```bash
+firebase use <your-firebase-project-id>
+firebase functions:secrets:set SLACK_FEEDBACK_WEBHOOK_URL   # paste a NEW Slack incoming webhook
+firebase functions:secrets:set SLACK_CRASH_WEBHOOK_URL      # paste a NEW Slack incoming webhook
+(cd functions && npm install)
+firebase deploy --only functions
+```
+
+- Use **new** webhooks and revoke the old ones in Slack: the old URLs are inside builds already published.
+- The function runs in `asia-southeast1`; the app calls the same region (`SlackRelay.region`).
+- App Check is enforced by the function itself (`enforceAppCheck: true`); there is no console switch. Each platform must be registered under App Check → Apps.
+- Test the rules: `cd functions && node --test`.
+- Firestore rules: add `match /deletions/{docId} { allow read, write: if request.auth != null && request.auth.uid == userId; }` **inside** `match /users/{userId}`, next to `/wallets/{docId}` (not `match /users/{uid}/deletions`, which would nest under `/users/{userId}/users/...`).
+- The two `SLACK_*_WEBHOOK_URL` GitHub secrets are no longer used by the app build and can be deleted.

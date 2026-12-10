@@ -3,120 +3,88 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
-/// Content of the reconciliation guide sheet: a gradient title header, the
-/// guide rows (icon + text) and a single close action.
-class ReconciliationGuideContentSheet extends StatelessWidget {
-  const ReconciliationGuideContentSheet({super.key});
+import '../../../../core/presentation/widgets/highlighted_guide_row.dart';
+import '../../domain/entities/reconciliation_availability_entity.dart';
+import '../helper/audit_day_formatter.dart';
 
-  /// What reconciliation is, then how to do it (count -> compare -> record),
-  /// then when it is due.
+/// Content of the reconciliation guide sheet: the guide rows (icon + text) in a
+/// [CcPickerSheetFrame] with a single OK button.
+class ReconciliationGuideContentSheet extends StatelessWidget {
+  const ReconciliationGuideContentSheet({super.key, this.cycle});
+
+  /// The user's current audit cycle, for the "when" row; null while it has not
+  /// loaded, then the row explains the cycle without dates.
+  final ReconciliationAvailabilityEntity? cycle;
+
+  /// What reconciliation is, then how to do it (count -> compare -> record).
+  /// The last row, when it is due, is [_cycleText].
   static const List<({IconData icon, String textKey})> _items = [
     (
       icon: Icons.info_outline_rounded,
-      textKey: CcLocaleKeys.reconciliation_description_line_1,
+      textKey: PrjLocaleKeys.reconciliation_description_line_1,
     ),
     (
       icon: Icons.sync_alt_rounded,
-      textKey: CcLocaleKeys.reconciliation_description_line_2,
+      textKey: PrjLocaleKeys.reconciliation_description_line_2,
     ),
     (
       icon: Icons.paid_outlined,
-      textKey: CcLocaleKeys.reconciliation_guide_count,
+      textKey: PrjLocaleKeys.reconciliation_guide_count,
     ),
     (
       icon: Icons.balance_rounded,
-      textKey: CcLocaleKeys.reconciliation_guide_compare,
+      textKey: PrjLocaleKeys.reconciliation_guide_compare,
     ),
     (
       icon: Icons.menu_book_rounded,
-      textKey: CcLocaleKeys.reconciliation_guide_record,
-    ),
-    (
-      icon: Icons.event_repeat_rounded,
-      textKey: CcLocaleKeys.reconciliation_cycle_subtitle,
+      textKey: PrjLocaleKeys.reconciliation_guide_record,
     ),
   ];
 
+  /// One reconciliation per 7-day cycle ending on the user's audit day, with
+  /// the current cycle's dates when they are known.
+  String _cycleText() {
+    final cycle = this.cycle;
+    if (cycle == null) return tr(PrjLocaleKeys.reconciliation_cycle_subtitle);
+    return tr(
+      PrjLocaleKeys.reconciliation_cycle_current,
+      namedArgs: {
+        'day': AuditDayFormatter.weekday(cycle.cycleEnd),
+        'start': AuditDayFormatter.dayWithDate(cycle.cycleStart),
+        'end': AuditDayFormatter.dayWithDate(cycle.cycleEnd),
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = context.ccColorScheme;
-
-    // Capped below the status bar; the rows scroll when they do not fit.
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildHeader(context, scheme),
-          Flexible(child: _buildBody(context, scheme)),
-        ],
-      ),
+    // The rows scroll when they do not fit; the title and OK stay in view.
+    return CcPickerSheetFrame(
+      title: tr(PrjLocaleKeys.reconciliation_title),
+      icon: Icons.fact_check_rounded,
+      hasScrollableBody: true,
+      body: _buildGuideList(context),
+      hasCancel: false,
+      onConfirm: () => Navigator.of(context).pop(),
     );
   }
 
-  Widget _buildHeader(BuildContext context, ColorScheme scheme) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-        vertical: context.respPadding(CcPaddingParams.SPACE_LG),
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.primaryContainer],
-        ),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(context.respDim(24)),
-          topRight: Radius.circular(context.respDim(24)),
-        ),
-      ),
-      child: CcText(
-        tr(CcLocaleKeys.reconciliation_title),
-        maxLines: 1,
-        textStyle: context.ccTextTheme.titleLarge?.copyWith(
-          color: scheme.onPrimary,
-          fontWeight: CcTypographyParams.semiBold,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(BuildContext context, ColorScheme scheme) {
-    return DecoratedBox(
-      decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: _buildGuideList(context, scheme)),
-            _buildActions(context, scheme),
-            const CcSpaceMD(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGuideList(BuildContext context, ColorScheme scheme) {
+  Widget _buildGuideList(BuildContext context) {
     return SingleChildScrollView(
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.PAGE_MD)),
-      child: _buildItems(context, scheme),
+      child: _buildItems(context),
     );
   }
 
-  Widget _buildItems(BuildContext context, ColorScheme scheme) {
+  Widget _buildItems(BuildContext context) {
     final items = [
       for (final item in _items)
-        _buildGuideItem(context, scheme, item.icon, tr(item.textKey)),
+        HighlightedGuideRow(icon: item.icon, text: tr(item.textKey)),
+      HighlightedGuideRow(icon: Icons.event_repeat_rounded, text: _cycleText()),
     ];
     // Small tablet and up (>= 600 dp window): two columns, so the sheet is
     // wider and shorter instead of one long column.
-    if (context.windowSizeClass.isAtLeast(CcWindowSizeClass.medium)) {
+    if (context.windowSizeClass.hasAtLeast(CcWindowSizeClass.medium)) {
       return CcMultiColumn(
         columns: 2,
         columnGap: context.respPadding(CcPaddingParams.SPACE_LG),
@@ -133,90 +101,6 @@ class ReconciliationGuideContentSheet extends StatelessWidget {
           item,
         ],
       ],
-    );
-  }
-
-  Widget _buildGuideItem(
-    BuildContext context,
-    ColorScheme scheme,
-    IconData icon,
-    String text,
-  ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: EdgeInsets.all(context.respDim(6)),
-          decoration: BoxDecoration(
-            color: scheme.primary.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            icon,
-            size: context.respIconSize(baseSize: 18),
-            color: scheme.primary,
-          ),
-        ),
-        const CcSpaceSM(),
-        Expanded(child: _buildHighlightedText(context, scheme, text)),
-      ],
-    );
-  }
-
-  /// Renders [text] with every `**keyword**` run emphasized in the primary
-  /// color and bold, so the key step or button name stands out. Plain parts
-  /// keep the muted body color. Plain `Text.rich` is used (not `CcText`, which
-  /// takes a single string and style).
-  Widget _buildHighlightedText(
-    BuildContext context,
-    ColorScheme scheme,
-    String text,
-  ) {
-    final baseStyle = context.ccTextTheme.bodyMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-      height: 1.4,
-    );
-    final keywordStyle = baseStyle?.copyWith(
-      color: scheme.primary,
-      fontWeight: CcTypographyParams.bold,
-    );
-
-    // Splitting on the marker alternates plain / keyword / plain / ...; an
-    // unmatched marker simply leaves the tail as a keyword, never throws.
-    final parts = text.split('**');
-    return Text.rich(
-      TextSpan(
-        style: baseStyle,
-        children: [
-          for (final (index, part) in parts.indexed)
-            if (part.isNotEmpty)
-              TextSpan(text: part, style: index.isOdd ? keywordStyle : null),
-        ],
-      ),
-      textAlign: TextAlign.start,
-    );
-  }
-
-  Widget _buildActions(BuildContext context, ColorScheme scheme) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: CcText(
-              tr(CcLocaleKeys.common_ok),
-              textStyle: context.ccTextTheme.titleMedium?.copyWith(
-                color: scheme.primary,
-                fontWeight: CcTypographyParams.semiBold,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

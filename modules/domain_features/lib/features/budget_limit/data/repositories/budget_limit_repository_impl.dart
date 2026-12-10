@@ -1,8 +1,9 @@
 import 'package:cc_sdk/export_cc_sdk.dart' show CcCrashReporter;
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
-import 'package:domain_features/core/data/repository/cc_base_repository.dart';
+import 'package:domain_features/core/data/repositories/prj_base_repository.dart';
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
-import 'package:domain_features/features/firestore/model/sync_metadata.dart';
+import 'package:domain_features/features/firestore/models/sync_metadata.dart';
+import 'package:domain_features/features/firestore/pending_cloud_deletes.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
@@ -13,7 +14,7 @@ import '../models/budget_limit_model.dart';
 
 @LazySingleton(as: BudgetLimitRepository)
 class BudgetLimitRepositoryImpl
-    with CcBaseRepository
+    with PrjBaseRepository
     implements BudgetLimitRepository {
   @factoryMethod
   BudgetLimitRepositoryImpl({
@@ -37,7 +38,7 @@ class BudgetLimitRepositoryImpl
       final uniqueMap = <String, BudgetLimitEntity>{};
       for (final m in models) {
         final entity = m.toEntity();
-        if (activeOnly && entity.isClosed) continue;
+        if (activeOnly && entity.hasClosed) continue;
         final key = entity.categoryId.isNotEmpty
             ? entity.categoryId
             : entity.name.trim().toLowerCase();
@@ -105,10 +106,15 @@ class BudgetLimitRepositoryImpl
               m.name.trim().toLowerCase() == target.name.trim().toLowerCase();
           if (m.id == id || sameCategory || sameName) {
             await _local.delete(m.id);
+            await PendingCloudDeletes.add('budgets', [
+              m.id,
+              m.syncMetadata.remoteId,
+            ]);
           }
         }
       } else {
         await _local.delete(id);
+        await PendingCloudDeletes.add('budgets', [id]);
       }
       _syncService.syncAll();
     });

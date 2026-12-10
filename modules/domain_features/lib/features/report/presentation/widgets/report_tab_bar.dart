@@ -2,7 +2,6 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../domain/report_range.dart';
 import '../get_x/report_controller.dart';
@@ -23,16 +22,8 @@ class ReportTabBar extends StatelessWidget {
       height: context.respDim(40),
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(
-          context.respDim(CcCircularParams.RADIUS_XL),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.onSurface.withOpacity(0.12),
-            blurRadius: context.respDim(CcPaddingParams.SPACE_MD),
-            offset: Offset(0, context.respDim(6)),
-          ),
-        ],
+        borderRadius: context.brXl,
+        boxShadow: context.raisedShadow,
       ),
       padding: EdgeInsets.all(context.respDim(CcPaddingParams.SPACE_XS)),
       child: _buildActualTabBar(context, scheme),
@@ -45,14 +36,12 @@ class ReportTabBar extends StatelessWidget {
     return TabBar(
       onTap: (index) => controller.selectRange(ReportRange.values[index]),
       indicatorSize: TabBarIndicatorSize.tab,
-      dividerColor: PrjColors.transparent,
+      dividerColor: CcBaseColors.transparent,
       splashFactory: NoSplash.splashFactory,
-      overlayColor: WidgetStateProperty.all(PrjColors.transparent),
+      overlayColor: WidgetStateProperty.all(CcBaseColors.transparent),
       indicator: BoxDecoration(
-        color: activeColor.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(
-          context.respDim(CcCircularParams.RADIUS_LG),
-        ),
+        color: activeColor.withValues(alpha: 0.08),
+        borderRadius: context.brLg,
       ),
       labelColor: activeColor,
       unselectedLabelColor: scheme.onSurfaceVariant,
@@ -61,9 +50,9 @@ class ReportTabBar extends StatelessWidget {
       ),
       labelPadding: EdgeInsets.zero,
       tabs: [
-        Tab(text: el.tr(CcLocaleKeys.report_weekly)),
-        Tab(text: el.tr(CcLocaleKeys.report_three_months)),
-        Tab(text: el.tr(CcLocaleKeys.report_yearly)),
+        Tab(text: el.tr(PrjLocaleKeys.report_weekly)),
+        Tab(text: el.tr(PrjLocaleKeys.report_three_months)),
+        Tab(text: el.tr(PrjLocaleKeys.report_yearly)),
       ],
     );
   }

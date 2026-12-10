@@ -20,7 +20,7 @@ import 'package:multiple_result/multiple_result.dart';
 /// successful fetch, offline, or when a key is missing in Remote Config.
 @LazySingleton(as: AppUpdateConfigRepository)
 class AppUpdateConfigRepositoryImpl implements AppUpdateConfigRepository {
-  static const isForceKey = 'isForce';
+  static const forceUpdateConfigKey = 'isForce';
   static const minimumVersionKey = 'minimumOsVersionHasForce';
 
   /// App Store id of this app (also used by the in-app rating link).
@@ -35,7 +35,7 @@ class AppUpdateConfigRepositoryImpl implements AppUpdateConfigRepository {
     final env = HttpClientConfig.httpConfig;
     final remoteConfig = FirebaseRemoteConfig.instance;
     await remoteConfig.setDefaults({
-      isForceKey: env.isForceUpdate,
+      forceUpdateConfigKey: env.hasForceUpdate,
       minimumVersionKey: env.minimumOsVersionHasForce ?? '',
     });
     await remoteConfig.setConfigSettings(
@@ -65,7 +65,7 @@ class AppUpdateConfigRepositoryImpl implements AppUpdateConfigRepository {
       final minimum = remoteConfig.getString(minimumVersionKey).trim();
       return Success(
         AppUpdateConfigEntity(
-          isForce: remoteConfig.getBool(isForceKey),
+          hasForce: remoteConfig.getBool(forceUpdateConfigKey),
           minimumVersion: minimum.isEmpty ? null : minimum,
           iosAppStoreId: _iosAppStoreId,
         ),
@@ -83,13 +83,13 @@ class AppUpdateConfigRepositoryImpl implements AppUpdateConfigRepository {
       final env = HttpClientConfig.httpConfig;
       return Success(
         AppUpdateConfigEntity(
-          isForce: env.isForceUpdate,
+          hasForce: env.hasForceUpdate,
           minimumVersion: env.minimumOsVersionHasForce,
           iosAppStoreId: _iosAppStoreId,
         ),
       );
     } catch (e) {
-      return Error(UnknownFailure('Failed to read app update config: $e'));
+      return Error(CcUnknownFailure('Failed to read app update config: $e'));
     }
   }
 }

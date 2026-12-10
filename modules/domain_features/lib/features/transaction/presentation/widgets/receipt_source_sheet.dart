@@ -2,7 +2,6 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
 
 /// Phase 3.7 receipt-photo entry point — lets the user choose where the
 /// receipt/screenshot image comes from before [ExpenseFormController]
@@ -14,7 +13,7 @@ class ReceiptSourceSheet extends StatelessWidget {
   const ReceiptSourceSheet({super.key});
 
   static Future<bool?> show(BuildContext context) {
-    return showAdaptiveBottomSheet<bool>(
+    return CcAdaptiveBottomSheet.show<bool>(
       context: context,
       backgroundColor: null,
       builder: (_) => const ReceiptSourceSheet(),
@@ -23,64 +22,27 @@ class ReceiptSourceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.ccColorScheme;
-
-    // Scrolls in landscape (short window) instead of overflowing.
-    return CcLandscapeScrollable(
-      child: SafeArea(
-        top: false,
+    return CcPickerSheetFrame(
+      title: el.tr(PrjLocaleKeys.quick_entry_scan_receipt),
+      icon: Icons.document_scanner_rounded,
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: context.respPadding(CcPaddingParams.SPACE_SM),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(
-                context.respPadding(CcPaddingParams.SPACE_LG),
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [scheme.primary, scheme.primaryContainer],
-                ),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(context.respDim(16)),
-                  topRight: Radius.circular(context.respDim(16)),
-                ),
-              ),
-              child: CcText(
-                el.tr(CcLocaleKeys.quick_entry_scan_receipt),
-                textStyle: context.ccTextTheme.titleMedium?.copyWith(
-                  color: scheme.onPrimary,
-                  fontWeight: CcTypographyParams.bold,
-                ),
-              ),
+            _buildRow(
+              context,
+              icon: Icons.camera_alt_outlined,
+              label: el.tr(PrjLocaleKeys.quick_entry_take_photo),
+              onTap: () => Navigator.of(context).pop(true),
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(color: scheme.surfaceContainerHighest),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildRow(
-                      context,
-                      icon: Icons.camera_alt_outlined,
-                      label: el.tr(CcLocaleKeys.quick_entry_take_photo),
-                      onTap: () => Navigator.of(context).pop(true),
-                    ),
-                    _buildRow(
-                      context,
-                      icon: Icons.photo_library_outlined,
-                      label: el.tr(CcLocaleKeys.quick_entry_choose_gallery),
-                      onTap: () => Navigator.of(context).pop(false),
-                    ),
-                    const CcSpaceXS(),
-                  ],
-                ),
-              ),
+            _buildRow(
+              context,
+              icon: Icons.photo_library_outlined,
+              label: el.tr(PrjLocaleKeys.quick_entry_choose_gallery),
+              onTap: () => Navigator.of(context).pop(false),
             ),
           ],
         ),

@@ -5,10 +5,10 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
+import '../../../liability/presentation/get_x/borrow_form_controller.dart';
 import '../../../liability/presentation/get_x/lend_form_controller.dart';
 import '../../../liability/presentation/get_x/liability_base_form_controller.dart';
-import '../../../liability/presentation/get_x/liability_form_controller.dart';
-import '../../domain/usecases/create_investment_transaction_usecase.dart';
+import '../../domain/entities/investment_direction.dart';
 import '../get_x/investment_form_controller.dart';
 import '../get_x/transaction_controller.dart';
 
@@ -49,13 +49,20 @@ class TransactionHeaderActions extends StatelessWidget {
 
       return CcIconButton.bouncing(
         onTap: onSubmit ?? () {},
-        bgColor: context.ccColorScheme.onPrimary.withAlpha(10),
+        backgroundColor: context.ccColorScheme.onPrimary.withAlpha(10),
         height: context.respDim(30),
         width: context.respDim(30),
-        icon: Icon(
-          icon,
-          size: context.respIconSize(baseSize: 28),
-          color: activeColor.withValues(alpha: 85),
+        icon: PrjStyleIcon(
+          popIcon: icon == Icons.arrow_circle_up
+              ? PrjPopIcons.arrowUp
+              : PrjPopIcons.arrowDown,
+          popSize: context.respIconSize(baseSize: 28),
+          accentColor: activeColor,
+          child: CcPackIcon(
+            icon,
+            size: context.respIconSize(baseSize: 28),
+            color: activeColor.withValues(alpha: 85),
+          ),
         ),
       );
     });
@@ -64,12 +71,16 @@ class TransactionHeaderActions extends StatelessWidget {
   Widget _buildReportButton(BuildContext context) {
     return CcIconButton.bouncing(
       onTap: onOpenReport ?? () {},
-      icon: Icon(
-        Icons.bar_chart_rounded,
-        size: context.respIconSize(baseSize: 28),
-        color: context.ccColorScheme.primary.withValues(alpha: 85),
+      icon: PrjStyleIcon(
+        popIcon: PrjPopIcons.chart,
+        popSize: context.respIconSize(baseSize: 31),
+        child: CcPackIcon(
+          Icons.bar_chart_rounded,
+          size: context.respIconSize(baseSize: 28),
+          color: context.ccColorScheme.primary.withValues(alpha: 85),
+        ),
       ),
-      tooltip: el.tr(CcLocaleKeys.report_title),
+      tooltip: el.tr(PrjLocaleKeys.report_title),
     );
   }
 
@@ -78,7 +89,7 @@ class TransactionHeaderActions extends StatelessWidget {
       TransactionTabKind.expense => context.expenseAccent,
       TransactionTabKind.income => context.incomeAccent,
       TransactionTabKind.investment => context.investmentAccent,
-      TransactionTabKind.liability => context.borrowAccent,
+      TransactionTabKind.borrow => context.borrowAccent,
       TransactionTabKind.lend => context.lendAccent,
     };
   }
@@ -92,14 +103,14 @@ class TransactionHeaderActions extends StatelessWidget {
       case TransactionTabKind.investment:
         if (Get.isRegistered<InvestmentFormController>()) {
           final c = Get.find<InvestmentFormController>();
-          return c.direction.value == InvestmentDirectionForm.contribute
+          return c.direction.value == InvestmentDirection.contribute
               ? Icons.arrow_circle_down
               : Icons.arrow_circle_up;
         }
         return Icons.arrow_circle_down;
-      case TransactionTabKind.liability:
-        if (Get.isRegistered<LiabilityFormController>()) {
-          final c = Get.find<LiabilityFormController>();
+      case TransactionTabKind.borrow:
+        if (Get.isRegistered<BorrowFormController>()) {
+          final c = Get.find<BorrowFormController>();
           return c.action.value == LiabilityDirectionForm.decrease
               ? Icons.arrow_circle_down
               : Icons.arrow_circle_up;

@@ -14,14 +14,14 @@ class PrjVipLockBanner extends StatelessWidget {
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_MD)),
       decoration: BoxDecoration(
         color: context.ccColorScheme.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.brMd,
         border: Border.all(
           color: context.ccColorScheme.primary.withOpacity(0.2),
         ),
       ),
       child: Row(
         children: [
-          Icon(
+          CcPackIcon(
             Icons.workspace_premium_rounded,
             color: context.ccColorScheme.primary,
             size: context.respIconSize(baseSize: 24),
@@ -29,7 +29,7 @@ class PrjVipLockBanner extends StatelessWidget {
           const CcSpaceSM(),
           Expanded(
             child: CcText(
-              el.tr(CcLocaleKeys.profile_vip_subtitle),
+              el.tr(PrjLocaleKeys.profile_vip_subtitle),
               textStyle: context.ccTextTheme.labelMedium?.copyWith(
                 color: context.ccColorScheme.onSurface,
               ),

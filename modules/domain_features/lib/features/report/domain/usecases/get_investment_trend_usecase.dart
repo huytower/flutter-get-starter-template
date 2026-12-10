@@ -7,6 +7,7 @@ import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../entities/trend_data_entity.dart';
 import '../report_range.dart';
 import 'trend_bucketer.dart';
+import 'trend_window.dart';
 
 /// Investment "chart" for the report page — Chi ra (capital contributed,
 /// [TransactionType.investmentOut]) vs Thu vào (returns,
@@ -44,7 +45,7 @@ class GetInvestmentTrendUseCase {
         .tryGetSuccess()!
         .where(
           (t) =>
-              !t.isDeleted &&
+              !t.hasDeleted &&
               (t.type == TransactionType.investmentOut ||
                   t.type == TransactionType.investmentReturn) &&
               (walletId == null ||

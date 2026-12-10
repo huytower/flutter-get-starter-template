@@ -5,12 +5,12 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/data/data_source/color/prj_color.dart';
 
 import '../../../../core/di/di.dart';
-import '../../../../core/helper/transaction_form_helpers.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../get_x/wallet_controller.dart';
+import '../helper/wallet_pop_icons.dart';
 import 'prj_wallet_item.dart';
 import 'wallet_display_name.dart';
 
@@ -19,8 +19,10 @@ import 'wallet_display_name.dart';
 class WalletStripCard extends StatelessWidget {
   final List<WalletEntity> wallets;
   final String? selectedWalletId;
-  final Color activeColor;
-  final LinearGradient? defaultBgColor;
+
+  /// The selection accent; null takes the scheme's primary.
+  final Color? activeColor;
+  final LinearGradient? defaultBackgroundColor;
   final ValueChanged<String>? onWalletSelected;
   final VoidCallback? onAddNew;
   final String? addNewLabel;
@@ -30,13 +32,16 @@ class WalletStripCard extends StatelessWidget {
     super.key,
     required this.wallets,
     this.selectedWalletId,
-    this.activeColor = PrjColors.primary,
-    this.defaultBgColor,
+    this.activeColor,
+    this.defaultBackgroundColor,
     this.onWalletSelected,
     this.onAddNew,
     this.addNewLabel,
     this.emptyMessageKey,
   });
+
+  Color _activeColorOf(BuildContext context) =>
+      activeColor ?? context.ccColorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +68,7 @@ class WalletStripCard extends StatelessWidget {
 
     final itemCount = wallets.length + (onAddNew != null ? 1 : 0);
 
-    return HorizontalFadeScrollView(
+    return CcHorizontalFadeScrollView(
       height: context.respDim(60),
       builder: (scrollController) => ListView.separated(
         scrollDirection: Axis.horizontal,
@@ -84,7 +89,7 @@ class WalletStripCard extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     return CcSectionEmptyState(
-      message: el.tr(emptyMessageKey ?? CcLocaleKeys.wallet_empty),
+      message: el.tr(emptyMessageKey ?? PrjLocaleKeys.wallet_empty),
       verticalPadding: 12,
       horizontalPadding: CcPaddingParams.SPACE_LG,
     );
@@ -95,15 +100,16 @@ class WalletStripCard extends StatelessWidget {
     WalletEntity wallet,
     WalletController? controller,
   ) {
-    final isSelected = wallet.id == selectedWalletId;
+    final hasSelected = wallet.id == selectedWalletId;
 
     if (controller == null) {
       return PrjWalletItem(
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
-        isSelected: isSelected,
-        activeColor: activeColor,
-        defaultBgColor: defaultBgColor,
+        popIcon: WalletPopIcons.of(wallet.type),
+        hasSelected: hasSelected,
+        activeColor: _activeColorOf(context),
+        defaultBackgroundColor: defaultBackgroundColor,
         onTap: () => _handleWalletTap(context, wallet.id),
         balanceText: TransactionFormHelpers.formatShortWithSymbol(
           wallet.balance,
@@ -117,23 +123,24 @@ class WalletStripCard extends StatelessWidget {
       controller.totalBalance.value;
       controller.displayBookBalanceOf(wallet.id);
 
-      final balance = controller.isBalanceVisible.value
+      final balance = controller.hasBalanceVisible.value
           ? controller.displayBookBalanceOf(wallet.id)
           : null;
 
       return PrjWalletItem(
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
-        isSelected: isSelected,
-        activeColor: activeColor,
-        defaultBgColor: defaultBgColor,
+        popIcon: WalletPopIcons.of(wallet.type),
+        hasSelected: hasSelected,
+        activeColor: _activeColorOf(context),
+        defaultBackgroundColor: defaultBackgroundColor,
         onTap: () => _handleWalletTap(context, wallet.id),
         balanceText: balance != null
             ? TransactionFormHelpers.formatShortWithSymbol(
                 balance,
                 currencyCode: controller.currencyCode.value,
               )
-            : el.tr(CcLocaleKeys.wallet_balance_hidden),
+            : el.tr(PrjLocaleKeys.wallet_balance_hidden),
       );
     });
   }
@@ -159,25 +166,25 @@ class WalletStripCard extends StatelessWidget {
           color: scheme.onSurface.withValues(alpha: 0.1),
           borderRadius: context.brLg,
           border: Border.all(
-            color: activeColor.withValues(alpha: 0.6),
+            color: _activeColorOf(context).withValues(alpha: 0.6),
             width: context.respDim(1),
           ),
         ),
         child: Row(
           children: [
-            Icon(
+            CcPackIcon(
               Icons.add_rounded,
               size: context.respIconSize(baseSize: 20),
-              color: activeColor,
+              color: _activeColorOf(context),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             Expanded(
               child: CcText(
                 addNewLabel ?? '',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                  color: activeColor,
+                  color: _activeColorOf(context),
                   fontWeight: FontWeight.bold,
                 ),
               ),

@@ -7,7 +7,10 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/di/di.dart';
+import '../../../../core/presentation/helper/name_suggestions.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/category/prj_category_item.dart';
+import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../../../../core/presentation/widgets/prj_vip_lock_banner.dart';
 import '../get_x/add_investment_sheet_controller.dart';
 
@@ -21,38 +24,43 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
   Widget build(BuildContext context) {
     return GetX<AddInvestmentSheetController>(
       init: getIt<AddInvestmentSheetController>()
-        ..init(wallet, category: category),
+        ..prepareForm(wallet, category: category),
       dispose: (_) => Get.delete<AddInvestmentSheetController>(),
       builder: (controller) {
         return SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Shrinks and scrolls when the window is short (landscape), so
-              // the rest of the sheet (e.g. the keypad) always fits.
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.only(
-                    left: context.respPadding(CcPaddingParams.SPACE_LG),
-                    right: context.respPadding(CcPaddingParams.SPACE_LG),
-                    top: context.respPadding(CcPaddingParams.SPACE_LG),
-                    bottom:
-                        MediaQuery.of(context).viewInsets.bottom +
-                        context.respPadding(CcPaddingParams.SPACE_MD),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shrinks and scrolls when the window is short (landscape), so
+                // the rest of the sheet (e.g. the keypad) always fits.
+                Flexible(
+                  child: CcSheetCard(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHeader(context, controller),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              0,
+                              context.respPadding(CcPaddingParams.SPACE_LG),
+                              context.respPadding(CcPaddingParams.SPACE_MD),
+                            ),
+                            child: _buildSheetContent(context, controller),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: _buildSheetContent(context, controller),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -67,9 +75,7 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitle(context, controller),
-        const CcSpaceMD(),
-        if (!controller.isVip.value && !controller.isEditing) ...[
+        if (!controller.hasVip.value && !controller.hasEditing) ...[
           const PrjVipLockBanner(),
           const CcSpaceMD(),
         ],
@@ -82,15 +88,16 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
     );
   }
 
-  Widget _buildTitle(
+  Widget _buildHeader(
     BuildContext context,
     AddInvestmentSheetController controller,
   ) {
-    return CcFormLabel(
-      text: controller.isEditing
-          ? el.tr(CcLocaleKeys.wallet_investment_edit_title)
-          : el.tr(CcLocaleKeys.transaction_record_investment),
-      color: context.ccColorScheme.primary,
+    return CcSheetHeader(
+      title: controller.hasEditing
+          ? el.tr(PrjLocaleKeys.wallet_investment_edit_title)
+          : el.tr(PrjLocaleKeys.transaction_record_investment),
+      icon: Icons.trending_up_rounded,
+      compact: true,
     );
   }
 
@@ -104,14 +111,14 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CcText(
-            el.tr(CcLocaleKeys.transaction_category),
+            el.tr(PrjLocaleKeys.transaction_category),
             textStyle: context.ccTextTheme.labelMedium?.copyWith(
               color: context.ccColorScheme.onSurfaceVariant,
               fontWeight: FontWeight.bold,
             ),
           ),
           const CcSpaceSM(),
-          HorizontalFadeScrollView(
+          CcHorizontalFadeScrollView(
             height: context.respDim(80),
             builder: (scrollController) => ListView.separated(
               scrollDirection: Axis.horizontal,
@@ -121,14 +128,16 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
               itemBuilder: (context, index) {
                 final category = categories[index];
                 return Obx(() {
-                  final isSelected =
+                  final hasSelected =
                       controller.selectedInvestmentCategory.value?.id ==
                       category.id;
                   return PrjCategoryItem(
                     iconCode: category.iconCode,
                     iconFamily: category.iconFamily,
                     label: el.tr(category.nameKey),
-                    isSelected: isSelected,
+
+                    popIcon: CategoryPopIcons.of(category.nameKey),
+                    hasSelected: hasSelected,
                     onTap: () => controller.selectInvestmentCategory(category),
                   );
                 });
@@ -145,21 +154,15 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
     AddInvestmentSheetController controller,
   ) {
     return Obx(
-      () => CcNameInputField(
+      () => PrjSuggestedNameField(
         controller: controller.nameController,
-        labelText: el.tr(CcLocaleKeys.wallet_investment_name),
-        hintText: el.tr(CcLocaleKeys.wallet_investment_name_hint),
+        labelText: el.tr(PrjLocaleKeys.wallet_investment_name),
+        // Room for the longest regional fund names.
+        maxLength: 30,
+        suggestions: NameSuggestions.fromNames(controller.nameSuggestions),
         errorText: controller.nameError.value,
-        maxLength: 20,
-        maxLengthWarningText: el.tr(
-          CcLocaleKeys.validation_max_length_reached,
-          namedArgs: {'count': '20'},
-        ),
-        onClear: () {
-          controller.isNameValid.value = false;
-          controller.selectedInvestmentCategory.value = null;
-          controller.nameError.value = null;
-        },
+        // Keeps the category (and its suggestions) so the user can pick one.
+        onClear: () => controller.nameError.value = null,
       ),
     );
   }
@@ -169,13 +172,13 @@ class AddInvestmentSheet extends GetView<AddInvestmentSheetController> {
     AddInvestmentSheetController controller,
   ) {
     final bool canSave =
-        controller.isNameValid.value &&
+        controller.hasNameValid.value &&
         controller.selectedInvestmentCategory.value != null &&
-        (controller.isVip.value || controller.isEditing);
+        (controller.hasVip.value || controller.hasEditing);
 
     return CcSaveButton(
       onPressed: canSave ? () => controller.save(context) : null,
-      label: el.tr(CcLocaleKeys.common_save),
+      label: el.tr(PrjLocaleKeys.common_save),
     );
   }
 }

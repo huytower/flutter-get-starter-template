@@ -11,19 +11,23 @@ class FinancialRunwayWidget extends StatelessWidget {
     super.key,
     required this.runway,
     this.showChevron = true,
+    this.hasDescription = true,
   });
 
   final FinancialRunwayEntity runway;
   final bool showChevron;
+
+  /// The line under the banner; left out where the header is short.
+  final bool hasDescription;
 
   @override
   Widget build(BuildContext context) {
     final statusColor = _getStatusColor(context);
     final statusIcon = _getStatusIcon(runway.status);
     final message = runway.status == FinancialRunwayStatus.insufficient
-        ? el.tr(CcLocaleKeys.report_runway_not_available)
+        ? el.tr(PrjLocaleKeys.report_runway_not_available)
         : el.tr(
-            CcLocaleKeys.report_runway_message,
+            PrjLocaleKeys.report_runway_message,
             namedArgs: {
               'months': runway.months.toString(),
               'days': runway.days.toString(),
@@ -38,16 +42,18 @@ class FinancialRunwayWidget extends StatelessWidget {
           color: statusColor,
           endColor: _getEndColor(context),
           description: runway.fixedMonthlyCost > 0
-              ? el.tr(CcLocaleKeys.report_runway_fixed_price_desc)
-              : el.tr(CcLocaleKeys.report_runway_no_fixed_price_desc),
+              ? el.tr(PrjLocaleKeys.report_runway_fixed_price_desc)
+              : el.tr(PrjLocaleKeys.report_runway_no_fixed_price_desc),
           descriptionIcon: runway.fixedMonthlyCost > 0
               ? Icons.bolt_rounded
               : Icons.info_outline_rounded,
           suffixIcon: showChevron ? Icons.chevron_right : null,
           showChevron: false,
         ),
-        const CcSpaceSM(),
-        _buildDescription(context, el.tr(CcLocaleKeys.report_runway_desc_2)),
+        if (hasDescription) ...[
+          const CcSpaceSM(),
+          _buildDescription(context, el.tr(PrjLocaleKeys.report_runway_desc_2)),
+        ],
       ],
     );
   }
@@ -67,9 +73,9 @@ class FinancialRunwayWidget extends StatelessWidget {
     return CcBouncing(
       onTap: () => CcDialogHelper.showMessageBottomSheet(
         context: context,
-        title: el.tr(CcLocaleKeys.report_safety_index),
+        title: el.tr(PrjLocaleKeys.report_safety_index),
         content: text,
-        isOnlyConfirm: true,
+        hasOnlyConfirm: true,
       ),
       borderRadius: context.brSm,
       child: Container(
@@ -78,7 +84,7 @@ class FinancialRunwayWidget extends StatelessWidget {
           vertical: context.respPadding(CcPaddingParams.SPACE_XS),
         ),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.1),
+          color: context.ccColorScheme.shadow.withValues(alpha: 0.1),
           borderRadius: context.brSm,
         ),
         child: Row(
@@ -89,11 +95,13 @@ class FinancialRunwayWidget extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                  color: context.ccColorScheme.onPrimary.withOpacity(0.8),
+                  color: context.ccColorScheme.onPrimary.withValues(alpha: 0.8),
                   fontSize: context.respFontSize(9),
                   shadows: [
                     Shadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: context.ccColorScheme.shadow.withValues(
+                        alpha: 0.3,
+                      ),
                       offset: const Offset(0, 1),
                       blurRadius: 4,
                     ),
@@ -121,17 +129,17 @@ class FinancialRunwayWidget extends StatelessWidget {
     final status = runway.status ?? FinancialRunwayStatus.excellent;
     switch (status) {
       case FinancialRunwayStatus.excellent:
-        return PrjColors.success;
+        return context.ccStatusColors.success;
       case FinancialRunwayStatus.good:
         return scheme.primary;
       case FinancialRunwayStatus.safe:
-        return PrjColors.info;
+        return context.ccStatusColors.info;
       case FinancialRunwayStatus.caution:
         return scheme.error;
       case FinancialRunwayStatus.insufficient:
         // outline is a light grey in dark mode: light text on it was
         // unreadable.
-        return context.isDarkMode ? CcBaseColors.gray700 : scheme.outline;
+        return scheme.mutedBanner;
     }
   }
 
@@ -140,6 +148,6 @@ class FinancialRunwayWidget extends StatelessWidget {
   /// in a dark grey instead. Other states are unchanged.
   Color? _getEndColor(BuildContext context) {
     final insufficient = runway.status == FinancialRunwayStatus.insufficient;
-    return insufficient && context.isDarkMode ? CcBaseColors.gray600 : null;
+    return insufficient ? context.ccColorScheme.mutedBannerEnd : null;
   }
 }

@@ -5,9 +5,8 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
-import 'compact_stat_row.dart';
 import 'invest_period_indicator.dart';
 
 class InvestHeroBanner extends StatelessWidget {
@@ -38,13 +37,7 @@ class InvestHeroBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: context.brXl,
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.25),
-                blurRadius: context.respDim(20),
-                offset: Offset(0, context.respDim(10)),
-              ),
-            ],
+            boxShadow: context.glowShadow(color),
           ),
           padding: EdgeInsets.symmetric(
             horizontal: context.respPadding(CcPaddingParams.SPACE_LG),
@@ -59,7 +52,7 @@ class InvestHeroBanner extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CcText(
-                      el.tr(CcLocaleKeys.wallet_investments),
+                      el.tr(PrjLocaleKeys.wallet_investments),
                       textStyle: context.ccTextTheme.labelMedium?.copyWith(
                         color: scheme.onPrimary.withOpacity(0.85),
                       ),
@@ -71,14 +64,14 @@ class InvestHeroBanner extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Row(
                           children: [
-                            CcIcon(
-                              icon: Icons.eco,
+                            CcPackIcon(
+                              Icons.eco,
                               size: context.respIconSize(baseSize: 18),
                               color: scheme.onPrimary.withOpacity(0.8),
                             ),
-                            const SizedBox(width: 4),
+                            const CcSpaceSM(),
                             CcText(
-                              walletController.isBalanceVisible.value
+                              walletController.hasBalanceVisible.value
                                   ? TransactionFormHelpers.formatShortWithSymbol(
                                       walletController.allTimeInvested.value,
                                       currencyCode:
@@ -93,14 +86,14 @@ class InvestHeroBanner extends StatelessWidget {
                                   ),
                             ),
                             const CcSpaceSM(),
-                            Icon(
+                            CcPackIcon(
                               Icons.auto_graph_rounded,
                               color: scheme.onPrimary.withOpacity(0.8),
                               size: context.respIconSize(baseSize: 16),
                             ),
-                            const SizedBox(width: 4),
+                            const CcSpaceSM(),
                             CcText(
-                              walletController.isBalanceVisible.value
+                              walletController.hasBalanceVisible.value
                                   ? TransactionFormHelpers.formatShortWithSymbol(
                                       walletController.allTimeReturned.value,
                                       currencyCode:
@@ -120,7 +113,7 @@ class InvestHeroBanner extends StatelessWidget {
                     ),
                     const CcSpaceXS(),
                     CcText(
-                      el.tr(CcLocaleKeys.wallet_investments_desc),
+                      el.tr(PrjLocaleKeys.wallet_investments_desc),
                       maxLines: 2,
                       textStyle: context.ccTextTheme.labelSmall?.copyWith(
                         color: scheme.onPrimary.withOpacity(0.7),
@@ -159,7 +152,7 @@ class InvestHeroBanner extends StatelessWidget {
     final scheme = context.ccColorScheme;
 
     return Obx(() {
-      final isVisible = walletController.isBalanceVisible.value;
+      final hasVisible = walletController.hasBalanceVisible.value;
       final roi = walletController.monthlyRoiPercent.value;
       final breakeven = walletController.monthlyBreakevenPercent.value;
 
@@ -173,17 +166,17 @@ class InvestHeroBanner extends StatelessWidget {
             color: scheme.onPrimary,
           ),
           const SizedBox(height: 6),
-          CompactStatRow(
+          CcStatRow(
             label: 'ROI',
-            value: isVisible
+            value: hasVisible
                 ? '${roi >= 0 ? '+' : ''}${roi.toStringAsFixed(1)}%'
                 : '***%',
             color: scheme.onPrimary,
           ),
           const SizedBox(height: 2),
-          CompactStatRow(
-            label: el.tr(CcLocaleKeys.wallet_investment_breakeven),
-            value: isVisible ? '${breakeven.toStringAsFixed(1)}%' : '***%',
+          CcStatRow(
+            label: el.tr(PrjLocaleKeys.wallet_investment_breakeven),
+            value: hasVisible ? '${breakeven.toStringAsFixed(1)}%' : '***%',
             color: scheme.onPrimary.withOpacity(0.9),
           ),
           const SizedBox(height: 6),

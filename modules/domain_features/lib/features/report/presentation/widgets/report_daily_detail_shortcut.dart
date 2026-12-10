@@ -23,7 +23,7 @@ class ReportDailyDetailShortcut extends StatelessWidget {
         CcBouncing(
           onTap: () => context.router.push(const ReportDailyDetailRoute()),
           child: CcText(
-            el.tr(CcLocaleKeys.report_daily_detail),
+            el.tr(PrjLocaleKeys.report_daily_detail),
             textStyle: context.ccTextTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: textColor,
@@ -31,7 +31,7 @@ class ReportDailyDetailShortcut extends StatelessWidget {
           ),
         ),
         const CcSpaceXS(),
-        Icon(
+        CcPackIcon(
           Icons.chevron_right_rounded,
           size: context.respIconSize(baseSize: 20),
           color: iconColor,

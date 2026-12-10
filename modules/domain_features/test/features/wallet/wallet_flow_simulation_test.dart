@@ -9,7 +9,7 @@ import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/user_level_status_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
-import 'package:domain_features/core/exchange_rates/exchange_rate_types.dart';
+import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart';
 import 'package:domain_features/features/category/domain/repositories/category_repository.dart';
 import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
@@ -20,11 +20,15 @@ import 'package:domain_features/features/transaction/domain/repositories/transac
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
 import 'package:domain_features/features/wallet/domain/services/wallet_ledger.dart';
+import 'package:domain_features/features/wallet/domain/services/wallet_mutations.dart';
+import 'package:domain_features/features/wallet/domain/usecases/delete_wallet_usecase.dart';
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
+
+import '../../support/no_reconciliations.dart';
 
 // Simulates the wallet screens end to end on in-memory storage: load, add,
 // edit, guard rules, delete, and what other features are told. Only storage
@@ -54,6 +58,14 @@ TransactionEntity _txn(String id, String type, int amount, String walletId) =>
 
 class _Wallets implements WalletRepository {
   final Map<String, WalletEntity> store = {};
+
+  @override
+  Future<Result<WalletEntity, CcFailure>> getWallet(String id) async {
+    final wallet = store[id];
+    return wallet == null
+        ? const Error(CcValidationFailure('wallet not found'))
+        : Success(wallet);
+  }
 
   @override
   Future<Result<List<WalletEntity>, CcFailure>> getWallets() async =>
@@ -91,6 +103,12 @@ class _Transactions implements TransactionRepository {
   @override
   Future<Result<void, CcFailure>> softDeleteByWallet(String walletId) async {
     all.removeWhere((t) => t.walletId == walletId);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void, CcFailure>> softDeleteByIds(List<String> ids) async {
+    all.removeWhere((t) => ids.contains(t.id));
     return const Success(null);
   }
 
@@ -137,7 +155,7 @@ class _UserLevel implements UserLevelProvider {
     hasPositiveCashFlow: false,
     fixedBudgetCount: 0,
     completedGuidelineCount: 0,
-    isVip: false,
+    hasVip: false,
   );
 
   @override
@@ -159,6 +177,13 @@ class _Refresh implements FinancialRefreshProvider {
   @override
   void removeWalletFromTransactions(String walletId) =>
       events.add('removed $walletId');
+
+  @override
+  Future<void> refreshAllLoaded() async => events.add('reloaded all');
+
+  @override
+  Future<void> refreshReport({bool showLoading = true}) async =>
+      events.add('reloaded report');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -197,14 +222,22 @@ void main() {
     refresh = _Refresh();
     guideline = _Guideline();
     final getSettings = GetProfileSettingsUseCase(profile);
+    final ledger = WalletLedger(
+      transactions,
+      CurrencyConversionService(_NoRates()),
+      noReconciliationLock(),
+    );
     controller = WalletController(
-      wallets,
       LoadWalletOverviewUseCase(wallets, _Categories(), getSettings),
-      WalletLedger(transactions, CurrencyConversionService(_NoRates())),
-      EmergencyFundAccess(
-        userLevel,
-        getSettings,
-        UpdateProfileSettingsUseCase(profile),
+      ledger,
+      WalletMutations(
+        wallets,
+        DeleteWalletUseCase(wallets, ledger),
+        EmergencyFundAccess(
+          userLevel,
+          getSettings,
+          UpdateProfileSettingsUseCase(profile),
+        ),
       ),
       WalletChangeEffects(
         refresh,
@@ -344,7 +377,12 @@ void main() {
     expect(wallets.store.keys, ['cash']);
     expect(controller.wallets.map((w) => w.id), ['cash']);
     expect(controller.totalBalance.value, 100);
-    expect(refresh.events, ['removed ${bank.id}']);
+    await Future<void>.delayed(Duration.zero);
+    expect(refresh.events, [
+      'removed ${bank.id}',
+      'reloaded all',
+      'reloaded report',
+    ]);
   });
 
   test('an investment wallet with history can be deleted with it', () async {
@@ -355,6 +393,12 @@ void main() {
 
     expect(await controller.deleteWallet('fund'), WalletDeleteOutcome.success);
     expect(transactions.all, isEmpty, reason: 'its transactions go too');
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      refresh.events,
+      contains('reloaded report'),
+      reason: 'the Report must drop the deleted entries',
+    );
   });
 
   test(

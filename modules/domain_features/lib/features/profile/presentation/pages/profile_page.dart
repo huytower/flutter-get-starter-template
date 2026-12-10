@@ -1,26 +1,22 @@
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
-import 'package:cc_micro_features/export_micro_features.dart'
-    show AuthCancelledFailure, authFailureMessage;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/getx/cc_get_view.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
+import 'package:domain_features/core/di/di.dart';
+import 'package:domain_features/core/get_x/prj_get_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:message/export_message.dart';
 
-import '../../../firestore/financial_data_sync_service.dart';
-import '../../../guideline/export_guideline.dart';
 import '../get_x/profile_controller.dart';
-import '../widgets/app_rating_sheet.dart';
-import '../widgets/guideline_reset_bottom_sheet.dart';
-import '../widgets/profile_delete_confirm_sheet.dart';
-import '../widgets/profile_menu_group.dart';
+import '../get_x/profile_groups_controller.dart';
+import '../get_x/profile_pickers.dart';
+import '../widgets/profile_account_actions.dart';
+import '../widgets/profile_footer.dart';
 import '../widgets/profile_page_header.dart';
-import '../widgets/profile_settings_tile.dart';
+import '../widgets/profile_settings_sections.dart';
 import '../widgets/profile_sign_in_reminder.dart';
+import '../widgets/profile_task_card.dart';
 
-class ProfilePage extends CcGetView<ProfileController> {
+class ProfilePage extends PrjGetView<ProfileController> {
   const ProfilePage({super.key});
 
   @override
@@ -38,36 +34,53 @@ class ProfilePage extends CcGetView<ProfileController> {
       }
     });
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = context.ccColorScheme;
     final topPadding = MediaQuery.of(context).padding.top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+      value: (hasDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
           .copyWith(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: scheme.background,
-            systemNavigationBarIconBrightness: isDark
+            systemNavigationBarIconBrightness: hasDark
                 ? Brightness.light
                 : Brightness.dark,
           ),
-      // Scrolls across the full width; content centred and capped at the
-      // content width on wide windows.
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            // Two-column mode centres and caps itself (CcTwoColumn).
-            horizontal: CcTwoColumn.shouldUse(context)
-                ? 0
-                : CcMaxWidth.insetFor(constraints.maxWidth),
+      child: CcSideSafeArea(
+        bleedCoverEnd: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: EdgeInsets.only(
+              // Two-column mode centres and caps itself (CcTwoColumn).
+              left: CcTwoColumn.shouldUse(context)
+                  ? 0
+                  : CcMaxWidth.insetFor(constraints.maxWidth),
+              right: CcTwoColumn.shouldUse(context)
+                  ? 0
+                  : CcMaxWidth.insetFor(constraints.maxWidth),
+              // The floating navigation bar hovers over the page
+              // (Scaffold.extendBody), so its height arrives as the bottom
+              // inset: leave that much room under the last card.
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: CcTwoColumn.shouldUse(context)
+                ? _buildTwoColumnContent(context, topPadding)
+                : _buildScrollContent(context, topPadding),
           ),
-          child: CcTwoColumn.shouldUse(context)
-              ? _buildTwoColumnContent(context, topPadding)
-              : _buildScrollContent(context, topPadding),
         ),
       ),
     );
   }
+
+  /// Kept, like the page's own controller, across tab switches.
+  ProfileGroupsController get _groups =>
+      Get.isRegistered<ProfileGroupsController>()
+      ? Get.find<ProfileGroupsController>()
+      : Get.put<ProfileGroupsController>(
+          getIt<ProfileGroupsController>(),
+          permanent: true,
+        );
 
   Widget _buildProfileHeader(BuildContext context) {
     return Obx(() {
@@ -80,11 +93,11 @@ class ProfilePage extends CcGetView<ProfileController> {
           daysToNextAudit: controller.daysToNextAudit,
           levelStatus: controller.userLevel.status.value,
           syncService: controller.syncService,
-          initialFlipped: controller.settings.value.isHeaderFlipped,
+          initialFlipped: controller.settings.value.hasHeaderFlipped,
           onFlip: controller.setHeaderFlipped,
           onEditName: () => controller.pickDisplayName(context),
           onLinkAccount: () => controller.handleLinkAccountTap(context),
-          onAvatarTap: controller.isLoggedIn
+          onAvatarTap: controller.hasLoggedIn
               ? null
               : () => controller.handleAvatarTap(context),
           onLinkPhone: () => controller.handlePhoneLinkTap(context),
@@ -102,25 +115,17 @@ class ProfilePage extends CcGetView<ProfileController> {
               ),
               child: ProfileSignInReminder(
                 onDismiss: controller.dismissSignInReminder,
+                onTap: () => controller.handleLinkAccountTap(context),
               ),
             )
           : const SizedBox.shrink(),
     );
   }
 
-  Widget _buildAccountActions(BuildContext context) {
-    return Obx(
-      () => controller.isLoggedIn
-          ? Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                _buildDeleteAccountText(context),
-                const CcSpaceMD(),
-                _buildLogoutButton(context),
-                const CcSpaceMD(),
-              ],
-            )
-          : const SizedBox.shrink(),
+  Widget _buildTaskCard(BuildContext context) {
+    return ProfileTaskCard(
+      guideline: controller.guideline,
+      onOpen: (taskId) => controller.openGuidelineTask(context, taskId),
     );
   }
 
@@ -129,19 +134,20 @@ class ProfilePage extends CcGetView<ProfileController> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: topPadding + context.respDim(12)),
-        _buildProfileHeader(context),
+        CcContentPadding(child: _buildProfileHeader(context)),
         CcSymmetricPadding(
           horizontal: CcPaddingParams.PAGE_SM,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const CcSpaceMD(),
-              _buildSignInReminder(context),
-              ProfileMenuGroup(items: _buildMenuItems(context)),
+              CcContentPadding(child: _buildSignInReminder(context)),
+              CcContentPadding(child: _buildTaskCard(context)),
+              ProfileSettingsSections(controller: controller, groups: _groups),
               const CcSpaceXL(),
-              _buildAccountActions(context),
+              ProfileAccountActions(controller: controller),
               const CcSpaceSM(),
-              _buildFooter(context),
+              ProfileFooter(controller: controller),
               const CcSpaceSM(),
             ],
           ),
@@ -150,15 +156,12 @@ class ProfilePage extends CcGetView<ProfileController> {
     );
   }
 
-  /// Landscape tablet, three columns: the profile card, sign-in reminder,
-  /// account actions and footer on the left; the (long) settings list split
-  /// across the other two.
+  /// Landscape tablet, three columns: the profile card, reminder, account
+  /// actions and footer on the left; the settings groups across the other two.
   Widget _buildTwoColumnContent(BuildContext context, double topPadding) {
-    final menuItems = _buildMenuItems(context);
-    final split = (menuItems.length / 2).ceil();
-    // Small (~7") tablet: two even columns, the settings list stays one
-    // group. Larger tablets split it for three columns.
-    final small = CcTwoColumn.isSmallTablet(context);
+    // Small (~7") tablet: two even columns, the groups stay in one. Larger
+    // tablets flow them over two, for three columns.
+    final small = CcTwoColumn.hasSmallTablet(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -176,9 +179,10 @@ class ProfilePage extends CcGetView<ProfileController> {
                 children: [
                   const CcSpaceMD(),
                   _buildSignInReminder(context),
-                  _buildAccountActions(context),
+                  _buildTaskCard(context),
+                  ProfileAccountActions(controller: controller),
                   const CcSpaceSM(),
-                  _buildFooter(context),
+                  ProfileFooter(controller: controller),
                   const CcSpaceSM(),
                 ],
               ),
@@ -190,16 +194,11 @@ class ProfilePage extends CcGetView<ProfileController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (small)
-                    ProfileMenuGroup(items: menuItems)
-                  else
-                    CcMultiColumn(
-                      columns: 2,
-                      children: [
-                        ProfileMenuGroup(items: menuItems.sublist(0, split)),
-                        ProfileMenuGroup(items: menuItems.sublist(split)),
-                      ],
-                    ),
+                  ProfileSettingsSections(
+                    controller: controller,
+                    groups: _groups,
+                    columns: small ? 1 : 2,
+                  ),
                   const CcSpaceXL(),
                 ],
               ),
@@ -207,372 +206,6 @@ class ProfilePage extends CcGetView<ProfileController> {
           ],
         ),
       ],
-    );
-  }
-
-  List<Widget> _buildMenuItems(BuildContext context) {
-    final guideline = controller.guideline;
-
-    return [
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.tune_rounded,
-          label: el.tr(CcLocaleKeys.category_settings_title),
-          subtitle: el.tr(CcLocaleKeys.category_settings_subtitle),
-          onTap: () => controller.navigateToCategorySettings(context),
-          badge: guideline.isTaskActive('categories')
-              ? PrjGuidelineBadge(
-                  size: context.respDim(8),
-                  label: guideline.bannerDescription,
-                  growRight: false,
-                  labelAbove: true,
-                )
-              : null,
-        ),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.cake_rounded,
-          label: el.tr(CcLocaleKeys.profile_birth_year),
-          subtitle: el.tr(CcLocaleKeys.profile_birth_year_subtitle),
-          trailingLabel:
-              controller.settings.value.birthYear?.toString() ??
-              el.tr(CcLocaleKeys.common_not_set),
-          onTap: () => controller.pickBirthYear(context),
-          badge: guideline.isTaskActive('birth_year')
-              ? PrjGuidelineBadge(
-                  size: context.respDim(6),
-                  label: guideline.bannerDescription,
-                  growRight: false,
-                  labelAbove: false,
-                )
-              : null,
-        ),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.calendar_today_rounded,
-          label: el.tr(CcLocaleKeys.profile_weekly_audit_day),
-          subtitle: el.tr(CcLocaleKeys.profile_weekly_audit_day_subtitle),
-          trailingLabel: controller.weeklyAuditDayName,
-          onTap: () => controller.pickWeeklyAuditDay(context),
-        ),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.lock_open_rounded,
-          label: el.tr(CcLocaleKeys.profile_force_full_access),
-          subtitle: el.tr(CcLocaleKeys.profile_force_full_access_subtitle),
-          showChevron: false,
-          trailingWidget: SizedBox(
-            height: context.respIconSize(baseSize: 20),
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Switch(
-                value: controller.settings.value.isVip,
-                onChanged: (value) =>
-                    controller.toggleFullAccess(context, value),
-                activeColor: context.ccColorScheme.primary,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ),
-        ),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.auto_awesome_rounded,
-          label: el.tr(CcLocaleKeys.profile_ai_sharing),
-          subtitle: el.tr(CcLocaleKeys.profile_ai_sharing_subtitle),
-          showChevron: false,
-          trailingWidget: SizedBox(
-            height: context.respIconSize(baseSize: 20),
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Switch(
-                value: controller.aiSharingEnabled.value,
-                onChanged: (value) =>
-                    controller.toggleAiSharing(context, value),
-                activeColor: context.ccColorScheme.primary,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ),
-        ),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.notifications_rounded,
-          label: el.tr(CcLocaleKeys.profile_reminder),
-          subtitle: el.tr(CcLocaleKeys.profile_reminder_subtitle),
-          showChevron: false,
-          trailingWidget: SizedBox(
-            height: context.respIconSize(baseSize: 20),
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Switch(
-                value: controller.settings.value.reminderEnabled,
-                onChanged: controller.toggleReminder,
-                activeColor: context.ccColorScheme.primary,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ),
-        ),
-      ),
-      Obx(() {
-        final isDarkModeSetting = controller.settings.value.isDarkMode;
-        final systemBrightness = MediaQuery.platformBrightnessOf(context);
-        final isDarkMode =
-            isDarkModeSetting ?? (systemBrightness == Brightness.dark);
-        return ProfileSettingsTile(
-          icon: Icons.palette_rounded,
-          label: isDarkMode
-              ? el.tr(CcLocaleKeys.settings_theme_dark)
-              : el.tr(CcLocaleKeys.settings_theme_light),
-          subtitle: el.tr(CcLocaleKeys.profile_theme_subtitle),
-          showChevron: false,
-          trailingWidget: SizedBox(
-            height: context.respIconSize(baseSize: 20),
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Switch(
-                value: isDarkMode,
-                onChanged: controller.setThemeMode,
-                activeColor: context.ccColorScheme.primary,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ),
-          ),
-        );
-      }),
-      ProfileSettingsTile(
-        icon: Icons.language_rounded,
-        label: el.tr(CcLocaleKeys.settings_language),
-        subtitle: el.tr(CcLocaleKeys.profile_language_subtitle),
-        trailingLabel: controller.currentLanguageName(context),
-        onTap: () => controller.pickLanguage(context),
-      ),
-      Obx(
-        () => ProfileSettingsTile(
-          icon: Icons.attach_money_rounded,
-          label: el.tr(CcLocaleKeys.profile_currency),
-          subtitle: el.tr(CcLocaleKeys.profile_currency_subtitle),
-          trailingLabel: controller.settings.value.currencyCode,
-          onTap: () => controller.pickCurrency(context),
-        ),
-      ),
-      ProfileSettingsTile(
-        icon: Icons.play_circle_outline_rounded,
-        label: el.tr(CcLocaleKeys.profile_view_tutorial),
-        subtitle: el.tr(CcLocaleKeys.profile_view_tutorial_subtitle),
-        onTap: () {
-          final count = guideline.completedTasks.length;
-          final desc = el.tr(
-            CcLocaleKeys.guideline_reset_confirm_desc,
-            namedArgs: {'count': count.toString()},
-          );
-          GuidelineResetBottomSheet.show(
-            context,
-            desc: desc,
-            count: count,
-            onConfirm: () => guideline.resetGuideline(),
-          );
-        },
-      ),
-      ProfileSettingsTile(
-        icon: Icons.description_rounded,
-        label: el.tr(CcLocaleKeys.profile_terms),
-        subtitle: el.tr(CcLocaleKeys.profile_terms_subtitle),
-        onTap: () => controller.navigateToTerms(context),
-      ),
-      ProfileSettingsTile(
-        icon: Icons.star_rate_rounded,
-        label: el.tr(CcLocaleKeys.profile_rate_app),
-        subtitle: el.tr(CcLocaleKeys.profile_rate_app_subtitle),
-        onTap: () => AppRatingSheet.show(context, controller.feedbackReporter),
-      ),
-    ];
-  }
-
-  Widget _buildLogoutButton(BuildContext context) {
-    return Obx(() {
-      final block = controller.logoutBlock;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          CcBouncing(
-            onTap: block == null ? () => _handleLogout(context) : null,
-            child: CcText(
-              el.tr(CcLocaleKeys.auth_logout),
-              textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                color: block == null
-                    ? context.ccColorScheme.onSurfaceVariant
-                    : context.ccColorScheme.onSurfaceVariant.withOpacity(0.4),
-                fontWeight: FontWeight.w500,
-              ),
-              align: Alignment.center,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      );
-    });
-  }
-
-  Future<void> _handleLogout(BuildContext context) async {
-    final result = await controller.logout(context);
-    if (result == null || !context.mounted) return;
-
-    CcSnackBarHelper.showErrorSnackBar(
-      context: context,
-      message: switch (result) {
-        LogoutResult.offline => el.tr(CcLocaleKeys.sync_logout_blocked_offline),
-        LogoutResult.pendingSync => el.tr(
-          CcLocaleKeys.sync_logout_blocked_pending,
-        ),
-        LogoutResult.success => '',
-      },
-    );
-  }
-
-  Widget _buildDeleteAccountText(BuildContext context) {
-    return CcBouncing(
-      onTap: () async {
-        await ProfileDeleteConfirmSheet.show(
-          context,
-          onConfirm: () async {
-            final result = await controller.deleteAccount();
-
-            result.when(
-              (success) {
-                // After delete success, we stay on this page.
-                // The Obx wrappers will automatically refresh the UI to the
-                // Guest state because session.clearSession() was called.
-              },
-              (failure) {
-                // Dismissing the Apple/Google re-authentication sheet is not
-                // an error.
-                if (failure is AuthCancelledFailure) return;
-                if (context.mounted) {
-                  CcSnackBarHelper.showErrorSnackBar(
-                    context: context,
-                    message: authFailureMessage(failure),
-                  );
-                }
-              },
-            );
-          },
-        );
-      },
-      child: CcText(
-        el.tr(CcLocaleKeys.profile_delete_account),
-        textStyle: context.ccTextTheme.bodySmall?.copyWith(
-          color: context.ccColorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w500,
-        ),
-        align: Alignment.center,
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  Widget _buildFooter(BuildContext context) {
-    final scheme = context.ccColorScheme;
-    final textTheme = context.ccTextTheme;
-
-    return Column(
-      children: [
-        const CcSpaceSM(),
-        CcText(
-          el.tr(CcLocaleKeys.app_slogan),
-          maxLines: 2,
-          textStyle: textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant.withOpacity(0.8),
-          ),
-          textAlign: TextAlign.center,
-          align: Alignment.center,
-        ),
-        const CcSpaceXS(),
-        _buildContactBox(
-          context,
-          role: el.tr(CcLocaleKeys.app_role_hr),
-          name: el.tr(CcLocaleKeys.app_author_hr_name),
-          email: el.tr(CcLocaleKeys.app_author_hr_email),
-        ),
-        _buildContactBox(
-          context,
-          role: el.tr(CcLocaleKeys.app_role_tech),
-          name: el.tr(CcLocaleKeys.app_author_tech_name),
-          email: el.tr(CcLocaleKeys.app_author_tech_email),
-        ),
-        GestureDetector(
-          onLongPress: () => controller.openCrashLogViewer(context),
-          child: CcText(
-            el.tr(CcLocaleKeys.app_address),
-            textStyle: textTheme.labelSmall?.copyWith(
-              color: scheme.onSurfaceVariant.withOpacity(0.5),
-            ),
-            textAlign: TextAlign.center,
-            align: Alignment.center,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContactBox(
-    BuildContext context, {
-    required String role,
-    required String name,
-    required String email,
-  }) {
-    final scheme = context.ccColorScheme;
-    final textTheme = context.ccTextTheme;
-    final baseStyle = textTheme.labelSmall ?? const TextStyle();
-
-    return InkWell(
-      onTap: () {
-        Clipboard.setData(ClipboardData(text: email));
-        CcSnackBarHelper.showSuccessSnackBar(
-          context: context,
-          message: el.tr(
-            CcLocaleKeys.app_copied_email,
-            namedArgs: {'email': email},
-          ),
-        );
-      },
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text.rich(
-              TextSpan(
-                text: '$role · ',
-                style: baseStyle.copyWith(color: scheme.onSurface),
-                children: [
-                  TextSpan(
-                    text: email,
-                    style: baseStyle.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const CcSpaceXS(),
-          Icon(
-            Icons.copy_rounded,
-            size: 16,
-            color: scheme.onSurfaceVariant.withOpacity(0.6),
-          ),
-        ],
-      ),
     );
   }
 }

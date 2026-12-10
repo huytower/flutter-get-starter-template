@@ -10,7 +10,7 @@ class CreateBudgetLimitParams {
   final String categoryId;
   final String name;
   final int limit;
-  final bool isFixedPrice;
+  final bool hasFixedPrice;
 
   /// Optional explicit order; when null the next order is computed.
   final int? order;
@@ -19,7 +19,7 @@ class CreateBudgetLimitParams {
     required this.categoryId,
     required this.name,
     required this.limit,
-    this.isFixedPrice = false,
+    this.hasFixedPrice = false,
     this.order,
   });
 }
@@ -37,15 +37,15 @@ class CreateBudgetLimitUseCase {
     final name = params.name.trim();
     if (name.isEmpty) {
       return const Error(
-        ValidationFailure('Tên ngân sách không được để trống!'),
+        CcValidationFailure('Tên ngân sách không được để trống!'),
       );
     }
     if (params.categoryId.isEmpty) {
-      return const Error(ValidationFailure('Vui lòng chọn hạng mục!'));
+      return const Error(CcValidationFailure('Vui lòng chọn hạng mục!'));
     }
     if (params.limit <= 0) {
       return const Error(
-        ValidationFailure('Định mức ngân sách phải lớn hơn 0!'),
+        CcValidationFailure('Định mức ngân sách phải lớn hơn 0!'),
       );
     }
 
@@ -67,7 +67,7 @@ class CreateBudgetLimitUseCase {
       name: name,
       limit: params.limit,
       order: order,
-      isFixedPrice: params.isFixedPrice,
+      hasFixedPrice: params.hasFixedPrice,
       currencyCode: CurrencyConstants.currentPrimaryCurrency,
     );
 

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/helper/transaction_form_helpers.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../get_x/liability_base_form_controller.dart';
 import '../get_x/liability_installment_draft.dart';
 import 'liability_date_row.dart';
@@ -82,10 +82,10 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
               onTap: () => controller.showKeypadForInstallment(context, index),
               borderRadius: context.brMd,
               child: Obx(() {
-                final isEditingThis =
+                final hasEditingThis =
                     controller.editingInstallmentIndex.value == index;
                 final amount = draft.amount.value;
-                final isLimitReached =
+                final hasLimitReached =
                     controller.installmentsTotal == controller.principalAmount;
 
                 return Container(
@@ -97,9 +97,9 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: context.ccColorScheme.surfaceVariant.withAlpha(80),
                     borderRadius: context.brMd,
-                    border: isEditingThis
+                    border: hasEditingThis
                         ? Border.all(color: activeColor, width: 2)
-                        : isLimitReached
+                        : hasLimitReached
                         ? Border.all(
                             color: activeColor.withAlpha(100),
                             width: 1.5,
@@ -129,7 +129,7 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
             ),
           ),
           CcIconButton.bouncing(
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.remove_circle_outline,
               size: context.respIconSize(baseSize: 20),
               color: context.ccColorScheme.error,
@@ -143,23 +143,45 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
 
   Widget _buildAddButton(BuildContext context) {
     return Obx(() {
-      final isEnabled = controller.canAddInstallment;
-      final color = isEnabled ? activeColor : context.ccColorScheme.outline;
+      // Nothing left to schedule: the periods already add up to the amount.
+      final hasFullySplit =
+          controller.principalAmount > 0 &&
+          controller.installmentsTotal >= controller.principalAmount;
+      if (hasFullySplit) return const SizedBox.shrink();
 
-      return TextButton.icon(
-        onPressed: isEnabled ? controller.addInstallmentPeriod : null,
-        icon: Icon(
-          Icons.add,
-          size: context.respIconSize(baseSize: 18),
-          color: color,
-        ),
-        label: CcText(
-          el.tr(CcLocaleKeys.transaction_liability_add_period),
-          textStyle: context.ccTextTheme.labelMedium?.copyWith(
+      final hasEnabled = controller.canAddInstallment;
+      final color = hasEnabled ? activeColor : context.ccColorScheme.outline;
+
+      return Builder(
+        builder: (buttonContext) => TextButton.icon(
+          onPressed: hasEnabled ? () => _addPeriod(buttonContext) : null,
+          icon: CcPackIcon(
+            Icons.add,
+            size: context.respIconSize(baseSize: 18),
             color: color,
-            fontWeight: FontWeight.bold,
+          ),
+          label: CcText(
+            el.tr(PrjLocaleKeys.transaction_liability_add_period),
+            textStyle: context.ccTextTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
+      );
+    });
+  }
+
+  /// Adds a period, then scrolls so the new row (just above the button) is not
+  /// left below the fold of the form.
+  void _addPeriod(BuildContext buttonContext) {
+    controller.addInstallmentPeriod();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!buttonContext.mounted) return;
+      Scrollable.ensureVisible(
+        buttonContext,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
       );
     });
   }

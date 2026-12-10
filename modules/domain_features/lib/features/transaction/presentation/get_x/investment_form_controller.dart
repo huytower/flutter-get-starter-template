@@ -1,13 +1,9 @@
 import 'dart:async';
 
-import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:collection/collection.dart' hide IterableFirstOrNull;
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:domain_features/core/presentation/helper/horizontal_row_reveal.dart';
 import 'package:domain_features/features/category/export_category.dart';
-import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,27 +12,26 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
-import '../../../../core/di/di.dart';
-import '../../../../core/helper/budget_name_helper.dart';
-import '../../../../core/helper/money_format_helper.dart';
-import '../../../../core/helper/quick_entry_intent.dart';
-import '../../../../core/helper/quick_entry_intent_util.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
+import '../../domain/entities/investment_direction.dart';
 import '../../domain/usecases/create_investment_transaction_usecase.dart';
+import 'investment_asset_list.dart';
+import 'investment_asset_scroll.dart';
+import 'investment_quick_entry.dart';
+import 'investment_submit.dart';
 import 'quick_entry_handler.dart';
 import 'quick_entry_session.dart';
 import 'transaction_controller.dart';
 import 'transaction_form_controller.dart';
 
-const String _debugTag = 'InvestmentAssetRow';
-
 @injectable
-class InvestmentFormController extends TransactionFormController {
+class InvestmentFormController extends TransactionFormController
+    with InvestmentQuickEntry, InvestmentSubmit, InvestmentAssetScroll {
   InvestmentFormController(
-    this._getCategories,
-    this._getProfileSettings,
-    this._createInvestmentTransaction,
-    this._guidelineProvider,
+    this.getCategories,
+    this.getProfileSettings,
+    this.createInvestmentTransaction,
+    this.guidelineProvider,
     this.quickEntryHandler,
   );
 
@@ -48,75 +43,18 @@ class InvestmentFormController extends TransactionFormController {
     quickEntryHandler,
   );
 
-  final GuidelineProvider _guidelineProvider;
+  @override
+  final GuidelineProvider guidelineProvider;
 
-  final GetCategoriesUseCase _getCategories;
-  final GetProfileSettingsUseCase _getProfileSettings;
-  final CreateInvestmentTransactionUseCase _createInvestmentTransaction;
+  @override
+  final GetCategoriesUseCase getCategories;
+  @override
+  final GetProfileSettingsUseCase getProfileSettings;
+  @override
+  final CreateInvestmentTransactionUseCase createInvestmentTransaction;
 
   @override
   String get quickEntryCategoryType => CategoryType.investment;
-
-  /// Pre-fills the investment asset selection from a resolved category id.
-  /// If an existing investment wallet matches the category, it selects it.
-  /// Otherwise, it selects the base category to prepare for adding a new asset.
-  @override
-  void applyQuickEntryCategory(String categoryId) {
-    final text = quickEntry.quickEntryController.text.toLowerCase();
-
-    // 1. Try to find an existing investment wallet for this category
-    final matchingWallets = mergedItems
-        .whereType<WalletEntity>()
-        .where((w) => w.categoryId == categoryId)
-        .toList();
-
-    if (matchingWallets.isNotEmpty) {
-      WalletEntity selected = matchingWallets.first;
-
-      // If multiple wallets for this category, try to match by name in the text
-      if (matchingWallets.length > 1) {
-        for (final w in matchingWallets) {
-          if (text.contains(w.name.toLowerCase())) {
-            selected = w;
-            break;
-          }
-        }
-      }
-
-      '[AI_PARSING] 🎯 Matching existing investment wallet found: ${selected.name}'
-          .Log('InvestmentFormController');
-      selectInvestmentWallet(selected);
-      pendingPrefillCategoryId.value = null;
-      return;
-    }
-
-    // 2. Fallback to selecting the base category
-    final category = _cachedCategories.firstWhereOrNull(
-      (c) => c.id == categoryId,
-    );
-    if (category != null) {
-      '[AI_PARSING] 🎯 Matching investment category found: ${category.id}'.Log(
-        'InvestmentFormController',
-      );
-      selectInvestmentCategory(category);
-      pendingPrefillCategoryId.value = null;
-    }
-  }
-
-  /// Investment now supports category pre-filling via [applyQuickEntryCategory].
-  @override
-  bool get quickEntryShowsCategoryInLabel => true;
-
-  @override
-  void applyQuickEntryIntent(QuickEntryIntent intent, String text) {
-    if (intent != QuickEntryIntent.investment) return;
-
-    setDirection(
-      QuickEntryIntentUtil.isInvestmentReturn(text)
-          ? InvestmentDirectionForm.returnProfit
-          : InvestmentDirectionForm.contribute,
-    );
-  }
 
   @override
   final Rx<String?> pendingPrefillCategoryId = Rx<String?>(null);
@@ -125,8 +63,13 @@ class InvestmentFormController extends TransactionFormController {
     MoneyConstants.budgetQuickAmounts,
   );
 
+  @override
+  void onTabActivated() {
+    loadSuggestions();
+  }
+
   Future<void> loadSuggestions() async {
-    final settings = await _getProfileSettings();
+    final settings = await getProfileSettings();
     currencyCode.value = settings.currencyCode;
     final suggestions = MoneyConstants.getInvestmentSuggestions(
       settings.birthYear,
@@ -135,93 +78,51 @@ class InvestmentFormController extends TransactionFormController {
     quickAmounts.assignAll(suggestions);
   }
 
-  final Rx<InvestmentDirectionForm> direction =
-      InvestmentDirectionForm.contribute.obs;
+  @override
+  final Rx<InvestmentDirection> direction = InvestmentDirection.contribute.obs;
+  @override
   final Rx<CategoryEntity?> selectedCategory = Rx<CategoryEntity?>(null);
   @override
   final RxInt categoryKey = 0.obs;
   final RxList<CategoryEntity> _cachedCategories = <CategoryEntity>[].obs;
 
+  @override
+  List<CategoryEntity> get cachedCategories => _cachedCategories;
+
+  @override
+  CategoryEntity? getCachedCategoryById(String id) =>
+      _cachedCategories.firstWhereOrNull((c) => c.id == id);
+
   /// Merged list of existing investment assets (`WalletEntity`) and
   /// base investment categories (`CategoryEntity`).
+  @override
   final RxList<dynamic> mergedItems = <dynamic>[].obs;
-  final RxBool isLoadingMerged = true.obs;
+  final RxBool hasLoadingMerged = true.obs;
 
   /// Drives the asset row in `InvestmentAssetSelector` so the selected asset can
   /// be brought into view.
+  @override
   final ScrollController assetRowScrollController = ScrollController();
 
+  @override
   final Rx<String?> selectedInvestmentWalletId = Rx<String?>(null);
 
-  final RxBool isAddingNewItem = false.obs;
+  @override
+  final RxBool hasAddingNewItem = false.obs;
   final TextEditingController newItemNameController = TextEditingController();
+  @override
   final RxString newItemName = ''.obs;
-
-  /// The asset row is empty until the user creates their first investment
-  /// item, so there is nothing a parsed quick entry could be saved into.
-  @override
-  bool get quickEntryHasSelectableCategory => mergedItems.isNotEmpty;
-
-  @override
-  List<String> get quickEntryAvailableCategoryIds {
-    // In Investment, a category is only "available" for quick selection
-    // if the user has already created an investment item (Wallet) for it.
-    final List<String> ids = mergedItems
-        .whereType<WalletEntity>()
-        .map((wallet) => wallet.categoryId)
-        .whereType<String>()
-        .toList();
-
-    return ids;
-  }
-
-  @override
-  bool get canSubmit {
-    final amount = amountStr.value;
-    final walletId = selectedWalletId.value;
-    final adding = isAddingNewItem.value;
-    final invWalletId = selectedInvestmentWalletId.value;
-    final category = selectedCategory.value;
-    final wallet = mergedItems.whereType<WalletEntity>().firstWhereOrNull(
-      (w) => w.id == invWalletId,
-    );
-
-    if (amount == '0' || amount.isEmpty) {
-      return false;
-    }
-    if (walletId == null) {
-      return false;
-    }
-    if (adding) {
-      final ok = category != null && newItemName.value.trim().isNotEmpty;
-      return ok;
-    }
-    if (invWalletId == null) {
-      return false;
-    }
-    if (category != null) {
-      return true;
-    }
-    if (wallet?.categoryId != null) {
-      return true;
-    }
-    final investmentCats = _cachedCategories
-        .where((c) => c.type == CategoryType.investment)
-        .toList();
-    final singleCat = investmentCats.length == 1;
-    return singleCat;
-  }
 
   @override
   void onInit() {
     super.onInit();
     _loadAll();
     final parentController = Get.find<TransactionController>();
-    ever(parentController.wallets, (_) {
+    follow(parentController.wallets, (_) {
       _recomputeMergedItems();
     });
 
-    ever(CategorySettingsController.onCategoriesChanged, (_) {
+    follow(CategorySettingsController.onCategoriesChanged, (_) {
       _loadCategories();
       _recomputeMergedItems();
     });
@@ -229,56 +130,25 @@ class InvestmentFormController extends TransactionFormController {
     // Keep the selected asset card visible when the selection changes (tap,
     // quick entry, direction switch).
     everAll([selectedInvestmentWalletId, selectedCategory], (_) {
-      _revealSelectedAsset();
+      revealSelectedAsset();
     });
     quickEntry.initQuickEntry();
-    ever(CurrencyConstants.onCurrencyChanged, (_) => loadSuggestions());
+    follow(CurrencyConstants.onCurrencyChanged, (_) => loadSuggestions());
   }
 
   /// Centers the selected asset card in the asset row.
-  void _revealSelectedAsset() {
-    if (mergedItems.isEmpty) return;
-
-    final walletId = selectedInvestmentWalletId.value;
-    final categoryId = selectedCategory.value?.id;
-
-    int index = -1;
-    if (walletId != null) {
-      index = mergedItems.indexWhere(
-        (i) => i is WalletEntity && i.id == walletId,
-      );
-    }
-    if (index == -1 && categoryId != null) {
-      index = mergedItems.indexWhere(
-        (i) => i is CategoryEntity && i.id == categoryId,
-      );
-    }
-    if (index == -1) return;
-
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => revealRowCard(
-        scrollController: assetRowScrollController,
-        index: index,
-        itemWidth: assetCardWidth,
-        itemGap: assetCardGap,
-        leadingPadding: CcPaddingParams.PAGE_XS,
-        tag: _debugTag,
-      ),
-    );
-  }
-
   Future<void> _loadAll() async {
-    isLoadingMerged.value = true;
-    final settings = await _getProfileSettings();
-    quickEntry.isVip.value = settings.isVip;
+    hasLoadingMerged.value = true;
+    final settings = await getProfileSettings();
+    quickEntry.hasVip.value = settings.hasVipAccess;
     await loadSuggestions();
     await _loadCategories();
     await _recomputeMergedItems();
-    isLoadingMerged.value = false;
+    hasLoadingMerged.value = false;
   }
 
   Future<void> _loadCategories() async {
-    final result = await _getCategories();
+    final result = await getCategories();
     result.when((categories) {
       _cachedCategories.assignAll(categories);
     }, (error) {});
@@ -290,54 +160,23 @@ class InvestmentFormController extends TransactionFormController {
   Future<void> _recomputeMergedItems() async {
     final parentWallets = Get.find<TransactionController>().wallets;
 
-    // Resolve categoryNameKey for wallets that have categoryId but
-    // no categoryNameKey (common for wallets added via TransactionController
-    // which does not resolve categoryNameKey on load).
-    final categoryMap = {for (final c in _cachedCategories) c.id: c.nameKey};
-    final resolvedWallets = [
-      for (final w in parentWallets)
-        if (w.type == WalletType.investment &&
-            w.categoryId != null &&
-            w.categoryNameKey == null)
-          w.copyWith(categoryNameKey: categoryMap[w.categoryId])
-        else
-          w,
-    ];
-
-    // Deduplicate by ID to ensure consistency with investment_list_page logic
-    // and avoid ghost items from stale sync states.
-    final uniqueAssets = <String, WalletEntity>{};
-    for (final w in resolvedWallets) {
-      if (w.type == WalletType.investment) {
-        uniqueAssets[w.id] = w;
-      }
-    }
-
-    final assets = uniqueAssets.values.toList();
-
-    assets.sort((a, b) {
-      final timeCompare = b.updatedAt.compareTo(a.updatedAt);
-      if (timeCompare != 0) return timeCompare;
-      return a.displayOrder.compareTo(b.displayOrder);
+    final assetList = InvestmentAssetList.build(parentWallets, {
+      for (final c in _cachedCategories) c.id: c.nameKey,
     });
-
-    // Deduplicate by resolved display name so that multiple wallets
-    // mapping to the same name (e.g. "Cổ phiếu" and "Stock" both
-    // resolving to "Stock" in English) are not shown as separate items.
-    final seen = <String, WalletEntity>{};
-    for (final w in assets) {
-      final displayName = BudgetNameHelper.getDisplayName(
-        name: w.name,
-        categoryNameKey: w.categoryNameKey,
-      );
-      seen.putIfAbsent(displayName, () => w);
-    }
-    final deduped = seen.values.toList();
+    final uniqueAssets = assetList.byId;
+    final deduped = assetList.items;
 
     // Only include investment wallets, not base categories
     // This ensures consistency with investment_list_page
     final List<dynamic> items = [...deduped];
     mergedItems.assignAll(items);
+
+    // A deleted position must not stay selected: its card is gone and an
+    // entry for it is refused. An empty list is only a reload in progress.
+    final selectedId = selectedInvestmentWalletId.value;
+    final hasLostSelection =
+        selectedId != null && !uniqueAssets.containsKey(selectedId);
+    if (hasLostSelection && parentWallets.isNotEmpty) clearCategorySelection();
 
     if (selectedInvestmentWalletId.value == null &&
         selectedCategory.value == null &&
@@ -351,15 +190,13 @@ class InvestmentFormController extends TransactionFormController {
       final wallet = mergedItems.whereType<WalletEntity>().firstWhereOrNull(
         (w) => w.id == selectedInvestmentWalletId.value,
       );
-      if (wallet != null) {
-        selectInvestmentWallet(wallet);
-      } else {}
+      if (wallet != null) selectInvestmentWallet(wallet);
     }
   }
 
   void selectInvestmentWallet(WalletEntity wallet) {
     selectedInvestmentWalletId.value = wallet.id;
-    isAddingNewItem.value = false;
+    hasAddingNewItem.value = false;
 
     final categories = _cachedCategories.toList();
     CategoryEntity? matched;
@@ -376,25 +213,16 @@ class InvestmentFormController extends TransactionFormController {
       }
     }
 
-    if (matched != null) {
-      selectedCategory.value = matched;
-    } else {}
+    if (matched != null) selectedCategory.value = matched;
   }
 
   @override
   void selectInvestmentCategory(CategoryEntity category) {
     selectedCategory.value = category;
     selectedInvestmentWalletId.value = null;
-
-    if (quickEntry.isVip.value) {
-      isAddingNewItem.value = true;
-      newItemName.value = el.tr(category.nameKey);
-      newItemNameController.text = newItemName.value;
-    } else {
-      isAddingNewItem.value = true;
-      newItemName.value = el.tr(category.nameKey);
-      newItemNameController.text = newItemName.value;
-    }
+    hasAddingNewItem.value = true;
+    newItemName.value = el.tr(category.nameKey);
+    newItemNameController.text = newItemName.value;
   }
 
   @override
@@ -405,19 +233,17 @@ class InvestmentFormController extends TransactionFormController {
     super.onClose();
   }
 
-  void setDirection(InvestmentDirectionForm value) {
+  void setDirection(InvestmentDirection value) {
     if (direction.value == value) return;
     direction.value = value;
     _recomputeMergedItems();
-    if (value == InvestmentDirectionForm.returnProfit) {
+    if (value == InvestmentDirection.returnProfit) {
       // Logic for return profit: must pick existing asset if available
-      if (isAddingNewItem.value || selectedInvestmentWalletId.value == null) {
+      if (hasAddingNewItem.value || selectedInvestmentWalletId.value == null) {
         final firstAsset = mergedItems
             .whereType<WalletEntity>()
             .firstWhereOrNull((_) => true);
-        if (firstAsset != null) {
-          selectInvestmentWallet(firstAsset);
-        } else {}
+        if (firstAsset != null) selectInvestmentWallet(firstAsset);
       }
     }
   }
@@ -437,7 +263,7 @@ class InvestmentFormController extends TransactionFormController {
   void clearCategorySelection() {
     selectedCategory.value = null;
     selectedInvestmentWalletId.value = null;
-    isAddingNewItem.value = false;
+    hasAddingNewItem.value = false;
   }
 
   void setNewItemName(String value) {
@@ -447,9 +273,9 @@ class InvestmentFormController extends TransactionFormController {
   @override
   String? composeNote() {
     final userNote = super.composeNote();
-    final subsegment = direction.value == InvestmentDirectionForm.contribute
-        ? el.tr(CcLocaleKeys.transaction_investment_contribution)
-        : el.tr(CcLocaleKeys.transaction_investment_return);
+    final subsegment = direction.value == InvestmentDirection.contribute
+        ? el.tr(PrjLocaleKeys.transaction_investment_contribution)
+        : el.tr(PrjLocaleKeys.transaction_investment_return);
 
     if (userNote == null || userNote.isEmpty) return subsegment;
     return '$subsegment · $userNote';
@@ -460,109 +286,10 @@ class InvestmentFormController extends TransactionFormController {
     selectedCategory.value = null;
     categoryKey.value++;
     selectedInvestmentWalletId.value = null;
-    isAddingNewItem.value = false;
+    hasAddingNewItem.value = false;
     newItemName.value = '';
     newItemNameController.clear();
     await _recomputeMergedItems();
     quickEntry.resetQuickEntry();
-  }
-
-  @override
-  Future<void> submitForm(BuildContext context) async {
-    if (isSubmitting.value || !canSubmit) {
-      return;
-    }
-    isSubmitting.value = true;
-
-    CategoryEntity? category = selectedCategory.value;
-    if (category == null && selectedInvestmentWalletId.value != null) {
-      final wallet = mergedItems.whereType<WalletEntity>().firstWhereOrNull(
-        (w) => w.id == selectedInvestmentWalletId.value,
-      );
-      if (wallet != null && wallet.categoryId != null) {
-        final catResult = await _getCategories();
-        category = catResult.tryGetSuccess()?.firstWhereOrNull(
-          (c) => c.id == wallet.categoryId,
-        );
-      }
-    }
-
-    if (category == null) {
-      isSubmitting.value = false;
-      if (context.mounted) {
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: el.tr(CcLocaleKeys.transaction_validation_category_required),
-        );
-      }
-      return;
-    }
-
-    final params = CreateInvestmentTransactionParams(
-      direction: direction.value,
-      liquidWalletId: selectedWalletId.value,
-      investmentWalletId: isAddingNewItem.value
-          ? null
-          : selectedInvestmentWalletId.value,
-      newItemName: isAddingNewItem.value ? newItemName.value.trim() : null,
-      categoryId: category.id,
-      categoryLabel: el.tr(category.nameKey),
-      categoryIconCode: category.iconCode,
-      categoryIconFamily: category.iconFamily,
-      amount: int.tryParse(amountStr.value) ?? 0,
-      note: composeNote(),
-      date: date.value,
-    );
-
-    final result = await _createInvestmentTransaction.call(params);
-    isSubmitting.value = false;
-
-    result.when(
-      (investmentWallet) async {
-        final parentController = Get.find<TransactionController>();
-        final now = DateTime.now();
-        final updatedWallet = investmentWallet.copyWith(updatedAt: now);
-
-        final idx = parentController.wallets.indexWhere(
-          (w) => w.id == updatedWallet.id,
-        );
-        if (idx >= 0) {
-          parentController.wallets[idx] = updatedWallet;
-        } else {
-          parentController.wallets.add(updatedWallet);
-        }
-
-        final settings = await _getProfileSettings();
-        final amount = int.tryParse(amountStr.value) ?? 0;
-        final savedAmount = MoneyFormatter.formatWithSymbol(
-          amount,
-          currencyCode: settings.currencyCode,
-        );
-        if (!context.mounted) return;
-        CcSnackBarHelper.showSuccessSnackBar(
-          context: context,
-          message: el.tr(
-            CcLocaleKeys.transaction_investment_saved,
-            namedArgs: {'amount': savedAmount},
-          ),
-        );
-
-        await resetForm();
-        selectInvestmentWallet(updatedWallet);
-        await refreshParent();
-
-        // Complete the investment guideline task
-        if (_guidelineProvider.isAvailable) {
-          _guidelineProvider.completeTask('investment');
-        }
-        if (context.mounted) {
-          unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
-        }
-      },
-      (error) => CcSnackBarHelper.showErrorSnackBar(
-        context: context,
-        message: el.tr(error.message),
-      ),
-    );
   }
 }

@@ -1,33 +1,28 @@
 import 'dart:async';
 
-import 'package:app_config/data/datasource/local/box/app_storage/cc_app_storage.dart';
-import 'package:app_config/data/datasource/local/box/cc_hive_box.dart';
+import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/features/firestore/enum/logout_block.dart';
 import 'package:domain_features/features/firestore/enum/logout_result.dart';
-import 'package:domain_features/features/firestore/enum/sync_status.dart';
-import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:get/get.dart';
-import 'package:hive_ce/hive_ce.dart';
 import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
-import '../../../features/budget_limit/data/datasources/budget_limit_sync_datasource.dart';
-import '../../../features/budget_limit/data/models/budget_limit_model.dart';
-import '../../../features/category/data/datasources/category_sync_datasource.dart';
-import '../../../features/category/data/models/category_model.dart';
-import '../../../features/liability/data/datasources/liability_sync_datasource.dart';
-import '../../../features/liability/data/models/liability_model.dart';
-import '../../../features/reconciliation/data/datasources/reconciliation_sync_datasource.dart';
-import '../../../features/reconciliation/data/models/reconciliation_model.dart';
-import '../../../features/transaction/data/datasources/transaction_sync_datasource.dart';
-import '../../../features/transaction/data/models/transaction_model.dart';
-import '../../../features/wallet/data/datasources/wallet_sync_datasource.dart';
-import '../../../features/wallet/data/models/wallet_hive_model.dart';
-import '../../core/di/di.dart';
+import '../../features/profile/data/services/account_settings_sync.dart';
+import 'connectivity_monitor.dart';
+import 'financial_cache_reset.dart';
+import 'ledger_push_service.dart';
+import 'pending_cloud_deletes.dart';
+import 'pending_record_counter.dart';
+import 'plan_push_service.dart';
+import 'push_coalescer.dart';
+import 'remote_pull_service.dart';
+import 'serial_queue.dart';
+import 'sync_activity_tracker.dart';
+import 'synced_collections.dart';
 
 export 'enum/logout_block.dart';
 export 'enum/logout_result.dart';
@@ -37,96 +32,60 @@ class FinancialDataSyncService {
   final FirestoreSyncService _syncService;
   final SessionContract _session;
   final InternetConnection _connection;
-  final WalletSyncDataSource _walletSync;
-  final TransactionSyncDataSource _transactionSync;
-  final BudgetLimitSyncDataSource _budgetSync;
-  final ReconciliationSyncDataSource _reconciliationSync;
-  final CategorySyncDataSource _categorySync;
-  final LiabilitySyncDatasource _liabilitySync;
+  late final ConnectivityMonitor _connectivity = ConnectivityMonitor(
+    _connection,
+  );
+  final FinancialCacheReset _cache;
+  final LedgerPushService _ledgerPush;
+  final PlanPushService _planPush;
+  final RemotePullService _remotePull;
 
   FinancialDataSyncService(
     this._syncService,
     this._session,
     this._connection,
-    this._walletSync,
-    this._transactionSync,
-    this._budgetSync,
-    this._reconciliationSync,
-    this._categorySync,
-    this._liabilitySync,
+    this._cache,
+    this._ledgerPush,
+    this._planPush,
+    this._remotePull,
     this._refresh,
+    this._accountSettings,
   );
 
   final FinancialRefreshProvider _refresh;
+  final AccountSettingsSync _accountSettings;
 
-  bool get _isAuthenticated => _session.currentUser != null;
+  bool get _hasAuthenticated => _session.currentUser != null;
 
   String? get _userId => _session.currentUser?.id;
 
-  /// Whether the device currently has internet access — drives the
-  /// sync-status indicator. Kept live by [startWatching].
-  ///
-  /// Starts pessimistic (`false`) and is corrected by [_probeOnline] before
-  /// anything destructive (logout / cache clear) consults it. `onStatusChange`
-  /// does not emit an initial value, so a device that boots offline would
-  /// otherwise report "online" until connectivity actually changed.
-  final RxBool isOnline = false.obs;
+  /// Whether the device currently has internet access (see
+  /// [ConnectivityMonitor]); kept live by [startWatching].
+  RxBool get hasOnline => _connectivity.hasOnline;
 
-  /// Count of locally-stored records not yet backed up to Cloud (across all
-  /// synced entity types) — also drives the sync-status icon. Recomputed
-  /// after every [syncAll] call, so it stays fresh automatically since every
-  /// write-repository already fires `syncAll()` after each local write.
+  /// Local changes not yet in the cloud (records, queued deletes, account
+  /// settings); drives the sync-status icon. Recomputed after every
+  /// [syncAll], which every write already fires.
   final RxInt pendingCount = 0.obs;
 
-  /// Whether a push or pull is currently running — also drives the
-  /// sync-status icon. A pull across six collections can run for tens of
-  /// seconds (see the `MERGE` trace volume), which is exactly when the user
-  /// needs to be told the app is working rather than idle.
-  ///
-  /// [pendingCount] alone cannot express this: it is only recomputed *after* a
-  /// sync completes, so it reads `0` for the whole duration of a clean pull
-  /// and the indicator would sit on "synced" while thousands of records merge.
-  final RxBool isSyncing = false.obs;
+  /// Whether a push or pull is running — also drives the sync icon. A pull
+  /// can take tens of seconds, and [pendingCount] is only recomputed *after* a
+  /// sync, so on its own the icon would sit on "synced" during a long pull.
+  final RxBool hasSyncing = false.obs;
 
-  /// Number of overlapping sync operations. A plain flag would flicker off
-  /// when, say, a connectivity-triggered [syncAll] overlaps a manual pull.
-  int _activeSyncOps = 0;
-
-  /// Whether a coalesced push pass is currently running, and whether another
-  /// request arrived while it was. Together these let [syncAll] collapse a
-  /// burst of write requests into at most one extra pass.
-  bool _pushInFlight = false;
-  bool _pushQueued = false;
-  Future<void>? _pushLoop;
-
-  /// Runs [task] with [isSyncing] raised, using a counter so overlapping
-  /// operations cannot clear the flag while another is still in flight.
-  Future<T> _trackSync<T>(Future<T> Function() task) async {
-    _activeSyncOps++;
-    isSyncing.value = true;
-    try {
-      return await task();
-    } finally {
-      _activeSyncOps--;
-      isSyncing.value = _activeSyncOps > 0;
-    }
-  }
-
-  // ignore: cancel_subscriptions
-  StreamSubscription<InternetStatus>? _connectivitySubscription;
+  late final SyncActivityTracker _activity = SyncActivityTracker(hasSyncing);
+  final PushCoalescer _pushes = PushCoalescer();
+  final SerialQueue _transitions = SerialQueue();
 
   // ignore: cancel_subscriptions
   StreamSubscription<CcUserEntity?>? _sessionSubscription;
-  Future<void>? _accountTransition;
   String? _observedUserId;
 
   /// Starts watching connectivity in the background and seeds the initial
   /// [pendingCount]. Call once at app boot (mirrors `NotificationService
-  /// .init()`); safe to call more than once.
+  /// .ensureInitialized()`); safe to call more than once.
   void startWatching() {
-    _connectivitySubscription ??= _connection.onStatusChange.listen((status) {
-      final online = status == InternetStatus.connected;
-      isOnline.value = online;
+    _connectivity.watch((online) {
       if (online && pendingCount.value > 0) {
         unawaited(syncAll());
       }
@@ -134,43 +93,12 @@ class FinancialDataSyncService {
     _sessionSubscription ??= _session.userStream.listen(_handleSessionChange);
     pendingCount.value = _countPending();
     unawaited(
-      _probeOnline().then((online) {
+      _connectivity.probe().then((online) {
         if (online && pendingCount.value > 0) {
           unawaited(syncAll());
         }
       }),
     );
-  }
-
-  /// Asks the connectivity checker for the real current state and mirrors it
-  /// into [isOnline]. Fails closed — if the probe itself throws we treat the
-  /// device as offline, because every destructive path keys off this value.
-  Future<bool> _probeOnline() async {
-    try {
-      final online = await _connection.hasInternetAccess;
-      isOnline.value = online;
-      return online;
-    } catch (e) {
-      isOnline.value = false;
-      '[LOGOUT_DEBUG] Connectivity probe failed, treating as offline: $e'.Log(
-        'FinancialDataSyncService',
-      );
-      return false;
-    }
-  }
-
-  /// Serialises [task] behind any in-flight account transition.
-  ///
-  /// A cache clear must never interleave with a sign-in transition, otherwise
-  /// a wipe could land between another user's `pullFromFirestore()` and the
-  /// owner bookkeeping that follows it.
-  Future<void> _enqueueTransition(Future<void> Function() task) {
-    _accountTransition = (_accountTransition ?? Future.value())
-        .then((_) => task())
-        .catchError((error) {
-          'Account transition failed: $error'.Log('FinancialDataSyncService');
-        });
-    return _accountTransition!;
   }
 
   /// Observes the session and drives cache transitions.
@@ -190,7 +118,7 @@ class FinancialDataSyncService {
     if (nextUserId == null && _observedUserId == null) return Future.value();
     if (nextUserId == _observedUserId) return Future.value();
 
-    return _enqueueTransition(() async {
+    return _transitions.enqueue(() async {
       if (nextUserId == null) {
         // Signed out without a verified sync — forget the live user, keep the
         // records so they can still be pushed if the same user returns.
@@ -202,7 +130,7 @@ class FinancialDataSyncService {
       if (_observedUserId != null && _observedUserId != nextUserId) {
         await _clearFinancialCache();
       }
-      final previousOwner = CcAppStorage.instance.financialDataOwnerId;
+      final previousOwner = PrjAppStorage.instance.financialDataOwnerId;
       await _ensureCacheOwner(nextUserId);
       _observedUserId = nextUserId;
       // A returning account may have local writes that were made while the
@@ -211,6 +139,8 @@ class FinancialDataSyncService {
       if (previousOwner == nextUserId) {
         await syncAll();
       }
+      // Settings first: the book currency must match before records arrive.
+      await _accountSettings.adoptAccount();
       // `pullFromFirestore()` refreshes the loaded controllers itself once the
       // merge completes, so the UI is updated from the post-pull Hive state.
       await pullFromFirestore();
@@ -223,99 +153,35 @@ class FinancialDataSyncService {
   /// uploaded. Records already owned by this Firebase UID are pushed first,
   /// then the cloud state is merged into Hive.
   Future<void> syncAuthenticatedData() {
-    return _enqueueTransition(() async {
+    return _transitions.enqueue(() async {
       final userId = _userId;
       if (userId == null) return;
 
-      final previousOwner = CcAppStorage.instance.financialDataOwnerId;
+      final previousOwner = PrjAppStorage.instance.financialDataOwnerId;
       await _ensureCacheOwner(userId);
       _observedUserId = userId;
       if (previousOwner == userId) {
         await syncAll();
       }
+      await _accountSettings.adoptAccount();
       await pullFromFirestore();
     });
   }
 
+  Future<void> _clearFinancialCache() =>
+      _cache.clear().whenComplete(_resetCount);
+
   Future<void> _ensureCacheOwner(String userId) async {
-    final previousOwner = CcAppStorage.instance.financialDataOwnerId;
-    if (previousOwner != userId) {
-      // `previousOwner == null` after a logout means the cache now holds the
-      // guest account's own records. They have no cloud destination yet, so
-      // they cannot be adopted by [userId] — they are cleared and the pull
-      // repopulates from Firestore. Log loudly rather than letting a guest's
-      // work disappear with no trace.
-      await _clearFinancialCache();
-    }
-    CcAppStorage.instance.financialDataOwnerId = userId;
-    await CcAppStorage.instance.save();
+    if (await _cache.ensureOwner(userId)) _resetCount();
   }
 
-  /// Box names wired into [_clearFinancialCache].
-  ///
-  /// `hive_ce` matches a box's registered model by **exact** `Type`
-  /// equality, so those two methods cannot iterate [CcHiveBox.financialBoxes]
-  /// generically — the type argument has to be supplied per box. This set is
-  /// what makes that wiring auditable: if a seventh financial box is added, the
-  /// guard below reports it instead of silently leaving it behind.
-  static const Set<String> _typedFinancialBoxes = {
-    CcHiveBox.WALLET_BOX_NAME,
-    CcHiveBox.CATEGORY_BOX_NAME,
-    CcHiveBox.TRANSACTION_BOX_NAME,
-    CcHiveBox.BUDGET_BOX_NAME,
-    CcHiveBox.RECONCILIATION_BOX_NAME,
-    CcHiveBox.LIABILITY_BOX_NAME,
-  };
+  Future<void> _resetAfterLogout() =>
+      _cache.resetAfterLogout().whenComplete(_resetCount);
 
-  /// Fails loudly when a financial box has no typed accessor, rather than
-  /// letting it be skipped in silence on every logout.
-  static void _assertAllFinancialBoxesWired() {
-    final unwired = CcHiveBox.financialBoxes
-        .where((name) => !_typedFinancialBoxes.contains(name))
-        .toList(growable: false);
-    if (unwired.isEmpty) return;
-    '⚠️ financial box(es) with no typed accessor — they will never be '
-            'cleared on logout: $unwired'
-        .Log('FinancialDataSyncService');
-  }
-
-  /// Clears one financial box using the model type it was registered with.
-  ///
-  /// `Hive.box(name)` infers `dynamic`, and `hive_ce` compares `valueType` by
-  /// exact equality rather than subtyping, so it throws `HiveError: The box
-  /// "wallet" is already open and of type Box<WalletHiveModel>` for every
-  /// typed box. The failure is caught per box on purpose: a single throw used
-  /// to abort the remaining boxes and the caller still reported success.
-  Future<void> _wipeBox<T>(String boxName) async {
-    try {
-      if (Hive.isBoxOpen(boxName)) {
-        await Hive.box<T>(boxName).clear();
-      } else {
-        await Hive.deleteBoxFromDisk(boxName);
-      }
-    } on HiveError catch (e) {
-      'Cache wipe skipped $boxName: $e'.Log('FinancialDataSyncService');
-    }
-  }
-
-  Future<void> _clearFinancialCache() async {
-    _assertAllFinancialBoxesWired();
-    await _wipeBox<WalletHiveModel>(CcHiveBox.WALLET_BOX_NAME);
-    await _wipeBox<CategoryModel>(CcHiveBox.CATEGORY_BOX_NAME);
-    await _wipeBox<TransactionModel>(CcHiveBox.TRANSACTION_BOX_NAME);
-    await _wipeBox<BudgetLimitModel>(CcHiveBox.BUDGET_BOX_NAME);
-    await _wipeBox<ReconciliationModel>(CcHiveBox.RECONCILIATION_BOX_NAME);
-    await _wipeBox<LiabilityModel>(CcHiveBox.LIABILITY_BOX_NAME);
-    CcAppStorage.instance.financialDataOwnerId = null;
-    await CcAppStorage.instance.save();
-    pendingCount.value = 0;
-  }
+  void _resetCount() => pendingCount.value = 0;
 
   /// Whether the user is currently allowed to sign out.
-  bool canLogout() {
-    final block = logoutBlock;
-    return block == null;
-  }
+  bool canLogout() => logoutBlock == null;
 
   /// Null when sign-out is allowed, otherwise the reason it is blocked.
   /// Surfaced verbatim to the user by the Profile screen.
@@ -324,23 +190,13 @@ class FinancialDataSyncService {
   /// rebuilds when either connectivity or the unsynced count changes. The
   /// authoritative check happens in [logoutSafely], which re-counts.
   ///
-  /// Returns null when there is no session: there is no sign-out to perform, so
-  /// connectivity and unsynced records cannot block anything. Both guards below
-  /// only make sense for a user who is *about to lose* access to an account —
-  /// and the Profile screen already hides the button for guests.
-  LogoutBlock? get logoutBlock {
-    final online = isOnline.value;
-    final pending = pendingCount.value;
-    if (!_isAuthenticated) {
-      return null;
-    } else if (!online) {
-      return LogoutBlock.offline;
-    } else if (pending > 0) {
-      return LogoutBlock.pendingSync;
-    } else {
-      return null;
-    }
-  }
+  /// Null when there is no session (the Profile screen hides the button for
+  /// guests).
+  LogoutBlock? get logoutBlock => LogoutBlock.evaluate(
+    hasAuthenticated: _hasAuthenticated,
+    online: hasOnline.value,
+    pending: pendingCount.value,
+  );
 
   /// Runs the full sign-out handshake.
   ///
@@ -354,7 +210,7 @@ class FinancialDataSyncService {
   /// The failure paths return *before* signing out and leave the cache
   /// untouched, so an offline or unsynced logout still cannot lose data.
   Future<LogoutResult> logoutSafely() async {
-    if (!_isAuthenticated) {
+    if (!_hasAuthenticated) {
       // Nothing to end. Signing out again would be a no-op, and running the
       // cache clear would silently destroy a guest's local records — they
       // belong to no account, so there is nothing to protect them from and
@@ -363,7 +219,7 @@ class FinancialDataSyncService {
     }
 
     // Always trust the probe over the cached Rx value.
-    if (!await _probeOnline()) {
+    if (!await _connectivity.probe()) {
       return LogoutResult.offline;
     }
 
@@ -382,73 +238,43 @@ class FinancialDataSyncService {
     // the refresh leaves the mounted controllers showing a fresh, empty state
     // (WalletLocalDataSource re-seeds Cash + Bank at 0) instead of the
     // previous user's balances.
-    await _enqueueTransition(_resetAfterLogout);
+    await _transitions.enqueue(_resetAfterLogout);
     return LogoutResult.success;
   }
 
-  /// Clears local financial data, wipes Hive boxes, and resets all in-memory
-  /// state after account deletion, matching the post-logout reset behavior.
-  Future<void> handleAccountDeleted() async {
-    await _enqueueTransition(_resetAfterLogout);
+  /// Deletes the user's cloud data right before the account (throws to stop
+  /// it); pushes stay paused until [resumePushes] so none re-creates a record.
+  Future<void> deleteCloudData() async {
+    final userId = _userId;
+    '[DeleteAccount] cloud data: pausing pushes, user=${userId != null}'.Log();
+    if (userId == null) return;
+    await _pushes.pause();
+    await _syncService.deleteAllUserData(
+      userId: userId,
+      collectionNames: SyncedCollections.all,
+    );
   }
 
-  /// Blanks the device's financial state after a completed sign-out.
-  ///
-  /// In-memory release runs first so no frame is ever painted with the
-  /// outgoing account's data, then the boxes are wiped, then the controllers
-  /// are re-read from the now-empty boxes so the UI the user is looking at
-  /// settles on a consistent logged-out state instead of a full-screen loader.
-  Future<void> _resetAfterLogout() async {
-    await _refresh.releaseAllLoaded();
-    await _clearFinancialCache();
-    await getIt<GuestLoginPromptService>().resetPromptFlags();
-    await _refresh.refreshAllLoaded();
-  }
+  void resumePushes() => _pushes.resume();
 
-  /// Pushes every pending/failed record to the cloud.
-  ///
-  /// Repositories call this fire-and-forget after each local write, so a
-  /// single user gesture can request it many times in a row (toggling
-  /// "full access" alone enables ~19 investment/liability categories, each of
-  /// which calls `syncAll()`). Running each request as its own full push means
-  /// N overlapping scans of the pending set and N concurrent writers for the
-  /// same records. Requests are therefore coalesced: the first caller starts
-  /// the run, and every caller arriving while it is in flight shares that same
-  /// future instead of starting another. If requests landed while the run was
-  /// in flight, one extra pass runs afterwards so records written after their
-  /// collection was already scanned are not missed.
-  Future<void> syncAll() {
-    if (_pushInFlight) {
-      _pushQueued = true;
-      return _pushLoop ?? Future<void>.value();
-    }
-    return _pushLoop = _pushDrain();
-  }
+  /// After account deletion: the same full local reset as a completed logout.
+  Future<void> handleAccountDeleted() =>
+      _transitions.enqueue(_resetAfterLogout);
 
-  /// Loops [_runSyncAll] until no further request arrived during a pass.
-  Future<void> _pushDrain() async {
-    _pushInFlight = true;
-    try {
-      do {
-        _pushQueued = false;
-        await _trackSync(_runSyncAll);
-      } while (_pushQueued);
-    } finally {
-      _pushInFlight = false;
-      _pushLoop = null;
-    }
-  }
+  static const String _tag = 'FinancialDataSyncService';
+
+  /// Pushes every pending/failed record to the cloud. Bursts of requests share
+  /// one run (see [PushCoalescer]).
+  Future<void> syncAll() => _pushes.request(() => _activity.track(_runSyncAll));
 
   Future<void> _runSyncAll() async {
     try {
       final userId = _userId;
       if (userId != null && await _connection.hasInternetAccess) {
-        await _syncPendingWallets(userId);
-        await _syncPendingTransactions(userId);
-        await _syncPendingBudgets(userId);
-        await _syncPendingReconciliations(userId);
-        await _syncPendingCategories(userId);
-        await _syncPendingLiabilities(userId);
+        await PendingCloudDeletes.flush(_syncService, userId);
+        await _ledgerPush.pushPending();
+        await _planPush.pushPending();
+        await _accountSettings.push();
       }
     } catch (e) {
       'syncAll failed: $e'.Log('FinancialDataSyncService');
@@ -457,477 +283,18 @@ class FinancialDataSyncService {
     }
   }
 
-  int _countPending() {
-    final walletPending = _countPendingInBox<WalletHiveModel>(
-      CcHiveBox.WALLET_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final txPending = _countPendingInBox<TransactionModel>(
-      CcHiveBox.TRANSACTION_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final budgetPending = _countPendingInBox<BudgetLimitModel>(
-      CcHiveBox.BUDGET_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final reconPending = _countPendingInBox<ReconciliationModel>(
-      CcHiveBox.RECONCILIATION_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final catPending = _countPendingInBox<CategoryModel>(
-      CcHiveBox.CATEGORY_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final liabilityPending = _countPendingInBox<LiabilityModel>(
-      CcHiveBox.LIABILITY_BOX_NAME,
-      (m) => m.syncMetadata.status,
-    );
-    final total =
-        walletPending +
-        txPending +
-        budgetPending +
-        reconPending +
-        catPending +
-        liabilityPending;
-    return total;
-  }
-
-  int _countPendingInBox<T>(String boxName, SyncStatus Function(T) statusOf) {
-    try {
-      if (!Hive.isBoxOpen(boxName)) return 0;
-      final box = Hive.box<T>(boxName);
-      return box.values.where((m) {
-        final status = statusOf(m);
-        return status == SyncStatus.pending || status == SyncStatus.failed;
-      }).length;
-    } catch (_) {
-      return 0;
-    }
-  }
+  /// Unsynced financial records plus the account settings, if changed.
+  int _countPending() =>
+      PendingRecordCounter.count() + _accountSettings.pendingCount;
 
   /// Merges the current user's Firestore state into Hive and refreshes the UI.
   ///
-  /// Tracked by [isSyncing]; the work itself lives in [_runPull].
-  Future<void> pullFromFirestore() => _trackSync(_runPull);
+  /// Tracked by [hasSyncing]; the work itself lives in [_runPull].
+  Future<void> pullFromFirestore() => _activity.track(_runPull);
 
   Future<void> _runPull() async {
-    try {
-      final userId = _userId;
-      if (userId == null) {
-        return;
-      }
-      if (!await _connection.hasInternetAccess) {
-        return;
-      }
-
-      await _pullWallets(userId);
-      await _pullTransactions(userId);
-      await _pullBudgets(userId);
-      await _pullReconciliations(userId);
-      await _pullCategories(userId);
-      await _pullLiabilities(userId);
-
-      // The pull mutated the Hive boxes, so anything already rendered from
-      // them is now stale. Refreshing here (rather than at each call site)
-      // makes "UI always mirrors Hive after a pull" an invariant of the pull
-      // itself — otherwise correctness depended on which caller remembered to
-      // do it, and the bridge's `syncAuthenticatedData()` path silently left
-      // the wallet/budget screens showing pre-pull data.
-      await _refresh.refreshAllLoaded();
-    } catch (e) {
-      'pullFromFirestore failed: $e'.Log('FinancialDataSyncService');
-    }
-  }
-
-  Future<void> _syncPendingWallets(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.WALLET_BOX_NAME)) return;
-    Box<WalletHiveModel> box;
-    try {
-      box = Hive.box<WalletHiveModel>(CcHiveBox.WALLET_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<WalletHiveModel>(
-          model: model,
-          syncFn: _walletSync.syncWallet,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _syncPendingTransactions(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.TRANSACTION_BOX_NAME)) return;
-    Box<TransactionModel> box;
-    try {
-      box = Hive.box<TransactionModel>(CcHiveBox.TRANSACTION_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<TransactionModel>(
-          model: model,
-          syncFn: _transactionSync.syncTransaction,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _syncPendingBudgets(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.BUDGET_BOX_NAME)) return;
-    Box<BudgetLimitModel> box;
-    try {
-      box = Hive.box<BudgetLimitModel>(CcHiveBox.BUDGET_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<BudgetLimitModel>(
-          model: model,
-          syncFn: _budgetSync.syncBudget,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _syncPendingReconciliations(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.RECONCILIATION_BOX_NAME)) return;
-    Box<ReconciliationModel> box;
-    try {
-      box = Hive.box<ReconciliationModel>(CcHiveBox.RECONCILIATION_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<ReconciliationModel>(
-          model: model,
-          syncFn: _reconciliationSync.syncReconciliation,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _syncPendingCategories(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.CATEGORY_BOX_NAME)) return;
-    Box<CategoryModel> box;
-    try {
-      box = Hive.box<CategoryModel>(CcHiveBox.CATEGORY_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<CategoryModel>(
-          model: model,
-          syncFn: _categorySync.syncCategory,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _syncPendingLiabilities(String userId) async {
-    if (!Hive.isBoxOpen(CcHiveBox.LIABILITY_BOX_NAME)) return;
-    Box<LiabilityModel> box;
-    try {
-      box = Hive.box<LiabilityModel>(CcHiveBox.LIABILITY_BOX_NAME);
-    } on HiveError catch (e) {
-      if (e.message.contains('already open')) return;
-      rethrow;
-    }
-    for (final model in box.values) {
-      if (!_isAuthenticated) return;
-      final status = model.syncMetadata.status;
-      if (status == SyncStatus.pending || status == SyncStatus.failed) {
-        await _syncEntity<LiabilityModel>(
-          model: model,
-          syncFn: _liabilitySync.syncLiability,
-          box: box,
-          updateFn: (m, remoteId) => m.copyWithSyncMetadata(
-            m.syncMetadata.copyWith(
-              remoteId: remoteId,
-              status: SyncStatus.synced,
-              lastSyncedAt: DateTime.now(),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _pullWallets(String userId) async {
-    final box = await _openBox<WalletHiveModel>(CcHiveBox.WALLET_BOX_NAME);
-    if (box == null) return;
-    await _pullAndMerge<WalletHiveModel>(
-      userId: userId,
-      collectionName: 'wallets',
-      box: box,
-      fromFirestore: WalletHiveModel.fromFirestoreData,
-    );
-  }
-
-  Future<void> _pullTransactions(String userId) async {
-    final box = await _openBox<TransactionModel>(
-      CcHiveBox.TRANSACTION_BOX_NAME,
-    );
-    if (box == null) return;
-    await _pullAndMerge<TransactionModel>(
-      userId: userId,
-      collectionName: 'transactions',
-      box: box,
-      fromFirestore: TransactionModel.fromFirestoreData,
-    );
-  }
-
-  Future<void> _pullBudgets(String userId) async {
-    final box = await _openBox<BudgetLimitModel>(CcHiveBox.BUDGET_BOX_NAME);
-    if (box == null) return;
-    await _pullAndMerge<BudgetLimitModel>(
-      userId: userId,
-      collectionName: 'budgets',
-      box: box,
-      fromFirestore: BudgetLimitModel.fromFirestoreData,
-    );
-  }
-
-  Future<void> _pullReconciliations(String userId) async {
-    final box = await _openBox<ReconciliationModel>(
-      CcHiveBox.RECONCILIATION_BOX_NAME,
-    );
-    if (box == null) return;
-    await _pullAndMerge<ReconciliationModel>(
-      userId: userId,
-      collectionName: 'reconciliations',
-      box: box,
-      fromFirestore: ReconciliationModel.fromFirestoreData,
-    );
-  }
-
-  Future<void> _pullCategories(String userId) async {
-    final box = await _openBox<CategoryModel>(CcHiveBox.CATEGORY_BOX_NAME);
-    if (box == null) return;
-    await _pullAndMerge<CategoryModel>(
-      userId: userId,
-      collectionName: 'categories',
-      box: box,
-      fromFirestore: CategoryModel.fromFirestoreData,
-    );
-  }
-
-  Future<void> _pullLiabilities(String userId) async {
-    final box = await _openBox<LiabilityModel>(CcHiveBox.LIABILITY_BOX_NAME);
-    if (box == null) return;
-    await _pullAndMerge<LiabilityModel>(
-      userId: userId,
-      collectionName: 'loans',
-      box: box,
-      fromFirestore: LiabilityModel.fromFirestoreData,
-    );
-  }
-
-  Future<Box<T>?> _openBox<T>(String boxName) async {
-    try {
-      if (Hive.isBoxOpen(boxName)) {
-        return Hive.box<T>(boxName);
-      }
-      return await Hive.openBox<T>(boxName);
-    } catch (e) {
-      'Failed to open box $boxName: $e'.Log('FinancialDataSyncService');
-      return null;
-    }
-  }
-
-  Future<void> _syncEntity<T>({
-    required T model,
-    required Future<String?> Function(T) syncFn,
-    required Box<dynamic> box,
-    required T Function(T, String) updateFn,
-  }) async {
-    if (!_isAuthenticated) return;
-    try {
-      final remoteId = await syncFn(model);
-      if (remoteId != null) {
-        final updated = updateFn(model, remoteId);
-        final key = _getLocalId(model);
-        if (key != null) await box.put(key, updated);
-      }
-    } catch (e) {
-      // Don't log expected authentication errors during logout
-      if (e.toString().contains('User not authenticated')) return;
-      'Sync failed for entity: $e'.Log('FinancialDataSyncService');
-
-      // Persist the failure. Without this the record stays `pending`
-      // forever, `_countPending()` never drops to zero, and the guarded
-      // logout would lock the user out of their own account.
-      final key = _getLocalId(model);
-      if (key != null) {
-        await box.put(key, _withSyncStatus(model, SyncStatus.failed));
-      }
-    }
-  }
-
-  Future<void> _pullAndMerge<T>({
-    required String userId,
-    required String collectionName,
-    required Box<T> box,
-    required T Function(Map<String, dynamic>, String) fromFirestore,
-  }) async {
-    if (!_isAuthenticated) return;
-    try {
-      final remoteData = await _syncService.fetchFromFirestore(
-        userId: userId,
-        collectionName: collectionName,
-      );
-
-      for (final data in remoteData) {
-        final localId = data['localId'] as String;
-        final existing = box.get(localId);
-
-        if (existing == null) {
-          final model = fromFirestore(data, localId);
-          await box.put(localId, model);
-        } else {
-          final remoteModifiedAt = data['lastModifiedAt'] as String?;
-          final parsedRemote = remoteModifiedAt != null
-              ? DateTime.tryParse(remoteModifiedAt)
-              : null;
-
-          final localModifiedAt = _getLastModifiedAt(existing);
-
-          if (localModifiedAt == null ||
-              (parsedRemote != null && parsedRemote.isAfter(localModifiedAt))) {
-            final model = fromFirestore(data, localId);
-            await box.put(localId, model);
-          }
-        }
-      }
-    } catch (e) {
-      'Pull failed for $collectionName: $e'.Log('FinancialDataSyncService');
-    }
-  }
-
-  String? _getLocalId<T>(T model) {
-    if (model is WalletHiveModel) return model.id;
-    if (model is TransactionModel) return model.id;
-    if (model is BudgetLimitModel) return model.id;
-    if (model is ReconciliationModel) return model.id;
-    if (model is CategoryModel) return model.id;
-    if (model is LiabilityModel) return model.id;
-    return null;
-  }
-
-  /// Returns [model] with its sync status replaced. Used to persist a
-  /// terminal `failed` so a record that can never upload stops spinning and
-  /// becomes discardable instead of blocking sign-out forever.
-  ///
-  /// The `errorMessage` is intentionally not persisted — none of the six Hive
-  /// models carry a field for it, and adding one to all of them is a schema
-  /// change out of proportion to its value. It is logged instead.
-  T _withSyncStatus<T>(T model, SyncStatus status) {
-    if (model is WalletHiveModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    if (model is TransactionModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    if (model is BudgetLimitModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    if (model is ReconciliationModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    if (model is CategoryModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    if (model is LiabilityModel) {
-      return model.copyWithSyncMetadata(
-            model.syncMetadata.copyWith(status: status),
-          )
-          as T;
-    }
-    return model;
-  }
-
-  DateTime? _getLastModifiedAt<T>(T model) {
-    if (model is WalletHiveModel) return model.lastModifiedAt;
-    if (model is TransactionModel) return model.lastModifiedAt;
-    if (model is BudgetLimitModel) return model.lastModifiedAt;
-    if (model is ReconciliationModel) return model.lastModifiedAt;
-    if (model is CategoryModel) return model.lastModifiedAt;
-    if (model is LiabilityModel) return model.lastModifiedAt;
-    return null;
+    final userId = _userId;
+    if (userId == null || !await _connection.hasInternetAccess) return;
+    await _remotePull.pullAndRefresh(userId);
   }
 }

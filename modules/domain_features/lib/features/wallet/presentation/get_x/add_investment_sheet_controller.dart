@@ -1,3 +1,4 @@
+import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
@@ -9,16 +10,20 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_controller.dart';
-import '../../../../core/helper/wallet_icon_helper.dart';
+import '../../../../core/constant/currency_selection_sources.dart';
+import '../../../../core/get_x/prj_get_controller.dart';
+import '../../../../core/presentation/helper/name_suggestions.dart';
+import '../../../../core/presentation/helper/wallet_icon_helper.dart';
 import '../../../category/data/datasources/local/category_seed.dart';
 import '../../../category/domain/usecases/get_categories_usecase.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
+import '../../domain/entities/suggestion_region.dart';
+import '../helper/investment_name_catalog.dart';
 import 'wallet_controller.dart';
 
 /// Backs [AddInvestmentSheet] — specifically for creating/editing investment assets.
 @injectable
-class AddInvestmentSheetController extends CcGetController {
+class AddInvestmentSheetController extends PrjGetController {
   AddInvestmentSheetController(
     this._walletController,
     this._getCategories,
@@ -43,43 +48,64 @@ class AddInvestmentSheetController extends CcGetController {
 
   final RxList<CategoryEntity> investmentCategories = <CategoryEntity>[].obs;
   final Rxn<CategoryEntity> selectedInvestmentCategory = Rxn<CategoryEntity>();
-  final RxBool isNameValid = false.obs;
+  final RxBool hasNameValid = false.obs;
   final RxnString nameError = RxnString();
-  final RxBool isVip = false.obs;
+  final RxBool hasVip = false.obs;
 
-  bool get isEditing => _wallet != null;
+  /// The market whose names are suggested, from the user's settings.
+  final Rx<SuggestionRegion> region = SuggestionRegion.global.obs;
+
+  /// Name suggestions for the selected category in the user's [region].
+  List<String> get nameSuggestions => InvestmentNameCatalog.names(
+    region.value,
+    selectedInvestmentCategory.value?.id,
+  );
+
+  bool get hasEditing => _wallet != null;
 
   /// Opening balance is locked once the asset has any transaction.
   bool get balanceLocked =>
-      isEditing &&
+      hasEditing &&
       _walletController.walletHasTransactions(_wallet!.id) &&
       _wallet!.balance != 0;
 
-  void init(WalletEntity? wallet, {CategoryEntity? category}) {
+  void prepareForm(WalletEntity? wallet, {CategoryEntity? category}) {
     _wallet = wallet;
     nameController.text = wallet?.name ?? '';
     nameController.removeListener(_onNameChanged);
     nameController.addListener(_onNameChanged);
     _onNameChanged();
 
-    if (isEditing) {
+    if (hasEditing) {
       amountStr.value = _walletController.bookBalanceOf(wallet!.id).toString();
     }
 
     _loadInvestmentCategories(preSelected: category);
-    _loadVipStatus();
+    _loadSettings();
   }
 
-  Future<void> _loadVipStatus() async {
+  Future<void> _loadSettings() async {
     final settings = await _getProfileSettings();
-    isVip.value = settings.isVip;
+    hasVip.value = settings.hasVipAccess;
+    region.value = SuggestionRegion.resolve(
+      currencyCode: settings.currencyCode,
+      hasChosenCurrency:
+          settings.currencySelectionSource ==
+          CurrencySelectionSources.userSelected,
+      countryCode: settings.currencyDetectionCountryCode,
+    );
+    '[NameSuggestions] region=${region.value.name} '
+            'currency=${settings.currencyCode} '
+            'source=${settings.currencySelectionSource} '
+            'country=${settings.currencyDetectionCountryCode}'
+        .Log('NameSuggestions');
   }
 
   Future<void> _loadInvestmentCategories({CategoryEntity? preSelected}) async {
     final result = await _getCategories.call();
     result.when((categories) {
       final enabledInvestment = categories
-          .where((c) => c.type == CategoryType.investment && c.isEnabled)
+          .where((c) => c.type == CategoryType.investment && c.hasEnabled)
           .toList();
 
       // Create index map to preserve seed order (mirroring CategorySettingsController)
@@ -107,7 +133,7 @@ class AddInvestmentSheetController extends CcGetController {
   }
 
   void _onNameChanged() {
-    isNameValid.value = nameController.text.trim().isNotEmpty;
+    hasNameValid.value = nameController.text.trim().isNotEmpty;
     if (nameError.value != null) {
       nameError.value = null;
     }
@@ -149,9 +175,12 @@ class AddInvestmentSheetController extends CcGetController {
 
   void hideKeypad() => showKeypad.value = false;
 
+  /// Selects [category] without filling the name: the field stays empty so
+  /// its hint points at the category's suggestions. A name picked from the
+  /// previous category's suggestions is cleared; a typed name is kept.
   void selectInvestmentCategory(CategoryEntity category) {
+    NameSuggestions.clearIfListed(nameController, nameSuggestions);
     selectedInvestmentCategory.value = category;
-    nameController.text = el.tr(category.nameKey);
   }
 
   Future<void> save(BuildContext context) async {
@@ -160,13 +189,13 @@ class AddInvestmentSheetController extends CcGetController {
 
     // Check for duplicate name OR duplicate category type
     // (excluding the wallet currently being edited).
-    final isDuplicate = _walletController.wallets.any((w) {
+    final hasDuplicate = _walletController.wallets.any((w) {
       if (w.id == wallet?.id) return false;
       return w.name.trim().toLowerCase() == name.toLowerCase();
     });
 
-    if (isDuplicate) {
-      nameError.value = el.tr(CcLocaleKeys.wallet_name_duplicate_error);
+    if (hasDuplicate) {
+      nameError.value = el.tr(PrjLocaleKeys.wallet_name_duplicate_error);
       return;
     }
 
@@ -210,9 +239,9 @@ class AddInvestmentSheetController extends CcGetController {
       Navigator.pop(context);
       CcSnackBarHelper.showSuccessSnackBar(
         context: context,
-        message: isEditing
-            ? el.tr(CcLocaleKeys.wallet_updated_success)
-            : el.tr(CcLocaleKeys.wallet_added_success),
+        message: hasEditing
+            ? el.tr(PrjLocaleKeys.wallet_updated_success)
+            : el.tr(PrjLocaleKeys.wallet_added_success),
       );
     }
   }

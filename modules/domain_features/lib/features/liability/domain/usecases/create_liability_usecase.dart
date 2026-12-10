@@ -1,8 +1,9 @@
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
+import 'package:domain_features/core/domain/services/entry_date.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/cc_locale_keys.dart';
+import 'package:message/prj_locale_keys.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../../core/constant/currency_constants.dart';
@@ -69,19 +70,21 @@ class CreateLiabilityUseCase {
   ) async {
     if (params.walletId.isEmpty) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_wallet_required),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_wallet_required,
+        ),
       );
     }
     if (params.categoryId.isEmpty) {
       return const Error(
-        ValidationFailure(
-          CcLocaleKeys.transaction_validation_category_required,
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_category_required,
         ),
       );
     }
     if (params.date.isAfter(DateTime.now())) {
       return const Error(
-        ValidationFailure(CcLocaleKeys.transaction_validation_future_date),
+        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
       );
     }
 
@@ -116,8 +119,8 @@ class CreateLiabilityUseCase {
       final availableBalance = balanceResult.tryGetSuccess()!;
       if (finalAmount > availableBalance) {
         return const Error(
-          ValidationFailure(
-            CcLocaleKeys.transaction_validation_insufficient_balance,
+          CcValidationFailure(
+            PrjLocaleKeys.transaction_validation_insufficient_balance,
           ),
         );
       }
@@ -125,7 +128,7 @@ class CreateLiabilityUseCase {
 
     var targetId = params.liabilityId ?? '';
     var updatedPrincipal = finalAmount;
-    var isUpdate = false;
+    var hasUpdate = false;
 
     if (targetId.isNotEmpty) {
       final existingResult = await _LiabilityRepository.findLiability(targetId);
@@ -134,7 +137,7 @@ class CreateLiabilityUseCase {
         if (existing != null) {
           targetId = existing.id;
           updatedPrincipal += existing.principalAmount;
-          isUpdate = true;
+          hasUpdate = true;
         }
       }
     }
@@ -143,6 +146,7 @@ class CreateLiabilityUseCase {
       targetId = DateTime.now().microsecondsSinceEpoch.toString();
     }
 
+    final recordedAt = EntryDate.recordedAt(params.date);
     final liability = LiabilityEntity(
       id: targetId,
       direction: params.direction,
@@ -156,13 +160,13 @@ class CreateLiabilityUseCase {
       installments: params.installments,
       finalDueDate: params.finalDueDate,
       note: params.note,
-      createdAt: params.date,
+      createdAt: recordedAt,
       updatedAt: DateTime.now(),
       reminderBeforeDueDate: params.reminderBeforeDueDate,
       currencyCode: finalCurrency,
     );
 
-    final createResult = isUpdate
+    final createResult = hasUpdate
         ? await _LiabilityRepository.updateLiability(liability)
         : await _LiabilityRepository.createLiability(liability);
     if (createResult.isError()) {
@@ -181,7 +185,7 @@ class CreateLiabilityUseCase {
         categoryIconCode: params.categoryIconCode,
         categoryIconFamily: params.categoryIconFamily,
         note: params.note,
-        date: params.date,
+        date: recordedAt,
         walletId: params.walletId,
         liabilityId: liability.id,
         currencyCode: finalCurrency,

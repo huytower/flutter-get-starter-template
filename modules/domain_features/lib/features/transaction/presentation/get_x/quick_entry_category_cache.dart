@@ -1,8 +1,8 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 
+import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/domain/entities/category_entity.dart';
-import '../../../../core/helper/money_format_helper.dart';
 import '../../domain/entities/parsed_transaction_entity.dart';
 import 'quick_entry_parser.dart';
 import 'transaction_form_controller.dart';
@@ -17,7 +17,7 @@ class QuickEntryCategoryCache {
 
   List<CategoryEntity> _categories = [];
 
-  bool get isEmpty => _categories.isEmpty;
+  bool get hasEmpty => _categories.isEmpty;
 
   /// Ids of the cached categories; the default for
   /// [TransactionFormController.quickEntryAvailableCategoryIds].
@@ -34,7 +34,7 @@ class QuickEntryCategoryCache {
             .tryGetSuccess()
             ?.where(
               (category) =>
-                  category.isEnabled &&
+                  category.hasEnabled &&
                   category.type == _form.quickEntryCategoryType &&
                   (groupIds == null || groupIds.contains(category.groupId)),
             )
@@ -71,7 +71,7 @@ class QuickEntryCategoryCache {
 
   /// Whether [result]'s category is unusable in this form — never resolved,
   /// or resolved to an id this form can't record against.
-  bool isMissingFor(ParsedTransactionEntity result) {
+  bool hasMissingFor(ParsedTransactionEntity result) {
     // Nothing to record against at all, whatever the parse resolved.
     if (!_form.quickEntryHasSelectableCategory) return true;
 
@@ -79,9 +79,9 @@ class QuickEntryCategoryCache {
     if (id == null) return true;
 
     final availableIds = _form.quickEntryAvailableCategoryIds;
-    final isAvailable = availableIds.contains(id);
-    '[AI_PARSING] 🔍 Checking category missing | id=$id | isAvailable=$isAvailable | availableCount=${availableIds.length}'
+    final hasAvailable = availableIds.contains(id);
+    '[AI_PARSING] 🔍 Checking category missing | id=$id | isAvailable=$hasAvailable | availableCount=${availableIds.length}'
         .Log('QuickEntryCategoryCache');
-    return !isAvailable;
+    return !hasAvailable;
   }
 }

@@ -1,22 +1,12 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:cc_sdk/export_cc_sdk.dart';
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:message/export_message.dart';
 
-import '../../../../core/getx/cc_get_view.dart';
-import '../../../../core/helper/adaptive_bottom_sheet.dart';
-import '../../domain/entities/liability_balance_entity.dart';
-import '../get_x/liability_list_controller.dart';
-import '../widgets/add_liability_sheet.dart';
-import '../widgets/lend_wallet_list_item.dart';
-import '../widgets/liability_delete_confirm_sheet.dart';
+import '../widgets/liability_balance_list_view.dart';
 
+/// The lending (Cho mượn) list; see [LiabilityBalanceListView].
 @RoutePage()
-class LendListPage extends StatefulWidget {
+class LendListPage extends StatelessWidget {
   const LendListPage({super.key, this.openAddOnStart = false});
 
   /// Opens the "add lend" sheet as soon as the page is shown (e.g. when
@@ -33,196 +23,10 @@ class LendListPage extends StatefulWidget {
   }
 
   @override
-  State<LendListPage> createState() => _LendListPageState();
-}
-
-class _LendListPageState extends State<LendListPage> {
-  late final LiabilityListController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!Get.isRegistered<LiabilityListController>()) {
-      Get.put(getIt<LiabilityListController>(), permanent: true);
-    }
-    controller = Get.find<LiabilityListController>();
-    controller.isEditMode.value = false;
-
-    if (widget.openAddOnStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openAddLendSheet(context, controller);
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return _LendListView(controller: controller);
-  }
-}
-
-class _LendListView extends CcGetView<LiabilityListController> {
-  const _LendListView({required this.controller});
-
-  @override
-  final LiabilityListController controller;
-
-  @override
-  PreferredSizeWidget buildAppBar(BuildContext context) {
-    return buildDomainGradientAppBar(
-      context,
-      leading: Obx(
-        () => CcIconButton.bouncing(
-          icon: Icon(
-            controller.isEditMode.value
-                ? Icons.close_rounded
-                : Icons.arrow_back_ios_new_rounded,
-            color: context.ccColorScheme.onPrimary,
-            size: context.respIconSize(baseSize: 24),
-          ),
-          onTap: () => controller.onCloseEditMode(context),
-        ),
-      ),
-      title: CcText(
-        el.tr(CcLocaleKeys.liability_lend),
-        textStyle: context.ccTextTheme.titleMedium?.copyWith(
-          fontWeight: CcTypographyParams.bold,
-          color: context.ccColorScheme.onPrimary,
-        ),
-      ),
-      actions: [
-        CcIconButton.bouncing(
-          icon: Icon(
-            Icons.add_circle_outline_rounded,
-            color: context.ccColorScheme.onPrimary,
-            size: context.respIconSize(baseSize: 24),
-          ),
-          onTap: () => _openAddLend(context),
-        ),
-        Obx(() {
-          return CcIconButton.bouncing(
-            onTap: controller.toggleEditMode,
-            tooltip: controller.isEditMode.value
-                ? el.tr(CcLocaleKeys.common_done)
-                : el.tr(CcLocaleKeys.common_edit),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                controller.isEditMode.value
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.tune_rounded,
-                key: ValueKey(controller.isEditMode.value),
-                color: context.ccColorScheme.onPrimary,
-                size: context.respIconSize(baseSize: 24),
-              ),
-            ),
-          );
-        }),
-        const CcSpaceSM(),
-      ],
+    return LiabilityBalanceListView(
+      direction: LiabilityDirection.lend,
+      openAddOnStart: openAddOnStart,
     );
-  }
-
-  @override
-  Widget buildContent(BuildContext context) {
-    return Obx(() {
-      final balances = controller.lendBalances;
-      final isEdit = controller.isEditMode.value;
-
-      if (balances.isEmpty) {
-        return CcText(
-          el.tr(CcLocaleKeys.liability_empty_state_v2),
-          align: Alignment.center,
-          textAlign: TextAlign.center,
-          textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-            color: context.ccColorScheme.onSurfaceVariant,
-          ),
-        );
-      }
-
-      Widget buildItem(LiabilityBalanceEntity balance, bool isEdit) =>
-          LendWalletListItem(
-            key: ValueKey(balance.liability.id),
-            balance: balance,
-            isEditMode: isEdit,
-            canDelete: true,
-            onEdit: () => _openAddLend(context),
-            onDelete: () => _confirmDelete(context, balance.liability.id),
-          );
-
-      return PopScope(
-        canPop: !controller.isEditMode.value,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) {
-            controller.isEditMode.value = false;
-            return;
-          }
-          if (controller.isEditMode.value) {
-            controller.isEditMode.value = false;
-          }
-        },
-        child: CcTwoColumn.shouldUse(context)
-            // Landscape tablet: three columns instead of one stretched list.
-            ? ListView(
-                padding: EdgeInsets.all(
-                  context.respPadding(CcPaddingParams.PAGE_SM),
-                ),
-                children: [
-                  CcMaxWidth(
-                    maxWidth: CcTwoColumn.defaultMaxWidth,
-                    child: CcMultiColumn(
-                      rowGap: context.respPadding(CcPaddingParams.SPACE_SM),
-                      children: [
-                        for (final balance in balances)
-                          buildItem(balance, isEdit),
-                      ],
-                    ),
-                  ),
-                ],
-              )
-            : ListView.separated(
-                padding: EdgeInsets.all(
-                  context.respPadding(CcPaddingParams.PAGE_SM),
-                ),
-                itemCount: balances.length,
-                separatorBuilder: (context, index) => const CcSpaceSM(),
-                itemBuilder: (context, index) =>
-                    buildItem(balances[index], isEdit),
-              ),
-      );
-    });
-  }
-
-  Future<void> _openAddLend(BuildContext context) =>
-      _openAddLendSheet(context, controller);
-
-  void _confirmDelete(BuildContext context, String id) {
-    showAdaptiveBottomSheet<void>(
-      context: context,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => LiabilityDeleteConfirmSheet(
-        liability: controller.liabilities
-            .firstWhere((b) => b.liability.id == id)
-            .liability,
-        onDelete: () => controller.deleteLiability(context, id),
-      ),
-    );
-  }
-}
-
-Future<void> _openAddLendSheet(
-  BuildContext context,
-  LiabilityListController controller,
-) async {
-  final created = await AddLiabilitySheet.show(
-    context,
-    initialDirection: LiabilityDirection.lend,
-    showDirectionToggle: false,
-  );
-  if (created == true) {
-    controller.load();
   }
 }
