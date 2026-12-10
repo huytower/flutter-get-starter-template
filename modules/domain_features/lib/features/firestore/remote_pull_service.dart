@@ -1,6 +1,7 @@
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
+import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:injectable/injectable.dart';
@@ -19,16 +20,36 @@ import 'remote_deletion_applier.dart';
 /// each collection, newest write wins.
 @lazySingleton
 class RemotePullService {
-  RemotePullService(this._syncService, this._session, this._remoteDeletions);
+  RemotePullService(
+    this._syncService,
+    this._session,
+    this._remoteDeletions,
+    this._refresh,
+  );
 
   final FirestoreSyncService _syncService;
   final SessionContract _session;
   final RemoteDeletionApplier _remoteDeletions;
+  final FinancialRefreshProvider _refresh;
 
   static const String _tag = 'FinancialDataSyncService';
 
   bool get _hasAuthenticated => _session.currentUser != null;
 
+  /// Pulls everything, then refreshes the loaded screens. The pull changed the
+  /// Hive boxes, so anything already rendered from them is stale; refreshing
+  /// here keeps "the UI mirrors Hive after a pull" true for every caller.
+  Future<void> pullAndRefresh(String userId) async {
+    try {
+      await pullAll(userId);
+      await _refresh.refreshAllLoaded();
+    } catch (e) {
+      'pullFromFirestore failed: $e'.Log(_tag);
+    }
+  }
+
+  /// Deletions first, so a record deleted on another device is gone before
+  /// the merges could treat the local copy as something to keep.
   Future<void> pullAll(String userId) async {
     await _applyRemoteDeletions(userId);
     await _pull<WalletHiveModel>(

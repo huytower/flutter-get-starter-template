@@ -183,8 +183,9 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > into `PrjTextStylePresets` and `PrjPopControlKind` into its own file. Every file is now under 300 lines.
 > **Left:** `cc_sdk_ui/.../cc_navigation_rail.dart` (328 lines) lives in the `cc_core_sdk` submodule, which has to
 > be changed and pushed in its own repository (not done); and the older legacy over-limit files (e.g.
-> `financial_data_sync_service.dart` 938, `lend_form_controller.dart` 515, `borrow_form_controller.dart` 485,
-> `wallet_controller.dart` 387).
+> `lend_form_controller.dart` 515, `borrow_form_controller.dart` 485,
+> `wallet_controller.dart` 387). `financial_data_sync_service.dart` was 938 and is now 300 (push, pull, cache and
+> connectivity pieces are their own classes).
 
 Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baseline and the `check:imports` melos script;
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script

@@ -465,16 +465,17 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i954.ProfileGroupsController>(() =>
         _i954.ProfileGroupsController(
             gh<_i950.ProfileGroupPreferenceDataSource>()));
-    gh.lazySingleton<_i918.RemotePullService>(() => _i918.RemotePullService(
-          gh<_i556.FirestoreSyncService>(),
-          gh<_i727.SessionContract>(),
-          gh<_i776.RemoteDeletionApplier>(),
-        ));
     gh.lazySingleton<_i681.FinancialCacheReset>(() => _i681.FinancialCacheReset(
           gh<_i290.FinancialBoxWiper>(),
           gh<_i259.AccountSettingsSync>(),
           gh<_i953.FinancialRefreshProvider>(),
           gh<_i232.GuestLoginPromptService>(),
+        ));
+    gh.lazySingleton<_i918.RemotePullService>(() => _i918.RemotePullService(
+          gh<_i556.FirestoreSyncService>(),
+          gh<_i727.SessionContract>(),
+          gh<_i776.RemoteDeletionApplier>(),
+          gh<_i953.FinancialRefreshProvider>(),
         ));
     gh.lazySingleton<_i473.CrashLogRepository>(
         () => _i689.CrashLogRepositoryImpl(gh<_i288.CrashLogRemote>()));
