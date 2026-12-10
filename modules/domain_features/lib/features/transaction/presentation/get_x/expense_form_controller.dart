@@ -18,6 +18,7 @@ import 'expense_category_items.dart';
 import 'expense_category_scroll.dart';
 import 'expense_category_selection.dart';
 import 'expense_submit.dart';
+import 'expense_suggestion_sources.dart';
 import 'expense_suggestions.dart';
 import 'quick_entry_batch_session.dart';
 import 'quick_entry_handler.dart';
@@ -41,7 +42,11 @@ class ExpenseFormController extends TransactionFormController
     this._getCategories,
     this.guidelineProvider,
     this.quickEntryHandler,
+    this.suggestionSources,
   );
+
+  @override
+  final ExpenseSuggestionSources suggestionSources;
 
   final QuickEntryHandler quickEntryHandler;
 

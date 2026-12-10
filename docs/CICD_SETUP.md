@@ -243,7 +243,10 @@ firebase functions:secrets:set SLACK_CRASH_WEBHOOK_URL      # paste a NEW Slack 
 firebase deploy --only functions
 ```
 
-- Use **new** webhooks and revoke the old ones in Slack: the old URLs are inside builds already published.
+- **Decision (2026-12-10): the #crash and #user_feedback webhooks stay; nothing is revoked.** Builds already published
+  still carry old URLs and keep reporting; once a build without webhooks is out, only the function needs them. The
+  accepted risk is that anyone who pulls a URL out of an old build can post to those two channels; if that is ever
+  abused, rotate the webhook in Slack and update the two secrets (`firebase functions:secrets:set`).
 - The function runs in `asia-southeast1`; the app calls the same region (`SlackRelay.region`).
 - App Check is enforced by the function itself (`enforceAppCheck: true`); there is no console switch. Each platform must be registered under App Check → Apps.
 - Test the rules: `cd functions && node --test`.

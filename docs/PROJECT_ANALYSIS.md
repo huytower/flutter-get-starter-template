@@ -26,15 +26,15 @@ The risks are elsewhere:
 > reconciled; the Report tab only decides which entries are listed) and **the "Weekly" window is 28 days
 > everywhere**. Still open: F5, F6 (files to split; the import checker will **not** be restored), the read-cost half
 > of F10 and the rest of F12. Operations done: the `relaySlack` function is deployed with both secrets, and the
-> Firestore rules allow `deletions`. Operations left: release a build without webhooks, then revoke the old
-> webhooks.
+> Firestore rules allow `deletions`. Operations left: release a build without webhooks. The Slack webhooks
+> (#crash, #user_feedback) are **kept, not revoked**, by decision.
 
 | # | Finding | Severity | Status |
 |---|---|---|---|
 | F1 | Debt/loan due-date reminders are never scheduled | **High** | **Fixed** (code + tests) |
 | F2 | Deleting a budget only archives it; BRD said it removes every same-category/same-name budget | **High** | **BRD corrected** to "delete = archive"; code unchanged |
 | F3 | Deletes made on one device never reach another device | **High** | **Fixed** (tombstones); Firestore rules published |
-| F4 | Slack webhook URLs are compiled into the app binary | **High** | **Fixed and deployed**; old webhooks to revoke after the release |
+| F4 | Slack webhook URLs are compiled into the app binary | **High** | **Fixed and deployed**; webhooks kept on purpose (not revoked) |
 | F5 | Emergency Fund ebook still a placeholder URL | **High** | **Open** (release blocker) |
 | F6 | Import checker deleted; 11 files break rule 16 / file = type | Medium | **Fixed**: checker stays removed (decided); all 11 files split (`cc_navigation_rail.dart` in the SDK submodule, PR #31) |
 | F7 | BRD contradicts itself on deleting an investment position | Medium | **BRD corrected** |
@@ -159,9 +159,10 @@ reconciliation step on pull. Say in the BRD which one applies.
 > holds a webhook: `RelayFeedbackReporter` / `RelayCrashReporter` call the `relaySlack` Cloud Function
 > (`functions/`, App Check enforced, channel + length validated, per-instance rate cap, `maxInstances: 3`),
 > which holds the two webhooks as secrets. `PrjEnv`, `env/prod.example.json`, the CI action and the workflow no
-> longer mention them. **Left to do:** ship an app build without webhooks, then revoke the old Slack webhooks (their
-> URLs are inside the published alpha / TestFlight builds; the new ones were pasted in a chat, so rotate them if that
-> chat is not private).
+> longer mention them. **Left to do:** ship an app build without webhooks. **Decision (2026-12-10): the #crash and
+> #user_feedback webhooks are kept, not revoked.** Their URLs stay inside the published alpha / TestFlight builds, so
+> anyone who extracts one can post to those channels; rotate it only if that is abused (the webhook URLs were also
+> pasted in a chat, so rotate them if that chat is not private).
 
 `SLACK_CRASH_WEBHOOK_URL` and `SLACK_FEEDBACK_WEBHOOK_URL` are `--dart-define`s (`env/prod.example.json`, CI action
 inputs) used client-side by `cc_sdk_slack`. Anything compiled into a release binary can be extracted; anyone holding
@@ -217,7 +218,7 @@ Running its last version against the code at the first snapshot:
 **Re-check on the refreshed tree** (grep, not the old script, so counts differ in method): no `domain`/`data` file imports a
 `presentation` layer; `cc_micro_features` imports no app module; `domain_features` imports no `data_config`; no `print(` or
 `developer.log(` and no hard-coded `Colors.*` in production code. No hand-written file under `lib/` is over 300 lines
-except three data tables. **Legacy still present:** 133 `getIt<` calls in 65 files outside the composition root and 69 `Get.find<…Controller>`
+except three data tables. **Legacy still present:** 119 `getIt<` calls in 64 files outside the composition root and 69 `Get.find<…Controller>`
 calls in 46 non-page files (bridge impls excluded). They are now frozen by `scripts/check_boundaries.dart` (see section 5):
 a file that gains one fails CI.
 
@@ -256,7 +257,11 @@ budgets also count (F2). Fix: exclude `wallet_cash` / `wallet_bank` like `Catego
 > collection; `SyncCursorStore` keeps cursors in SharedPreferences, clears them on cache wipe, and forces a full
 > pull when none exists, after a failed incremental query and every 7 days. Tombstones now carry `syncedAt` and use
 > the same path. Cursors move only after a successful merge. Tests: `sync_cursor_store_test.dart`. **Still open:**
-> the repositories' read-the-whole-box cost (`TransactionRepository`), left out of scope as agreed. Documents
+> the repositories' read-the-whole-box cost (`TransactionRepository`), left out of scope as agreed. **Update (2026-12-10):** wallet,
+> liability, budget, period and type queries now filter the stored records before turning them into entities and sorting,
+> so they pay for their own rows; a full read (`getListTransactions`) and the sort of what matches still touch every match.
+> Hive keeps the box in memory, so this is an allocation and CPU cost, not disk. A cache was considered and rejected: a
+> stale read in a finance app costs more than the saved work, and it cannot be verified without running the app. Documents
 > written before `syncedAt` existed are only picked up by the weekly full pull. Not verified against live
 > Firestore: the range query on `syncedAt` needs no composite index, but confirm on a real account.
 
@@ -290,7 +295,15 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 
 ### F12 — Smaller items · Low
 
-> **Fixed:** runway days roll into months (no more "30 days"), the unused category fetch (which could fail the
+> **Update (2026-12-10):** the demo routes and their `examples` and `comment` features are removed; ko, ja and zh now have all
+> 814 keys (name suggestions translated; the bank and e-wallet brand lists are kept as in English). **Kept on purpose:**
+> `phone_numbers_parser` stays in `quick_entry_text_cleaner.dart` (the `cc_sdk_phone` wrapper validates international
+> numbers; this code parses Vietnamese local numbers with a caller country, which it does not offer), the per-wallet
+> currency conversion in `WalletLedger._bookBalance` (older records may still carry another currency; removing it would
+> change their balances), and the translated labels stored in reconciliation adjustments (changing them needs a data
+> migration and a new display path). The investment and liability trend use cases are still untested.
+>
+> **Fixed earlier:** runway days roll into months (no more "30 days"), the unused category fetch (which could fail the
 > runway) is gone, README no longer says the BRD is git-ignored; runway tests added. **Still open:** translated
 > labels stored in reconciliation records, ko/ja/zh missing keys, leftover multi-currency paths, demo routes,
 > `phone_numbers_parser` import, tests for level / trend / budget-insight use cases.
@@ -318,8 +331,8 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 ## 5. What is left
 
 1. **Before the next store release:** F5 (real ebook URL; `emergencyFundEbookUrl` in `emergency_fund_constants.dart:5` is still
-   `https://example.com/terms-of-service`); ship a build without the Slack webhooks, then revoke the
-   old webhooks; confirm on a real account that the incremental pull works (the `syncedAt` range query).
+   `https://example.com/terms-of-service`); ship a build without the Slack webhooks (the webhooks
+   themselves stay); confirm on a real account that the incremental pull works (the `syncedAt` range query).
 2. **Guardrails:** done: the missing tests were added and a boundary guard runs in CI (item 7). Still untested: the investment
    and liability trend use cases.
 3. **Scale:** the repositories' read-the-whole-box cost (F10, second half).
@@ -334,4 +347,4 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 7. **Boundary guard: done.** `scripts/check_boundaries.dart` (melos `check:boundaries`, CI step "Boundary guard") is a per-file
    ratchet over `git grep`: it fails when a file gains a `getIt` call outside the composition root or a
    `Get.find<…Controller>` outside pages, against `scripts/boundary_baseline.txt`. It does not restore the old import
-   checker. Next: pay the baseline down (`dart scripts/check_boundaries.dart --update` after removing uses).
+   checker. The baseline was already paid down once (133 to 119 `getIt` calls: `ExpenseSuggestionSources` replaced 8 in a mixin, and `TransactionController` now receives `GuidelineProvider`). Next: keep paying it down (`dart scripts/check_boundaries.dart --update` after removing uses).

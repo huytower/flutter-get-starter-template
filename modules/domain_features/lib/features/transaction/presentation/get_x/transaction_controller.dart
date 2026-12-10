@@ -31,9 +31,11 @@ class TransactionController extends PrjGetController {
     this._walletRepository,
     this._userLevel,
     this._refresh,
+    this._guideline,
   );
 
   final FinancialRefreshProvider _refresh;
+  final GuidelineProvider _guideline;
 
   final GetWalletBalancesUseCase _getWalletBalances;
   final WalletRepository _walletRepository;
@@ -259,21 +261,21 @@ class TransactionController extends PrjGetController {
   }
 
   bool get showInvestmentBadge {
-    if (!getIt<GuidelineProvider>().hasAvailable) return false;
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = _guideline;
+    if (!guideline.hasAvailable) return false;
     return guideline.hasTaskActive('investment') &&
         guideline.hasCreatedFirstInvestment;
   }
 
   bool get showLiabilityBadge {
-    if (!getIt<GuidelineProvider>().hasAvailable) return false;
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = _guideline;
+    if (!guideline.hasAvailable) return false;
     return guideline.hasTaskActive('liability');
   }
 
   bool get showLendBadge {
-    if (!getIt<GuidelineProvider>().hasAvailable) return false;
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = _guideline;
+    if (!guideline.hasAvailable) return false;
     return guideline.hasTaskActive('lend');
   }
 
