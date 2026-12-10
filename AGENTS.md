@@ -16,8 +16,6 @@ authoritative if the two ever disagree (report the disagreement rather than gues
 When scaffolding a new feature or screen, base the structure on **`modules/domain_features/lib/features/wallet/`**
 — it is the most complete, up-to-date feature and follows every rule below. Do not pattern-match on:
 
-- `modules/domain_features/lib/features/examples/` — tutorial/demo scaffolding (bloc/cubit tutorials), not a
-  real feature pattern, even though it is technically live-routed.
 - `shared/cc_micro_features/feature_template.md`'s *pre-2026-09 versions* if you're looking at git history/blame
   — it used to show a wrong per-feature `di/{name}_module.dart` pattern that contradicted the real DI convention
   (see below). The current version on disk is correct.
@@ -67,9 +65,9 @@ lib/                              # App Shell — pure orchestrator only (DI wir
                                    # MUST NOT contain business logic or feature-specific UI.
 modules/
   domain_features/lib/features/   # App-specific business verticals: wallet, transaction, budget_allocation,
-                                   # budget_limit, liability, reconciliation, report, category, comment,
+                                   # budget_limit, liability, reconciliation, report, category,
                                    # profile (incl. profile/user_level), guideline, notification, firestore
-                                   # (sync), crashlog, examples (demo only)
+                                   # (sync), crashlog
   data_config/                    # App-wide data infrastructure (Dio/Retrofit setup, exchange rates). Implements
                                    # only repository interfaces that live in domain_features/lib/core/ (rule 2)
   app_config/                     # Env management, storage, DI discovery, DomainUserEntity (+ Hive adapter)
@@ -163,8 +161,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `@LazySingleton(as: XProvider)`. Receive providers like any other dependency — see **section IV,
       "Injecting dependencies"**. New cross-feature need → add a method to the matching provider (or a new
       `*Provider` + bridge impl); never route by string/event keys.
-    - **Legacy, do not copy:** older uses of other features' controllers still exist (45 at the time of writing;
-      the baseline file has the current count) (mainly
+    - **Legacy, do not copy:** older uses of other features' controllers still exist (the baseline file,
+      `scripts/boundary_baseline.txt`, has the current count) (mainly
       `WalletController`, the liability/lend form controllers hosted by `transaction`, `TransactionController`,
       `BudgetLimitController`, `BudgetAllocationController`, `CategorySettingsController`). They are debt to
       migrate, not a pattern:
@@ -398,8 +396,8 @@ on `TransactionFormController` (`quickEntryCategoryType`, `applyQuickEntryCatego
 The session itself only holds state and orchestration; each flow is a small class it owns: `QuickEntryTextInput`,
 `QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, plus the stateless
 `QuickEntryIntentRouter`.
-**Legacy, do not copy:** controllers above 5 dependencies (`ReportController`, ...) and widgets below the page that
-still call `getIt` are debt to migrate, not patterns. Do not add new ones.
+**Legacy, do not copy:** controllers, services and mixins that still call `getIt` are debt to migrate, not patterns.
+Do not add new ones (widgets below the page: see the soft spot in point 2).
 **Reference for points 1–3:** `wallet`. `WalletController` takes 5 collaborators: `LoadWalletOverviewUseCase`,
 `WalletLedger` (balances from transactions), `EmergencyFundAccess` (the unlock rule shared with the add sheet),
 `WalletChangeEffects` (what other features see, through `FinancialRefreshProvider` / `GuidelineProvider`),
