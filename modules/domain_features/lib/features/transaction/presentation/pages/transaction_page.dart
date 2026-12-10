@@ -113,13 +113,32 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
     setState(() => _inlineRowHeight = height);
   }
 
+  /// Measured height of the hero header's content, once laid out.
+  double? _heroContentHeight;
+
+  void _onHeroContentMeasured(double height) {
+    final previous = _heroContentHeight;
+    if (!mounted || (previous != null && (height - previous).abs() < 0.5)) {
+      return;
+    }
+    setState(() => _heroContentHeight = height);
+  }
+
   /// Hero header height. Phones and portrait tablets keep the screen-height
   /// [factor]. On wide-but-short windows the header is a single row, so it is
   /// sized to that row (measured; estimated on the first frame): the tab bar
   /// never covers the banner and no empty band is left above it.
   double _headerHeight(BuildContext context, double factor) {
     if (!TransactionPageHeader.useInlineLayout(context)) {
-      return context.respHeaderHeight(factor);
+      final content = _heroContentHeight;
+      final byFactor = context.respHeaderHeight(factor);
+      if (content == null) return byFactor;
+      // Never shorter than the screen-height share, and tall enough for the
+      // content plus the half of the tab bar that straddles the bottom edge
+      // (an AI suggestion under the search bar would otherwise sit under it).
+      final gap = context.respPadding(CcPaddingParams.SPACE_MD);
+      final byContent = content + gap + _tabBarOverlap(context);
+      return byContent > byFactor ? byContent : byFactor;
     }
     final row = _inlineRowHeight ?? context.respDim(56);
     final gap = context.respPadding(CcPaddingParams.SPACE_MD);
@@ -169,6 +188,7 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
                         expenseFormController:
                             Get.find<ExpenseFormController>(),
                         onInlineRowHeightChanged: _onInlineRowMeasured,
+                        onHeroContentHeightChanged: _onHeroContentMeasured,
                       ),
                     ),
                   ),

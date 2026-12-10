@@ -10,6 +10,7 @@ import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../../core/get_x/prj_get_view.dart';
+import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../data/datasources/local/category_seed.dart';
 import '../../domain/entities/category_group_entity.dart';
 import '../get_x/category_settings_controller.dart';
@@ -362,6 +363,16 @@ class _CategorySettingsView extends PrjGetView<CategorySettingsController> {
               iconCode: c.iconCode,
               iconFamily: c.iconFamily,
               originalData: c,
+              // Pop draws its colour artwork; Standard keeps the glyph.
+              iconBuilder: (context, color) => PrjStyleIcon(
+                popIcon: CategoryPopIcons.of(c.nameKey),
+                popSize: context.respDim(22),
+                child: CcPackIcon(
+                  iconDataFromCode(c.iconCode, fontFamily: c.iconFamily),
+                  size: context.respIconSize(baseSize: 14),
+                  color: color,
+                ),
+              ),
             ),
           )
           .toList(),

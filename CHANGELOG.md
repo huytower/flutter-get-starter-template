@@ -8,6 +8,8 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **Category settings** show the Pop colour icons on their chips.
+- **Transaction header on phones** grows to hold the "You are near..." suggestion, so the tab bar no longer covers it.
 - **Allocation tab**: the bottom bar's tab reads "Allocation" in English; the page title is unchanged.
 - **Investment button**: a single solid fill with a white label, like the other entry forms.
 - **Settings values** ("2001", "Mon", ...) sit right beside the arrow.

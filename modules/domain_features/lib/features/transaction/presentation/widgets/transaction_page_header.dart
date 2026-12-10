@@ -20,6 +20,7 @@ class TransactionPageHeader extends StatelessWidget {
     this.onSubmit,
     this.expenseFormController,
     this.onInlineRowHeightChanged,
+    this.onHeroContentHeightChanged,
   });
 
   final TransactionController controller;
@@ -31,6 +32,11 @@ class TransactionPageHeader extends StatelessWidget {
   /// Reports the height of the one-row header content (see [useInlineLayout])
   /// so the page can size the header to it instead of a screen percentage.
   final ValueChanged<double>? onInlineRowHeightChanged;
+
+  /// Reports the height of the hero header's content (title, search, and the
+  /// location suggestion that can appear under it), so the page can grow the
+  /// header to hold it instead of letting the tab bar cover its last row.
+  final ValueChanged<double>? onHeroContentHeightChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +149,22 @@ class TransactionPageHeader extends StatelessWidget {
   Widget _buildHeroForeground(BuildContext context) {
     final guideline = getIt<GuidelineProvider>();
 
+    // Laid out at its natural height (never squeezed by the header box) and
+    // measured, so the page sizes the header to its content.
+    return OverflowBox(
+      alignment: Alignment.topCenter,
+      minHeight: 0,
+      maxHeight: double.infinity,
+      child: CcMeasureSize(
+        onChange: (size) => onHeroContentHeightChanged?.call(size.height),
+        child: _buildHeroColumn(context, guideline),
+      ),
+    );
+  }
+
+  Widget _buildHeroColumn(BuildContext context, GuidelineProvider guideline) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (MediaQuery.of(context).padding.top > 0)
