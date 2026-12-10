@@ -6,31 +6,22 @@ import 'package:multiple_result/multiple_result.dart';
 
 import '../../data/datasources/auth_preference_datasource.dart';
 import '../../domain/auth_failures.dart';
-import '../../domain/usecases/link_with_apple_usecase.dart';
-import '../../domain/usecases/link_with_google_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
-import '../../domain/usecases/login_with_apple_usecase.dart';
-import '../../domain/usecases/login_with_google_usecase.dart';
 import '../auth_failure_message.dart';
 import 'login_event.dart';
 import 'login_state.dart';
+import 'social_sign_in.dart';
 
 @injectable
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final LoginUseCase _loginUseCase;
-  final LoginWithGoogleUseCase _loginWithGoogleUseCase;
-  final LinkWithGoogleUseCase _linkWithGoogleUseCase;
-  final LoginWithAppleUseCase _loginWithAppleUseCase;
-  final LinkWithAppleUseCase _linkWithAppleUseCaseInstance;
+  final SocialSignIn _social;
   final AuthPreferenceDataSource _preferenceDataSource;
   final CcAnalytics _analytics;
 
   LoginBloc(
     this._loginUseCase,
-    this._loginWithGoogleUseCase,
-    this._linkWithGoogleUseCase,
-    this._loginWithAppleUseCase,
-    this._linkWithAppleUseCaseInstance,
+    this._social,
     this._preferenceDataSource,
     this._analytics,
   ) : super(const LoginInitial()) {
@@ -38,7 +29,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginWithGoogleStarted>(
       (event, emit) => _runSocial(
         emit,
-        action: _loginWithGoogleUseCase.call,
+        action: _social.loginWithGoogle,
         method: 'google',
         label: 'LoginWithGoogle',
       ),
@@ -46,7 +37,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LinkWithGoogleStarted>(
       (event, emit) => _runSocial(
         emit,
-        action: _linkWithGoogleUseCase.call,
+        action: _social.linkWithGoogle,
         method: 'google',
         label: 'LinkWithGoogle',
       ),
@@ -54,7 +45,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginWithAppleStarted>(
       (event, emit) => _runSocial(
         emit,
-        action: _loginWithAppleUseCase.call,
+        action: _social.loginWithApple,
         method: 'apple',
         label: 'LoginWithApple',
       ),
@@ -62,7 +53,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LinkWithAppleStarted>(
       (event, emit) => _runSocial(
         emit,
-        action: _linkWithAppleUseCaseInstance.call,
+        action: _social.linkWithApple,
         method: 'apple',
         label: 'LinkWithApple',
       ),

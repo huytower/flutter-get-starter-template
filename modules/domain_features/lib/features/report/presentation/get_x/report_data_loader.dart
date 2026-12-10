@@ -11,9 +11,8 @@ import '../../domain/entities/trend_data_entity.dart';
 import '../../domain/report_range.dart';
 import '../../domain/usecases/get_category_spending_usecase.dart';
 import '../../domain/usecases/get_financial_runway_usecase.dart';
-import '../../domain/usecases/get_investment_trend_usecase.dart';
-import '../../domain/usecases/get_liability_trend_usecase.dart';
 import '../../domain/usecases/get_trend_data_usecase.dart';
+import 'report_asset_trends.dart';
 
 /// Everything the report page shows for one range, wallet filter and period.
 /// The trends are already in the display currency.
@@ -41,16 +40,14 @@ class ReportDataLoader {
     this._getCategorySpending,
     this._getFinancialRunway,
     this._getTrendData,
-    this._getInvestmentTrend,
-    this._getLiabilityTrend,
+    this._assetTrends,
     this._conversionService,
   );
 
   final GetCategorySpendingUseCase _getCategorySpending;
   final GetFinancialRunwayUseCase _getFinancialRunway;
   final GetTrendDataUseCase _getTrendData;
-  final GetInvestmentTrendUseCase _getInvestmentTrend;
-  final GetLiabilityTrendUseCase _getLiabilityTrend;
+  final ReportAssetTrends _assetTrends;
   final CurrencyConversionService _conversionService;
 
   Future<ReportData> load({
@@ -68,12 +65,8 @@ class ReportDataLoader {
       ),
       _getTrendData.call(range: range, offset: offset, walletId: walletId),
       _getFinancialRunway.call(),
-      _getInvestmentTrend.call(
-        range: range,
-        offset: offset,
-        walletId: walletId,
-      ),
-      _getLiabilityTrend.call(range: range, offset: offset, walletId: walletId),
+      _assetTrends.investment(range: range, offset: offset, walletId: walletId),
+      _assetTrends.liability(range: range, offset: offset, walletId: walletId),
     ]);
 
     final targetCurrency = CurrencyConstants.currentPrimaryCurrency;

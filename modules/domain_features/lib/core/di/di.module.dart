@@ -247,6 +247,8 @@ import 'package:domain_features/features/reconciliation/presentation/actions/rec
     as _i384;
 import 'package:domain_features/features/reconciliation/presentation/get_x/reconciliation_controller.dart'
     as _i1051;
+import 'package:domain_features/features/report/domain/usecases/ai_advice_inputs.dart'
+    as _i978;
 import 'package:domain_features/features/report/domain/usecases/generate_ai_financial_advice_usecase.dart'
     as _i436;
 import 'package:domain_features/features/report/domain/usecases/get_category_spending_usecase.dart'
@@ -263,6 +265,8 @@ import 'package:domain_features/features/report/presentation/get_x/quick_edit_tr
     as _i917;
 import 'package:domain_features/features/report/presentation/get_x/report_ai_advice.dart'
     as _i619;
+import 'package:domain_features/features/report/presentation/get_x/report_asset_trends.dart'
+    as _i315;
 import 'package:domain_features/features/report/presentation/get_x/report_controller.dart'
     as _i353;
 import 'package:domain_features/features/report/presentation/get_x/report_data_loader.dart'
@@ -811,6 +815,10 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i569.GetProfileSettingsUseCase>(),
           gh<_i220.UpdateProfileSettingsUseCase>(),
         ));
+    gh.factory<_i315.ReportAssetTrends>(() => _i315.ReportAssetTrends(
+          gh<_i229.GetInvestmentTrendUseCase>(),
+          gh<_i768.GetLiabilityTrendUseCase>(),
+        ));
     gh.factory<_i347.TransactionLegs>(() => _i347.TransactionLegs(
           gh<_i1027.TransactionRepository>(),
           gh<_i195.CurrencyConversionService>(),
@@ -820,6 +828,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1027.TransactionRepository>(),
           gh<_i195.CurrencyConversionService>(),
           gh<_i179.ReconciledPeriodLock>(),
+        ));
+    gh.lazySingleton<_i978.AiAdviceInputs>(() => _i978.AiAdviceInputs(
+          gh<_i206.GetBudgetInsightsUseCase>(),
+          gh<_i464.GetBudgetAnomaliesUseCase>(),
+          gh<_i701.GetFinancialRunwayUseCase>(),
+          gh<_i895.GetMonthlyCashFlowUseCase>(),
         ));
     gh.lazySingleton<_i973.GetUserLevelStatusUseCase>(
         () => _i973.GetUserLevelStatusUseCase(
@@ -856,15 +870,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i592.ReconciliationEntryGuard>(() =>
         _i592.ReconciliationEntryGuard(
             gh<_i29.GetReconciliationAvailabilityUseCase>()));
-    gh.lazySingleton<_i436.GenerateAiFinancialAdviceUseCase>(
-        () => _i436.GenerateAiFinancialAdviceUseCase(
-              gh<_i206.GetBudgetInsightsUseCase>(),
-              gh<_i464.GetBudgetAnomaliesUseCase>(),
-              gh<_i701.GetFinancialRunwayUseCase>(),
-              gh<_i895.GetMonthlyCashFlowUseCase>(),
-              gh<_i54.CcAiClient>(),
-              gh<_i305.AiFallbackPreferenceDataSource>(),
-            ));
     gh.factory<_i490.AddLiabilityWriter>(() => _i490.AddLiabilityWriter(
           gh<_i805.CreateLiabilityUseCase>(),
           gh<_i663.GetLiabilityBalancesUseCase>(),
@@ -927,14 +932,19 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i169.GetCategorySpendingUseCase>(),
           gh<_i701.GetFinancialRunwayUseCase>(),
           gh<_i951.GetTrendDataUseCase>(),
-          gh<_i229.GetInvestmentTrendUseCase>(),
-          gh<_i768.GetLiabilityTrendUseCase>(),
+          gh<_i315.ReportAssetTrends>(),
           gh<_i195.CurrencyConversionService>(),
         ));
     gh.factory<_i946.DeleteWalletUseCase>(() => _i946.DeleteWalletUseCase(
           gh<_i572.WalletRepository>(),
           gh<_i430.WalletLedger>(),
         ));
+    gh.lazySingleton<_i436.GenerateAiFinancialAdviceUseCase>(
+        () => _i436.GenerateAiFinancialAdviceUseCase(
+              gh<_i978.AiAdviceInputs>(),
+              gh<_i54.CcAiClient>(),
+              gh<_i305.AiFallbackPreferenceDataSource>(),
+            ));
     gh.factory<_i384.ReconciliationRecordActions>(
         () => _i384.ReconciliationRecordActions(
               gh<_i804.PerformReconciliationUseCase>(),

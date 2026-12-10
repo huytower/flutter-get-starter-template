@@ -70,6 +70,8 @@ import 'package:cc_micro_features/features/auth/presentation/bloc/login_bloc.dar
     as _i345;
 import 'package:cc_micro_features/features/auth/presentation/bloc/phone_auth_bloc.dart'
     as _i902;
+import 'package:cc_micro_features/features/auth/presentation/bloc/social_sign_in.dart'
+    as _i1022;
 import 'package:cc_micro_features/features/auth/presentation/session/session_provider_impl.dart'
     as _i638;
 import 'package:cc_micro_features/features/biometric/data/datasources/biometric_local_data_source.dart'
@@ -189,15 +191,6 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i189.SignInWithPhoneNumberUseCase(gh<_i846.AuthRepository>()));
     gh.lazySingleton<_i120.VerifyPhoneNumberUseCase>(
         () => _i120.VerifyPhoneNumberUseCase(gh<_i846.AuthRepository>()));
-    gh.factory<_i345.LoginBloc>(() => _i345.LoginBloc(
-          gh<_i23.LoginUseCase>(),
-          gh<_i811.LoginWithGoogleUseCase>(),
-          gh<_i1032.LinkWithGoogleUseCase>(),
-          gh<_i632.LoginWithAppleUseCase>(),
-          gh<_i370.LinkWithAppleUseCase>(),
-          gh<_i951.AuthPreferenceDataSource>(),
-          gh<_i54.CcAnalytics>(),
-        ));
     gh.factory<_i902.PhoneAuthBloc>(() => _i902.PhoneAuthBloc(
           gh<_i120.VerifyPhoneNumberUseCase>(),
           gh<_i189.SignInWithPhoneNumberUseCase>(),
@@ -206,6 +199,18 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i380.GetCurrentUserUseCase>(),
           gh<_i684.AuthStateChangesUseCase>(),
           gh<_i732.LogoutUseCase>(),
+        ));
+    gh.factory<_i1022.SocialSignIn>(() => _i1022.SocialSignIn(
+          gh<_i811.LoginWithGoogleUseCase>(),
+          gh<_i1032.LinkWithGoogleUseCase>(),
+          gh<_i632.LoginWithAppleUseCase>(),
+          gh<_i370.LinkWithAppleUseCase>(),
+        ));
+    gh.factory<_i345.LoginBloc>(() => _i345.LoginBloc(
+          gh<_i23.LoginUseCase>(),
+          gh<_i1022.SocialSignIn>(),
+          gh<_i951.AuthPreferenceDataSource>(),
+          gh<_i54.CcAnalytics>(),
         ));
   }
 }
