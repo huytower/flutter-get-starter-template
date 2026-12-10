@@ -7,13 +7,12 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../profile/domain/entities/profile_settings_entity.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
-import '../../../profile/domain/usecases/update_profile_settings_usecase.dart';
 import '../../data/datasources/local/category_seed.dart';
 import '../../domain/entities/category_group_entity.dart';
 import '../../domain/usecases/get_categories_usecase.dart';
 import '../../domain/usecases/get_category_groups_usecase.dart';
 import '../../domain/usecases/toggle_category_enabled_usecase.dart';
+import 'category_profile_settings.dart';
 
 @injectable
 class CategorySettingsController extends PrjGetController {
@@ -21,8 +20,7 @@ class CategorySettingsController extends PrjGetController {
     this._getGroups,
     this._getCategories,
     this._toggleEnabled,
-    this._getProfileSettings,
-    this._updateProfileSettings,
+    this._profile,
     this._guidelineProvider,
   );
 
@@ -31,8 +29,7 @@ class CategorySettingsController extends PrjGetController {
   final GetCategoryGroupsUseCase _getGroups;
   final GetCategoriesUseCase _getCategories;
   final ToggleCategoryEnabledUseCase _toggleEnabled;
-  final GetProfileSettingsUseCase _getProfileSettings;
-  final UpdateProfileSettingsUseCase _updateProfileSettings;
+  final CategoryProfileSettings _profile;
 
   final RxList<CategoryGroupEntity> groups = <CategoryGroupEntity>[].obs;
   final RxMap<String, List<CategoryEntity>> byGroup =
@@ -45,8 +42,7 @@ class CategorySettingsController extends PrjGetController {
       <String, List<CategoryEntity>>{}.obs;
 
   final RxMap<String, bool> pending = <String, bool>{}.obs;
-  final Rx<ProfileSettingsEntity> profileSettings =
-      const ProfileSettingsEntity().obs;
+  Rx<ProfileSettingsEntity> get profileSettings => _profile.settings;
   bool _categoriesLoaded = false;
 
   static final Rx<bool> onCategoryDefaultsApplied = false.obs;
@@ -69,10 +65,7 @@ class CategorySettingsController extends PrjGetController {
     ];
   }
 
-  Future<void> loadProfileSettings() async {
-    final settings = await _getProfileSettings();
-    profileSettings.value = settings;
-  }
+  Future<void> loadProfileSettings() => _profile.load();
 
   @override
   void onInit() {
@@ -252,13 +245,7 @@ class CategorySettingsController extends PrjGetController {
       pending.refresh();
     } else {
       // Mark user as having customized categories
-      if (!profileSettings.value.hasCustomizedCategories) {
-        final updatedSettings = profileSettings.value.copyWith(
-          hasCustomizedCategories: true,
-        );
-        profileSettings.value = updatedSettings;
-        await _updateProfileSettings(updatedSettings);
-      }
+      await _profile.markCustomized();
 
       // Global refresh for selection pickers
       onCategoriesChanged.value++;

@@ -10,7 +10,6 @@ import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../transaction/domain/services/reconciled_period_lock.dart';
-import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/entities/ai_advice_entity.dart';
 import '../../domain/entities/category_spending_entity.dart';
 import '../../domain/entities/financial_runway_entity.dart';
@@ -20,6 +19,7 @@ import '../widgets/report_filter_picker_sheet.dart';
 import 'report_ai_advice.dart';
 import 'report_data_loader.dart';
 import 'report_filter_type.dart';
+import 'report_wallet_options.dart';
 
 export 'report_filter_type.dart';
 
@@ -27,20 +27,19 @@ export 'report_filter_type.dart';
 class ReportController extends PrjGetController {
   ReportController(
     this._loader,
-    this._walletRepository,
+    this._walletOptions,
     this.userLevel,
     this._advice,
-    this.aiPreferences,
     this._periodLock,
   );
 
-  final AiFallbackPreferenceDataSource aiPreferences;
   final ReconciledPeriodLock _periodLock;
-
-  final WalletRepository _walletRepository;
+  final ReportWalletOptions _walletOptions;
   final ReportAiAdvice _advice;
   final UserLevelProvider userLevel;
   final ReportDataLoader _loader;
+
+  AiFallbackPreferenceDataSource get aiPreferences => _advice.preferences;
 
   @override
   void onInit() {
@@ -48,12 +47,9 @@ class ReportController extends PrjGetController {
     ever(CurrencyConstants.onCurrencyChanged, (_) => load());
   }
 
-  final RxList<WalletEntity> wallets = <WalletEntity>[].obs;
+  RxList<WalletEntity> get wallets => _walletOptions.wallets;
 
-  Future<void> loadWallets() async {
-    final result = await _walletRepository.getWallets();
-    result.when((walletList) => wallets.assignAll(walletList), (_) {});
-  }
+  Future<void> loadWallets() => _walletOptions.load();
 
   Future<void> openFilterPicker(BuildContext context) async {
     final result = await ReportFilterPickerSheet.show(
@@ -175,7 +171,6 @@ class ReportController extends PrjGetController {
     final result = await _advice.generate(
       context,
       transactions: dailyListTransactions,
-      preferences: aiPreferences,
     );
     if (isClosed) return;
     hasGeneratingAdvice.value = false;

@@ -40,12 +40,16 @@ class ReportAiAdvice {
     this._conversionService,
     this._analytics,
     this._cache,
+    this.preferences,
   );
 
   final GenerateAiFinancialAdviceUseCase _generate;
   final CurrencyConversionService _conversionService;
   final CcAnalytics _analytics;
   final AiAdviceCacheDataSource _cache;
+
+  /// The user's AI consent and daily-call allowance.
+  final AiFallbackPreferenceDataSource preferences;
 
   /// The cached advice for exactly these [transactions], if any.
   Future<AiAdviceEntity?> cachedFor(List<TransactionEntity> transactions) {
@@ -59,7 +63,6 @@ class ReportAiAdvice {
   Future<ReportAiAdviceResult> generate(
     BuildContext context, {
     required List<TransactionEntity> transactions,
-    required AiFallbackPreferenceDataSource preferences,
   }) async {
     _analytics.logEvent(name: 'click_generate_ai_advice');
     final targetCurrency = CurrencyConstants.currentPrimaryCurrency;
