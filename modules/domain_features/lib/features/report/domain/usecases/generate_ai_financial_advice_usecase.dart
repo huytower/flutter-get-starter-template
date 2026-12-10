@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
+import '../../../../core/ai/ai_advice_prompts.dart';
 import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/ai/ai_language.dart';
-import '../../../../core/ai/ai_prompts.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/exchange_rates/currency_conversion_service.dart';
 import '../../../budget_limit/domain/entities/budget_anomaly_entity.dart';
@@ -113,7 +113,7 @@ class GenerateAiFinancialAdviceUseCase {
     );
 
     final language = AiLanguage.nameOf(languageCode);
-    final prompt = AiPrompts.financialAdvice(
+    final prompt = AiAdvicePrompts.financialAdvice(
       cashFlow: convertedCashFlow,
       insights: convertedInsights,
       anomalies: convertedAnomalies,

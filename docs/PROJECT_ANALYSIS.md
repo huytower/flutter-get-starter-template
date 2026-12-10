@@ -190,9 +190,11 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > be changed and pushed in its own repository. Files outside the F6 list that were split too:
 > `firebase_auth_repository_impl` (1035 to 252), `quick_entry_parser_helper` (640 to 203),
 > `generate_ai_financial_advice_usecase` (468 to 190), `add_liquid_sheet_controller` (370 to 271) and
-> `quick_entry_session` (368 to 300). Still over 300 lines: `currency_selection_content_sheet` (412), `ai_prompts` (374),
-> `currency_conversion_service` (362), `budget_allocation_controller` (330), `transaction_controller` (328) and
-> `transaction_model` (306); data tables such as `category_seed.dart` and `money_constants.dart` are data, not logic.
+> `quick_entry_session` (368 to 300), `currency_selection_content_sheet` (412 to 257), `ai_prompts` (374 to 189),
+> `currency_conversion_service` (362 to 274), `budget_allocation_controller` (330 to 257), `transaction_controller`
+> (328 to 291) and `transaction_model` (306 to 244). No file under `lib/` outside the SDK submodule is over 300 lines
+> any more except data tables such as `category_seed.dart`, `money_constants.dart` and `quick_entry_alias_dataset.dart`,
+> which are data, not logic.
 
 Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baseline and the `check:imports` melos script;
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script

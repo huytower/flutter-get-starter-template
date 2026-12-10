@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:catcher_2/catcher_2.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 
-import '../../../../core/ai/ai_prompts.dart';
+import '../../../../core/ai/ai_advice_prompts.dart';
 import '../entities/ai_advice_entity.dart';
 
 /// The JSON schema the advice model must answer in, and the defensive reading
@@ -27,7 +27,7 @@ class AiAdviceResponseParser {
                     'attention).',
               ),
               'text': CcAiSchema.string(
-                description: AiPrompts.fieldAdviceText(language),
+                description: AiAdvicePrompts.fieldAdviceText(language),
               ),
               'highlights': const CcAiSchema.array(
                 items: CcAiSchema.string(),

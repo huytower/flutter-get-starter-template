@@ -18,9 +18,8 @@ import '../../../liability/presentation/get_x/borrow_form_controller.dart';
 import '../../../liability/presentation/get_x/lend_form_controller.dart';
 import 'expense_form_controller.dart';
 import 'income_form_controller.dart';
-import 'investment_form_controller.dart';
 import 'tab_change_notifier.dart';
-import 'transaction_form_controller.dart';
+import 'transaction_form_registry.dart';
 import 'transaction_tab_kind.dart';
 
 export 'transaction_tab_kind.dart';
@@ -129,49 +128,11 @@ class TransactionController extends PrjGetController {
 
   /// Returns the controller backing the tab relevant to [intent].
   dynamic getQuickEntryControllerForIntent(QuickEntryIntent intent) =>
-      _formControllerFor(_tabForIntent(intent));
+      TransactionFormRegistry.of(TransactionFormRegistry.tabForIntent(intent));
 
   /// Returns the controller backing a specific [tab].
   dynamic getQuickEntryControllerForTab(TransactionTabKind tab) =>
-      _formControllerFor(tab);
-
-  static TransactionTabKind _tabForIntent(QuickEntryIntent intent) =>
-      switch (intent) {
-        QuickEntryIntent.expense => TransactionTabKind.expense,
-        QuickEntryIntent.income => TransactionTabKind.income,
-        QuickEntryIntent.investment => TransactionTabKind.investment,
-        QuickEntryIntent.debt => TransactionTabKind.borrow,
-        QuickEntryIntent.lend => TransactionTabKind.lend,
-      };
-
-  /// The form controller behind [tab], or null when it is not registered.
-  /// With [onlyIfBuilt], also null while it is registered but not built yet:
-  /// the controllers are registered lazily so startup stays light, and asking
-  /// for one that was never shown would build it just to refresh it.
-  TransactionFormController? _formControllerFor(
-    TransactionTabKind tab, {
-    bool onlyIfBuilt = false,
-  }) => switch (tab) {
-    TransactionTabKind.expense => _formController<ExpenseFormController>(
-      onlyIfBuilt,
-    ),
-    TransactionTabKind.income => _formController<IncomeFormController>(
-      onlyIfBuilt,
-    ),
-    TransactionTabKind.investment => _formController<InvestmentFormController>(
-      onlyIfBuilt,
-    ),
-    TransactionTabKind.borrow => _formController<BorrowFormController>(
-      onlyIfBuilt,
-    ),
-    TransactionTabKind.lend => _formController<LendFormController>(onlyIfBuilt),
-  };
-
-  T? _formController<T extends TransactionFormController>(bool onlyIfBuilt) {
-    if (!Get.isRegistered<T>()) return null;
-    if (onlyIfBuilt && Get.isPrepared<T>()) return null;
-    return Get.find<T>();
-  }
+      TransactionFormRegistry.of(tab);
 
   /// Temporarily shows the wallet summary in place of the title for 2 seconds.
   void flashWalletSummary() {
@@ -262,7 +223,7 @@ class TransactionController extends PrjGetController {
     notifyTabChange(
       from: from,
       to: _tabAt(index),
-      controllerOf: (tab) => _formControllerFor(tab, onlyIfBuilt: true),
+      controllerOf: (tab) => TransactionFormRegistry.of(tab, onlyIfBuilt: true),
     );
   }
 
@@ -323,6 +284,8 @@ class TransactionController extends PrjGetController {
   void submitCurrentForm(BuildContext context) {
     final tabs = visibleTabs;
     if (selectedTabIndex.value >= tabs.length) return;
-    _formControllerFor(tabs[selectedTabIndex.value])?.submitForm(context);
+    TransactionFormRegistry.of(
+      tabs[selectedTabIndex.value],
+    )?.submitForm(context);
   }
 }

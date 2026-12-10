@@ -1,3 +1,4 @@
+import 'package:domain_features/core/ai/ai_advice_prompts.dart';
 import 'package:domain_features/core/ai/ai_prompts.dart';
 import 'package:domain_features/core/ai/smart_entry_context.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
@@ -234,7 +235,7 @@ void main() {
 
   group('financialAdvice', () {
     test('states there is no data when every input is missing', () {
-      final prompt = AiPrompts.financialAdvice(
+      final prompt = AiAdvicePrompts.financialAdvice(
         cashFlow: null,
         insights: null,
         anomalies: const [],
@@ -250,7 +251,7 @@ void main() {
     });
 
     test('asks for the advice text in the injected language', () {
-      final prompt = AiPrompts.financialAdvice(
+      final prompt = AiAdvicePrompts.financialAdvice(
         cashFlow: null,
         insights: null,
         anomalies: const [],
@@ -262,13 +263,13 @@ void main() {
       expect(prompt, contains('written in Vietnamese'));
       expect(prompt, contains('Write every "text" in Vietnamese'));
       expect(
-        AiPrompts.fieldAdviceText('Vietnamese'),
+        AiAdvicePrompts.fieldAdviceText('Vietnamese'),
         contains('in Vietnamese'),
       );
     });
 
     test('is written in English regardless of the injected language', () {
-      final prompt = AiPrompts.financialAdvice(
+      final prompt = AiAdvicePrompts.financialAdvice(
         cashFlow: const CashFlowEntity(income: 20, expense: 30),
         insights: null,
         anomalies: const [],
@@ -283,7 +284,7 @@ void main() {
     });
 
     test('quotes the currency and the formatted figures it was given', () {
-      final prompt = AiPrompts.financialAdvice(
+      final prompt = AiAdvicePrompts.financialAdvice(
         cashFlow: const CashFlowEntity(income: 20, expense: 30),
         insights: const BudgetInsightsEntity(
           pacingWarnings: [
