@@ -249,8 +249,12 @@ import 'package:domain_features/features/report/domain/usecases/get_trend_data_u
     as _i951;
 import 'package:domain_features/features/report/presentation/get_x/quick_edit_transaction_sheet_controller.dart'
     as _i917;
+import 'package:domain_features/features/report/presentation/get_x/report_ai_advice.dart'
+    as _i619;
 import 'package:domain_features/features/report/presentation/get_x/report_controller.dart'
     as _i353;
+import 'package:domain_features/features/report/presentation/get_x/report_data_loader.dart'
+    as _i748;
 import 'package:domain_features/features/transaction/data/datasources/local/transaction_local_datasource.dart'
     as _i648;
 import 'package:domain_features/features/transaction/data/datasources/transaction_sync_datasource.dart'
@@ -879,6 +883,14 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i220.UpdateProfileSettingsUseCase>(),
               gh<_i373.GuidelineProvider>(),
             ));
+    gh.factory<_i748.ReportDataLoader>(() => _i748.ReportDataLoader(
+          gh<_i169.GetCategorySpendingUseCase>(),
+          gh<_i701.GetFinancialRunwayUseCase>(),
+          gh<_i951.GetTrendDataUseCase>(),
+          gh<_i229.GetInvestmentTrendUseCase>(),
+          gh<_i768.GetLiabilityTrendUseCase>(),
+          gh<_i195.CurrencyConversionService>(),
+        ));
     gh.factory<_i946.DeleteWalletUseCase>(() => _i946.DeleteWalletUseCase(
           gh<_i572.WalletRepository>(),
           gh<_i430.WalletLedger>(),
@@ -901,6 +913,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i1027.TransactionRepository>(),
               gh<_i347.TransactionLegs>(),
             ));
+    gh.factory<_i619.ReportAiAdvice>(() => _i619.ReportAiAdvice(
+          gh<_i436.GenerateAiFinancialAdviceUseCase>(),
+          gh<_i195.CurrencyConversionService>(),
+          gh<_i54.CcAnalytics>(),
+          gh<_i866.AiAdviceCacheDataSource>(),
+        ));
     gh.factory<_i1005.QuickEntryParser>(() => _i1005.QuickEntryParser(
           gh<_i224.GetCategoriesUseCase>(),
           gh<_i121.ParseQuickEntryUseCase>(),
@@ -908,26 +926,20 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i305.AiFallbackPreferenceDataSource>(),
           gh<_i136.UserLevelProvider>(),
         ));
-    gh.factory<_i353.ReportController>(() => _i353.ReportController(
-          gh<_i169.GetCategorySpendingUseCase>(),
-          gh<_i701.GetFinancialRunwayUseCase>(),
-          gh<_i951.GetTrendDataUseCase>(),
-          gh<_i229.GetInvestmentTrendUseCase>(),
-          gh<_i768.GetLiabilityTrendUseCase>(),
-          gh<_i572.WalletRepository>(),
-          gh<_i136.UserLevelProvider>(),
-          gh<_i436.GenerateAiFinancialAdviceUseCase>(),
-          gh<_i195.CurrencyConversionService>(),
-          gh<_i54.CcAnalytics>(),
-          gh<_i305.AiFallbackPreferenceDataSource>(),
-          gh<_i179.ReconciledPeriodLock>(),
-        ));
     gh.factory<_i470.ProfileSettingsActions>(() => _i470.ProfileSettingsActions(
           gh<_i569.GetProfileSettingsUseCase>(),
           gh<_i220.UpdateProfileSettingsUseCase>(),
           gh<_i884.ReminderSwitchEffects>(),
           gh<_i345.ThemeProvider>(),
           gh<_i54.CcDeviceInfoService>(),
+        ));
+    gh.factory<_i353.ReportController>(() => _i353.ReportController(
+          gh<_i748.ReportDataLoader>(),
+          gh<_i572.WalletRepository>(),
+          gh<_i136.UserLevelProvider>(),
+          gh<_i619.ReportAiAdvice>(),
+          gh<_i305.AiFallbackPreferenceDataSource>(),
+          gh<_i179.ReconciledPeriodLock>(),
         ));
     gh.lazySingleton<_i233.WalletMutations>(() => _i233.WalletMutations(
           gh<_i572.WalletRepository>(),

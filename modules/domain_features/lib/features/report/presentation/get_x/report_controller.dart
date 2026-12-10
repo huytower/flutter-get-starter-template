@@ -1,24 +1,14 @@
-import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
-import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:message/export_message.dart';
-import 'package:multiple_result/multiple_result.dart';
 
-import '../../../../core/ai/ai_advice_cache_datasource.dart';
 import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/constant/currency_constants.dart';
-import '../../../../core/di/di.dart';
-import '../../../../core/exchange_rates/currency_conversion_service.dart';
-import '../../../../core/exchange_rates/display_currency_converter.dart';
 import '../../../../core/get_x/prj_get_controller.dart';
-import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../../../transaction/domain/services/reconciled_period_lock.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/entities/ai_advice_entity.dart';
@@ -26,13 +16,9 @@ import '../../domain/entities/category_spending_entity.dart';
 import '../../domain/entities/financial_runway_entity.dart';
 import '../../domain/entities/trend_data_entity.dart';
 import '../../domain/report_range.dart';
-import '../../domain/usecases/generate_ai_financial_advice_usecase.dart';
-import '../../domain/usecases/get_category_spending_usecase.dart';
-import '../../domain/usecases/get_financial_runway_usecase.dart';
-import '../../domain/usecases/get_investment_trend_usecase.dart';
-import '../../domain/usecases/get_liability_trend_usecase.dart';
-import '../../domain/usecases/get_trend_data_usecase.dart';
 import '../widgets/report_filter_picker_sheet.dart';
+import 'report_ai_advice.dart';
+import 'report_data_loader.dart';
 import 'report_filter_type.dart';
 
 export 'report_filter_type.dart';
@@ -40,16 +26,10 @@ export 'report_filter_type.dart';
 @injectable
 class ReportController extends PrjGetController {
   ReportController(
-    this._getCategorySpending,
-    this._getFinancialRunway,
-    this._getTrendData,
-    this._getInvestmentTrend,
-    this._getLiabilityTrend,
+    this._loader,
     this._walletRepository,
     this.userLevel,
-    this._generateAiAdvice,
-    this._conversionService,
-    this._analytics,
+    this._advice,
     this.aiPreferences,
     this._periodLock,
   );
@@ -57,16 +37,10 @@ class ReportController extends PrjGetController {
   final AiFallbackPreferenceDataSource aiPreferences;
   final ReconciledPeriodLock _periodLock;
 
-  final GetCategorySpendingUseCase _getCategorySpending;
-  final GetFinancialRunwayUseCase _getFinancialRunway;
-  final GetTrendDataUseCase _getTrendData;
-  final GetInvestmentTrendUseCase _getInvestmentTrend;
-  final GetLiabilityTrendUseCase _getLiabilityTrend;
   final WalletRepository _walletRepository;
-  final GenerateAiFinancialAdviceUseCase _generateAiAdvice;
+  final ReportAiAdvice _advice;
   final UserLevelProvider userLevel;
-  final CurrencyConversionService _conversionService;
-  final CcAnalytics _analytics;
+  final ReportDataLoader _loader;
 
   @override
   void onInit() {
@@ -193,92 +167,21 @@ class ReportController extends PrjGetController {
   }
 
   Future<void> generateAiAdvice(BuildContext context) async {
-    _analytics.logEvent(name: 'click_generate_ai_advice');
     if (!userLevel.status.hasVip) return;
-
     if (hasGeneratingAdvice.value) return;
     hasGeneratingAdvice.value = true;
     aiAdviceErrorKey.value = null;
 
-    final targetCurrency = CurrencyConstants.currentPrimaryCurrency;
-    final languageCode = _currentLanguageCode(context);
-    final cacheDs = getIt<AiAdviceCacheDataSource>();
-    final fingerprint = cacheDs.computeFingerprint(dailyListTransactions);
-
-    final cachedResult = await cacheDs.getCachedAdvice(
-      fingerprint: fingerprint,
-      targetCurrency: targetCurrency,
-      languageCode: languageCode,
-    );
-    if (cachedResult != null) {
-      if (isClosed) return;
-      hasGeneratingAdvice.value = false;
-      aiAdvice.value = cachedResult;
-      scrollToAiAdvice();
-      return;
-    }
-
-    // The advice sends this month's totals to Gemini: ask for consent first.
-    if (!context.mounted ||
-        !await AiConsentSheet.ensure(context, aiPreferences)) {
-      if (isClosed) return;
-      hasGeneratingAdvice.value = false;
-      aiAdviceErrorKey.value = PrjLocaleKeys.report_ai_advice_gemini_disabled;
-      return;
-    }
-    if (!await aiPreferences.tryConsumeDailyCall()) {
-      if (isClosed) return;
-      hasGeneratingAdvice.value = false;
-      aiAdviceErrorKey.value =
-          PrjLocaleKeys.report_ai_advice_daily_limit_reached;
-      final previousCached = await cacheDs.getLastCachedAdvice(
-        languageCode: languageCode,
-      );
-      if (previousCached != null) {
-        aiAdvice.value = previousCached;
-      }
-      return;
-    }
-
-    final outcome = await _generateAiAdvice.call(
-      targetCurrency: targetCurrency,
-      conversionService: _conversionService,
-      languageCode: languageCode,
+    final result = await _advice.generate(
+      context,
+      transactions: dailyListTransactions,
+      preferences: aiPreferences,
     );
     if (isClosed) return;
     hasGeneratingAdvice.value = false;
-
-    final advice = outcome.tryGetSuccess();
-    if (advice == null) {
-      _analytics.logEvent(name: 'ai_advice_failed');
-      final failure = outcome.tryGetError();
-      if (failure is CcValidationFailure &&
-          failure.message ==
-              GenerateAiFinancialAdviceUseCase.deviceNotGenuineReason) {
-        aiAdviceErrorKey.value = PrjLocaleKeys.quick_entry_device_not_genuine;
-        return;
-      }
-      final previousCached = await cacheDs.getLastCachedAdvice(
-        languageCode: languageCode,
-      );
-      if (previousCached != null) {
-        aiAdvice.value = previousCached;
-      } else {
-        aiAdviceErrorKey.value = PrjLocaleKeys.report_ai_advice_generate_failed;
-      }
-      return;
-    }
-
-    _analytics.logEvent(name: 'ai_advice_success');
-
-    aiAdvice.value = advice;
-    scrollToAiAdvice();
-    await cacheDs.saveAdvice(
-      advice: advice,
-      fingerprint: fingerprint,
-      targetCurrency: targetCurrency,
-      languageCode: languageCode,
-    );
+    if (result.errorKey != null) aiAdviceErrorKey.value = result.errorKey;
+    if (result.advice != null) aiAdvice.value = result.advice;
+    if (result.isFresh) scrollToAiAdvice();
   }
 
   void scrollToAiAdvice() {
@@ -337,64 +240,24 @@ class ReportController extends PrjGetController {
       layoutStatus.value = CcLayoutStatus.loading;
     }
 
-    final bounds = range.value.bounds();
-    final walletId = filterWalletId.value;
-
-    final results = await Future.wait([
-      _getCategorySpending.call(
-        start: bounds.start,
-        end: bounds.end,
-        walletId: walletId,
-        targetCurrency: CurrencyConstants.currentPrimaryCurrency,
-      ),
-      _getTrendData.call(
-        range: range.value,
-        offset: navigationOffset.value,
-        walletId: walletId,
-      ),
-      _getFinancialRunway.call(),
-      _getInvestmentTrend.call(
-        range: range.value,
-        offset: navigationOffset.value,
-        walletId: walletId,
-      ),
-      _getLiabilityTrend.call(
-        range: range.value,
-        offset: navigationOffset.value,
-        walletId: walletId,
-      ),
-    ]);
-
-    final spendingResult =
-        results[0] as Result<List<CategorySpendingEntity>, dynamic>;
-    final trendResult = results[1] as Result<TrendDataEntity, dynamic>;
-    final runwayResult = results[2] as Result<FinancialRunwayEntity, dynamic>;
-    final investmentTrendResult =
-        results[3] as Result<TrendDataEntity, dynamic>;
-    final liabilityTrendResult = results[4] as Result<TrendDataEntity, dynamic>;
-
+    final data = await _loader.load(
+      range: range.value,
+      offset: navigationOffset.value,
+      walletId: filterWalletId.value,
+    );
+    final spendingResult = data.spendingResult;
     if (spendingResult.isError()) {
       errorMessage.value = spendingResult.tryGetError()!.title;
       layoutStatus.value = CcLayoutStatus.error;
       return;
     }
 
-    final targetCurrency = CurrencyConstants.currentPrimaryCurrency;
     spending.assignAll(spendingResult.tryGetSuccess()!);
-    trendData.value = await _convertTrend(
-      trendResult.tryGetSuccess(),
-      targetCurrency,
-    );
-    runway.value = runwayResult.tryGetSuccess();
+    trendData.value = data.trend;
+    runway.value = data.runway;
     reconciledUntil.value = await _periodLock.lockedUntil();
-    investmentTrend.value = await _convertTrend(
-      investmentTrendResult.tryGetSuccess(),
-      targetCurrency,
-    );
-    liabilityTrend.value = await _convertTrend(
-      liabilityTrendResult.tryGetSuccess(),
-      targetCurrency,
-    );
+    investmentTrend.value = data.investmentTrend;
+    liabilityTrend.value = data.liabilityTrend;
 
     layoutStatus.value = CcLayoutStatus.success;
 
@@ -406,27 +269,10 @@ class ReportController extends PrjGetController {
     }
   }
 
-  String _currentLanguageCode([BuildContext? context]) {
-    final resolved = context ?? Get.context;
-    final code = resolved == null
-        ? null
-        : el.EasyLocalization.of(resolved)?.locale.languageCode;
-    return (code ?? PrjLocalization.fallbackLocale.languageCode).toLowerCase();
-  }
-
   Future<void> _loadCachedAdviceIfAvailable() async {
     if (!userLevel.status.hasVip) return;
-    final cacheDs = getIt<AiAdviceCacheDataSource>();
-    final fingerprint = cacheDs.computeFingerprint(dailyListTransactions);
-    final targetCurrency = CurrencyConstants.currentPrimaryCurrency;
-    final cached = await cacheDs.getCachedAdvice(
-      fingerprint: fingerprint,
-      targetCurrency: targetCurrency,
-      languageCode: _currentLanguageCode(),
-    );
-    if (cached != null && !isClosed) {
-      aiAdvice.value = cached;
-    }
+    final cached = await _advice.cachedFor(dailyListTransactions);
+    if (cached != null && !isClosed) aiAdvice.value = cached;
   }
 
   void _scrollToDailyDetail([int attemptsLeft = 20]) {
@@ -442,54 +288,5 @@ class ReportController extends PrjGetController {
         _scrollToDailyDetail(attemptsLeft - 1);
       }
     });
-  }
-
-  Future<TrendDataEntity?> _convertTrend(
-    TrendDataEntity? data,
-    String targetCurrency,
-  ) async {
-    if (data == null) return null;
-    final transactions = await DisplayCurrencyConverter(
-      _conversionService,
-    ).convertTransactions(data.transactions, targetCurrency);
-    final conversion = <TrendPoint>[];
-    for (final point in data.points) {
-      final pointTransactions = transactions.where((transaction) {
-        final pointStart = point.date;
-        final pointEnd = range.value == ReportRange.weekly
-            ? pointStart.add(
-                const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
-              )
-            : DateTime(pointStart.year, pointStart.month + 1, 0, 23, 59, 59);
-        return !transaction.date.isBefore(pointStart) &&
-            !transaction.date.isAfter(pointEnd);
-      });
-      var income = 0.0;
-      var expense = 0.0;
-      for (final transaction in pointTransactions) {
-        if (transaction.type == TransactionType.income ||
-            transaction.type == TransactionType.investmentReturn ||
-            transaction.type == TransactionType.debtBorrow ||
-            transaction.type == TransactionType.debtCollect) {
-          income += transaction.amount;
-        } else {
-          expense += transaction.amount;
-        }
-      }
-      conversion.add(
-        TrendPoint(
-          label: point.label,
-          income: income,
-          expense: expense,
-          date: point.date,
-        ),
-      );
-    }
-    return TrendDataEntity(
-      points: conversion,
-      totalIncome: conversion.fold(0, (sum, point) => sum + point.income),
-      totalExpense: conversion.fold(0, (sum, point) => sum + point.expense),
-      transactions: transactions,
-    );
   }
 }
