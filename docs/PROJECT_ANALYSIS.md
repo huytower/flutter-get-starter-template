@@ -186,7 +186,7 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > `wallet_controller` (387 to 237; wallet writes moved to `WalletMutations` and `WalletEdits`).
 > Also split: `expense_form_controller` (1026 to 295), `investment_form_controller` (566 to 295),
 > `income_form_controller` (530 to 272) and `report_controller` (495 to 292).
-> **Left:** `cc_sdk_ui/.../cc_navigation_rail.dart` (328 lines) lives in the `cc_core_sdk` submodule, which has to
+> **Left:** `cc_navigation_rail.dart` (328 to 202) was split in the `cc_core_sdk` submodule (PR #31, merged), which had to
 > be changed and pushed in its own repository. Files outside the F6 list that were split too:
 > `firebase_auth_repository_impl` (1035 to 252), `quick_entry_parser_helper` (640 to 203),
 > `generate_ai_financial_advice_usecase` (468 to 190), `add_liquid_sheet_controller` (370 to 271) and
