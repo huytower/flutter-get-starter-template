@@ -355,9 +355,15 @@ for full file templates.
    them (e.g. `AiConsentSheet.ensure(context, prefs)`, `QuickEntrySection(aiPreferences: ...)`).
 2. **`getIt` only at the composition root**, which is exactly:
    - each package's `lib/core/di/di.dart` and the App Shell's DI / bootstrap code;
-   - the screen entry point that creates its own controller or bloc (page, route, binding), e.g.
-     `Get.put(getIt<ExpenseFormController>())`.
-   Nowhere else: not in `domain/`, `data/`, controllers, services, mixins, or widgets below the page.
+   - the screen entry point that creates its own controller or bloc (page, route, binding, or a bottom sheet
+     that builds its own controller), e.g. `Get.put(getIt<ExpenseFormController>())`.
+   Nowhere else: not in `domain/`, `data/`, controllers, services, or mixins. These are strict: they hold the logic
+   tests need to fake.
+
+   **Widgets below the page are the one soft spot.** A widget that only *reads* a provider to decide what to show
+   (the guideline badge, the user level) may take it from the controller it already holds or as a parameter from
+   its page; do not add a `getIt` call there, but do not rewrite a working widget just to remove one. Thread the
+   dependency down when the widget has logic or a test, because that is when a fake pays off.
 3. **Split, don't bundle.** If a constructor needs **more than 5 dependencies**, or the file passes ~300 lines
    (rule #16), extract one cohesive responsibility into its own `@injectable` class with 2–4 dependencies and
    inject that class instead. Never shorten a constructor by going back to `getIt` or by grouping unrelated
@@ -422,7 +428,7 @@ Rules above are enforced by human/agent review and the analyzer:
 22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): no script enforces these; they are checked in
     review. Use `rg` on `import` lines to check them when adding imports. The one machine check is
     `scripts/check_boundaries.dart` (CI step "Boundary guard"): a per-file ratchet that fails when a file gains a
-    `getIt` call outside the composition root (rule IV.2) or a `Get.find<…Controller>` outside pages (rule 4). Existing
+    `getIt` call outside the composition root (rule IV.2; a `_sheet.dart` may build its own controller) or a `Get.find<…Controller>` outside pages (rule 4). Existing
     uses are in `scripts/boundary_baseline.txt`: lower a number when you remove one, never raise it
     (`dart scripts/check_boundaries.dart --update` rewrites it).
 23. **Import order** (rule #13): rely on `dart analyze` with `directives_ordering` enabled, `dart fix --apply` to
