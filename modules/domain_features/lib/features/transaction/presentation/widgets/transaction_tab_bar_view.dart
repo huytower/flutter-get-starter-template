@@ -67,7 +67,7 @@ class TransactionTabBarView extends StatelessWidget {
   Widget _buildPage(BuildContext context, TransactionTabKind tab) {
     final hasUnlocked = controller.hasTabUnlocked(tab);
     if (!hasUnlocked) {
-      return CcContentPadding(child: PrjLevelLockPlaceholder(tab: tab, controller: controller));
+      return CcContentPadding(child: PrjLevelLockPlaceholder(tab: tab));
     }
 
     return switch (tab) {

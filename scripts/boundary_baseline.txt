@@ -60,7 +60,9 @@ getit 1 modules/domain_features/lib/core/get_x/prj_get_controller.dart
 getit 1 modules/domain_features/lib/core/get_x/prj_get_view.dart
 getit 1 modules/domain_features/lib/core/navigation/coordinator/guideline_task_coordinator.dart
 getit 1 modules/domain_features/lib/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart
+getit 2 modules/domain_features/lib/features/budget_allocation/presentation/widgets/budget_limit_preview_section.dart
 getit 2 modules/domain_features/lib/features/budget_allocation/presentation/widgets/edit_wallet_sheet.dart
+getit 1 modules/domain_features/lib/features/budget_allocation/presentation/widgets/liability_wallets_section.dart
 getit 3 modules/domain_features/lib/features/budget_limit/presentation/get_x/add_budget_limit_sheet_controller.dart
 getit 1 modules/domain_features/lib/features/budget_limit/presentation/get_x/budget_limit_controller.dart
 getit 1 modules/domain_features/lib/features/budget_limit/presentation/widgets/add_budget_limit_sheet.dart
@@ -86,5 +88,6 @@ getit 1 modules/domain_features/lib/features/transaction/presentation/get_x/tran
 getit 1 modules/domain_features/lib/features/transaction/presentation/widgets/category_selection_section.dart
 getit 1 modules/domain_features/lib/features/transaction/presentation/widgets/expense_form.dart
 getit 2 modules/domain_features/lib/features/transaction/presentation/widgets/income_form.dart
+getit 2 modules/domain_features/lib/features/transaction/presentation/widgets/prj_level_lock_placeholder.dart
 getit 1 modules/domain_features/lib/features/transaction/presentation/widgets/transaction_smart_suggestion_chip.dart
 getit 1 modules/domain_features/lib/features/wallet/presentation/widgets/wallet_strip_card.dart

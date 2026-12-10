@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
+import '../../../../core/di/di.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../../budget_limit/domain/usecases/sort_budget_limits_by_progress_usecase.dart';
@@ -15,21 +16,16 @@ import '../../../guideline/export_guideline.dart';
 /// The budget limits of the month: a two-column grid whose title ticket lies
 /// over the gap between its first and second rows ([SeamTicketSection]).
 class BudgetLimitPreviewSection extends StatelessWidget {
-  const BudgetLimitPreviewSection({
-    required this.guideline,
-    required this.sortBudgets,
-    super.key,
-  });
-
-  final GuidelineProvider guideline;
-  final SortBudgetLimitsByProgressUseCase sortBudgets;
+  const BudgetLimitPreviewSection({super.key});
 
   static const int _columns = 2;
 
   @override
   Widget build(BuildContext context) {
+    final guideline = getIt<GuidelineProvider>();
+
     return Obx(() {
-      final budgets = sortBudgets.call(
+      final budgets = getIt<SortBudgetLimitsByProgressUseCase>().call(
         Get.find<BudgetLimitController>().budgets,
         limit: 4,
       );

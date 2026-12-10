@@ -1,26 +1,23 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:domain_features/core/contracts/guideline_provider.dart';
+import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
+import '../../../../core/di/di.dart';
 import '../get_x/transaction_controller.dart';
 
 class PrjLevelLockPlaceholder extends StatelessWidget {
   final TransactionTabKind tab;
 
-  const PrjLevelLockPlaceholder({
-    super.key,
-    required this.tab,
-    required this.controller,
-  });
-
-  final TransactionController controller;
+  const PrjLevelLockPlaceholder({super.key, required this.tab});
 
   @override
   Widget build(BuildContext context) {
-    final userLevel = controller.userLevel;
-    final guideline = controller.guideline;
+    final userLevel = getIt<UserLevelProvider>();
+    final guideline = getIt<GuidelineProvider>();
 
     return Obx(() {
       final status = userLevel.status;

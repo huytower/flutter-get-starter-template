@@ -218,7 +218,7 @@ Running its last version against the code at the first snapshot:
 **Re-check on the refreshed tree** (grep, not the old script, so counts differ in method): no `domain`/`data` file imports a
 `presentation` layer; `cc_micro_features` imports no app module; `domain_features` imports no `data_config`; no `print(` or
 `developer.log(` and no hard-coded `Colors.*` in production code. No hand-written file under `lib/` is over 300 lines
-except three data tables. **Legacy still present:** 73 `getIt<` calls in 42 files outside the composition root and 69 `Get.find<…Controller>`
+except three data tables. **Legacy still present:** 78 `getIt<` calls in 45 files outside the composition root and 69 `Get.find<…Controller>`
 calls in 46 non-page files (bridge impls excluded). They are now frozen by `scripts/check_boundaries.dart` (see section 5):
 a file that gains one fails CI.
 
