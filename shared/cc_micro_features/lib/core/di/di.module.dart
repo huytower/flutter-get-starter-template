@@ -24,6 +24,22 @@ import 'package:cc_micro_features/features/auth/data/datasources/auth_preference
     as _i951;
 import 'package:cc_micro_features/features/auth/data/repositories/firebase_auth_repository_impl.dart'
     as _i832;
+import 'package:cc_micro_features/features/auth/data/services/account_deletion.dart'
+    as _i225;
+import 'package:cc_micro_features/features/auth/data/services/apple_credential_provider.dart'
+    as _i220;
+import 'package:cc_micro_features/features/auth/data/services/apple_name_applier.dart'
+    as _i180;
+import 'package:cc_micro_features/features/auth/data/services/apple_sign_in.dart'
+    as _i246;
+import 'package:cc_micro_features/features/auth/data/services/deletion_reauthenticator.dart'
+    as _i706;
+import 'package:cc_micro_features/features/auth/data/services/firebase_credential_auth.dart'
+    as _i107;
+import 'package:cc_micro_features/features/auth/data/services/google_credential_provider.dart'
+    as _i268;
+import 'package:cc_micro_features/features/auth/data/services/pending_apple_name_store.dart'
+    as _i208;
 import 'package:cc_micro_features/features/auth/domain/repositories/auth_repository.dart'
     as _i846;
 import 'package:cc_micro_features/features/auth/domain/usecases/auth_state_changes_usecase.dart'
@@ -87,19 +103,32 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
         () => messagingModule.firebaseMessaging);
     gh.lazySingleton<_i951.AuthPreferenceDataSource>(
         () => _i951.AuthPreferenceDataSource());
+    gh.lazySingleton<_i208.PendingAppleNameStore>(
+        () => _i208.PendingAppleNameStore());
     gh.lazySingleton<_i350.BiometricLocalDataSource>(
         () => _i350.BiometricLocalDataSource());
+    gh.lazySingleton<_i268.GoogleCredentialProvider>(
+        () => _i268.GoogleCredentialProvider(gh<_i116.GoogleSignIn>()));
     gh.lazySingleton<_i121.AppUpdateRepository>(
         () => _i71.AppUpdateRepositoryImpl());
-    gh.lazySingleton<_i846.AuthRepository>(
-        () => _i832.FirebaseAuthRepositoryImpl(
-              gh<_i59.FirebaseAuth>(),
-              gh<_i116.GoogleSignIn>(),
-            ));
+    gh.lazySingleton<_i220.AppleCredentialProvider>(
+        () => _i220.AppleCredentialProvider(gh<_i208.PendingAppleNameStore>()));
     gh.lazySingleton<_i521.BiometricRepository>(() =>
         _i32.BiometricRepositoryImpl(gh<_i350.BiometricLocalDataSource>()));
+    gh.lazySingleton<_i107.FirebaseCredentialAuth>(
+        () => _i107.FirebaseCredentialAuth(gh<_i59.FirebaseAuth>()));
     gh.lazySingleton<_i436.CcMessagingService>(() =>
         _i441.FirebaseMessagingServiceImpl(gh<_i892.FirebaseMessaging>()));
+    gh.lazySingleton<_i180.AppleNameApplier>(() => _i180.AppleNameApplier(
+          gh<_i59.FirebaseAuth>(),
+          gh<_i208.PendingAppleNameStore>(),
+          gh<_i220.AppleCredentialProvider>(),
+        ));
+    gh.lazySingleton<_i246.AppleSignIn>(() => _i246.AppleSignIn(
+          gh<_i220.AppleCredentialProvider>(),
+          gh<_i107.FirebaseCredentialAuth>(),
+          gh<_i180.AppleNameApplier>(),
+        ));
     gh.lazySingleton<_i1067.CheckAppUpdateUseCase>(
         () => _i1067.CheckAppUpdateUseCase(
               gh<_i413.AppUpdateConfigRepository>(),
@@ -109,6 +138,33 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i413.AppUpdateConfigRepository>(),
           gh<_i121.AppUpdateRepository>(),
         ));
+    gh.lazySingleton<_i331.AppUpdatePrompter>(
+        () => _i331.AppUpdatePrompter(gh<_i1067.CheckAppUpdateUseCase>()));
+    gh.lazySingleton<_i706.DeletionReauthenticator>(
+        () => _i706.DeletionReauthenticator(
+              gh<_i59.FirebaseAuth>(),
+              gh<_i268.GoogleCredentialProvider>(),
+              gh<_i220.AppleCredentialProvider>(),
+            ));
+    gh.lazySingleton<_i721.AuthenticateWithBiometricsUseCase>(() =>
+        _i721.AuthenticateWithBiometricsUseCase(
+            gh<_i521.BiometricRepository>()));
+    gh.lazySingleton<_i225.AccountDeletion>(() => _i225.AccountDeletion(
+          gh<_i59.FirebaseAuth>(),
+          gh<_i706.DeletionReauthenticator>(),
+        ));
+    gh.factory<_i384.BiometricBloc>(() => _i384.BiometricBloc(
+          gh<_i721.AuthenticateWithBiometricsUseCase>(),
+          gh<_i521.BiometricRepository>(),
+        ));
+    gh.lazySingleton<_i846.AuthRepository>(
+        () => _i832.FirebaseAuthRepositoryImpl(
+              gh<_i59.FirebaseAuth>(),
+              gh<_i268.GoogleCredentialProvider>(),
+              gh<_i107.FirebaseCredentialAuth>(),
+              gh<_i246.AppleSignIn>(),
+              gh<_i225.AccountDeletion>(),
+            ));
     gh.lazySingleton<_i684.AuthStateChangesUseCase>(
         () => _i684.AuthStateChangesUseCase(gh<_i846.AuthRepository>()));
     gh.lazySingleton<_i308.DeleteAccountUseCase>(
@@ -133,8 +189,6 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i189.SignInWithPhoneNumberUseCase(gh<_i846.AuthRepository>()));
     gh.lazySingleton<_i120.VerifyPhoneNumberUseCase>(
         () => _i120.VerifyPhoneNumberUseCase(gh<_i846.AuthRepository>()));
-    gh.lazySingleton<_i331.AppUpdatePrompter>(
-        () => _i331.AppUpdatePrompter(gh<_i1067.CheckAppUpdateUseCase>()));
     gh.factory<_i345.LoginBloc>(() => _i345.LoginBloc(
           gh<_i23.LoginUseCase>(),
           gh<_i811.LoginWithGoogleUseCase>(),
@@ -148,17 +202,10 @@ class CcMicroFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i120.VerifyPhoneNumberUseCase>(),
           gh<_i189.SignInWithPhoneNumberUseCase>(),
         ));
-    gh.lazySingleton<_i721.AuthenticateWithBiometricsUseCase>(() =>
-        _i721.AuthenticateWithBiometricsUseCase(
-            gh<_i521.BiometricRepository>()));
     gh.lazySingleton<_i727.SessionContract>(() => _i638.SessionProviderImpl(
           gh<_i380.GetCurrentUserUseCase>(),
           gh<_i684.AuthStateChangesUseCase>(),
           gh<_i732.LogoutUseCase>(),
-        ));
-    gh.factory<_i384.BiometricBloc>(() => _i384.BiometricBloc(
-          gh<_i721.AuthenticateWithBiometricsUseCase>(),
-          gh<_i521.BiometricRepository>(),
         ));
   }
 }
