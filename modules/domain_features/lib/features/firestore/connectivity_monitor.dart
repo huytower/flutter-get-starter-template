@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:get/get.dart';
+import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 /// Whether the device is online, kept live for the sync-status indicator.
@@ -10,6 +11,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 /// anything destructive (logout / cache clear) consults it: `onStatusChange`
 /// does not emit an initial value, so a device that boots offline would
 /// otherwise report "online" until connectivity actually changed.
+@lazySingleton
 class ConnectivityMonitor {
   ConnectivityMonitor(this._connection);
 

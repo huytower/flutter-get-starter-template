@@ -14,15 +14,14 @@ import '../../../../core/di/di.dart';
 import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
-import '../../../budget_limit/domain/usecases/get_budget_insights_usecase.dart';
 import '../../../budget_limit/presentation/get_x/budget_limit_controller.dart';
 import '../../../firestore/financial_data_sync_service.dart';
 import '../../../liability/domain/entities/liability_balance_entity.dart';
-import '../../../liability/domain/usecases/get_liability_balances_usecase.dart';
 import '../../../liability/presentation/widgets/add_liability_sheet.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../../wallet/presentation/widgets/add_investment_sheet.dart';
 import '../../../wallet/presentation/widgets/add_liquid_sheet.dart';
+import 'budget_allocation_reads.dart';
 
 export 'budget_allocation_wallet_actions.dart';
 
@@ -31,9 +30,8 @@ class BudgetAllocationController extends PrjGetController {
   BudgetAllocationController(
     this.walletController,
     this.budgetLimitController,
-    this._getLiabilityBalances,
+    this._reads,
     this.userLevel,
-    this._getBudgetInsights,
     this.financialRefresh,
   );
 
@@ -41,9 +39,8 @@ class BudgetAllocationController extends PrjGetController {
 
   final WalletController walletController;
   final BudgetLimitController budgetLimitController;
-  final GetLiabilityBalancesUseCase _getLiabilityBalances;
+  final BudgetAllocationReads _reads;
   final UserLevelProvider userLevel;
-  final GetBudgetInsightsUseCase _getBudgetInsights;
 
   final RxInt liabilityBalance = 0.obs;
   final RxInt borrowBalance = 0.obs;
@@ -185,7 +182,7 @@ class BudgetAllocationController extends PrjGetController {
   /// [loadLiabilities] — an insights fetch error shouldn't blank out the
   /// wallets/budgets sections too.
   Future<void> loadInsights() async {
-    final result = await _getBudgetInsights.call();
+    final result = await _reads.insights();
     result.when((success) => insights.value = success, (_) {});
   }
 
@@ -193,7 +190,7 @@ class BudgetAllocationController extends PrjGetController {
   /// Failures are swallowed rather than folded into [layoutStatus] — a liability
   /// fetch error shouldn't blank out the wallets/budgets sections too.
   Future<void> loadLiabilities() async {
-    final result = await _getLiabilityBalances();
+    final result = await _reads.liabilityBalances();
     result.when((balances) async {
       final targetCurrency = walletController.currencyCode.value;
       final unique = <String, LiabilityBalanceEntity>{};

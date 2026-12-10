@@ -10,17 +10,10 @@ import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/ai/ai_language.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/exchange_rates/currency_conversion_service.dart';
-import '../../../budget_limit/domain/entities/budget_anomaly_entity.dart';
-import '../../../budget_limit/domain/entities/budget_insights_entity.dart';
-import '../../../budget_limit/domain/usecases/get_budget_anomalies_usecase.dart';
-import '../../../budget_limit/domain/usecases/get_budget_insights_usecase.dart';
-import '../../../transaction/domain/entities/cash_flow_entity.dart';
-import '../../../transaction/domain/usecases/get_monthly_cash_flow_usecase.dart';
 import '../entities/ai_advice_entity.dart';
-import '../entities/financial_runway_entity.dart';
 import 'ai_advice_currency_converter.dart';
+import 'ai_advice_inputs.dart';
 import 'ai_advice_response_parser.dart';
-import 'get_financial_runway_usecase.dart';
 
 /// Generates the AI financial-advice narrative for the Report page.
 ///
@@ -33,21 +26,11 @@ import 'get_financial_runway_usecase.dart';
 /// did that, same assumption `ParseQuickEntryUseCase.parseWithCloud` makes.
 @lazySingleton
 class GenerateAiFinancialAdviceUseCase {
-  GenerateAiFinancialAdviceUseCase(
-    this._getInsights,
-    this._getAnomalies,
-    this._getRunway,
-    this._getCashFlow,
-    this._ai,
-    this._aiPreferences,
-  );
+  GenerateAiFinancialAdviceUseCase(this._inputs, this._ai, this._aiPreferences);
 
   final AiFallbackPreferenceDataSource _aiPreferences;
 
-  final GetBudgetInsightsUseCase _getInsights;
-  final GetBudgetAnomaliesUseCase _getAnomalies;
-  final GetFinancialRunwayUseCase _getRunway;
-  final GetMonthlyCashFlowUseCase _getCashFlow;
+  final AiAdviceInputs _inputs;
   final CcAiClient _ai;
 
   /// The user turned AI features off ([CcValidationFailure.message]).
@@ -75,21 +58,11 @@ class GenerateAiFinancialAdviceUseCase {
     if (!await _aiPreferences.hasGeminiEnabled()) {
       return const Error(CcValidationFailure(aiDisabledReason));
     }
-    final results = await Future.wait([
-      _getInsights.call(),
-      _getAnomalies.call(),
-      _getRunway.call(),
-      _getCashFlow.call(),
-    ]);
-
-    final insights = (results[0] as Result<BudgetInsightsEntity, dynamic>)
-        .tryGetSuccess();
-    final anomalies = (results[1] as Result<List<BudgetAnomalyEntity>, dynamic>)
-        .tryGetSuccess();
-    final runway = (results[2] as Result<FinancialRunwayEntity, dynamic>)
-        .tryGetSuccess();
-    final cashFlow = (results[3] as Result<CashFlowEntity, dynamic>)
-        .tryGetSuccess();
+    final figures = await _inputs.load();
+    final insights = figures.insights;
+    final anomalies = figures.anomalies;
+    final runway = figures.runway;
+    final cashFlow = figures.cashFlow;
 
     final convertedCashFlow = await AiAdviceCurrencyConverter.cashFlow(
       cashFlow,

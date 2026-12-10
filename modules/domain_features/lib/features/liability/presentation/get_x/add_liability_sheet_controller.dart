@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/di/di.dart';
 import 'package:domain_features/core/domain/entities/liability_entity.dart';
@@ -18,36 +17,26 @@ import '../../../../core/presentation/helper/name_suggestions.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../wallet/presentation/get_x/wallet_controller.dart';
 import '../../domain/usecases/create_liability_usecase.dart';
-import '../../domain/usecases/get_liability_balances_usecase.dart';
 import '../../domain/usecases/get_liability_categories_usecase.dart';
 import '../../domain/usecases/update_liability_category_usecase.dart';
 import '../helper/liability_name_suggestions.dart';
-import 'borrow_form_controller.dart';
-import 'lend_form_controller.dart';
-import 'liability_list_controller.dart';
+import 'add_liability_writer.dart';
 
 @injectable
 class AddLiabilitySheetController extends PrjGetController {
   AddLiabilitySheetController(
     this._getLiabilityCategories,
     this._getProfileSettings,
-    this._createLiability,
+    this._writer,
     this._walletController,
-    this._getLiabilityBalances,
-    this._refresh,
     this._guidelineProvider,
-    this._updateCategory,
   );
 
-  final UpdateLiabilityCategoryUseCase _updateCategory;
-  final FinancialRefreshProvider _refresh;
   final GuidelineProvider _guidelineProvider;
-
   final GetLiabilityCategoriesUseCase _getLiabilityCategories;
   final GetProfileSettingsUseCase _getProfileSettings;
-  final CreateLiabilityUseCase _createLiability;
+  final AddLiabilityWriter _writer;
   final WalletController _walletController;
-  final GetLiabilityBalancesUseCase _getLiabilityBalances;
 
   final TextEditingController nameController = TextEditingController();
   final RxString direction = LiabilityDirection.borrow.obs;
@@ -152,7 +141,7 @@ class AddLiabilitySheetController extends PrjGetController {
     final category = selectedLiabilityCategory.value;
     if (category == null) return;
 
-    final result = await _updateCategory(
+    final result = await _writer.updateCategory(
       UpdateLiabilityCategoryParams(
         liabilityId: target.id,
         categoryId: category.id,
@@ -163,7 +152,7 @@ class AddLiabilitySheetController extends PrjGetController {
     if (!context.mounted) return;
 
     result.when((_) {
-      _refreshLists();
+      _writer.refreshLists();
       Navigator.pop(context);
       CcSnackBarHelper.showSuccessSnackBar(
         context: context,
@@ -177,20 +166,6 @@ class AddLiabilitySheetController extends PrjGetController {
         context: context,
         message: el.tr(message),
       );
-
-  /// Reloads what shows liabilities: the dashboard, the list and the forms.
-  void _refreshLists() {
-    _refresh.refreshBudgetAllocation();
-    if (Get.isRegistered<LiabilityListController>()) {
-      Get.find<LiabilityListController>().load();
-    }
-    if (Get.isRegistered<BorrowFormController>()) {
-      Get.find<BorrowFormController>().loadLiabilities();
-    }
-    if (Get.isRegistered<LendFormController>()) {
-      Get.find<LendFormController>().loadLiabilities();
-    }
-  }
 
   Future<void> save(BuildContext context) async {
     if (hasSubmitting.value) return;
@@ -218,20 +193,14 @@ class AddLiabilitySheetController extends PrjGetController {
         return;
       }
 
-      final existingResult = await _getLiabilityBalances();
-      if (existingResult.isSuccess()) {
-        final hasDuplicate = existingResult.tryGetSuccess()!.any(
-          (b) =>
-              b.liability.direction == direction.value &&
-              b.liability.categoryLabel.trim().toLowerCase() ==
-                  name.toLowerCase(),
+      if (await _writer.hasDuplicateName(
+        direction: direction.value,
+        name: name,
+      )) {
+        nameError.value = el.tr(
+          PrjLocaleKeys.transaction_liability_name_duplicate_error,
         );
-        if (hasDuplicate) {
-          nameError.value = el.tr(
-            PrjLocaleKeys.transaction_liability_name_duplicate_error,
-          );
-          return;
-        }
+        return;
       }
 
       final params = CreateLiabilityParams(
@@ -250,7 +219,7 @@ class AddLiabilitySheetController extends PrjGetController {
         reminderBeforeDueDate: false,
       );
 
-      final result = await _createLiability(params);
+      final result = await _writer.create(params);
 
       result.when(
         (liability) {
@@ -258,7 +227,7 @@ class AddLiabilitySheetController extends PrjGetController {
             nameError.value = null;
 
             // Refresh related lists immediately
-            _refreshLists();
+            _writer.refreshLists();
 
             Navigator.pop(context);
             CcSnackBarHelper.showSuccessSnackBar(

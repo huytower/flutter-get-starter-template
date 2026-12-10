@@ -3,57 +3,37 @@ import 'dart:async';
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
-import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
-import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/features/firestore/enum/logout_block.dart';
 import 'package:domain_features/features/firestore/enum/logout_result.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
-import '../../features/profile/data/services/account_settings_sync.dart';
+import 'cloud_pull_runner.dart';
+import 'cloud_push_runner.dart';
 import 'connectivity_monitor.dart';
 import 'financial_cache_reset.dart';
-import 'ledger_push_service.dart';
-import 'pending_cloud_deletes.dart';
-import 'pending_record_counter.dart';
-import 'plan_push_service.dart';
 import 'push_coalescer.dart';
-import 'remote_pull_service.dart';
 import 'serial_queue.dart';
 import 'sync_activity_tracker.dart';
-import 'synced_collections.dart';
 
 export 'enum/logout_block.dart';
 export 'enum/logout_result.dart';
 
 @lazySingleton
 class FinancialDataSyncService {
-  final FirestoreSyncService _syncService;
-  final SessionContract _session;
-  final InternetConnection _connection;
-  late final ConnectivityMonitor _connectivity = ConnectivityMonitor(
-    _connection,
-  );
-  final FinancialCacheReset _cache;
-  final LedgerPushService _ledgerPush;
-  final PlanPushService _planPush;
-  final RemotePullService _remotePull;
-
   FinancialDataSyncService(
-    this._syncService,
     this._session,
-    this._connection,
+    this._connectivity,
     this._cache,
-    this._ledgerPush,
-    this._planPush,
-    this._remotePull,
-    this._refresh,
-    this._accountSettings,
+    this._push,
+    this._pull,
   );
 
-  final FinancialRefreshProvider _refresh;
-  final AccountSettingsSync _accountSettings;
+  final SessionContract _session;
+  final ConnectivityMonitor _connectivity;
+  final FinancialCacheReset _cache;
+  final CloudPushRunner _push;
+  final CloudPullRunner _pull;
 
   bool get _hasAuthenticated => _session.currentUser != null;
 
@@ -123,7 +103,7 @@ class FinancialDataSyncService {
         // Signed out without a verified sync — forget the live user, keep the
         // records so they can still be pushed if the same user returns.
         _observedUserId = null;
-        await _refresh.releaseAllLoaded();
+        await _pull.releaseLoaded();
         return;
       }
 
@@ -140,7 +120,7 @@ class FinancialDataSyncService {
         await syncAll();
       }
       // Settings first: the book currency must match before records arrive.
-      await _accountSettings.adoptAccount();
+      await _pull.adoptAccount();
       // `pullFromFirestore()` refreshes the loaded controllers itself once the
       // merge completes, so the UI is updated from the post-pull Hive state.
       await pullFromFirestore();
@@ -163,7 +143,7 @@ class FinancialDataSyncService {
       if (previousOwner == userId) {
         await syncAll();
       }
-      await _accountSettings.adoptAccount();
+      await _pull.adoptAccount();
       await pullFromFirestore();
     });
   }
@@ -249,10 +229,7 @@ class FinancialDataSyncService {
     '[DeleteAccount] cloud data: pausing pushes, user=${userId != null}'.Log();
     if (userId == null) return;
     await _pushes.pause();
-    await _syncService.deleteAllUserData(
-      userId: userId,
-      collectionNames: SyncedCollections.all,
-    );
+    await _push.deleteAllUserData(userId);
   }
 
   void resumePushes() => _pushes.resume();
@@ -270,12 +247,7 @@ class FinancialDataSyncService {
   Future<void> _runSyncAll() async {
     try {
       final userId = _userId;
-      if (userId != null && await _connection.hasInternetAccess) {
-        await PendingCloudDeletes.flush(_syncService, userId);
-        await _ledgerPush.pushPending();
-        await _planPush.pushPending();
-        await _accountSettings.push();
-      }
+      if (userId != null) await _push.pushAll(userId);
     } catch (e) {
       'syncAll failed: $e'.Log('FinancialDataSyncService');
     } finally {
@@ -284,8 +256,7 @@ class FinancialDataSyncService {
   }
 
   /// Unsynced financial records plus the account settings, if changed.
-  int _countPending() =>
-      PendingRecordCounter.count() + _accountSettings.pendingCount;
+  int _countPending() => _push.countPending();
 
   /// Merges the current user's Firestore state into Hive and refreshes the UI.
   ///
@@ -294,7 +265,7 @@ class FinancialDataSyncService {
 
   Future<void> _runPull() async {
     final userId = _userId;
-    if (userId == null || !await _connection.hasInternetAccess) return;
-    await _remotePull.pullAndRefresh(userId);
+    if (userId == null) return;
+    await _pull.pull(userId);
   }
 }
