@@ -35,7 +35,7 @@ The risks are elsewhere:
 | F3 | Deletes made on one device never reach another device | **High** | **Fixed** (tombstones); Firestore rules published |
 | F4 | Slack webhook URLs are compiled into the app binary | **High** | **Fixed and deployed**; old webhooks to revoke after the release |
 | F5 | Emergency Fund ebook still a placeholder URL | **High** | **Open** (release blocker) |
-| F6 | Import checker deleted; 11 files break rule 16 / file = type | Medium | **Mostly fixed**: checker stays removed (decided); 10 of 11 files split, `cc_navigation_rail.dart` (SDK submodule) left |
+| F6 | Import checker deleted; 11 files break rule 16 / file = type | Medium | **Fixed**: checker stays removed (decided); all 11 files split (`cc_navigation_rail.dart` in the SDK submodule, PR #31) |
 | F7 | BRD contradicts itself on deleting an investment position | Medium | **BRD corrected** |
 | F8 | BRD's 500,000,000 cap is not in the code | Medium | **BRD corrected** |
 | F9 | Guest prompts fire after 6 records, not 8 | Medium | **BRD corrected**; code unchanged |
@@ -186,7 +186,7 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > `wallet_controller` (387 to 237; wallet writes moved to `WalletMutations` and `WalletEdits`).
 > Also split: `expense_form_controller` (1026 to 295), `investment_form_controller` (566 to 295),
 > `income_form_controller` (530 to 272) and `report_controller` (495 to 292).
-> **Left:** `cc_navigation_rail.dart` (328 to 202) was split in the `cc_core_sdk` submodule (PR #31, merged), which had to
+> `cc_navigation_rail.dart` (328 to 202) was split in the `cc_core_sdk` submodule (PR #31, merged), which had to
 > be changed and pushed in its own repository. Files outside the F6 list that were split too:
 > `firebase_auth_repository_impl` (1035 to 252), `quick_entry_parser_helper` (640 to 203),
 > `generate_ai_financial_advice_usecase` (468 to 190), `add_liquid_sheet_controller` (370 to 271) and
@@ -310,7 +310,7 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 
 1. **Before the next store release:** F5 (real ebook URL); ship a build without the Slack webhooks, then revoke the
    old webhooks; confirm on a real account that the incremental pull works (the `syncedAt` range query).
-2. **Guardrails:** split `cc_navigation_rail.dart` in the SDK repository and the legacy over-limit files (F6); add
+2. **Guardrails:** add
    the missing tests (level, trend, budget insights) from F12.
 3. **Scale:** the repositories' read-the-whole-box cost (F10, second half).
 4. **Cleanup:** the rest of F12 (stored translated labels, ko/ja/zh keys, leftover multi-currency paths, demo routes,
