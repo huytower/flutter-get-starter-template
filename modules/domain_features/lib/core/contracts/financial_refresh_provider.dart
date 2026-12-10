@@ -8,7 +8,7 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 /// a feature whose screen controller is not currently mounted.
 ///
 /// ```dart
-/// await getIt<FinancialRefreshProvider>().refreshWallets(showLoading: false);
+/// await financialRefreshProvider.refreshWallets(showLoading: false);
 /// ```
 abstract class FinancialRefreshProvider {
   Future<void> refreshWallets({bool showLoading = true});

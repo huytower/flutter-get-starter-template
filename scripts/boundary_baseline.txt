@@ -49,16 +49,10 @@ get-find 1 modules/domain_features/lib/features/wallet/presentation/widgets/wall
 getit 2 lib/core/runner/app_runner.dart
 getit 5 lib/presentation/main_navigation/logic/navigation_logic_mixin.dart
 getit 1 lib/presentation/main_navigation/navigation_bar.dart
-getit 1 modules/bridge/lib/src/contracts/app_lifecycle_provider.dart
-getit 1 modules/bridge/lib/src/contracts/book_currency_provider.dart
-getit 1 modules/bridge/lib/src/contracts/regional_settings_contract.dart
 getit 9 modules/bridge/lib/src/impl/app_lifecycle_provider_impl.dart
 getit 1 modules/bridge/lib/src/impl/financial_refresh_provider_impl.dart
-getit 1 modules/domain_features/lib/core/contracts/financial_refresh_provider.dart
-getit 1 modules/domain_features/lib/core/contracts/guideline_provider.dart
 getit 1 modules/domain_features/lib/core/get_x/prj_get_controller.dart
 getit 1 modules/domain_features/lib/core/get_x/prj_get_view.dart
-getit 1 modules/domain_features/lib/core/navigation/coordinator/guideline_task_coordinator.dart
 getit 1 modules/domain_features/lib/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart
 getit 2 modules/domain_features/lib/features/budget_allocation/presentation/widgets/budget_limit_preview_section.dart
 getit 2 modules/domain_features/lib/features/budget_allocation/presentation/widgets/edit_wallet_sheet.dart

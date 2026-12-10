@@ -247,6 +247,8 @@ firebase deploy --only functions
   still carry old URLs and keep reporting; once a build without webhooks is out, only the function needs them. The
   accepted risk is that anyone who pulls a URL out of an old build can post to those two channels; if that is ever
   abused, rotate the webhook in Slack and update the two secrets (`firebase functions:secrets:set`).
+- A cleanup policy deletes `relaySlack` container images older than 7 days (set 2026-12-11 with
+  `firebase functions:artifacts:setpolicy --location asia-southeast1 --days 7`); a rollback after that needs a redeploy.
 - The function runs in `asia-southeast1`; the app calls the same region (`SlackRelay.region`).
 - App Check is enforced by the function itself (`enforceAppCheck: true`); there is no console switch. Each platform must be registered under App Check → Apps.
 - Test the rules: `cd functions && node --test`.

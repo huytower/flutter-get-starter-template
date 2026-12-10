@@ -20,10 +20,8 @@
 | F4 | Ship an app build without Slack webhooks | Medium | Operation (yours) |
 | F10 | Sync clock trust, and repository reads that still touch every match | Medium | Design debt |
 | F12 | Four small leftovers, kept on purpose | Low | Cleanup |
-| D1 | `getIt` and `Get.find` legacy calls frozen by the guard | Low | Architecture debt |
-| T1 | Two trend use cases have no tests | Low | Test gap |
+| D1 | Strict-layer `getIt` / `Get.find` calls in controllers, mixins and core classes | Low | Architecture debt |
 | O1 | Verify the incremental pull on a real account | Medium | Verification |
-| O2 | Container-image cleanup policy for `relaySlack` | Low | Operation |
 
 ## 2. Details
 
@@ -67,36 +65,25 @@ Each was looked at and left alone; do not "fix" without the stated change.
 | Translated labels stored in reconciliation adjustments | `perform_reconciliation_usecase.dart` (`el.tr`) | Fixing it changes the stored data and needs a display path for old records | Store a key and translate at display time, with a migration |
 | `biometric` and `messaging` micro-features unused by the app | `shared/cc_micro_features` | Reusable verticals for other apps | Remove only if no other app will use them |
 
-Also left: `BudgetLimitRepositoryImpl.deleteBudget` (hard delete) has no caller since delete became archive; and
-archived budgets plus the two seeded wallets count as "records" for the guest prompts (the BRD documents 6 / 13).
+Also left: archived budgets and the two seeded wallets count as "records" for the guest prompts (the BRD documents 6 / 13).
 
-### D1 — `getIt` and `Get.find` legacy calls · Low
+### D1 — Strict-layer `getIt` / `Get.find` · Low
 
-`scripts/boundary_baseline.txt` records the exact numbers: 78 `getIt` calls in 45 files and 69
-`Get.find<…Controller>` calls in 46 files. The guard fails a file that gains one, so this cannot grow unnoticed.
-The rule and its soft spot (display-only widgets) are in `AGENTS.md` IV.2.
-
-Where the debt really is, in order of value:
-
-1. **Controllers, services and mixins** that call `getIt`: strict by the rule; fix by constructor injection or a small
-   injected class (see the `TransactionSaver` / `LiabilityFormServices` pattern). `TransactionController` still has
-   5 (lazy registration of form controllers), `report/quick_edit_transaction_sheet_controller` 5.
-2. **`Get.find` between features** (69): route through a `*Provider` plus a bridge impl, one provider per need.
-3. **Widgets below the page**: only where the widget has logic or a test.
-
-### T1 — Test gap · Low
-
-The investment and liability trend use cases have no tests (the level, trend, budget-insight, anomaly and runway use
-cases do).
+`AGENTS.md` IV.2 is strict for `domain/`, `data/`, controllers, services and mixins, and soft for widgets below the
+page, so only those layers count as debt. Widgets, bottom sheets that build their own controller, the shell (`lib/`)
+and the bridge orchestrators are not listed. What is left (exact numbers in `scripts/boundary_baseline.txt`, which
+the CI guard enforces so it cannot grow): about 12 controller / mixin files with `getIt` (largest:
+`TransactionController` 5, `QuickEditTransactionSheetController` 5, `AddBudgetLimitSheetController` 3,
+`ExpenseSavedNotice` 3) and about 12 with `Get.find<…Controller>` between features (`ReconciliationController`,
+`LiabilityListController`, `TransactionFormController`, `AddLiabilityWriter`, …), plus the base classes
+`PrjGetController` and `PrjGetView`. Fix each by constructor injection or a small injected class; for `Get.find`,
+a `*Provider` plus a bridge impl.
 
 ### O1 — Verify the incremental pull · Medium
 
-Confirm on a real account that the `syncedAt` range query works and needs no composite index.
-
-### O2 — Container-image cleanup policy · Low
-
-`relaySlack` deployed with a warning that no cleanup policy exists. Set one with
-`firebase functions:artifacts:setpolicy`.
+The query is one range filter on `syncedAt` per collection (`firestore_sync_service.dart:157`), so Firestore needs no
+composite index. Still to confirm on a real account (this cannot be done from the code): that a second device receives
+an edit, a delete (tombstone) and a record written before `syncedAt` existed (only the weekly full pull picks that up).
 
 ## 3. Not verified at all
 
