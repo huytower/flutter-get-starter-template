@@ -170,6 +170,10 @@
     }
   },
   "wallet": {
+    "not_found": "このウォレットは存在しません。別のウォレットを選んでください。",
+    "name_suggestions_bank": "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+    "name_suggestions_ewallet": "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+    "name_suggestions_emergency_fund": "緊急資金|6か月分の生活費|医療費基金|失業時の備え|車の修理基金|住まいの修繕基金|冠婚葬祭費|旧正月基金|学費基金|両親のための基金",
     "my_account": "マイアカウント",
     "spending_account": "支出アカウント",
     "total_assets": "総資産",
@@ -229,6 +233,14 @@
     }
   },
   "transaction": {
+    "liability_name_suggestions_personal": "母から借入|父から借入|友人から借入|兄弟から借入|姉妹から借入|きょうだいから借入|親戚から借入|同僚から借入|上司から借入|近所の人から借入",
+    "liability_name_suggestions_bank": "VPB 自動車ローン|TPB 自動車ローン|VPB 個人ローン|TCB 個人ローン|VCB 消費者ローン|Agribank 事業ローン|MB 学生ローン|FE 自動車ローン|Home Credit ローン|Shinhan 個人ローン",
+    "liability_name_suggestions_mortgage": "BIDV 住宅ローン|VCB 住宅ローン|TCB 住宅ローン|VPB 住宅ローン|MB 住宅ローン|Vietin 住宅ローン|Agribank 住宅ローン|社会住宅ローン|土地ローン|リフォームローン",
+    "liability_name_suggestions_credit_card": "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+    "liability_name_suggestions_installment": "iPhone 16 分割|SH スクーター分割|MacBook 分割|SPayLater|TCB カード 0% 分割|Home Credit 分割|TGDD 分割|FPT Shop 分割|冷蔵庫分割|エアコン分割",
+    "liability_name_suggestions_other": "頼母子講|給料の前借り|未払い家賃|未払い光熱費|店へのツケ|パートナーへの未払い|仕入れ代金の未払い|未払い学費|未払い管理費|未払い医療費",
+    "liability_name_suggestions_lend_personal": "母に貸した|父に貸した|友人に貸した|兄弟に貸した|姉妹に貸した|きょうだいに貸した|親戚に貸した|同僚に貸した|パートナーに貸した|近所の人に貸した",
+    "liability_name_suggestions_lend_other": "賃貸の敷金|購入の手付金|未完の頼母子講|立て替え払い|食事代の立て替え|客のツケ|代引き待ち|従業員への前貸し|事業資金|返金待ち",
     "title": "取引",
     "wallet": "総ウォレット",
     "emergency": "緊急",

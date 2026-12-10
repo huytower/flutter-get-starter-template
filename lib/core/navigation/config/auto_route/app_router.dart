@@ -39,8 +39,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LiquidWalletListRoute.page, path: AppRoute.walletList.path),
     AutoRoute(page: WalletDetailRoute.page, path: AppRoute.walletDetail.path),
     AutoRoute(page: TransactionRoute.page, path: AppRoute.transaction.path),
-    AutoRoute(page: CommentRoute.page, path: AppRoute.comment.path),
-    AutoRoute(page: CommentDetailRoute.page, path: AppRoute.commentDetail.path),
     AutoRoute(page: BudgetLimitListRoute.page, path: AppRoute.budgetLimit.path),
     AutoRoute(page: ReconcileRoute.page, path: AppRoute.reconcile.path),
     AutoRoute(page: LiabilityGridRoute.page, path: AppRoute.liabilityList.path),
@@ -67,8 +65,5 @@ class AppRouter extends RootStackRouter {
       path: AppRoute.budgetInsightsList.path,
     ),
 
-    // --- Bloc Examples ---
-    AutoRoute(page: SimpleCubitRoute.page, path: ExampleRoute.blocSimple.path),
-    AutoRoute(page: AdvanceBlocRoute.page, path: ExampleRoute.blocAdvance.path),
   ];
 }

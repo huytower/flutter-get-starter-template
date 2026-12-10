@@ -97,14 +97,6 @@ import 'package:domain_features/features/category/presentation/get_x/category_pr
     as _i43;
 import 'package:domain_features/features/category/presentation/get_x/category_settings_controller.dart'
     as _i174;
-import 'package:domain_features/features/comment/data/datasources/remote/comment_remote.dart'
-    as _i130;
-import 'package:domain_features/features/comment/data/repositories/comment_repository_impl.dart'
-    as _i536;
-import 'package:domain_features/features/comment/domain/repositories/comment_repository.dart'
-    as _i670;
-import 'package:domain_features/features/comment/presentation/get_x/comment_controller.dart'
-    as _i730;
 import 'package:domain_features/features/crashlog/data/datasources/remote/crash_log_remote.dart'
     as _i288;
 import 'package:domain_features/features/crashlog/data/repositories/crash_log_repository_impl.dart'
@@ -113,12 +105,6 @@ import 'package:domain_features/features/crashlog/domain/repositories/crash_log_
     as _i473;
 import 'package:domain_features/features/crashlog/domain/usecases/upload_pending_crash_logs_usecase.dart'
     as _i892;
-import 'package:domain_features/features/examples/bloc_simple_page/cubit/simple/simple_cubit.dart'
-    as _i691;
-import 'package:domain_features/features/examples/bloc_simple_page/cubit/simple/simple_cubit_interface.dart'
-    as _i402;
-import 'package:domain_features/features/examples/bloc_simple_page/origin/advance/advance_bloc.dart'
-    as _i1004;
 import 'package:domain_features/features/firestore/cloud_pull_runner.dart'
     as _i73;
 import 'package:domain_features/features/firestore/cloud_push_runner.dart'
@@ -320,7 +306,7 @@ import 'package:domain_features/features/transaction/presentation/get_x/quick_en
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart'
     as _i1040;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_parser.dart'
-    as _i1005;
+    as _i1004;
 import 'package:domain_features/features/transaction/presentation/get_x/transaction_controller.dart'
     as _i700;
 import 'package:domain_features/features/wallet/data/datasources/local/wallet_local_datasource.dart'
@@ -378,10 +364,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i37.SortBudgetLimitsByProgressUseCase());
     gh.lazySingleton<_i547.CategoryLocalDataSource>(
         () => _i547.CategoryLocalDataSource());
-    gh.lazySingleton<_i1004.AdvanceBloc>(
-      () => _i1004.AdvanceBloc(),
-      dispose: (i) => i.close(),
-    );
     gh.lazySingleton<_i783.LiabilityLocalDatasource>(
         () => _i783.LiabilityLocalDatasource());
     gh.lazySingleton<_i483.NotificationService>(
@@ -440,8 +422,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i305.AiFallbackPreferenceDataSource>(),
           gh<_i54.CcFeedbackReporter>(),
         ));
-    gh.lazySingleton<_i130.CommentRemote>(
-        () => _i130.CommentRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
     gh.lazySingleton<_i195.CurrencyConversionService>(() =>
         _i195.CurrencyConversionService(gh<_i104.ExchangeRateRepository>()));
     gh.factory<_i429.CurrencySelectionController>(() =>
@@ -449,10 +429,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
             gh<_i195.CurrencyConversionService>()));
     gh.lazySingleton<_i776.RemoteDeletionApplier>(
         () => _i776.RemoteDeletionApplier(gh<_i556.FirestoreSyncService>()));
-    gh.lazySingleton<_i402.SimpleCubitInterface>(
-      () => _i691.SimpleCubit(),
-      dispose: (i) => i.close(),
-    );
     gh.lazySingleton<_i288.CrashLogRemote>(
         () => _i288.CrashLogRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
     gh.lazySingleton<_i364.ConnectivityMonitor>(
@@ -482,10 +458,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i373.GuidelineProvider>(),
           gh<_i232.GuestLoginPromptService>(),
         ));
-    gh.lazySingleton<_i857.CommentRepository>(() => _i536.CommentRepositoryImpl(
-          remote: gh<_i130.CommentRemote>(),
-          crashReporter: gh<_i54.CcCrashReporter>(),
-        ));
     gh.lazySingleton<_i755.ProfileLocalDataSource>(
         () => _i755.ProfileLocalDataSource(gh<_i54.CcLocationService>()));
     gh.factory<_i954.ProfileGroupsController>(() =>
@@ -513,8 +485,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i161.InternetConnection>(),
           gh<_i953.FinancialRefreshProvider>(),
         ));
-    gh.factory<_i730.CommentController>(
-        () => _i730.CommentController(gh<_i670.CommentRepository>()));
     gh.lazySingleton<_i406.PlanPushService>(() => _i406.PlanPushService(
           gh<_i931.PendingRecordPusher>(),
           gh<_i540.BudgetLimitSyncDataSource>(),
@@ -970,7 +940,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i866.AiAdviceCacheDataSource>(),
           gh<_i305.AiFallbackPreferenceDataSource>(),
         ));
-    gh.factory<_i1005.QuickEntryParser>(() => _i1005.QuickEntryParser(
+    gh.factory<_i1004.QuickEntryParser>(() => _i1004.QuickEntryParser(
           gh<_i224.GetCategoriesUseCase>(),
           gh<_i121.ParseQuickEntryUseCase>(),
           gh<_i263.ParseSmartEntryUseCase>(),
@@ -1003,7 +973,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i136.UserLevelProvider>(),
             ));
     gh.factory<_i1040.QuickEntryHandler>(() => _i1040.QuickEntryHandler(
-          gh<_i1005.QuickEntryParser>(),
+          gh<_i1004.QuickEntryParser>(),
           gh<_i54.CcSpeechRecognizer>(),
           gh<_i985.QuickEntryBatchCommitter>(),
         ));
