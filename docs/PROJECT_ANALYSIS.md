@@ -1,8 +1,9 @@
 # Project Analysis — Sổ Sách Xịn (code vs. `BUSINESS_REQUIREMENT.md`)
 
-> **Snapshot:** analysed on branch `qltc` @ `768d3222` (2026-12-09); **status updated 2026-12-10** after the fixes on
-> branch `claude/project-analysis-b4687e` (not committed yet). SDK submodule `cc_core_sdk` @ `d5bea77` (`main`, matches the
-> recorded pointer). Requirements source: `docs/BUSINESS_REQUIREMENT.md` (BRD). Rules source: `AGENTS.md` and
+> **Snapshot:** first analysed on branch `qltc` @ `768d3222` (2026-12-09); **refreshed 2026-12-10** against branch
+> `claude/project-analysis-b4687e` @ `413f1014` (all fixes below are in it and merged to `qltc`). SDK submodule
+> `cc_core_sdk` @ `e51a167` (`main`, matches the recorded pointer). Requirements source: `docs/BUSINESS_REQUIREMENT.md`
+> (BRD). Rules source: `AGENTS.md` and
 > `.claude/skills/flutter-core-sdk/SKILL.md`.
 >
 > **Method:** every rule quoted below was checked in the code (file and line given). Nothing was built or run on a
@@ -47,18 +48,18 @@ The risks are elsewhere:
 
 | Package | Role | Size (hand-written `lib/` Dart) |
 |---|---|---|
-| `lib/` | App Shell: boot, DI, router, navigation bar | 19 files |
-| `modules/domain_features` | All finance features | 441 files, ~58k lines |
-| `modules/app_config` · `data_config` · `bridge` · `theme` · `message` | Env/storage · exchange rates · shell gateway · colours/type · i18n (5 languages) | 60 files |
-| `shared/cc_micro_features` | auth, app_update, crash_log, splash, web (+ unused biometric, messaging) | 78 files |
-| `shared/cc_core_sdk` (submodule, v2.0.0) | 9 packages: core, UI, mixins, data, 5 capability packages | 276 files, 93 tests |
+| `lib/` | App Shell: boot, DI, router, navigation bar | 25 files |
+| `modules/domain_features` | All finance features | 605 files, ~59k lines (the file splits added files, not code) |
+| `modules/app_config` · `data_config` · `bridge` · `theme` · `message` | Env/storage · exchange rates · shell gateway · colours/type · i18n (5 languages) | 76 files |
+| `shared/cc_micro_features` | auth, app_update, crash_log, splash, web (+ unused biometric, messaging) | 97 files |
+| `shared/cc_core_sdk` (submodule, v2.0.0) | 9 packages: core, UI, mixins, data, 5 capability packages | 278 files, 93 tests |
 | `cc_bridge` | Project-blind contracts | 4 files |
 
 - **Boot** follows `AGENTS.md` rule 6: `lib/main.dart:55` runs Firebase, DI, Hive and localization in one `Future.wait`.
 - **SDK** passes the second-domain test: the only finance words in `cc_core_sdk/*/lib` are two doc-comment examples
   (`cc_confirm_sheet.dart:20`, `cc_sheet_spotlight.dart:12`). Dependency budget: `cc_sdk` 12 dependencies,
   `cc_sdk_ui` 4, `cc_sdk_data` 3; all packages at `2.0.0`.
-- **Tests:** 74 test files in `domain_features`, 5 in micro-features, 1–3 in each other package.
+- **Tests:** 79 test files in `domain_features`, 5 in micro-features, 1–3 in each other package.
 
 ## 3. BRD rules verified as implemented
 
@@ -174,8 +175,8 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 
 ### F6 — The boundary checker is gone, rules are review-only · Medium
 
-> **Mostly fixed (2026-12-10).** Decision: the import checker is **not** restored (rules stay review-only, as
-> `AGENTS.md` §VI says). Ten of the 11 files were split by hand with no behaviour change: widgets moved into their
+> **Fixed (2026-12-10).** Decision: the import checker is **not** restored (rules stay review-only, as
+> `AGENTS.md` §VI says). All 11 files were split by hand with no behaviour change: widgets moved into their
 > own files (`ProfileUserInfo`, `ProfileSyncStatusIcon`, `ProfileAccountActions`, `ProfileFooter`,
 > `CategorySettingsList`, `AddLiquidLockedBalance`, `AddLiquidTypeSelector`, `TransactionTabToggleAction`,
 > `ReportFilterChip`, which also replaces two near-identical chip builders), controller flows moved into
@@ -200,7 +201,7 @@ Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baselin
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script
 enforces these; they are checked in review"), and rule 16 now makes 300 lines a hard limit.
 
-Running its last version against today's code:
+Running its last version against the code at the first snapshot:
 
 - **0 violations** of the architecture rules (`sdk-barrel`, `project-blind`, `layer-purity`, `package-cycle`,
   `shell-via-bridge`, `feature-controller`, `di-composition-root`, …).
@@ -212,6 +213,14 @@ Running its last version against today's code:
   `firebase_auth_repository_impl.dart`, `category_seed.dart`, `financial_data_sync_service.dart`).
 
 **Decision (2026-12-10):** do not restore the script; split the 11 files by hand and keep relying on review.
+
+**Re-check on the refreshed tree** (grep, not the old script, so counts differ in method): no `domain`/`data` file imports a
+`presentation` layer; `cc_micro_features` imports no app module; `domain_features` imports no `data_config`; no `print(` or
+`developer.log(` and no hard-coded `Colors.*` in production code. No hand-written file under `lib/` is over 300 lines
+except three data tables. **Not clean:** a rough count finds 139 `getIt<` calls in 69 files outside `di` files, pages and routes
+(the old script counted 94 in 35 files by its own rules, so the two numbers are not comparable; treat the old count as the
+baseline and the new one as a prompt to re-run a real check), and 46 non-page files that look up another controller with
+`Get.find`.
 
 ### F7 — BRD contradicts itself on deleting an investment position · Medium
 
@@ -300,7 +309,7 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
   registered in `lib/core/navigation/config/auto_route/app_router.dart`; `biometric` and `messaging` micro-features
   are not used by the app.
 - **Vendor package outside its ring**: `domain_features` imports `phone_numbers_parser` directly
-  (`quick_entry_parser_helper.dart:4`) although `cc_sdk_phone` wraps it.
+  (`quick_entry_text_cleaner.dart:2`, moved there by the F6 split) although `cc_sdk_phone` wraps it.
 - **Doc drift**: `README.md` says the BRD is git-ignored, but it is tracked on `qltc` (the `.gitignore` line is
   commented out).
 - **Test gaps on the most user-visible rules**: no tests for `GetUserLevelStatusUseCase`, `GetFinancialRunwayUseCase`,
@@ -308,13 +317,17 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
 
 ## 5. What is left
 
-1. **Before the next store release:** F5 (real ebook URL); ship a build without the Slack webhooks, then revoke the
+1. **Before the next store release:** F5 (real ebook URL; `emergencyFundEbookUrl` in `emergency_fund_constants.dart:5` is still
+   `https://example.com/terms-of-service`); ship a build without the Slack webhooks, then revoke the
    old webhooks; confirm on a real account that the incremental pull works (the `syncedAt` range query).
 2. **Guardrails:** add
-   the missing tests (level, trend, budget insights) from F12.
+   the missing tests (still none for `GetUserLevelStatusUseCase`, the trend use case, budget insights or anomalies) (level, trend, budget insights) from F12.
 3. **Scale:** the repositories' read-the-whole-box cost (F10, second half).
 4. **Cleanup:** the rest of F12 (stored translated labels, ko/ja/zh keys, leftover multi-currency paths, demo routes,
    `phone_numbers_parser` import).
 5. **Operations:** set a container-image cleanup policy for `relaySlack` (`firebase functions:artifacts:setpolicy`).
-6. **Debt introduced by the fixes:** `FinancialDataSyncService` has 12 constructor dependencies and
-   `WalletController` 6 (limit 5, AGENTS.md IV.3).
+6. **Constructor size (limit 5, AGENTS.md IV.3):** after the splits `WalletController` has 4, but `FinancialDataSyncService`
+   still has 9, `AddLiabilitySheetController` 8, and `ReportController`, `CategorySettingsController` and
+   `BudgetAllocationController` 6 each. Next step: group each into 2–4-dependency collaborators like the F6 splits did.
+7. **Real boundary check:** the import checker stays removed by decision, but the `getIt` and cross-controller counts above
+   have no guard. A one-off `rg` script in CI (not the old tool) would catch growth.
