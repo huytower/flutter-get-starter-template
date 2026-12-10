@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
-import '../../../../core/di/di.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../models/unified_category_item.dart';
 import 'income_category_items.dart';
@@ -23,6 +22,8 @@ import 'quick_entry_session.dart';
 import 'smart_suggestion_source.dart';
 import 'suggestion_prefill_mixin.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_saver.dart';
+import 'transaction_suggestion_sources.dart';
 
 @injectable
 class IncomeFormController extends TransactionFormController
@@ -36,7 +37,20 @@ class IncomeFormController extends TransactionFormController
     this._transactionRepository,
     this._getCategories,
     this.quickEntryHandler,
+    this.suggestionSources,
+    this.saver,
   );
+
+  @override
+  final TransactionSuggestionSources suggestionSources;
+
+  @override
+  final TransactionSaver saver;
+
+  @override
+  Future<ProfileSettingsEntity> loadProfileSettings() =>
+      saver.profileSettings();
+
 
   final QuickEntryHandler quickEntryHandler;
 
@@ -181,7 +195,7 @@ class IncomeFormController extends TransactionFormController
     final newIds = incomeCats.map((c) => 'cat_${c.id}').toSet();
     pruneItemKeys(newIds);
 
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await saver.profileSettings();
     final items = IncomeCategoryItems.build(
       incomeCats: incomeCats,
       recentIncomes: recentIncomes,
@@ -220,7 +234,7 @@ class IncomeFormController extends TransactionFormController
   }
 
   Future<void> loadSuggestions() async {
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await saver.profileSettings();
     currencyCode.value = settings.currencyCode;
     final suggestions = MoneyConstants.getIncomeSuggestions(
       settings.birthYear,

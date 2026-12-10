@@ -27,9 +27,19 @@ class TransactionRepositoryImpl
   final TransactionLocalDataSource _local;
   final FinancialDataSyncService _syncService;
 
-  Future<List<TransactionEntity>> _allSortedDesc() async {
+  Future<List<TransactionEntity>> _allSortedDesc() => _sortedWhere((_) => true);
+
+  /// The live transactions whose stored record passes [test], newest first.
+  ///
+  /// [test] runs on the stored model, so records that cannot match are never
+  /// turned into entities or sorted: a wallet, budget, liability or period
+  /// query pays for its own rows rather than for the whole history.
+  Future<List<TransactionEntity>> _sortedWhere(
+    bool Function(TransactionModel model) test,
+  ) async {
     final models = await _local.getAll();
     final entities = models
+        .where(test)
         .map((m) => m.toEntity())
         .where((e) => !e.hasDeleted)
         .toList();
@@ -52,10 +62,7 @@ class TransactionRepositoryImpl
     String? type,
   }) {
     return safeRequest(() async {
-      final sorted = await _allSortedDesc();
-      final all = type == null
-          ? sorted
-          : sorted.where((t) => t.type == type).toList();
+      final all = await _sortedWhere((m) => type == null || m.type == type);
       final start = (request.page - 1) * request.itemsPerPage;
       if (start >= all.length) return <TransactionEntity>[];
       return all.skip(start).take(request.itemsPerPage).toList();
@@ -129,8 +136,7 @@ class TransactionRepositoryImpl
     String walletId,
   ) {
     return safeRequest(() async {
-      final all = await _allSortedDesc();
-      return all.where((t) => t.walletId == walletId).toList();
+      return _sortedWhere((m) => m.walletId == walletId);
     });
   }
 
@@ -139,8 +145,7 @@ class TransactionRepositoryImpl
     String liabilityId,
   ) {
     return safeRequest(() async {
-      final all = await _allSortedDesc();
-      return all.where((t) => t.liabilityId == liabilityId).toList();
+      return _sortedWhere((m) => m.liabilityId == liabilityId);
     });
   }
 
@@ -149,8 +154,7 @@ class TransactionRepositoryImpl
     String budgetId,
   ) {
     return safeRequest(() async {
-      final all = await _allSortedDesc();
-      return all.where((t) => t.budgetId == budgetId).toList();
+      return _sortedWhere((m) => m.budgetId == budgetId);
     });
   }
 
@@ -160,10 +164,12 @@ class TransactionRepositoryImpl
     DateTime end,
   ) {
     return safeRequest(() async {
-      final all = await _allSortedDesc();
-      return all
-          .where((t) => !t.date.isBefore(start) && !t.date.isAfter(end))
-          .toList();
+      // Same reading of the stored date as TransactionModel.toEntity.
+      return _sortedWhere((m) {
+        final stored = m.date == null ? null : DateTime.tryParse(m.date!);
+        final date = stored ?? DateTime.now();
+        return !date.isBefore(start) && !date.isAfter(end);
+      });
     });
   }
 }

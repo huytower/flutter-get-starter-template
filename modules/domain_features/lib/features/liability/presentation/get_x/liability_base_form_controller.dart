@@ -4,6 +4,7 @@ import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/liability_installment_entity.dart';
 import 'package:domain_features/core/domain/entities/liability_repayment_method.dart';
 import 'package:domain_features/core/presentation/helper/asset_card_metrics.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,17 +15,29 @@ import '../../domain/entities/liability_balance_entity.dart';
 import '../../domain/entities/liability_schedule.dart';
 import '../../domain/services/liability_reminder_sync.dart';
 import 'liability_direction_form.dart';
+import 'liability_form_services.dart';
 import 'liability_installment_draft.dart';
 
 export 'liability_direction_form.dart';
 
 abstract class LiabilityBaseFormController extends TransactionFormController {
-  LiabilityBaseFormController(this.quickEntryHandler, this.reminderSync);
+  LiabilityBaseFormController(
+    this.quickEntryHandler,
+    this.reminderSync,
+    this.services,
+  );
 
   final QuickEntryHandler quickEntryHandler;
 
   /// Keeps the due-date reminders in line with the loans after one changes.
   final LiabilityReminderSync reminderSync;
+
+  /// Settings, liabilities, categories, payments and the onboarding guideline.
+  final LiabilityFormServices services;
+
+  @override
+  Future<ProfileSettingsEntity> loadProfileSettings() =>
+      services.profileSettings();
 
   @override
   late final QuickEntrySession quickEntry = QuickEntrySession(

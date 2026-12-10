@@ -15,6 +15,4 @@ abstract class BudgetLimitRepository {
   Future<Result<void, CcFailure>> createBudget(BudgetLimitEntity budget);
 
   Future<Result<void, CcFailure>> updateBudget(BudgetLimitEntity budget);
-
-  Future<Result<void, CcFailure>> deleteBudget(String id);
 }

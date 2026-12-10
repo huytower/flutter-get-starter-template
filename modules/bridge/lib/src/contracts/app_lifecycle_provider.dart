@@ -3,7 +3,7 @@
 /// cold-start crash-log upload.
 ///
 /// ```dart
-/// unawaited(getIt<AppLifecycleProvider>().initializeUserLevel());
+/// unawaited(appLifecycleProvider.initializeUserLevel());
 /// ```
 abstract interface class AppLifecycleProvider {
   /// Registers the GetX bindings that feature widgets look up with

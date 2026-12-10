@@ -26,11 +26,15 @@ const _scope = [
 ];
 
 class _Rule {
-  const _Rule(this.id, this.pattern, this.ignoredPath);
+  const _Rule(this.id, this.pattern, this.ignoredPath, {this.exemptLine});
 
   final String id;
   final String pattern;
   final String ignoredPath;
+
+  /// A matching line in a `_sheet.dart` file that is not counted: a sheet is a
+  /// screen entry point, so it may build its own controller (rule IV.2).
+  final String? exemptLine;
 }
 
 const _rules = [
@@ -41,6 +45,7 @@ const _rules = [
     // that build their own controller or bloc.
     r'(/core/di/|di\.module\.dart|di\.config\.dart|/main[a-z_]*\.dart|'
         r'/pages/|_page\.dart|_route|binding|\.g\.dart|\.gr\.dart)',
+    exemptLine: r'getIt<[A-Za-z]*Controller>\(\)',
   ),
   _Rule(
     'get-find',
@@ -54,7 +59,7 @@ const _rules = [
 Future<Map<String, int>> _count(_Rule rule) async {
   final result = await Process.run('git', [
     'grep',
-    '-c',
+    '-n',
     '-E',
     rule.pattern,
     '--',
@@ -66,13 +71,21 @@ Future<Map<String, int>> _count(_Rule rule) async {
     exit(2);
   }
   final ignored = RegExp(rule.ignoredPath);
+  final exempt = rule.exemptLine == null ? null : RegExp(rule.exemptLine!);
   final counts = <String, int>{};
+  // Lines look like `path:lineNumber:text`.
   for (final line in (result.stdout as String).split('\n')) {
-    final at = line.lastIndexOf(':');
-    if (at < 0) continue;
-    final path = line.substring(0, at);
+    final first = line.indexOf(':');
+    final second = first < 0 ? -1 : line.indexOf(':', first + 1);
+    if (second < 0) continue;
+    final path = line.substring(0, first);
     if (ignored.hasMatch('/$path')) continue;
-    counts['${rule.id} $path'] = int.parse(line.substring(at + 1).trim());
+    if (exempt != null &&
+        path.endsWith('_sheet.dart') &&
+        exempt.hasMatch(line.substring(second + 1))) {
+      continue;
+    }
+    counts.update('${rule.id} $path', (n) => n + 1, ifAbsent: () => 1);
   }
   return counts;
 }

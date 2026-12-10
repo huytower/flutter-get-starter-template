@@ -170,6 +170,10 @@
     }
   },
   "wallet": {
+    "not_found": "该钱包已不存在，请选择其他钱包。",
+    "name_suggestions_bank": "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+    "name_suggestions_ewallet": "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+    "name_suggestions_emergency_fund": "应急基金|6个月备用金|医疗基金|失业备用金|汽车维修基金|房屋维修基金|人情往来基金|春节基金|学费基金|赡养父母基金",
     "my_account": "我的账户",
     "spending_account": "支出账户",
     "total_assets": "总资产",
@@ -229,6 +233,14 @@
     }
   },
   "transaction": {
+    "liability_name_suggestions_personal": "向妈妈借款|向爸爸借款|向朋友借款|向兄弟借款|向姐妹借款|向兄弟姐妹借款|向亲戚借款|向同事借款|向老板借款|向邻居借款",
+    "liability_name_suggestions_bank": "VPB 车贷|TPB 车贷|VPB 个人贷款|TCB 个人贷款|VCB 消费贷款|Agribank 经营贷款|MB 助学贷款|FE 车贷|Home Credit 贷款|Shinhan 个人贷款",
+    "liability_name_suggestions_mortgage": "BIDV 房贷|VCB 房贷|TCB 房贷|VPB 房贷|MB 房贷|Vietin 房贷|Agribank 房贷|保障房贷款|土地贷款|房屋装修贷款",
+    "liability_name_suggestions_credit_card": "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+    "liability_name_suggestions_installment": "iPhone 16 分期|SH 踏板车分期|MacBook 分期|SPayLater|TCB 信用卡 0% 分期|Home Credit 分期|TGDD 分期|FPT Shop 分期|冰箱分期|空调分期",
+    "liability_name_suggestions_other": "互助会|预支工资|欠房租|欠水电费|欠店铺货款|欠合伙人款项|欠货款|欠学费|欠物业费|欠医疗费",
+    "liability_name_suggestions_lend_personal": "借给妈妈|借给爸爸|借给朋友|借给兄弟|借给姐妹|借给兄弟姐妹|借给亲戚|借给同事|借给伴侣|借给邻居",
+    "liability_name_suggestions_lend_other": "租房押金|购房定金|未完成的互助会|代付款项|代付餐费|客户欠货款|待收货到付款|员工预支|经营资金|待退款",
     "title": "交易",
     "wallet": "总钱包",
     "emergency": "应急",

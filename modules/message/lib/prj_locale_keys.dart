@@ -2169,6 +2169,12 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "wallet": {
+      "name_suggestions_bank":
+          "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+      "name_suggestions_ewallet":
+          "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+      "name_suggestions_emergency_fund":
+          "비상금|6개월 생활비|의료비 기금|실직 대비 기금|자동차 수리 기금|집 수리 기금|경조사비|설날 기금|학비 기금|부모님 기금",
       "my_account": "내 계좌",
       "spending_account": "지출 계좌",
       "total_assets": "총 자산",
@@ -2232,6 +2238,22 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "transaction": {
+      "liability_name_suggestions_personal":
+          "엄마에게 빌림|아빠에게 빌림|친구에게 빌림|형제에게 빌림|자매에게 빌림|형제자매에게 빌림|친척에게 빌림|동료에게 빌림|상사에게 빌림|이웃에게 빌림",
+      "liability_name_suggestions_bank":
+          "VPB 자동차 대출|TPB 자동차 대출|VPB 개인 대출|TCB 개인 대출|VCB 소비자 대출|Agribank 사업 대출|MB 학자금 대출|FE 자동차 대출|Home Credit 대출|Shinhan 개인 대출",
+      "liability_name_suggestions_mortgage":
+          "BIDV 주택담보대출|VCB 주택담보대출|TCB 주택담보대출|VPB 주택담보대출|MB 주택담보대출|Vietin 주택담보대출|Agribank 주택담보대출|사회주택 대출|토지 대출|집수리 대출",
+      "liability_name_suggestions_credit_card":
+          "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+      "liability_name_suggestions_installment":
+          "iPhone 16 할부|SH 스쿠터 할부|MacBook 할부|SPayLater|TCB 카드 0% 할부|Home Credit 할부|TGDD 할부|FPT Shop 할부|냉장고 할부|에어컨 할부",
+      "liability_name_suggestions_other":
+          "계(친목 곗돈)|급여 가불|밀린 월세|밀린 공과금|가게 외상|파트너에게 갚을 돈|물품 대금 미지급|밀린 학비|밀린 관리비|밀린 병원비",
+      "liability_name_suggestions_lend_personal":
+          "엄마에게 빌려줌|아빠에게 빌려줌|친구에게 빌려줌|형제에게 빌려줌|자매에게 빌려줌|형제자매에게 빌려줌|친척에게 빌려줌|동료에게 빌려줌|파트너에게 빌려줌|이웃에게 빌려줌",
+      "liability_name_suggestions_lend_other":
+          "임대 보증금|구매 보증금|미완료 계|대신 지불|식사비 대납|고객 외상|대기 중인 COD|직원 가불|사업 자본|환불 대기",
       "title": "거래",
       "wallet": "총 지갑",
       "emergency": "비상",
@@ -3065,6 +3087,12 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "wallet": {
+      "name_suggestions_bank":
+          "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+      "name_suggestions_ewallet":
+          "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+      "name_suggestions_emergency_fund":
+          "緊急資金|6か月分の生活費|医療費基金|失業時の備え|車の修理基金|住まいの修繕基金|冠婚葬祭費|旧正月基金|学費基金|両親のための基金",
       "my_account": "マイアカウント",
       "spending_account": "支出アカウント",
       "total_assets": "総資産",
@@ -3127,6 +3155,22 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "transaction": {
+      "liability_name_suggestions_personal":
+          "母から借入|父から借入|友人から借入|兄弟から借入|姉妹から借入|きょうだいから借入|親戚から借入|同僚から借入|上司から借入|近所の人から借入",
+      "liability_name_suggestions_bank":
+          "VPB 自動車ローン|TPB 自動車ローン|VPB 個人ローン|TCB 個人ローン|VCB 消費者ローン|Agribank 事業ローン|MB 学生ローン|FE 自動車ローン|Home Credit ローン|Shinhan 個人ローン",
+      "liability_name_suggestions_mortgage":
+          "BIDV 住宅ローン|VCB 住宅ローン|TCB 住宅ローン|VPB 住宅ローン|MB 住宅ローン|Vietin 住宅ローン|Agribank 住宅ローン|社会住宅ローン|土地ローン|リフォームローン",
+      "liability_name_suggestions_credit_card":
+          "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+      "liability_name_suggestions_installment":
+          "iPhone 16 分割|SH スクーター分割|MacBook 分割|SPayLater|TCB カード 0% 分割|Home Credit 分割|TGDD 分割|FPT Shop 分割|冷蔵庫分割|エアコン分割",
+      "liability_name_suggestions_other":
+          "頼母子講|給料の前借り|未払い家賃|未払い光熱費|店へのツケ|パートナーへの未払い|仕入れ代金の未払い|未払い学費|未払い管理費|未払い医療費",
+      "liability_name_suggestions_lend_personal":
+          "母に貸した|父に貸した|友人に貸した|兄弟に貸した|姉妹に貸した|きょうだいに貸した|親戚に貸した|同僚に貸した|パートナーに貸した|近所の人に貸した",
+      "liability_name_suggestions_lend_other":
+          "賃貸の敷金|購入の手付金|未完の頼母子講|立て替え払い|食事代の立て替え|客のツケ|代引き待ち|従業員への前貸し|事業資金|返金待ち",
       "title": "取引",
       "wallet": "総ウォレット",
       "emergency": "緊急",
@@ -3949,6 +3993,12 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "wallet": {
+      "name_suggestions_bank":
+          "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+      "name_suggestions_ewallet":
+          "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+      "name_suggestions_emergency_fund":
+          "应急基金|6个月备用金|医疗基金|失业备用金|汽车维修基金|房屋维修基金|人情往来基金|春节基金|学费基金|赡养父母基金",
       "my_account": "我的账户",
       "spending_account": "支出账户",
       "total_assets": "总资产",
@@ -4010,6 +4060,22 @@ class CodegenLoader extends AssetLoader {
       }
     },
     "transaction": {
+      "liability_name_suggestions_personal":
+          "向妈妈借款|向爸爸借款|向朋友借款|向兄弟借款|向姐妹借款|向兄弟姐妹借款|向亲戚借款|向同事借款|向老板借款|向邻居借款",
+      "liability_name_suggestions_bank":
+          "VPB 车贷|TPB 车贷|VPB 个人贷款|TCB 个人贷款|VCB 消费贷款|Agribank 经营贷款|MB 助学贷款|FE 车贷|Home Credit 贷款|Shinhan 个人贷款",
+      "liability_name_suggestions_mortgage":
+          "BIDV 房贷|VCB 房贷|TCB 房贷|VPB 房贷|MB 房贷|Vietin 房贷|Agribank 房贷|保障房贷款|土地贷款|房屋装修贷款",
+      "liability_name_suggestions_credit_card":
+          "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+      "liability_name_suggestions_installment":
+          "iPhone 16 分期|SH 踏板车分期|MacBook 分期|SPayLater|TCB 信用卡 0% 分期|Home Credit 分期|TGDD 分期|FPT Shop 分期|冰箱分期|空调分期",
+      "liability_name_suggestions_other":
+          "互助会|预支工资|欠房租|欠水电费|欠店铺货款|欠合伙人款项|欠货款|欠学费|欠物业费|欠医疗费",
+      "liability_name_suggestions_lend_personal":
+          "借给妈妈|借给爸爸|借给朋友|借给兄弟|借给姐妹|借给兄弟姐妹|借给亲戚|借给同事|借给伴侣|借给邻居",
+      "liability_name_suggestions_lend_other":
+          "租房押金|购房定金|未完成的互助会|代付款项|代付餐费|客户欠货款|待收货到付款|员工预支|经营资金|待退款",
       "title": "交易",
       "wallet": "总钱包",
       "emergency": "应急",

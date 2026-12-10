@@ -170,6 +170,10 @@
     }
   },
   "wallet": {
+    "not_found": "이 지갑은 더 이상 존재하지 않습니다. 다른 지갑을 선택해 주세요.",
+    "name_suggestions_bank": "TCB 1234|VCB salary|MB spending|BIDV 5678|VPB 2468|ACB family|Vietin 1357|TPB 9012|Cake|Timo",
+    "name_suggestions_ewallet": "MoMo|ZaloPay|ShopeePay|VNPAY|Viettel Money|VNPT Money|MobiFone Money|Payoo|SmartPay|PayPal",
+    "name_suggestions_emergency_fund": "비상금|6개월 생활비|의료비 기금|실직 대비 기금|자동차 수리 기금|집 수리 기금|경조사비|설날 기금|학비 기금|부모님 기금",
     "my_account": "내 계좌",
     "spending_account": "지출 계좌",
     "total_assets": "총 자산",
@@ -229,6 +233,14 @@
     }
   },
   "transaction": {
+    "liability_name_suggestions_personal": "엄마에게 빌림|아빠에게 빌림|친구에게 빌림|형제에게 빌림|자매에게 빌림|형제자매에게 빌림|친척에게 빌림|동료에게 빌림|상사에게 빌림|이웃에게 빌림",
+    "liability_name_suggestions_bank": "VPB 자동차 대출|TPB 자동차 대출|VPB 개인 대출|TCB 개인 대출|VCB 소비자 대출|Agribank 사업 대출|MB 학자금 대출|FE 자동차 대출|Home Credit 대출|Shinhan 개인 대출",
+    "liability_name_suggestions_mortgage": "BIDV 주택담보대출|VCB 주택담보대출|TCB 주택담보대출|VPB 주택담보대출|MB 주택담보대출|Vietin 주택담보대출|Agribank 주택담보대출|사회주택 대출|토지 대출|집수리 대출",
+    "liability_name_suggestions_credit_card": "TCB Visa 1234|VPB Master 5678|VIB Plus 2468|TPB EVO 1357|HSBC Visa 4321|UOB Visa 7777|VCB Visa 8888|STB JCB 9012|ACB Visa 3456|MB Visa 6789",
+    "liability_name_suggestions_installment": "iPhone 16 할부|SH 스쿠터 할부|MacBook 할부|SPayLater|TCB 카드 0% 할부|Home Credit 할부|TGDD 할부|FPT Shop 할부|냉장고 할부|에어컨 할부",
+    "liability_name_suggestions_other": "계(친목 곗돈)|급여 가불|밀린 월세|밀린 공과금|가게 외상|파트너에게 갚을 돈|물품 대금 미지급|밀린 학비|밀린 관리비|밀린 병원비",
+    "liability_name_suggestions_lend_personal": "엄마에게 빌려줌|아빠에게 빌려줌|친구에게 빌려줌|형제에게 빌려줌|자매에게 빌려줌|형제자매에게 빌려줌|친척에게 빌려줌|동료에게 빌려줌|파트너에게 빌려줌|이웃에게 빌려줌",
+    "liability_name_suggestions_lend_other": "임대 보증금|구매 보증금|미완료 계|대신 지불|식사비 대납|고객 외상|대기 중인 COD|직원 가불|사업 자본|환불 대기",
     "title": "거래",
     "wallet": "총 지갑",
     "emergency": "비상",

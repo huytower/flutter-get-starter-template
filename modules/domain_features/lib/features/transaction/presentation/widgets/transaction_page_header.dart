@@ -1,6 +1,4 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
-import 'package:domain_features/core/di/di.dart';
 import 'package:domain_features/features/transaction/presentation/widgets/transaction_header_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,7 +86,7 @@ class TransactionPageHeader extends StatelessWidget {
       !context.windowHeightClass.hasAtLeast(CcWindowHeightClass.expanded);
 
   Widget _buildInlineForeground(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = controller.guideline;
 
     // Laid out at its natural height (never squeezed by the header box) and
     // measured, so the page sizes the header to its content.
@@ -141,7 +139,7 @@ class TransactionPageHeader extends StatelessWidget {
   }
 
   Widget _buildHeroForeground(BuildContext context) {
-    final guideline = getIt<GuidelineProvider>();
+    final guideline = controller.guideline;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

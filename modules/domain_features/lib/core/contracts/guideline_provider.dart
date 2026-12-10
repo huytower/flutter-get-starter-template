@@ -11,7 +11,7 @@ import 'dart:ui' show Color;
 ///
 /// ```dart
 /// if (guideline.isTaskActive('investment')) { ... }
-/// getIt<GuidelineProvider>().completeTask('liability');
+/// guidelineProvider.completeTask('liability');
 /// ```
 abstract class GuidelineProvider {
   bool get hasAvailable;

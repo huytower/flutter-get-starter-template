@@ -1,18 +1,18 @@
-import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/di/di.dart';
-import '../../domain/usecases/get_monthly_recurring_match_usecase.dart';
 import 'smart_suggestion.dart';
 import 'suggestion_prefill_mixin.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_suggestion_sources.dart';
 
 /// The income form's smart suggestion: last month's matching income, offered
 /// when the user level allows AI smart entry.
 mixin IncomeSuggestions on TransactionFormController, SuggestionPrefillMixin {
+  TransactionSuggestionSources get suggestionSources;
+
   final Rx<TransactionEntity?> billMatchSuggestion = Rx<TransactionEntity?>(
     null,
   );
@@ -21,13 +21,12 @@ mixin IncomeSuggestions on TransactionFormController, SuggestionPrefillMixin {
 
   Future<void> refreshMonthlySuggestion() async {
     if (_monthlySuggestionLoaded) return;
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) return;
+    if (!suggestionSources.hasSmartAccess) return;
     _monthlySuggestionLoaded = true;
 
-    final result = await getIt<GetMonthlyRecurringMatchUseCase>().call(
-      type: TransactionType.income,
+    billMatchSuggestion.value = await suggestionSources.monthlyBill(
+      TransactionType.income,
     );
-    billMatchSuggestion.value = result.tryGetSuccess();
   }
 
   Future<void> applyBillMatch(TransactionEntity match) async {

@@ -2,7 +2,7 @@
 /// applies, such as the UI language.
 ///
 /// ```dart
-/// getIt<RegionalSettingsContract>().detectedLanguageCode.listen(setLocale);
+/// regionalSettingsContract.detectedLanguageCode.listen(setLocale);
 /// ```
 abstract interface class RegionalSettingsContract {
   /// Emits the language code (e.g. `vi`) matching a newly detected region.

@@ -8,12 +8,9 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
-import '../../../../core/di/di.dart';
 import '../../../../core/quick_entry/quick_entry_intent.dart';
 import '../../../../core/quick_entry/quick_entry_intent_util.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/entities/liability_balance_entity.dart';
-import '../../domain/usecases/get_liability_balances_usecase.dart';
 import '../get_x/liability_base_form_controller.dart';
 import '../get_x/liability_installment_draft.dart';
 import '../get_x/liability_installment_input.dart';
@@ -25,7 +22,11 @@ import '../get_x/liability_payment_submit.dart';
 @lazySingleton
 class BorrowFormController extends LiabilityBaseFormController
     with LiabilityInstallmentInput, LiabilityPaymentSubmit {
-  BorrowFormController(super.quickEntryHandler, super.reminderSync);
+  BorrowFormController(
+    super.quickEntryHandler,
+    super.reminderSync,
+    super.services,
+  );
 
   @override
   String get quickEntryCategoryType => CategoryType.liability;
@@ -45,7 +46,7 @@ class BorrowFormController extends LiabilityBaseFormController
   }
 
   Future<void> loadSuggestions() async {
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await services.profileSettings();
     final suggestions = MoneyConstants.getLiabilitySuggestions(
       settings.birthYear,
       currencyCode: currencyCode.value,
@@ -108,7 +109,7 @@ class BorrowFormController extends LiabilityBaseFormController
 
   Future<void> _loadAll() async {
     hasLoadingMerged.value = true;
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await services.profileSettings();
     quickEntry.hasVip.value = settings.hasVipAccess;
     await loadSuggestions();
     await loadLiabilities();
@@ -117,7 +118,7 @@ class BorrowFormController extends LiabilityBaseFormController
   }
 
   Future<void> loadLiabilities() async {
-    final result = await getIt<GetLiabilityBalancesUseCase>().call();
+    final result = await services.balances();
     result.when((balances) {
       liabilityBalances.assignAll(balances);
       final filtered = balances.where((b) => b.liability.hasBorrow).toList();
@@ -176,7 +177,7 @@ class BorrowFormController extends LiabilityBaseFormController
   }
 
   Future<void> _loadCategoryForLiability(String categoryId) async {
-    final result = await getIt<GetCategoriesUseCase>().call();
+    final result = await services.categories();
     result.when((categories) {
       selectedCategory.value = categories.firstWhereOrNull(
         (c) => c.id == categoryId,

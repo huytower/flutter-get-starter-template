@@ -120,6 +120,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
           // The banner sits inside the section, so the section's title ticket
           // can lie over the seam between the banner and the list.
           InvestmentWalletsSection(
+            guideline: getIt<GuidelineProvider>(),
             hero: InvestHeroBanner(
               walletController: controller.walletController,
             ),
@@ -210,6 +211,7 @@ class BudgetAllocationPage extends PrjGetView<BudgetAllocationController>
       final totalBal = controller.walletController.totalBalance.value;
       assert(walletCount >= 0 && totalBal >= 0);
       return LiquidWalletsSection(
+        guideline: getIt<GuidelineProvider>(),
         hero: _buildLiquidHeroBanner(context),
         wallets: controller.walletController.recentLiquidWallets,
         onAddWallet: () => controller.openAddWallet(context),

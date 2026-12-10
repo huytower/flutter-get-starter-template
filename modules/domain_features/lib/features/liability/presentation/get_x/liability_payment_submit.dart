@@ -1,14 +1,11 @@
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
-import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/currency/money_formatter.dart';
-import '../../../../core/di/di.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/usecases/record_liability_payment_usecase.dart';
 import 'liability_base_form_controller.dart';
 
@@ -41,12 +38,12 @@ mixin LiabilityPaymentSubmit on LiabilityBaseFormController {
       schedule: buildSchedule(),
     );
 
-    final result = await getIt<RecordLiabilityPaymentUseCase>().call(params);
+    final result = await services.recordPayment(params);
     hasSubmitting.value = false;
 
     result.when(
       (updatedLiability) async {
-        final settings = await getIt<GetProfileSettingsUseCase>().call();
+        final settings = await services.profileSettings();
         final amount = int.tryParse(amountStr.value) ?? 0;
         final savedAmount = MoneyFormatter.formatWithSymbol(
           amount,
@@ -64,8 +61,8 @@ mixin LiabilityPaymentSubmit on LiabilityBaseFormController {
         await resetForm();
         await refreshParent();
 
-        if (getIt<GuidelineProvider>().hasAvailable) {
-          getIt<GuidelineProvider>().completeTask('liability');
+        if (services.guideline.hasAvailable) {
+          services.guideline.completeTask('liability');
         }
       },
       (error) {

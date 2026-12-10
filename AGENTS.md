@@ -16,8 +16,6 @@ authoritative if the two ever disagree (report the disagreement rather than gues
 When scaffolding a new feature or screen, base the structure on **`modules/domain_features/lib/features/wallet/`**
 — it is the most complete, up-to-date feature and follows every rule below. Do not pattern-match on:
 
-- `modules/domain_features/lib/features/examples/` — tutorial/demo scaffolding (bloc/cubit tutorials), not a
-  real feature pattern, even though it is technically live-routed.
 - `shared/cc_micro_features/feature_template.md`'s *pre-2026-09 versions* if you're looking at git history/blame
   — it used to show a wrong per-feature `di/{name}_module.dart` pattern that contradicted the real DI convention
   (see below). The current version on disk is correct.
@@ -67,9 +65,9 @@ lib/                              # App Shell — pure orchestrator only (DI wir
                                    # MUST NOT contain business logic or feature-specific UI.
 modules/
   domain_features/lib/features/   # App-specific business verticals: wallet, transaction, budget_allocation,
-                                   # budget_limit, liability, reconciliation, report, category, comment,
+                                   # budget_limit, liability, reconciliation, report, category,
                                    # profile (incl. profile/user_level), guideline, notification, firestore
-                                   # (sync), crashlog, examples (demo only)
+                                   # (sync), crashlog
   data_config/                    # App-wide data infrastructure (Dio/Retrofit setup, exchange rates). Implements
                                    # only repository interfaces that live in domain_features/lib/core/ (rule 2)
   app_config/                     # Env management, storage, DI discovery, DomainUserEntity (+ Hive adapter)
@@ -163,8 +161,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       `@LazySingleton(as: XProvider)`. Receive providers like any other dependency — see **section IV,
       "Injecting dependencies"**. New cross-feature need → add a method to the matching provider (or a new
       `*Provider` + bridge impl); never route by string/event keys.
-    - **Legacy, do not copy:** older uses of other features' controllers still exist (45 at the time of writing;
-      the baseline file has the current count) (mainly
+    - **Legacy, do not copy:** older uses of other features' controllers still exist (the baseline file,
+      `scripts/boundary_baseline.txt`, has the current count) (mainly
       `WalletController`, the liability/lend form controllers hosted by `transaction`, `TransactionController`,
       `BudgetLimitController`, `BudgetAllocationController`, `CategorySettingsController`). They are debt to
       migrate, not a pattern:
@@ -355,9 +353,15 @@ for full file templates.
    them (e.g. `AiConsentSheet.ensure(context, prefs)`, `QuickEntrySection(aiPreferences: ...)`).
 2. **`getIt` only at the composition root**, which is exactly:
    - each package's `lib/core/di/di.dart` and the App Shell's DI / bootstrap code;
-   - the screen entry point that creates its own controller or bloc (page, route, binding), e.g.
-     `Get.put(getIt<ExpenseFormController>())`.
-   Nowhere else: not in `domain/`, `data/`, controllers, services, mixins, or widgets below the page.
+   - the screen entry point that creates its own controller or bloc (page, route, binding, or a bottom sheet
+     that builds its own controller), e.g. `Get.put(getIt<ExpenseFormController>())`.
+   Nowhere else: not in `domain/`, `data/`, controllers, services, or mixins. These are strict: they hold the logic
+   tests need to fake.
+
+   **Widgets below the page are the one soft spot.** A widget that only *reads* a provider to decide what to show
+   (the guideline badge, the user level) may take it from the controller it already holds or as a parameter from
+   its page; do not add a `getIt` call there, but do not rewrite a working widget just to remove one. Thread the
+   dependency down when the widget has logic or a test, because that is when a fake pays off.
 3. **Split, don't bundle.** If a constructor needs **more than 5 dependencies**, or the file passes ~300 lines
    (rule #16), extract one cohesive responsibility into its own `@injectable` class with 2–4 dependencies and
    inject that class instead. Never shorten a constructor by going back to `getIt` or by grouping unrelated
@@ -392,8 +396,8 @@ on `TransactionFormController` (`quickEntryCategoryType`, `applyQuickEntryCatego
 The session itself only holds state and orchestration; each flow is a small class it owns: `QuickEntryTextInput`,
 `QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, plus the stateless
 `QuickEntryIntentRouter`.
-**Legacy, do not copy:** controllers above 5 dependencies (`ReportController`, ...) and widgets below the page that
-still call `getIt` are debt to migrate, not patterns. Do not add new ones.
+**Legacy, do not copy:** controllers, services and mixins that still call `getIt` are debt to migrate, not patterns.
+Do not add new ones (widgets below the page: see the soft spot in point 2).
 **Reference for points 1–3:** `wallet`. `WalletController` takes 5 collaborators: `LoadWalletOverviewUseCase`,
 `WalletLedger` (balances from transactions), `EmergencyFundAccess` (the unlock rule shared with the add sheet),
 `WalletChangeEffects` (what other features see, through `FinancialRefreshProvider` / `GuidelineProvider`),
@@ -422,7 +426,7 @@ Rules above are enforced by human/agent review and the analyzer:
 22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): no script enforces these; they are checked in
     review. Use `rg` on `import` lines to check them when adding imports. The one machine check is
     `scripts/check_boundaries.dart` (CI step "Boundary guard"): a per-file ratchet that fails when a file gains a
-    `getIt` call outside the composition root (rule IV.2) or a `Get.find<…Controller>` outside pages (rule 4). Existing
+    `getIt` call outside the composition root (rule IV.2; a `_sheet.dart` may build its own controller) or a `Get.find<…Controller>` outside pages (rule 4). Existing
     uses are in `scripts/boundary_baseline.txt`: lower a number when you remove one, never raise it
     (`dart scripts/check_boundaries.dart --update` rewrites it).
 23. **Import order** (rule #13): rely on `dart analyze` with `directives_ordering` enabled, `dart fix --apply` to

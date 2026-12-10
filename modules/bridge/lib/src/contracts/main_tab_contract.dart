@@ -6,7 +6,7 @@ import 'main_tab.dart';
 /// [requestedTab], switches, then calls [markShown].
 ///
 /// ```dart
-/// getIt<MainTabContract>().request(MainTab.entry);
+/// mainTabContract.request(MainTab.entry);
 /// ```
 abstract interface class MainTabContract {
   /// The tab asked for; null once the shell has shown it.

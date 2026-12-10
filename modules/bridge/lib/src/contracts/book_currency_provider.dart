@@ -2,7 +2,7 @@
 /// added and subtracted exactly as shown (no conversion, no rounding).
 ///
 /// ```dart
-/// unawaited(getIt<BookCurrencyProvider>().keepAlignedWithPrimary());
+/// unawaited(bookCurrencyProvider.keepAlignedWithPrimary());
 /// ```
 abstract interface class BookCurrencyProvider {
   /// Converts records not in the primary currency now, then again every time

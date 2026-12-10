@@ -28,14 +28,7 @@ export 'features/budget_limit/export_budget_limit.dart';
 // Category
 export 'features/category/export_category.dart';
 // Comment
-export 'features/comment/domain/entities/comment_entity.dart';
-export 'features/comment/domain/repositories/comment_repository.dart';
-export 'features/comment/presentation/get_x/comment_controller.dart';
-export 'features/comment/presentation/pages/comment_detail_page.dart';
-export 'features/comment/presentation/pages/comment_page.dart';
 // Examples
-export 'features/examples/bloc_simple_page/cubit/simple/simple_cubit_page.dart';
-export 'features/examples/bloc_simple_page/origin/advance/advance_bloc_page.dart';
 export 'features/firestore/financial_data_sync_service.dart';
 export 'features/guideline/export_guideline.dart';
 // Loan

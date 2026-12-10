@@ -1,29 +1,25 @@
 import 'dart:async';
 
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
-import 'package:cc_sdk_data/export_cc_sdk_data.dart';
-import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/di/di.dart';
 import '../../../../core/suggestion/location_suggestion_helper.dart';
 import '../../../../core/suggestion/merchant_matcher.dart';
 import '../../../../core/suggestion/time_based_suggestion_helper.dart';
-import '../../domain/repositories/transaction_repository.dart';
-import '../../domain/usecases/get_monthly_recurring_match_usecase.dart';
 import 'smart_suggestion.dart';
 import 'suggestion_prefill_mixin.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_suggestion_sources.dart';
 
 /// The expense form's smart suggestions: a past expense matched by the note
 /// (merchant), by where the user is (location) or a monthly bill, plus the
 /// category suggested for the time of day. Prefilling goes through
 /// [SuggestionPrefillMixin]; AI-gated suggestions need the user level.
 mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
-  TransactionRepository get transactionRepository;
+  TransactionSuggestionSources get suggestionSources;
 
   String? timeBasedSuggestedCategoryId;
 
@@ -58,10 +54,7 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
   }
 
   Future<void> loadRecentExpenses() async {
-    final result = await transactionRepository.getTransactions(
-      const CcPaginationRequest(page: 1, itemsPerPage: 100),
-      type: TransactionType.expense,
-    );
+    final result = await suggestionSources.recent(TransactionType.expense);
     result.when((transactions) {
       recentExpenses = transactions;
       _merchantMatcher = MerchantMatcher(transactions);
@@ -77,7 +70,7 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
   }
 
   void _runMerchantMatch() {
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) {
+    if (!suggestionSources.hasSmartAccess) {
       return;
     }
     merchantMatchSuggestion.value = _merchantMatcher.findBest(
@@ -118,9 +111,9 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
 
   Future<void> refreshLocationIfMoved() async {
     if (!_locationSuggestionLoaded) return;
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) return;
+    if (!suggestionSources.hasSmartAccess) return;
 
-    final position = await getIt<CcLocationService>().getCurrentPosition();
+    final position = await suggestionSources.currentPosition();
     if (position == null) return;
 
     final hasMoved =
@@ -139,11 +132,11 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
   }
 
   Future<void> _loadLocationSuggestion() async {
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) {
+    if (!suggestionSources.hasSmartAccess) {
       return;
     }
 
-    final lastKnown = await getIt<CcLocationService>().getLastKnownPosition();
+    final lastKnown = await suggestionSources.lastKnownPosition();
     if (lastKnown != null) {
       _applyLocationFix(lastKnown.latitude, lastKnown.longitude);
     }
@@ -154,7 +147,7 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
   }
 
   Future<void> _refreshWithCurrentPosition() async {
-    final position = await getIt<CcLocationService>().getCurrentPosition();
+    final position = await suggestionSources.currentPosition();
     if (position != null) {
       _applyLocationFix(position.latitude, position.longitude);
     }
@@ -177,14 +170,11 @@ mixin ExpenseSuggestions on TransactionFormController, SuggestionPrefillMixin {
   }
 
   Future<void> _loadMonthlyBillSuggestion() async {
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) {
+    if (!suggestionSources.hasSmartAccess) {
       return;
     }
 
-    final result = await getIt<GetMonthlyRecurringMatchUseCase>().call(
-      type: TransactionType.expense,
-    );
-    _lastBillMatch = result.tryGetSuccess();
+    _lastBillMatch = await suggestionSources.monthlyBill(TransactionType.expense);
     _publishFallbackSuggestions();
   }
 

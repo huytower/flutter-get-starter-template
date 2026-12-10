@@ -6,7 +6,7 @@ import 'main_tab.dart';
 /// guideline badge and its refresh logic.
 ///
 /// ```dart
-/// final shell = getIt<MainShellProvider>();
+/// final shell = mainShellProvider;
 /// shell.watchTabs(() => CcAdaptiveNavigationScaffold(destinations: ..., ...));
 /// ```
 abstract interface class MainShellProvider {

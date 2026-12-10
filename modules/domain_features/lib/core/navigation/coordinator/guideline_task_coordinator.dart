@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// here.
 ///
 /// ```dart
-/// getIt<GuidelineTaskCoordinator>().open(context, 'budget_limit');
+/// guidelineTaskCoordinator.open(context, 'budget_limit');
 /// ```
 abstract interface class GuidelineTaskCoordinator {
   Future<void> open(BuildContext context, String taskId);
