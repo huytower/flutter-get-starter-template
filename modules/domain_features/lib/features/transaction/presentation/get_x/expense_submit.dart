@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
-import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 
-import '../../../../core/di/di.dart';
 import '../../domain/usecases/create_transaction_usecase.dart';
 import '../../domain/usecases/update_transaction_usecase.dart';
 import 'expense_category_scroll.dart';
@@ -15,6 +13,7 @@ import 'expense_category_selection.dart';
 import 'expense_saved_notice.dart';
 import 'expense_suggestions.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_saver.dart';
 
 /// Saving the expense form (create or edit), then the follow-ups: the notice,
 /// the budget threshold check, resetting the form on the card just used.
@@ -25,6 +24,8 @@ mixin ExpenseSubmit
         ExpenseCategoryScroll,
         ExpenseCategorySelection {
   GuidelineProvider get guidelineProvider;
+
+  TransactionSaver get saver;
 
   final Map<String, DateTime> lastRecordedCatTime = {};
   final Map<String, DateTime> lastRecordedBudgetTime = {};
@@ -51,7 +52,7 @@ mixin ExpenseSubmit
     }
 
     final result = hasEditing
-        ? await getIt<UpdateTransactionUseCase>().call(
+        ? await saver.update(
             UpdateTransactionParams(
               original: editingTransaction!,
               amount: amount,
@@ -65,7 +66,7 @@ mixin ExpenseSubmit
               date: date.value,
             ),
           )
-        : await getIt<CreateTransactionUseCase>().call(
+        : await saver.create(
             CreateTransactionParams(
               type: TransactionType.expense,
               amount: amount,
@@ -114,7 +115,7 @@ mixin ExpenseSubmit
         // Guideline: first_transaction completed
         guidelineProvider.completeTask('first_transaction');
         if (!hasEditing && context.mounted) {
-          unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
+          unawaited(saver.offerSignIn(context));
         }
       },
       (error) => CcSnackBarHelper.showErrorSnackBar(

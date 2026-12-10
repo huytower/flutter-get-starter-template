@@ -4,6 +4,7 @@ import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/budget_limit/export_budget_limit.dart';
 import 'package:domain_features/features/category/export_category.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
@@ -11,14 +12,11 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/di/di.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
-import '../../domain/repositories/transaction_repository.dart';
 import '../models/unified_category_item.dart';
 import 'expense_category_items.dart';
 import 'expense_category_scroll.dart';
 import 'expense_category_selection.dart';
 import 'expense_submit.dart';
-import 'expense_suggestion_sources.dart';
 import 'expense_suggestions.dart';
 import 'quick_entry_batch_session.dart';
 import 'quick_entry_handler.dart';
@@ -26,6 +24,8 @@ import 'quick_entry_session.dart';
 import 'smart_suggestion_source.dart';
 import 'suggestion_prefill_mixin.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_saver.dart';
+import 'transaction_suggestion_sources.dart';
 
 @injectable
 class ExpenseFormController extends TransactionFormController
@@ -38,15 +38,15 @@ class ExpenseFormController extends TransactionFormController
         WidgetsBindingObserver
     implements SmartSuggestionSource {
   ExpenseFormController(
-    this.transactionRepository,
     this._getCategories,
     this.guidelineProvider,
     this.quickEntryHandler,
     this.suggestionSources,
+    this.saver,
   );
 
   @override
-  final ExpenseSuggestionSources suggestionSources;
+  final TransactionSuggestionSources suggestionSources;
 
   final QuickEntryHandler quickEntryHandler;
 
@@ -60,7 +60,11 @@ class ExpenseFormController extends TransactionFormController
   final GuidelineProvider guidelineProvider;
 
   @override
-  final TransactionRepository transactionRepository;
+  final TransactionSaver saver;
+
+  @override
+  Future<ProfileSettingsEntity> loadProfileSettings() =>
+      saver.profileSettings();
   final GetCategoriesUseCase _getCategories;
 
   // Use getIt for additional dependencies to avoid DI module mismatches
@@ -108,7 +112,7 @@ class ExpenseFormController extends TransactionFormController
   }
 
   Future<void> loadSuggestions() async {
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await saver.profileSettings();
     currencyCode.value = settings.currencyCode;
     final suggestions = MoneyConstants.getExpenseSuggestions(
       settings.birthYear,
@@ -233,7 +237,7 @@ class ExpenseFormController extends TransactionFormController
     }
     pruneItemKeys(newIds);
 
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await saver.profileSettings();
     final items = ExpenseCategoryItems.build(
       expenseCats: expenseCats,
       budgets: currentBudgets,

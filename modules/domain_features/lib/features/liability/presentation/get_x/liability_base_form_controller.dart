@@ -4,6 +4,7 @@ import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/liability_installment_entity.dart';
 import 'package:domain_features/core/domain/entities/liability_repayment_method.dart';
 import 'package:domain_features/core/presentation/helper/asset_card_metrics.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -33,6 +34,10 @@ abstract class LiabilityBaseFormController extends TransactionFormController {
 
   /// Settings, liabilities, categories, payments and the onboarding guideline.
   final LiabilityFormServices services;
+
+  @override
+  Future<ProfileSettingsEntity> loadProfileSettings() =>
+      services.profileSettings();
 
   @override
   late final QuickEntrySession quickEntry = QuickEntrySession(

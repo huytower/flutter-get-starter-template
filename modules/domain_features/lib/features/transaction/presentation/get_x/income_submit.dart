@@ -3,22 +3,22 @@ import 'dart:async';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
-import 'package:domain_features/features/firestore/guest_login_prompt_service.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/currency/money_formatter.dart';
-import '../../../../core/di/di.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/usecases/create_transaction_usecase.dart';
 import '../../domain/usecases/update_transaction_usecase.dart';
 import 'income_category_scroll.dart';
 import 'transaction_form_controller.dart';
+import 'transaction_saver.dart';
 
 /// Saving the income form (create or edit), then the notice and resetting the
 /// form on the category just used.
 mixin IncomeSubmit on TransactionFormController, IncomeCategoryScroll {
+  TransactionSaver get saver;
+
   void setCategory(CategoryEntity category);
 
   final Map<String, DateTime> lastRecordedCatTime = {};
@@ -38,7 +38,7 @@ mixin IncomeSubmit on TransactionFormController, IncomeCategoryScroll {
     if (categoryId.isNotEmpty) lastRecordedCatTime[categoryId] = DateTime.now();
 
     final result = hasEditing
-        ? await getIt<UpdateTransactionUseCase>().call(
+        ? await saver.update(
             UpdateTransactionParams(
               original: editingTransaction!,
               amount: amount,
@@ -51,7 +51,7 @@ mixin IncomeSubmit on TransactionFormController, IncomeCategoryScroll {
               date: date.value,
             ),
           )
-        : await getIt<CreateTransactionUseCase>().call(
+        : await saver.create(
             CreateTransactionParams(
               type: TransactionType.income,
               amount: amount,
@@ -64,7 +64,7 @@ mixin IncomeSubmit on TransactionFormController, IncomeCategoryScroll {
               date: date.value,
             ),
           );
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await saver.profileSettings();
     hasSubmitting.value = false;
     if (!context.mounted) return;
 
@@ -104,7 +104,7 @@ mixin IncomeSubmit on TransactionFormController, IncomeCategoryScroll {
         }
         await refreshParent();
         if (!hasEditing && context.mounted) {
-          unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
+          unawaited(saver.offerSignIn(context));
         }
       },
       (error) {

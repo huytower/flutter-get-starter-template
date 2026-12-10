@@ -297,8 +297,6 @@ import 'package:domain_features/features/transaction/presentation/get_x/category
     as _i615;
 import 'package:domain_features/features/transaction/presentation/get_x/expense_form_controller.dart'
     as _i754;
-import 'package:domain_features/features/transaction/presentation/get_x/expense_suggestion_sources.dart'
-    as _i985;
 import 'package:domain_features/features/transaction/presentation/get_x/income_form_controller.dart'
     as _i594;
 import 'package:domain_features/features/transaction/presentation/get_x/investment_form_controller.dart'
@@ -306,13 +304,17 @@ import 'package:domain_features/features/transaction/presentation/get_x/investme
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_auto_save_helper.dart'
     as _i84;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_batch_committer.dart'
-    as _i986;
+    as _i985;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart'
     as _i1040;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_parser.dart'
     as _i1004;
 import 'package:domain_features/features/transaction/presentation/get_x/transaction_controller.dart'
     as _i700;
+import 'package:domain_features/features/transaction/presentation/get_x/transaction_saver.dart'
+    as _i600;
+import 'package:domain_features/features/transaction/presentation/get_x/transaction_suggestion_sources.dart'
+    as _i425;
 import 'package:domain_features/features/wallet/data/datasources/local/wallet_local_datasource.dart'
     as _i1058;
 import 'package:domain_features/features/wallet/data/datasources/wallet_sync_datasource.dart'
@@ -698,11 +700,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i179.ReconciledPeriodLock>(),
               gh<_i934.ScheduleLiabilityRemindersUseCase>(),
             ));
-    gh.factory<_i985.ExpenseSuggestionSources>(
-        () => _i985.ExpenseSuggestionSources(
+    gh.factory<_i425.TransactionSuggestionSources>(
+        () => _i425.TransactionSuggestionSources(
               gh<_i136.UserLevelProvider>(),
               gh<_i54.CcLocationService>(),
               gh<_i419.GetMonthlyRecurringMatchUseCase>(),
+              gh<_i1027.TransactionRepository>(),
             ));
     gh.lazySingleton<_i829.UpdateBudgetLimitUseCase>(
         () => _i829.UpdateBudgetLimitUseCase(
@@ -887,8 +890,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i340.CheckAuditReminderUseCase>(),
           gh<_i953.FinancialRefreshProvider>(),
         ));
-    gh.factory<_i986.QuickEntryBatchCommitter>(
-        () => _i986.QuickEntryBatchCommitter(
+    gh.factory<_i985.QuickEntryBatchCommitter>(
+        () => _i985.QuickEntryBatchCommitter(
               gh<_i109.CreateTransactionBatchUseCase>(),
               gh<_i390.CheckBudgetThresholdUseCase>(),
               gh<_i373.GuidelineProvider>(),
@@ -966,6 +969,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i305.AiFallbackPreferenceDataSource>(),
           gh<_i136.UserLevelProvider>(),
         ));
+    gh.factory<_i600.TransactionSaver>(() => _i600.TransactionSaver(
+          gh<_i28.CreateTransactionUseCase>(),
+          gh<_i756.UpdateTransactionUseCase>(),
+          gh<_i569.GetProfileSettingsUseCase>(),
+          gh<_i232.GuestLoginPromptService>(),
+        ));
     gh.factory<_i353.ReportController>(() => _i353.ReportController(
           gh<_i748.ReportDataLoader>(),
           gh<_i546.ReportWalletOptions>(),
@@ -994,7 +1003,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i1040.QuickEntryHandler>(() => _i1040.QuickEntryHandler(
           gh<_i1004.QuickEntryParser>(),
           gh<_i54.CcSpeechRecognizer>(),
-          gh<_i986.QuickEntryBatchCommitter>(),
+          gh<_i985.QuickEntryBatchCommitter>(),
         ));
     gh.lazySingleton<_i921.ProfileController>(() => _i921.ProfileController(
           gh<_i470.ProfileSettingsActions>(),
@@ -1036,13 +1045,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i373.GuidelineProvider>(),
               gh<_i1040.QuickEntryHandler>(),
             ));
-    gh.factory<_i754.ExpenseFormController>(() => _i754.ExpenseFormController(
-          gh<_i1027.TransactionRepository>(),
-          gh<_i1041.GetCategoriesUseCase>(),
-          gh<_i373.GuidelineProvider>(),
-          gh<_i1040.QuickEntryHandler>(),
-          gh<_i985.ExpenseSuggestionSources>(),
-        ));
     gh.factory<_i797.AddInvestmentSheetController>(
         () => _i797.AddInvestmentSheetController(
               gh<_i231.WalletController>(),
@@ -1051,6 +1053,20 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i953.FinancialRefreshProvider>(),
               gh<_i373.GuidelineProvider>(),
             ));
+    gh.factory<_i754.ExpenseFormController>(() => _i754.ExpenseFormController(
+          gh<_i1041.GetCategoriesUseCase>(),
+          gh<_i373.GuidelineProvider>(),
+          gh<_i1040.QuickEntryHandler>(),
+          gh<_i425.TransactionSuggestionSources>(),
+          gh<_i600.TransactionSaver>(),
+        ));
+    gh.factory<_i594.IncomeFormController>(() => _i594.IncomeFormController(
+          gh<_i1027.TransactionRepository>(),
+          gh<_i1041.GetCategoriesUseCase>(),
+          gh<_i1040.QuickEntryHandler>(),
+          gh<_i425.TransactionSuggestionSources>(),
+          gh<_i600.TransactionSaver>(),
+        ));
     gh.factory<_i95.AddLiquidSheetController>(
         () => _i95.AddLiquidSheetController(
               gh<_i231.WalletController>(),
@@ -1059,11 +1075,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i427.EmergencyFundAccess>(),
               gh<_i606.WalletChangeEffects>(),
             ));
-    gh.factory<_i594.IncomeFormController>(() => _i594.IncomeFormController(
-          gh<_i1027.TransactionRepository>(),
-          gh<_i1041.GetCategoriesUseCase>(),
-          gh<_i1040.QuickEntryHandler>(),
-        ));
     gh.lazySingleton<_i451.BudgetAllocationController>(
         () => _i451.BudgetAllocationController(
               gh<_i231.WalletController>(),

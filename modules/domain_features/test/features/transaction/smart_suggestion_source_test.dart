@@ -3,9 +3,10 @@ import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/expense_form_controller.dart';
-import 'package:domain_features/features/transaction/presentation/get_x/expense_suggestion_sources.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/income_form_controller.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/transaction_saver.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/transaction_suggestion_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:message/prj_locale_keys.dart';
 
@@ -19,7 +20,12 @@ class _FakeGuidelineProgress implements GuidelineProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeSuggestionSources implements ExpenseSuggestionSources {
+class _FakeSaver implements TransactionSaver {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeSuggestionSources implements TransactionSuggestionSources {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -55,11 +61,11 @@ void main() {
 
     setUp(() {
       controller = ExpenseFormController(
-        _FakeTransactionRepository(),
         _FakeGetCategories(),
         _FakeGuidelineProgress(),
         _FakeQuickEntryHandler(),
         _FakeSuggestionSources(),
+        _FakeSaver(),
       );
     });
 
@@ -122,6 +128,8 @@ void main() {
         _FakeTransactionRepository(),
         _FakeGetCategories(),
         _FakeQuickEntryHandler(),
+        _FakeSuggestionSources(),
+        _FakeSaver(),
       );
     });
 

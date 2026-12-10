@@ -4,6 +4,7 @@ import 'package:collection/collection.dart' hide IterableFirstOrNull;
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/features/category/export_category.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -50,6 +51,9 @@ class InvestmentFormController extends TransactionFormController
   final GetCategoriesUseCase getCategories;
   @override
   final GetProfileSettingsUseCase getProfileSettings;
+
+  @override
+  Future<ProfileSettingsEntity> loadProfileSettings() => getProfileSettings();
   @override
   final CreateInvestmentTransactionUseCase createInvestmentTransaction;
 

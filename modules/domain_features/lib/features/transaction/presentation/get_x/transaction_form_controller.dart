@@ -4,6 +4,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
+import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +15,6 @@ import '../../../../core/get_x/prj_get_controller.dart';
 import '../../../../core/presentation/helper/last_entry_wallet.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../../core/quick_entry/quick_entry_intent.dart';
-import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import 'quick_entry_session.dart';
 import 'transaction_controller.dart';
 import 'wallet_selection_mixin.dart';
@@ -56,8 +56,11 @@ abstract class TransactionFormController extends PrjGetController
     layoutStatus.value = CcLayoutStatus.success;
   }
 
+  /// The profile settings, read by the form's own collaborator.
+  Future<ProfileSettingsEntity> loadProfileSettings();
+
   Future<void> _loadCurrency() async {
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
+    final settings = await loadProfileSettings();
     currencyCode.value = settings.currencyCode;
   }
 
