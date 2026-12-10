@@ -59,6 +59,8 @@ jobs:
           is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
           minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
           app-vars-json: ${{ toJSON(vars) }}
+      - name: Boundary guard
+        run: dart scripts/check_boundaries.dart
       - name: Lint & Test
         run: |
           melos run gen

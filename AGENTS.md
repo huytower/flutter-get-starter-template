@@ -37,6 +37,7 @@ melos run gen                # dart run build_runner build --delete-conflicting-
 melos run rebuild            # flutter clean && flutter pub get && build_runner build, across all packages
 melos run analyze            # flutter analyze, across all packages
 melos run test                # flutter test, across all packages
+melos run check:boundaries   # growth guard: no new getIt / Get.find<…Controller> (CI runs it too)
 ```
 
 - **Workspace scripts are defined once**, in root `pubspec.yaml` under `melos.scripts` — melos 8.10.0 reads
@@ -419,7 +420,11 @@ and the repository. Its sheets are an extension (`WalletSheets`), not a mixin.
 Rules above are enforced by human/agent review and the analyzer:
 
 22. **Forbidden import boundaries** (rules #2, #3, #4, #5, #10, #12): no script enforces these; they are checked in
-    review. Use `rg` on `import` lines to check them when adding imports.
+    review. Use `rg` on `import` lines to check them when adding imports. The one machine check is
+    `scripts/check_boundaries.dart` (CI step "Boundary guard"): a per-file ratchet that fails when a file gains a
+    `getIt` call outside the composition root (rule IV.2) or a `Get.find<…Controller>` outside pages (rule 4). Existing
+    uses are in `scripts/boundary_baseline.txt`: lower a number when you remove one, never raise it
+    (`dart scripts/check_boundaries.dart --update` rewrites it).
 23. **Import order** (rule #13): rely on `dart analyze` with `directives_ordering` enabled, `dart fix --apply` to
     auto-sort.
 24. **Pre-delivery checklist** (rule #21): treat each unchecked box as a blocking issue, not an FYI.

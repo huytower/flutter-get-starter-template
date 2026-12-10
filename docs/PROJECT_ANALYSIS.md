@@ -217,10 +217,9 @@ Running its last version against the code at the first snapshot:
 **Re-check on the refreshed tree** (grep, not the old script, so counts differ in method): no `domain`/`data` file imports a
 `presentation` layer; `cc_micro_features` imports no app module; `domain_features` imports no `data_config`; no `print(` or
 `developer.log(` and no hard-coded `Colors.*` in production code. No hand-written file under `lib/` is over 300 lines
-except three data tables. **Not clean:** a rough count finds 139 `getIt<` calls in 69 files outside `di` files, pages and routes
-(the old script counted 94 in 35 files by its own rules, so the two numbers are not comparable; treat the old count as the
-baseline and the new one as a prompt to re-run a real check), and 46 non-page files that look up another controller with
-`Get.find`.
+except three data tables. **Legacy still present:** 133 `getIt<` calls in 65 files outside the composition root and 69 `Get.find<…Controller>`
+calls in 46 non-page files (bridge impls excluded). They are now frozen by `scripts/check_boundaries.dart` (see section 5):
+a file that gains one fails CI.
 
 ### F7 — BRD contradicts itself on deleting an investment position · Medium
 
@@ -312,22 +311,27 @@ Move both into the domain layer, as `BudgetLimitEditPolicy` already does for bud
   (`quick_entry_text_cleaner.dart:2`, moved there by the F6 split) although `cc_sdk_phone` wraps it.
 - **Doc drift**: `README.md` says the BRD is git-ignored, but it is tracked on `qltc` (the `.gitignore` line is
   commented out).
-- **Test gaps on the most user-visible rules**: no tests for `GetUserLevelStatusUseCase`, `GetFinancialRunwayUseCase`,
-  the trend/chart use cases, or budget insights and anomalies.
+- **Test gaps:** closed for the level, trend, budget-insights and anomalies use cases (`get_user_level_status_usecase_test`,
+  `get_trend_data_usecase_test`, `budget_anomalies_and_insights_test`, 33 cases); runway was covered earlier. The chart use
+  cases for investment and liability trends still have none.
 
 ## 5. What is left
 
 1. **Before the next store release:** F5 (real ebook URL; `emergencyFundEbookUrl` in `emergency_fund_constants.dart:5` is still
    `https://example.com/terms-of-service`); ship a build without the Slack webhooks, then revoke the
    old webhooks; confirm on a real account that the incremental pull works (the `syncedAt` range query).
-2. **Guardrails:** add
-   the missing tests (still none for `GetUserLevelStatusUseCase`, the trend use case, budget insights or anomalies) (level, trend, budget insights) from F12.
+2. **Guardrails:** done: the missing tests were added and a boundary guard runs in CI (item 7). Still untested: the investment
+   and liability trend use cases.
 3. **Scale:** the repositories' read-the-whole-box cost (F10, second half).
 4. **Cleanup:** the rest of F12 (stored translated labels, ko/ja/zh keys, leftover multi-currency paths, demo routes,
    `phone_numbers_parser` import).
 5. **Operations:** set a container-image cleanup policy for `relaySlack` (`firebase functions:artifacts:setpolicy`).
-6. **Constructor size (limit 5, AGENTS.md IV.3):** after the splits `WalletController` has 4, but `FinancialDataSyncService`
-   still has 9, `AddLiabilitySheetController` 8, and `ReportController`, `CategorySettingsController` and
-   `BudgetAllocationController` 6 each. Next step: group each into 2–4-dependency collaborators like the F6 splits did.
-7. **Real boundary check:** the import checker stays removed by decision, but the `getIt` and cross-controller counts above
-   have no guard. A one-off `rg` script in CI (not the old tool) would catch growth.
+6. **Constructor size (limit 5, AGENTS.md IV.3): done.** Eight classes were brought down: `FinancialDataSyncService` 9 to 5
+   (new `CloudPushRunner`, `CloudPullRunner`), `AddLiabilitySheetController` 8 to 5 (`AddLiabilityWriter`),
+   `LoginBloc` 7 to 5 (`SocialSignIn`), and `ReportController`, `CategorySettingsController`,
+   `BudgetAllocationController`, `ReportDataLoader` and `GenerateAiFinancialAdviceUseCase` 6 to 5. A scan of every
+   injectable class in the app finds none above 5; there is no automatic check for this one.
+7. **Boundary guard: done.** `scripts/check_boundaries.dart` (melos `check:boundaries`, CI step "Boundary guard") is a per-file
+   ratchet over `git grep`: it fails when a file gains a `getIt` call outside the composition root or a
+   `Get.find<…Controller>` outside pages, against `scripts/boundary_baseline.txt`. It does not restore the old import
+   checker. Next: pay the baseline down (`dart scripts/check_boundaries.dart --update` after removing uses).

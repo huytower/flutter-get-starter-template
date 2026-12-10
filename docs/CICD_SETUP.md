@@ -159,7 +159,8 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 
 ### Jobs & Auto-versioning:
 
-1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.
+1. **Quality Check**: Runs the boundary guard (`dart scripts/check_boundaries.dart`), then `melos run gen`,
+   `melos run analyze` and `melos run test`.
    Must pass clean before deployments start.
 2. **Android Distribute** (fails if `FIREBASE_SERVICE_CREDENTIALS` is missing; it no longer skips the Play upload silently):
    - Auto-calculates build number: `25 + github.run_number` (at least 26).

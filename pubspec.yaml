@@ -184,6 +184,12 @@ melos:
       run: melos exec --dir-exists="test" --concurrency=1 -- "flutter test"
       description: Run tests for all packages.
 
+    check:boundaries:
+      run: dart scripts/check_boundaries.dart
+      description: >-
+        Fail when a file gains a getIt call outside the composition root or a
+        Get.find of a controller outside pages (baseline: scripts/boundary_baseline.txt).
+
     setup:firebase:
       run: bash scripts/setup_firebase_configs.sh
       description: Generate local config files from templates.
