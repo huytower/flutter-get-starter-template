@@ -187,11 +187,12 @@ the URL can post into those channels. Move the posting behind a server (e.g. a C
 > Also split: `expense_form_controller` (1026 to 295), `investment_form_controller` (566 to 295),
 > `income_form_controller` (530 to 272) and `report_controller` (495 to 292).
 > **Left:** `cc_sdk_ui/.../cc_navigation_rail.dart` (328 lines) lives in the `cc_core_sdk` submodule, which has to
-> be changed and pushed in its own repository. A scan of `lib/` also finds about 10 more files over 300 lines that
-> were never on the F6 list (e.g. `firebase_auth_repository_impl` 1035, `quick_entry_parser_helper` 640,
-> `generate_ai_financial_advice_usecase` 468, `currency_selection_content_sheet` 412, `add_liquid_sheet_controller` 370,
-> `quick_entry_session` 368); data tables such as `category_seed.dart` and `money_constants.dart` are data, not
-> not logic.
+> be changed and pushed in its own repository. Files outside the F6 list that were split too:
+> `firebase_auth_repository_impl` (1035 to 252), `quick_entry_parser_helper` (640 to 203),
+> `generate_ai_financial_advice_usecase` (468 to 190), `add_liquid_sheet_controller` (370 to 271) and
+> `quick_entry_session` (368 to 300). Still over 300 lines: `currency_selection_content_sheet` (412), `ai_prompts` (374),
+> `currency_conversion_service` (362), `budget_allocation_controller` (330), `transaction_controller` (328) and
+> `transaction_model` (306); data tables such as `category_seed.dart` and `money_constants.dart` are data, not logic.
 
 Commit `3c2858f7` (2026-12-05) removed `scripts/check_imports.dart`, its baseline and the `check:imports` melos script;
 the CI quality gate now runs only `gen`, `analyze`, `test`. `AGENTS.md` §VI on `qltc` already says so ("no script
