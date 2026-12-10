@@ -1,5 +1,4 @@
 import 'package:cc_micro_features/features/web/export_web.dart';
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/constant/emergency_fund_constants.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
@@ -7,7 +6,6 @@ import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/get_x/prj_get_controller.dart';
 import 'package:domain_features/core/presentation/helper/name_suggestions.dart';
-import 'package:domain_features/core/presentation/helper/wallet_icon_helper.dart';
 import 'package:domain_features/features/category/domain/usecases/get_categories_usecase.dart';
 import 'package:domain_features/features/profile/domain/usecases/get_profile_settings_usecase.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
@@ -18,6 +16,7 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 import 'package:message/export_message.dart';
 
+import 'add_liquid_sheet_save.dart';
 import 'wallet_change_effects.dart';
 import 'wallet_controller.dart';
 
@@ -25,7 +24,8 @@ import 'wallet_controller.dart';
 /// Instantiated fresh per sheet open via [init]; see the sheet's
 /// `GetX` wrapper for the lifecycle.
 @injectable
-class AddLiquidSheetController extends PrjGetController {
+class AddLiquidSheetController extends PrjGetController
+    with AddLiquidSheetSave {
   AddLiquidSheetController(
     this._walletController,
     this._getCategories,
@@ -47,25 +47,42 @@ class AddLiquidSheetController extends PrjGetController {
   bool get hasEmergencyFundOffered => _emergencyFund.hasOffered;
 
   WalletEntity? _wallet;
+
+  @override
+  WalletEntity? get editedWallet => _wallet;
+
+  @override
+  WalletController get walletController => _walletController;
+
+  @override
+  WalletChangeEffects get effects => _effects;
+  @override
   final TextEditingController nameController = TextEditingController();
 
+  @override
   final RxString amountStr = '0'.obs;
   final RxBool showKeypad = false.obs;
   final GlobalKey amountFieldKey = GlobalKey();
 
+  @override
   final RxString newType = WalletType.bank.obs;
 
   final RxList<CategoryEntity> investmentCategories = <CategoryEntity>[].obs;
+  @override
   final Rxn<CategoryEntity> selectedInvestmentCategory = Rxn<CategoryEntity>();
 
   final RxBool emergencyFundUnlocked = false.obs;
   final RxBool showEmergencyFundLockedHint = false.obs;
   final RxBool hasNameValid = false.obs;
   final RxBool hasAmountValid = false.obs;
+  @override
   final RxnString nameError = RxnString();
+  @override
   final RxBool hasSubmitting = false.obs;
+  @override
   final RxString currencyCode = CurrencyConstants.defaultCurrencyCode.obs;
 
+  @override
   bool get hasEditing => _wallet != null;
 
   bool get hasCash => _wallet?.type == WalletType.cash;
@@ -73,8 +90,10 @@ class AddLiquidSheetController extends PrjGetController {
   /// Only the built-in Cash wallet keeps a fixed, localized name (stored empty,
   /// labelled at display time). The default Bank wallet can be renamed; while
   /// unnamed it shows the localized label too (see `WalletDisplayName`).
+  @override
   bool get hasNameLocked => hasCash;
 
+  @override
   bool get balanceLocked =>
       hasEditing && _walletController.walletHasTransactions(_wallet!.id);
 
@@ -242,124 +261,6 @@ class AddLiquidSheetController extends PrjGetController {
   void onQuickAmountSelected(int amount) {
     amountStr.value = amount.toString();
     _validateAmount();
-  }
-
-  Future<void> save(BuildContext context) async {
-    if (hasSubmitting.value) return;
-    hasSubmitting.value = true;
-
-    final name = hasNameLocked ? _wallet!.name : nameController.text.trim();
-    final balance = int.tryParse(amountStr.value) ?? 0;
-    final wallet = _wallet;
-
-    // Check for duplicate names (excluding current wallet if editing)
-    final hasDuplicate =
-        !hasNameLocked &&
-        _walletController.wallets.any(
-          (w) =>
-              w.name.trim().toLowerCase() == name.toLowerCase() &&
-              w.id != wallet?.id,
-        );
-
-    if (hasDuplicate) {
-      nameError.value = el.tr(PrjLocaleKeys.wallet_name_duplicate_error);
-      hasSubmitting.value = false;
-      return;
-    }
-
-    try {
-      if (wallet != null) {
-        final int targetBalance;
-        if (balanceLocked) {
-          if (wallet.currencyCode.toUpperCase() ==
-              currencyCode.value.toUpperCase()) {
-            targetBalance = wallet.balance;
-          } else {
-            final conv = await _walletController.conversionService
-                .convertAmount(
-                  amount: wallet.balance,
-                  fromCurrency: wallet.currencyCode,
-                  toCurrency: currencyCode.value,
-                );
-            targetBalance = conv.tryGetSuccess() ?? wallet.balance;
-          }
-        } else {
-          targetBalance = balance;
-        }
-
-        await _walletController.updateWallet(
-          WalletEntity(
-            id: wallet.id,
-            name: name,
-            balance: targetBalance,
-            iconCode:
-                newType.value == WalletType.investment &&
-                    selectedInvestmentCategory.value != null
-                ? selectedInvestmentCategory.value!.iconCode
-                : wallet.iconCode,
-            type: wallet.type,
-            createdAt: wallet.createdAt,
-            updatedAt: DateTime.now(),
-            categoryId: newType.value == WalletType.investment
-                ? selectedInvestmentCategory.value?.id
-                : wallet.categoryId,
-            currencyCode: currencyCode.value,
-          ),
-        );
-      } else {
-        _walletController.errorMessage.value = '';
-        await _walletController.addWallet(
-          name: name,
-          initialBalance: balance,
-          iconCode:
-              newType.value == WalletType.investment &&
-                  selectedInvestmentCategory.value != null
-              ? selectedInvestmentCategory.value!.iconCode
-              : walletIconFor(newType.value).codePoint,
-          type: newType.value,
-          categoryId: newType.value == WalletType.investment
-              ? selectedInvestmentCategory.value?.id
-              : null,
-        );
-
-        if (_walletController.errorMessage.value.isNotEmpty) {
-          if (context.mounted) {
-            CcSnackBarHelper.showErrorSnackBar(
-              context: context,
-              message: _walletController.errorMessage.value,
-            );
-          }
-          return;
-        }
-      }
-
-      if (context.mounted) {
-        // Refresh related controllers immediately to reflect memory changes
-        _walletController.loadWallets();
-        await _effects.afterSheetSaved(created: !hasEditing);
-
-        if (!context.mounted) return;
-        Navigator.pop(context);
-        CcSnackBarHelper.showSuccessSnackBar(
-          context: context,
-          message: hasEditing
-              ? el.tr(PrjLocaleKeys.wallet_updated_success)
-              : el.tr(PrjLocaleKeys.wallet_added_success),
-        );
-        if (!hasEditing && context.mounted) {
-          _effects.promptGuestSignIn(context);
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        CcSnackBarHelper.showErrorSnackBar(
-          context: context,
-          message: el.tr(PrjLocaleKeys.app_error_general),
-        );
-      }
-    } finally {
-      hasSubmitting.value = false;
-    }
   }
 
   @override
