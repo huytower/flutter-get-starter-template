@@ -3,9 +3,9 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
-/// Phase 3.7 receipt-photo entry point — lets the user choose where the
-/// receipt/screenshot image comes from before [ExpenseFormController]
-/// hands off to [ReceiptImagePickerHelper].
+/// Receipt-photo entry point — lets the user choose where the
+/// receipt/screenshot image comes from before `QuickEntryImageInput.scanReceipt`
+/// hands off to `ReceiptImagePickerHelper`.
 ///
 /// Resolves to `true` (camera), `false` (gallery), or `null` (dismissed
 /// without a choice).

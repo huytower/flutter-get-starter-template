@@ -5,18 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:message/prj_locale_keys.dart';
 import 'package:theme/export_theme.dart';
 
-import '../../../../core/constant/currency_constants.dart';
 import 'voice_ripple_animation_widget.dart';
 
-/// Phase 3.6 "NLP Simple" quick entry — a free-text field ("50k cafe") with
-/// a mic button for voice dictation, offering a one-tap prefill suggestion
-/// once both amount and category are confidently resolved.
+/// "AI Smart Entry" quick entry — a free-text field ("50k cafe") with a
+/// receipt-scan button and a mic button for voice dictation, offering a
+/// one-tap prefill suggestion once amount and category are resolved.
 ///
-/// Refactored to comply with a glassmorphic design pattern and AI context guardrails:
-/// [camera icon button] [input text] [audio icon button]
+/// Glassmorphic input bar: [camera button] [text field] [clear] [mic button].
 ///
-/// Locking (level, AI consent) is done by the parent `TransactionHeaderBanner`
-/// with `CcLockOverlay`.
+/// Purely presentational: the parent `TransactionHeaderBanner` decides when
+/// it is shown (supported region) and locks it (level, AI consent) with
+/// `CcLockOverlay`.
 class QuickEntrySection extends StatelessWidget {
   const QuickEntrySection({
     super.key,
@@ -49,20 +48,8 @@ class QuickEntrySection extends StatelessWidget {
   final VoidCallback onDismissSuggestion;
   final VoidCallback? onClear;
 
-  bool _hasSupportedLanguageAndCurrency(BuildContext context) {
-    final languageCode = el.EasyLocalization.of(
-      context,
-    )?.locale.languageCode.toLowerCase();
-    final currencyCode = CurrencyConstants.currentPrimaryCurrency.toUpperCase();
-    return (languageCode == 'vi' || languageCode == 'en') &&
-        currencyCode == 'VND';
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (!_hasSupportedLanguageAndCurrency(context)) {
-      return const SizedBox.shrink();
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -75,14 +62,12 @@ class QuickEntrySection extends StatelessWidget {
   }
 
   Widget _buildInputBar(BuildContext context) {
-    return CcGlassyInputBar(child: _buildInputContent(context));
-  }
-
-  Widget _buildInputContent(BuildContext context) {
-    return CcInputBarLayout(
-      leading: _buildTrailingIcons(context),
-      middle: _buildTextField(context),
-      trailing: _buildActionGroup(context),
+    return CcGlassyInputBar(
+      child: CcInputBarLayout(
+        leading: _buildScanButton(context),
+        middle: _buildTextField(context),
+        trailing: _buildActionGroup(context),
+      ),
     );
   }
 
@@ -90,30 +75,25 @@ class QuickEntrySection extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final textTheme = context.ccTextTheme;
 
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, child) {
-        return TextField(
-          controller: controller,
-          enabled: !hasParsing,
-          maxLines: 1,
-          textAlign: TextAlign.start,
-          textInputAction: TextInputAction.done,
-          onSubmitted: onSubmitted,
-          style: textTheme.labelSmall?.copyWith(
-            color: scheme.onSurface.withValues(alpha: 0.75),
-          ),
-          decoration: InputDecoration(
-            isCollapsed: true,
-            border: InputBorder.none,
-            hintText: el.tr(PrjLocaleKeys.quick_entry_hint),
-            hintStyle: textTheme.labelSmall?.copyWith(
-              fontWeight: context.popWeight(FontWeight.w500),
-              color: scheme.onSurface.withValues(alpha: 0.4),
-            ),
-          ),
-        );
-      },
+    return TextField(
+      controller: controller,
+      enabled: !hasParsing,
+      maxLines: 1,
+      textAlign: TextAlign.start,
+      textInputAction: TextInputAction.done,
+      onSubmitted: onSubmitted,
+      style: textTheme.labelSmall?.copyWith(
+        color: scheme.onSurface.withValues(alpha: 0.75),
+      ),
+      decoration: InputDecoration(
+        isCollapsed: true,
+        border: InputBorder.none,
+        hintText: el.tr(PrjLocaleKeys.quick_entry_hint),
+        hintStyle: textTheme.labelSmall?.copyWith(
+          fontWeight: context.popWeight(FontWeight.w500),
+          color: scheme.onSurface.withValues(alpha: 0.4),
+        ),
+      ),
     );
   }
 
@@ -131,10 +111,8 @@ class QuickEntrySection extends StatelessWidget {
           ),
           accentColor: activeColor,
           icon: Icons.auto_awesome,
-          onTap: () {
-            // Tapping accepts it immediately, cancelling any auto-save timer
-            onApplySuggestion();
-          },
+          // Tapping accepts it immediately, cancelling any auto-save timer.
+          onTap: onApplySuggestion,
           onDismiss: onDismissSuggestion,
         ),
         const CcSpaceXS(),
@@ -152,7 +130,7 @@ class QuickEntrySection extends StatelessWidget {
           fontSize: CcTypographyParams.labelSmall,
           textStyle: context.ccTextTheme.labelSmall?.copyWith(
             color: context.ccColorScheme.error,
-            fontWeight: FontWeight.w500,
+            fontWeight: context.popWeight(FontWeight.w500),
           ),
         ),
         const CcSpaceXS(),
@@ -179,14 +157,14 @@ class QuickEntrySection extends StatelessWidget {
                 width: context.respDim(30),
                 height: context.respDim(30),
               ),
-            _buildVoiceIcon(context),
+            _buildVoiceButton(context),
           ],
         );
       },
     );
   }
 
-  Widget _buildVoiceIcon(BuildContext context) {
+  Widget _buildVoiceButton(BuildContext context) {
     final scheme = context.ccColorScheme;
     final buttonSize = context.respDim(30);
 
@@ -197,20 +175,27 @@ class QuickEntrySection extends StatelessWidget {
     }
 
     if (hasListening) {
-      return VoiceRippleAnimationWidget(
-        activeColor: activeColor,
-        onTap: handleMicTap,
-        size: buttonSize,
+      return Semantics(
+        button: true,
+        label: el.tr(PrjLocaleKeys.quick_entry_voice_stop),
+        child: VoiceRippleAnimationWidget(
+          activeColor: activeColor,
+          onTap: handleMicTap,
+          size: buttonSize,
+        ),
       );
     }
 
     return CcIconButton.bouncing(
+      tooltip: el.tr(PrjLocaleKeys.quick_entry_voice_input),
+      // A receipt scan holds the parse lock; dictation waits for it.
+      hasEnable: !hasParsing,
       icon: PrjStyleIcon(
         popIcon: PrjPopIcons.mic,
         popSize: context.respDim(27),
         child: CcPackIcon(
           Icons.mic_none_rounded,
-          color: scheme.onSurface.withOpacity(0.45),
+          color: scheme.onSurface.withValues(alpha: 0.45),
           size: context.respDim(20),
         ),
       ),
@@ -220,11 +205,14 @@ class QuickEntrySection extends StatelessWidget {
     );
   }
 
-  Widget _buildTrailingIcons(BuildContext context) {
+  /// Leading slot: the receipt-scan button, or a spinner while a parse runs.
+  Widget _buildScanButton(BuildContext context) {
+    final buttonSize = context.respDim(30);
+
     if (hasParsing) {
       return SizedBox(
-        width: context.respDim(30),
-        height: context.respDim(30),
+        width: buttonSize,
+        height: buttonSize,
         child: Center(
           child: SizedBox(
             width: context.respDim(16),
@@ -238,15 +226,16 @@ class QuickEntrySection extends StatelessWidget {
       );
     }
 
-    final buttonSize = context.respDim(30);
-
     return CcIconButton.bouncing(
+      tooltip: el.tr(PrjLocaleKeys.quick_entry_scan_receipt),
+      // Dictation in progress: a scan would lock the field under it.
+      hasEnable: !hasListening,
       icon: PrjStyleIcon(
         popIcon: PrjPopIcons.camera,
         popSize: context.respDim(27),
         child: CcPackIcon(
           Icons.camera_alt_outlined,
-          color: context.ccColorScheme.onSurface.withOpacity(0.45),
+          color: context.ccColorScheme.onSurface.withValues(alpha: 0.45),
           size: context.respDim(20),
         ),
       ),

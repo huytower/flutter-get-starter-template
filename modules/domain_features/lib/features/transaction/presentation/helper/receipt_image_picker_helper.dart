@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
@@ -12,8 +13,8 @@ export 'receipt_image_batch_pick_result.dart';
 export 'receipt_image_pick_result.dart';
 
 /// Picks receipt images (camera or gallery) as [ReceiptImage]s.
-/// Fails silently on any error — backs a best-effort local extraction that
-/// must degrade gracefully rather than crash.
+/// Never throws — backs a best-effort entry that must degrade gracefully
+/// rather than crash; failures come back as flags on the result.
 abstract final class ReceiptImagePickerHelper {
   static final ImagePicker _picker = ImagePicker();
   static const double _maxImageDimension = 2048;
@@ -33,12 +34,16 @@ abstract final class ReceiptImagePickerHelper {
       );
       if (file == null) return const ReceiptImagePickResult();
       final image = await _toPickedImage(file);
-      if (image == null) return const ReceiptImagePickResult();
+      if (image == null) return const ReceiptImagePickResult(failed: true);
       return ReceiptImagePickResult(image: image);
     } on PlatformException catch (e) {
-      return ReceiptImagePickResult(permissionDenied: _hasPermissionDenied(e));
+      final hasPermissionDenied = _hasPermissionDenied(e);
+      return ReceiptImagePickResult(
+        permissionDenied: hasPermissionDenied,
+        failed: !hasPermissionDenied,
+      );
     } catch (_) {
-      return const ReceiptImagePickResult();
+      return const ReceiptImagePickResult(failed: true);
     }
   }
 
@@ -53,33 +58,80 @@ abstract final class ReceiptImagePickerHelper {
         limit: limit,
       );
       final images = <ReceiptImage>[];
+      var unreadableCount = 0;
       for (final file in files.take(limit)) {
         final image = await _toPickedImage(file);
-        if (image == null)
-          return const ReceiptImageBatchPickResult(failed: true);
-        images.add(image);
+        if (image == null) {
+          unreadableCount++;
+        } else {
+          images.add(image);
+        }
       }
-      return ReceiptImageBatchPickResult(images: images);
-    } on PlatformException catch (e) {
       return ReceiptImageBatchPickResult(
-        permissionDenied: _hasPermissionDenied(e),
+        images: images,
+        unreadableCount: unreadableCount,
+        droppedCount: files.length > limit ? files.length - limit : 0,
+      );
+    } on PlatformException catch (e) {
+      final hasPermissionDenied = _hasPermissionDenied(e);
+      return ReceiptImageBatchPickResult(
+        permissionDenied: hasPermissionDenied,
+        failed: !hasPermissionDenied,
       );
     } catch (_) {
       return const ReceiptImageBatchPickResult(failed: true);
     }
   }
 
+  /// Photos of a pick whose result outlived the app process: Android may
+  /// close the app while the camera or photo picker is open (low memory),
+  /// and keeps the result for the next start. Empty when there is none,
+  /// and on platforms without this (iOS).
+  static Future<List<ReceiptImage>> retrieveLostReceipts() async {
+    try {
+      final response = await _picker.retrieveLostData();
+      if (response.isEmpty) return const [];
+      final files = response.files ?? [?response.file];
+      final images = <ReceiptImage>[];
+      for (final file in files) {
+        final image = await _toPickedImage(file);
+        if (image != null) images.add(image);
+      }
+      return images;
+    } catch (_) {
+      return const [];
+    }
+  }
+
   static Future<ReceiptImage?> _toPickedImage(XFile file) async {
-    final bytes = await file.readAsBytes();
-    final mimeType = _detectImageMimeType(bytes);
-    if (mimeType == null) return null;
-    return ReceiptImage(path: file.path, bytes: bytes, mimeType: mimeType);
+    try {
+      final bytes = await file.readAsBytes();
+      final mimeType = _detectImageMimeType(bytes);
+      if (mimeType == null) return null;
+      return ReceiptImage(path: file.path, bytes: bytes, mimeType: mimeType);
+    } catch (_) {
+      return null;
+    }
   }
 
   // image_picker_android/image_picker_ios both use these exact codes
   // for a denied camera or photo-library permission.
   static bool _hasPermissionDenied(PlatformException e) =>
       e.code == 'camera_access_denied' || e.code == 'photo_access_denied';
+
+  /// HEIF brands of the ISO-BMFF `ftyp` box, by the MIME type the cloud
+  /// vision model accepts for them (AVIF shares the box but is not accepted).
+  static const Map<String, String> _heifBrands = {
+    'heic': 'image/heic',
+    'heix': 'image/heic',
+    'hevc': 'image/heic',
+    'hevx': 'image/heic',
+    'heim': 'image/heic',
+    'heis': 'image/heic',
+    'mif1': 'image/heif',
+    'msf1': 'image/heif',
+    'heif': 'image/heif',
+  };
 
   /// Sniffs the format from the magic-number header; null (not a guessed
   /// JPEG) on an unrecognized signature, so a corrupt file fails the pick
@@ -109,6 +161,14 @@ abstract final class ReceiptImagePickerHelper {
         bytes[11] == 0x50) {
       return 'image/webp';
     }
+    // iPhone photos (HEIC) when the picker passes them through unconverted.
+    if (bytes.length >= 12 && _asciiAt(bytes, 4) == 'ftyp') {
+      return _heifBrands[_asciiAt(bytes, 8)];
+    }
     return null;
   }
+
+  /// The four bytes at [offset] as text (a box type or brand).
+  static String _asciiAt(Uint8List bytes, int offset) =>
+      ascii.decode(bytes.sublist(offset, offset + 4), allowInvalid: true);
 }

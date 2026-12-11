@@ -34,10 +34,11 @@ class QuickEntryBatchSession extends QuickEntrySession {
   @override
   bool get quickEntryCommitsDirectly => true;
 
+  /// Several photos at once, up to [quickEntryBatchLimit]. Called with the
+  /// parse lock held and consent given (see [QuickEntrySession.scanReceipt]).
+  @override
   Future<void> submitQuickEntryFromGallery(BuildContext context) async {
-    final (isCurrentGeneration, resetParsingIfCurrent) =
-        trackQuickEntryGeneration();
-    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
+    final (isCurrentGeneration, _) = trackQuickEntryGeneration();
 
     '[AI_PARSING] 📸 Gallery multi-picker started'.Log(
       'QuickEntryBatchSession',
@@ -45,27 +46,41 @@ class QuickEntryBatchSession extends QuickEntrySession {
     final pickResult = await ReceiptImagePickerHelper.pickReceiptImages(
       limit: quickEntryBatchLimit,
     );
-    if (!isCurrentGeneration()) return;
-    if (!context.mounted) {
-      resetParsingIfCurrent();
-      return;
-    }
+    if (!isCurrentGeneration() || !context.mounted) return;
     final images = pickResult.images;
-    if (images.isEmpty) {
-      '[AI_PARSING] ❌ No images picked'.Log('QuickEntryBatchSession');
-      resetParsingIfCurrent();
-      if (pickResult.permissionDenied) {
-        quickEntryErrorKey.value =
-            PrjLocaleKeys.quick_entry_photo_permission_denied;
-      } else if (pickResult.failed) {
-        quickEntryErrorKey.value = PrjLocaleKeys.quick_entry_could_not_parse;
-      }
-      return;
+    '[AI_PARSING] 📸 Gallery pick | read=${images.length} unreadable=${pickResult.unreadableCount} dropped=${pickResult.droppedCount}'
+        .Log('QuickEntryBatchSession');
+    if (pickResult.permissionDenied) {
+      quickEntryErrorKey.value =
+          PrjLocaleKeys.quick_entry_photo_permission_denied;
+    } else if (pickResult.failed) {
+      quickEntryErrorKey.value = PrjLocaleKeys.quick_entry_could_not_parse;
+    } else if (pickResult.unreadableCount > 0) {
+      // Readable photos still go on; this says why some were left out.
+      quickEntryErrorKey.value = PrjLocaleKeys.quick_entry_image_unreadable;
     }
-    if (images.length == 1) {
-      await resolvePickedReceipt(context, images.first);
-      return;
+    if (images.isEmpty) return;
+    if (pickResult.droppedCount > 0) {
+      CcSnackBarHelper.showSnackBar(
+        context: context,
+        message: el.tr(
+          PrjLocaleKeys.quick_entry_batch_limit_notice,
+          namedArgs: {'count': '$quickEntryBatchLimit'},
+        ),
+      );
     }
+    await resolvePickedReceipts(context, images);
+  }
+
+  @override
+  Future<void> resolvePickedReceipts(
+    BuildContext context,
+    List<ReceiptImage> images,
+  ) async {
+    if (images.length == 1) return super.resolvePickedReceipts(context, images);
+    final (isCurrentGeneration, resetParsingIfCurrent) =
+        trackQuickEntryGeneration();
+    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
 
     '[AI_PARSING] [GEMINI] ☁️ Escalating ${images.length} images to Gemini AI...'
         .Log('QuickEntryBatchSession');

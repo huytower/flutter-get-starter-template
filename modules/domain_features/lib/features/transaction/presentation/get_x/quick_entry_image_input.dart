@@ -7,49 +7,68 @@ import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../../domain/entities/parsed_transaction_entity.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import '../helper/receipt_image_picker_helper.dart';
+import '../widgets/receipt_source_sheet.dart';
 import 'quick_entry_session.dart';
 
-/// Receipt-photo quick entry: consent, picking the image, sending it to the
-/// cloud AI and showing the result. Owned by a [QuickEntrySession].
+/// Receipt-photo quick entry: source sheet, consent, picking the image,
+/// sending it to the cloud AI and showing the result. Owned by a
+/// [QuickEntrySession].
 class QuickEntryImageInput {
   QuickEntryImageInput(this._session);
 
   final QuickEntrySession _session;
 
-  /// Reentrancy gate for receipt-photo entry — call before showing the
-  /// source-picker sheet (not after) so the lock covers that whole round
-  /// trip, then follow with [submitQuickEntryFromImage] or
-  /// [cancelQuickEntryImage].
-  bool beginQuickEntryImage() {
-    if (!_session.handler.parser.canUseAiSmartEntry) {
+  /// Takes the parse lock for a scan. False when AI entry is not allowed, or
+  /// a parse or a dictation is already running.
+  bool _beginScan() {
+    if (!_session.handler.parser.canUseAiSmartEntry) return false;
+    if (_session.hasParsingQuickEntry.value ||
+        _session.hasListeningQuickEntry.value) {
       return false;
     }
-    if (_session.hasParsingQuickEntry.value) return false;
     _session.quickEntryErrorKey.value = null;
     _session.hasParsingQuickEntry.value = true;
     return true;
   }
 
-  /// Releases the lock [beginQuickEntryImage] took when the user dismissed
-  /// the sheet without picking anything.
-  void cancelQuickEntryImage() {
-    _session.hasParsingQuickEntry.value = false;
+  /// The camera button's whole flow. The lock is taken before the source
+  /// sheet, so it covers that round trip, and is released on every exit —
+  /// a dismissed sheet, a page that went away, an exception.
+  Future<void> scanReceipt(BuildContext context) async {
+    if (!_beginScan()) return;
+    final (_, resetParsingIfCurrent) = _session.trackQuickEntryGeneration();
+    try {
+      final fromCamera = await ReceiptSourceSheet.show(context);
+      if (fromCamera == null || !context.mounted) return;
+      // Either source sends the photo to Gemini: consent comes first.
+      if (!await _ensureAiConsent(context) || !context.mounted) return;
+      if (fromCamera) {
+        await submitQuickEntryFromImage(context, fromCamera: true);
+      } else {
+        await _session.submitQuickEntryFromGallery(context);
+      }
+    } finally {
+      resetParsingIfCurrent();
+    }
   }
 
-  /// Picks an image, runs on-device OCR, then feeds the result through the
-  /// same local-parse/cloud-fallback pipeline as [_session.submitQuickEntry] — the
-  /// cloud leg sends the image itself, not the OCR text, since receipt
-  /// print is often too small/faded for OCR to be a trustworthy sole input.
-  /// Assumes the caller already holds the lock via [beginQuickEntryImage].
-  Future<void> submitQuickEntryFromImage(
-    BuildContext context, {
-    required bool fromCamera,
-  }) async {
-    final (isCurrentGeneration, resetParsingIfCurrent) = _session
-        .trackQuickEntryGeneration();
+  /// Parses the photos Android kept from a pick the app was closed during
+  /// (see [ReceiptImagePickerHelper.retrieveLostReceipts]).
+  Future<void> recoverLostReceipt(BuildContext context) async {
+    if (!_session.handler.parser.canUseAiSmartEntry) return;
+    final images = await ReceiptImagePickerHelper.retrieveLostReceipts();
+    if (images.isEmpty || !context.mounted || !_beginScan()) return;
+    '[AI_PARSING] [GEMINI] ♻️ Recovered ${images.length} receipt photo(s) after a restart'
+        .Log('QuickEntryInput');
+    final (_, resetParsingIfCurrent) = _session.trackQuickEntryGeneration();
+    try {
+      await _session.resolvePickedReceipts(context, images);
+    } finally {
+      resetParsingIfCurrent();
+    }
+  }
 
-    // Scanning sends the photo to Gemini, so ask for consent first if the user
-    // has not allowed AI data sharing yet.
+  Future<bool> _ensureAiConsent(BuildContext context) async {
     final hasGeminiEnabled = await AiConsentSheet.ensure(
       context,
       _session.handler.parser.aiPreferences,
@@ -58,11 +77,20 @@ class QuickEntryImageInput {
       '[AI_PARSING] [GEMINI] ⛔ AI data sharing not allowed | aborting scan'.Log(
         'QuickEntryInput',
       );
-      resetParsingIfCurrent();
       _session.quickEntryErrorKey.value =
           PrjLocaleKeys.report_ai_advice_gemini_disabled;
-      return;
     }
+    return hasGeminiEnabled;
+  }
+
+  /// Picks one image and sends it, as is, to the cloud AI (no on-device OCR:
+  /// receipt print is often too small or faded for OCR to be trustworthy).
+  /// Called by [scanReceipt] with the lock held and consent given.
+  Future<void> submitQuickEntryFromImage(
+    BuildContext context, {
+    required bool fromCamera,
+  }) async {
+    final (isCurrentGeneration, _) = _session.trackQuickEntryGeneration();
 
     '[AI_PARSING] [GEMINI] 📸 Image picker started for Gemini AI | fromCamera=$fromCamera'
         .Log('QuickEntryInput');
@@ -72,22 +100,22 @@ class QuickEntryImageInput {
     if (!isCurrentGeneration()) return;
     final picked = pickResult.image;
     if (picked == null) {
-      '[AI_PARSING] [GEMINI] ❌ Image pick cancelled or failed | permissionDenied=${pickResult.permissionDenied}'
+      '[AI_PARSING] [GEMINI] ❌ Image pick cancelled or failed | permissionDenied=${pickResult.permissionDenied} failed=${pickResult.failed}'
           .Log('QuickEntryInput');
-      resetParsingIfCurrent();
-      // A denied permission gets explicit feedback; a plain cancel stays silent.
+      // A denied permission or an unreadable photo gets explicit feedback;
+      // a plain cancel stays silent.
       if (pickResult.permissionDenied) {
         _session.quickEntryErrorKey.value =
             PrjLocaleKeys.quick_entry_photo_permission_denied;
+      } else if (pickResult.failed) {
+        _session.quickEntryErrorKey.value =
+            PrjLocaleKeys.quick_entry_image_unreadable;
       }
       return;
     }
 
-    if (!context.mounted) {
-      resetParsingIfCurrent();
-      return;
-    }
-    await resolvePickedReceipt(context, picked);
+    if (!context.mounted) return;
+    await _session.resolvePickedReceipts(context, [picked]);
   }
 
   Future<void> resolvePickedReceipt(
@@ -97,11 +125,6 @@ class QuickEntryImageInput {
     final (isCurrentGeneration, resetParsingIfCurrent) = _session
         .trackQuickEntryGeneration();
     final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
-
-    if (!context.mounted) {
-      resetParsingIfCurrent();
-      return;
-    }
 
     '[AI_PARSING] [GEMINI] ☁️ Direct image sending to Gemini AI parsing (No OCR) | bytes=${picked.bytes.length} mimeType=${picked.mimeType} lang=$languageCode'
         .Log('QuickEntryInput');
@@ -124,8 +147,9 @@ class QuickEntryImageInput {
     if (cloud.rows.isNotEmpty) {
       '[AI_PARSING] [GEMINI] ✅ Gemini AI parsing succeeded | rowsCount=${cloud.rows.length} rows=${cloud.rows.map((r) => r.toJson()).toList()}'
           .Log('QuickEntryInput');
-      if (context.mounted)
+      if (context.mounted) {
         await _session.presentQuickEntryPreview(context, cloud.rows);
+      }
       return;
     }
 

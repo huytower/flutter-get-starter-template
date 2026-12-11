@@ -1,4 +1,5 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -12,55 +13,107 @@ class QuickEntryVoiceInput {
 
   final QuickEntrySession _session;
 
+  /// Ends the dictation in progress, at most once; null while idle. Both the
+  /// recognizer's stop callback and a tap on the mic go through it, so one
+  /// dictation is submitted once however it ends.
+  void Function({required bool shouldSubmit})? _endDictation;
+
+  bool get _hasListening => _session.hasListeningQuickEntry.value;
+
   Future<void> toggleVoiceQuickEntry(BuildContext context) async {
     if (!_session.handler.parser.canUseAiSmartEntry) return;
 
-    '[VoiceWorkflow] 🟢 toggleVoiceQuickEntry triggered | isListening=${_session.hasListeningQuickEntry.value}'
+    '[VoiceWorkflow] 🟢 toggleVoiceQuickEntry triggered | isListening=$_hasListening'
         .Log('QuickEntryInput');
 
-    bool voiceSubmitted = false;
-
-    void triggerVoiceSubmit(String rawText, String source) {
-      if (voiceSubmitted || _session.hasQuickEntryDisposed) return;
-      voiceSubmitted = true;
-      _session.hasListeningQuickEntry.value = false;
-      _session.cancelAutoSaveCountdown();
-
-      final text = rawText.trim();
-      if (text.isNotEmpty && !_session.hasParsingQuickEntry.value) {
-        '[VoiceWorkflow] 🚀 Submitting voice result via $source | text="$text"'
-            .Log('QuickEntryInput');
-        _session.submitQuickEntry(context);
-      }
-    }
-
-    if (_session.hasListeningQuickEntry.value) {
+    if (_hasListening) {
       '[VoiceWorkflow] 🛑 Manual stop requested'.Log('QuickEntryInput');
-      await _session.handler.speech.stopListening();
-      triggerVoiceSubmit(_session.quickEntryController.text, 'manualStop');
+      await _stopDictation(shouldSubmit: true);
       return;
     }
+    // A receipt scan holds the parse lock: text dictated now could not be
+    // submitted, so the mic waits for the scan to finish.
+    if (_session.hasParsingQuickEntry.value) return;
+    await _startDictation(context);
+  }
 
+  /// Stops dictation without submitting what was heard (the user left the
+  /// tab), so nothing is saved on a screen they no longer see.
+  Future<void> cancelVoiceQuickEntry() async {
+    if (!_hasListening) return;
+    '[VoiceWorkflow] ⏹️ Dictation cancelled'.Log('QuickEntryInput');
+    await _stopDictation(shouldSubmit: false);
+  }
+
+  Future<void> _stopDictation({required bool shouldSubmit}) async {
+    // Cancelling marks the dictation ended first, so the recognizer's stop
+    // callback cannot submit it. Submitting lets the recognizer deliver its
+    // last words first, then ends it here if the callback did not.
+    if (!shouldSubmit) _endDictation?.call(shouldSubmit: false);
+    final end = _endDictation;
+    await _session.handler.speech.stopListening();
+    end?.call(shouldSubmit: shouldSubmit);
+    // The recognizer is one per app: if this session never got it (another
+    // form held it), nothing above reset the mic state.
+    if (_hasListening && _endDictation == null) {
+      _session.hasListeningQuickEntry.value = false;
+    }
+  }
+
+  Future<void> _startDictation(BuildContext context) async {
+    final localeId = _speechLocaleOf(context);
+
+    // A permission the user turned off for good can only come back from
+    // Settings: the second tap after the message opens it.
+    if (await Permission.microphone.isPermanentlyDenied) {
+      '[VoiceWorkflow] 🔒 Microphone permanently denied | opening Settings'.Log(
+        'QuickEntryInput',
+      );
+      await openAppSettings();
+      return;
+    }
     final status = await Permission.microphone.request();
     '[VoiceWorkflow] 🔒 Microphone permission status: $status'.Log(
       'QuickEntryInput',
     );
-
+    if (_session.hasQuickEntryDisposed) return;
     if (!status.isGranted) {
-      _session.quickEntryErrorKey.value =
-          PrjLocaleKeys.quick_entry_mic_permission_denied;
+      _session.quickEntryErrorKey.value = status.isPermanentlyDenied
+          ? PrjLocaleKeys.quick_entry_mic_open_settings
+          : PrjLocaleKeys.quick_entry_mic_permission_denied;
       return;
     }
+    if (!context.mounted || _hasListening) return;
 
     _session.host.hideKeypad();
     _session.quickEntryErrorKey.value = null;
     _session.hasListeningQuickEntry.value = true;
 
+    var hasEnded = false;
+    void end({required bool shouldSubmit}) {
+      if (hasEnded) return;
+      hasEnded = true;
+      _endDictation = null;
+      if (_session.hasQuickEntryDisposed) return;
+      _session.hasListeningQuickEntry.value = false;
+      _session.cancelAutoSaveCountdown();
+      if (!shouldSubmit || !context.mounted) return;
+
+      final text = _session.quickEntryController.text.trim();
+      if (text.isEmpty) return;
+      '[VoiceWorkflow] 🚀 Submitting voice result | text="$text"'.Log(
+        'QuickEntryInput',
+      );
+      _session.submitQuickEntry(context);
+    }
+
+    _endDictation = end;
     final started = await _session.handler.speech.startListening(
-      // Voice entry is tuned for Vietnamese amounts and phrases.
-      localeId: 'vi_VN',
+      localeId: localeId,
       onResult: (recognizedWords, hasFinal) {
-        if (_session.hasQuickEntryDisposed) return;
+        // Words arriving after the dictation ended would change the text
+        // after it was submitted (or after the user left the tab).
+        if (hasEnded || _session.hasQuickEntryDisposed) return;
         '[VoiceWorkflow] 🗣️ Voice recognized words: "$recognizedWords" | isFinal=$hasFinal'
             .Log('QuickEntryInput');
 
@@ -70,28 +123,33 @@ class QuickEntryVoiceInput {
         );
       },
       onListeningStopped: () {
-        if (_session.hasQuickEntryDisposed) return;
         '[VoiceWorkflow] 🏁 Voice listening session completed'.Log(
           'QuickEntryInput',
         );
-        triggerVoiceSubmit(
-          _session.quickEntryController.text,
-          'onListeningStopped',
-        );
+        end(shouldSubmit: true);
       },
     );
 
+    if (started || hasEnded) return;
+    '[VoiceWorkflow] ❌ Failed to start speech recognizer'.Log(
+      'QuickEntryInput',
+    );
+    end(shouldSubmit: false);
     if (_session.hasQuickEntryDisposed) return;
+    // Mic permission is granted at this point: the recognizer itself is
+    // missing or not allowed (iOS speech recognition permission).
+    _session.quickEntryErrorKey.value =
+        PrjLocaleKeys.quick_entry_speech_unavailable;
+  }
 
-    if (!started) {
-      if (!_session.handler.speech.hasListening) {
-        '[VoiceWorkflow] ❌ Failed to start speech recognizer'.Log(
-          'QuickEntryInput',
-        );
-        _session.hasListeningQuickEntry.value = false;
-        _session.quickEntryErrorKey.value =
-            PrjLocaleKeys.quick_entry_mic_permission_denied;
-      }
-    }
+  /// The recognizer listens in the app's language; other languages use the
+  /// device default.
+  static String? _speechLocaleOf(BuildContext context) {
+    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
+    return switch (languageCode) {
+      'vi' => 'vi_VN',
+      'en' => 'en_US',
+      _ => null,
+    };
   }
 }

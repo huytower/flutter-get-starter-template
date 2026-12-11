@@ -13,13 +13,11 @@ import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../get_x/expense_form_controller.dart';
-import '../get_x/quick_entry_batch_session.dart';
 import '../get_x/quick_entry_session.dart';
 import '../get_x/smart_suggestion_source.dart';
 import '../get_x/transaction_controller.dart';
 import '../get_x/transaction_form_controller.dart';
 import 'quick_entry_section.dart';
-import 'receipt_source_sheet.dart';
 
 class TransactionHeaderBanner extends StatelessWidget {
   const TransactionHeaderBanner({
@@ -182,8 +180,7 @@ class TransactionHeaderBanner extends StatelessWidget {
       activeColor: accentColor,
       onSubmitted: (_) => controller.submitQuickEntry(context),
       onMicTap: () => controller.toggleVoiceQuickEntry(context),
-      // Camera icon temporarily disabled in QuickEntrySection due to crashes.
-      onScanTap: () => _pickReceiptSource(context, controller),
+      onScanTap: () => controller.scanReceipt(context),
       onApplySuggestion: () {
         if (suggestion != null) controller.applyQuickEntryParse(suggestion);
       },
@@ -193,24 +190,6 @@ class TransactionHeaderBanner extends StatelessWidget {
         controller.hasParsingQuickEntry.value = false;
       },
     );
-  }
-
-  Future<void> _pickReceiptSource(
-    BuildContext context,
-    QuickEntrySession controller,
-  ) async {
-    if (!controller.beginQuickEntryImage()) return;
-    final fromCamera = await ReceiptSourceSheet.show(context);
-    if (fromCamera == null) {
-      controller.cancelQuickEntryImage();
-      return;
-    }
-    if (!context.mounted) return;
-    if (!fromCamera && controller is QuickEntryBatchSession) {
-      controller.submitQuickEntryFromGallery(context);
-      return;
-    }
-    controller.submitQuickEntryFromImage(context, fromCamera: fromCamera);
   }
 
   static Color _getTabColor(BuildContext context, TransactionTabKind tab) {

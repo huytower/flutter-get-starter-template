@@ -103,6 +103,7 @@ class ExpenseFormController extends TransactionFormController
 
   @override
   void onTabDeactivated() {
+    super.onTabDeactivated();
     hideSuggestionsWhileInactive();
   }
 

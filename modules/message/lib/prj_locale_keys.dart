@@ -402,6 +402,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "Take photo",
       "quick_entry_choose_gallery": "Choose from gallery",
       "quick_entry_camera_not_available": "Camera feature is not available yet",
+      "quick_entry_mic_open_settings": "Microphone access is off — tap the mic again to open Settings",
+      "quick_entry_speech_unavailable": "Voice input isn't available — check speech recognition in Settings",
+      "quick_entry_image_unreadable": "Couldn't read this image — try a JPEG or PNG photo",
+      "quick_entry_batch_limit_notice": "Only the first {count} photos were read",
+      "quick_entry_voice_input": "Voice input",
+      "quick_entry_voice_stop": "Stop listening",
       "smart_entry_preview_title_one": "Review transaction",
       "smart_entry_preview_title_many": "Review {count} transactions",
       "smart_entry_preview_subtitle": "Check and edit before saving",
@@ -1399,6 +1405,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_choose_gallery": "Chọn từ thư viện",
       "quick_entry_camera_not_available":
           "Tính năng chụp/quét ảnh chưa khả dụng",
+      "quick_entry_mic_open_settings": "Quyền micro đang tắt — chạm mic lần nữa để mở Cài đặt",
+      "quick_entry_speech_unavailable": "Không dùng được nhập bằng giọng nói — hãy kiểm tra nhận dạng giọng nói trong Cài đặt",
+      "quick_entry_image_unreadable": "Không đọc được ảnh này — hãy thử ảnh JPEG hoặc PNG",
+      "quick_entry_batch_limit_notice": "Chỉ đọc {count} ảnh đầu tiên",
+      "quick_entry_voice_input": "Nhập bằng giọng nói",
+      "quick_entry_voice_stop": "Dừng nghe",
       "smart_entry_preview_title_one": "Xem lại giao dịch",
       "smart_entry_preview_title_many": "Xem lại {count} giao dịch",
       "smart_entry_preview_subtitle": "Kiểm tra và chỉnh sửa trước khi lưu",
@@ -2344,6 +2356,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "사진 촬영",
       "quick_entry_choose_gallery": "갤러리에서 선택",
       "quick_entry_camera_not_available": "카메라 기능을 아직 사용할 수 없습니다",
+      "quick_entry_mic_open_settings": "마이크 권한이 꺼져 있습니다 — 마이크를 다시 눌러 설정을 여세요",
+      "quick_entry_speech_unavailable": "음성 입력을 사용할 수 없습니다 — 설정에서 음성 인식을 확인하세요",
+      "quick_entry_image_unreadable": "이 이미지를 읽을 수 없습니다 — JPEG 또는 PNG 사진을 사용해 보세요",
+      "quick_entry_batch_limit_notice": "처음 {count}장의 사진만 읽었습니다",
+      "quick_entry_voice_input": "음성 입력",
+      "quick_entry_voice_stop": "듣기 중지",
       "smart_entry_preview_title_one": "거래 확인",
       "smart_entry_preview_title_many": "거래 {count}건 확인",
       "smart_entry_preview_subtitle": "저장하기 전에 확인하고 수정하세요",
@@ -3239,6 +3257,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "写真を撮影",
       "quick_entry_choose_gallery": "ギャラリーから選択",
       "quick_entry_camera_not_available": "カメラ機能はまだ利用できません",
+      "quick_entry_mic_open_settings": "マイクへのアクセスがオフです — もう一度マイクをタップして設定を開いてください",
+      "quick_entry_speech_unavailable": "音声入力を利用できません — 設定で音声認識を確認してください",
+      "quick_entry_image_unreadable": "この画像を読み込めません — JPEG または PNG の写真をお試しください",
+      "quick_entry_batch_limit_notice": "最初の{count}枚の写真のみ読み込みました",
+      "quick_entry_voice_input": "音声入力",
+      "quick_entry_voice_stop": "聞き取りを停止",
       "smart_entry_preview_title_one": "取引を確認",
       "smart_entry_preview_title_many": "{count}件の取引を確認",
       "smart_entry_preview_subtitle": "保存する前に確認・編集してください",
@@ -4122,6 +4146,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "拍照",
       "quick_entry_choose_gallery": "从图库选择",
       "quick_entry_camera_not_available": "相机功能尚不可用",
+      "quick_entry_mic_open_settings": "麦克风权限已关闭 — 再次点击麦克风以打开设置",
+      "quick_entry_speech_unavailable": "无法使用语音输入 — 请在设置中检查语音识别",
+      "quick_entry_image_unreadable": "无法读取此图片 — 请尝试 JPEG 或 PNG 照片",
+      "quick_entry_batch_limit_notice": "仅读取了前 {count} 张照片",
+      "quick_entry_voice_input": "语音输入",
+      "quick_entry_voice_stop": "停止聆听",
       "smart_entry_preview_title_one": "确认交易",
       "smart_entry_preview_title_many": "确认 {count} 笔交易",
       "smart_entry_preview_subtitle": "保存前请检查并编辑",
@@ -5096,6 +5126,18 @@ class PrjLocaleKeys {
       'transaction.quick_entry_choose_gallery';
   static const transaction_quick_entry_camera_not_available =
       'transaction.quick_entry_camera_not_available';
+  static const transaction_quick_entry_mic_open_settings =
+      'transaction.quick_entry_mic_open_settings';
+  static const transaction_quick_entry_speech_unavailable =
+      'transaction.quick_entry_speech_unavailable';
+  static const transaction_quick_entry_image_unreadable =
+      'transaction.quick_entry_image_unreadable';
+  static const transaction_quick_entry_batch_limit_notice =
+      'transaction.quick_entry_batch_limit_notice';
+  static const transaction_quick_entry_voice_input =
+      'transaction.quick_entry_voice_input';
+  static const transaction_quick_entry_voice_stop =
+      'transaction.quick_entry_voice_stop';
   static const transaction_smart_entry_preview_title_one =
       'transaction.smart_entry_preview_title_one';
   static const transaction_smart_entry_preview_title_many =
@@ -5152,6 +5194,18 @@ class PrjLocaleKeys {
       'transaction.quick_entry_choose_gallery';
   static const quick_entry_camera_not_available =
       'transaction.quick_entry_camera_not_available';
+  static const quick_entry_mic_open_settings =
+      'transaction.quick_entry_mic_open_settings';
+  static const quick_entry_speech_unavailable =
+      'transaction.quick_entry_speech_unavailable';
+  static const quick_entry_image_unreadable =
+      'transaction.quick_entry_image_unreadable';
+  static const quick_entry_batch_limit_notice =
+      'transaction.quick_entry_batch_limit_notice';
+  static const quick_entry_voice_input =
+      'transaction.quick_entry_voice_input';
+  static const quick_entry_voice_stop =
+      'transaction.quick_entry_voice_stop';
   static const smart_entry_preview_title_one =
       'transaction.smart_entry_preview_title_one';
   static const smart_entry_preview_title_many =

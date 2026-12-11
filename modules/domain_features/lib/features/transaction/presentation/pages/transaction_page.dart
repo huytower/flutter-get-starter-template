@@ -11,6 +11,7 @@ import '../../../liability/presentation/get_x/lend_form_controller.dart';
 import '../get_x/expense_form_controller.dart' hide ever;
 import '../get_x/investment_form_controller.dart';
 import '../get_x/transaction_controller.dart';
+import '../get_x/transaction_form_controller.dart';
 import '../widgets/transaction_page_header.dart';
 import '../widgets/transaction_tab_bar.dart';
 import '../widgets/transaction_tab_bar_view.dart';
@@ -84,6 +85,21 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
         _tabController.animateTo(index);
       }
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverLostReceipt());
+  }
+
+  /// Android may close the app while the camera is open; the photo taken
+  /// then comes back on the next start and goes to the open tab's quick entry.
+  void _recoverLostReceipt() {
+    if (!mounted) return;
+    final tabs = controller.visibleTabs;
+    final tab =
+        tabs[controller.selectedTabIndex.value.clamp(0, tabs.length - 1)];
+    final form = controller.getQuickEntryControllerForTab(tab);
+    if (form is TransactionFormController) {
+      form.quickEntry.recoverLostReceipt(context);
+    }
   }
 
   void _handleTabChange() {

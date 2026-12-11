@@ -227,8 +227,12 @@ abstract class TransactionFormController extends PrjGetController
   /// form loads itself when it is built.
   void onTabActivated() {}
 
-  /// The user moved to another tab.
-  void onTabDeactivated() {}
+  /// The user moved to another tab. Stops a dictation still running here: the
+  /// microphone is one per app, and words heard now belong to no visible form.
+  @mustCallSuper
+  void onTabDeactivated() {
+    unawaited(quickEntry.cancelVoiceQuickEntry());
+  }
 
   bool get canSubmit;
 

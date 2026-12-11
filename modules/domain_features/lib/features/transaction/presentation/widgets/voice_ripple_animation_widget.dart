@@ -65,14 +65,14 @@ class _VoiceRippleAnimationWidgetState extends State<VoiceRippleAnimationWidget>
                   width: widget.size,
                   height: widget.size,
                   decoration: BoxDecoration(
-                    color: widget.activeColor.withOpacity(0.18),
+                    color: widget.activeColor.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: CcPackIcon(
                       Icons.mic_rounded,
                       color: widget.activeColor,
-                      size: 20,
+                      size: context.respDim(20),
                     ),
                   ),
                 ),
@@ -96,10 +96,10 @@ class _VoiceRippleAnimationWidgetState extends State<VoiceRippleAnimationWidget>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: widget.activeColor.withOpacity(opacity),
+            color: widget.activeColor.withValues(alpha: opacity),
             width: 1.5,
           ),
-          color: widget.activeColor.withOpacity(opacity * 0.25),
+          color: widget.activeColor.withValues(alpha: opacity * 0.25),
         ),
       ),
     );

@@ -81,10 +81,8 @@ class QuickEntrySession with WidgetsBindingObserver {
     quickEntryController
       ..removeListener(_text.onTextChanged)
       ..dispose();
-    // Only stop it if this instance holds it — the recognizer is a global singleton.
-    if (hasListeningQuickEntry.value) {
-      unawaited(handler.speech.stopListening());
-    }
+    // Only stops it if this instance holds it — the recognizer is a global singleton.
+    unawaited(_voice.cancelVoiceQuickEntry());
   }
 
   @override
@@ -215,23 +213,31 @@ class QuickEntrySession with WidgetsBindingObserver {
   late final QuickEntryImageInput _image = QuickEntryImageInput(this);
   late final QuickEntryVoiceInput _voice = QuickEntryVoiceInput(this);
 
-  /// Reentrancy gate for receipt-photo entry; see [QuickEntryImageInput].
-  bool beginQuickEntryImage() => _image.beginQuickEntryImage();
+  /// The camera button: source sheet, AI consent, pick, parse; see
+  /// [QuickEntryImageInput.scanReceipt].
+  Future<void> scanReceipt(BuildContext context) => _image.scanReceipt(context);
 
-  void cancelQuickEntryImage() => _image.cancelQuickEntryImage();
+  /// Gallery leg of [scanReceipt], called with the parse lock held: one photo
+  /// here, several in [QuickEntryBatchSession].
+  Future<void> submitQuickEntryFromGallery(BuildContext context) =>
+      _image.submitQuickEntryFromImage(context, fromCamera: false);
 
-  Future<void> submitQuickEntryFromImage(
-    BuildContext context, {
-    required bool fromCamera,
-  }) => _image.submitQuickEntryFromImage(context, fromCamera: fromCamera);
-
-  Future<void> resolvePickedReceipt(
+  /// Sends picked receipt photos to the cloud AI: the first one here;
+  /// [QuickEntryBatchSession] reads them all.
+  Future<void> resolvePickedReceipts(
     BuildContext context,
-    ReceiptImage picked,
-  ) => _image.resolvePickedReceipt(context, picked);
+    List<ReceiptImage> images,
+  ) => _image.resolvePickedReceipt(context, images.first);
+
+  /// Parses a receipt photo Android kept after closing the app mid-pick.
+  Future<void> recoverLostReceipt(BuildContext context) =>
+      _image.recoverLostReceipt(context);
 
   Future<void> toggleVoiceQuickEntry(BuildContext context) =>
       _voice.toggleVoiceQuickEntry(context);
+
+  /// Stops a dictation without submitting it (leaving the tab).
+  Future<void> cancelVoiceQuickEntry() => _voice.cancelVoiceQuickEntry();
 
   /// Default for [TransactionFormController.applyQuickEntryCategory]: marks
   /// the id for the category picker and selects it right away when cached.
