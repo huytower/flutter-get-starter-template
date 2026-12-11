@@ -8,8 +8,8 @@ import 'package:theme/export_theme.dart';
 import 'voice_ripple_animation_widget.dart';
 
 /// "AI Smart Entry" quick entry — a free-text field ("50k cafe") with a
-/// receipt-scan button and a mic button for voice dictation, offering a
-/// one-tap prefill suggestion once amount and category are resolved.
+/// receipt-scan button and a mic button for voice dictation. What it reads
+/// fills the form, or opens the preview sheet when something is unclear.
 ///
 /// Glassmorphic input bar: [camera button] [text field] [clear] [mic button].
 ///
@@ -22,24 +22,18 @@ class QuickEntrySection extends StatelessWidget {
     required this.controller,
     required this.hasParsing,
     required this.hasListening,
-    required this.suggestionLabel,
-    required this.hasCategoryMissing,
     required this.errorText,
     required this.hintText,
     required this.activeColor,
     required this.onSubmitted,
     required this.onMicTap,
     required this.onScanTap,
-    required this.onApplySuggestion,
-    required this.onDismissSuggestion,
     this.onClear,
   });
 
   final TextEditingController controller;
   final bool hasParsing;
   final bool hasListening;
-  final String? suggestionLabel;
-  final bool hasCategoryMissing;
   final String? errorText;
 
   /// Example entry shown while the field is empty, in the user's currency.
@@ -48,8 +42,6 @@ class QuickEntrySection extends StatelessWidget {
   final ValueChanged<String> onSubmitted;
   final VoidCallback onMicTap;
   final VoidCallback onScanTap;
-  final VoidCallback onApplySuggestion;
-  final VoidCallback onDismissSuggestion;
   final VoidCallback? onClear;
 
   @override
@@ -59,7 +51,6 @@ class QuickEntrySection extends StatelessWidget {
       children: [
         _buildInputBar(context),
         const CcSpaceXS(),
-        _buildSuggestionChip(context),
         _buildErrorMessage(context),
       ],
     );
@@ -98,29 +89,6 @@ class QuickEntrySection extends StatelessWidget {
           color: scheme.onSurface.withValues(alpha: 0.4),
         ),
       ),
-    );
-  }
-
-  Widget _buildSuggestionChip(BuildContext context) {
-    if (suggestionLabel == null) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        CcSuggestionChip(
-          label: el.tr(
-            hasCategoryMissing
-                ? PrjLocaleKeys.quick_entry_category_missing
-                : PrjLocaleKeys.quick_entry_parsed_result,
-            namedArgs: {'label': suggestionLabel!},
-          ),
-          accentColor: activeColor,
-          icon: Icons.auto_awesome,
-          // Tapping accepts it immediately, cancelling any auto-save timer.
-          onTap: onApplySuggestion,
-          onDismiss: onDismissSuggestion,
-        ),
-        const CcSpaceXS(),
-      ],
     );
   }
 

@@ -36,7 +36,7 @@ class CodegenLoader extends AssetLoader {
         "general": "An error occurred",
         "retry": "Tap here to reload",
         "network": "Network error. Please check your connection.",
-        "server": "Server error. Please try again later."
+        "server": "Server error. Please try again later.",
       },
       "app_check": {
         "initialization_failed":
@@ -44,15 +44,16 @@ class CodegenLoader extends AssetLoader {
         "token_refresh_failed":
             "Failed to refresh security token. Please check your connection.",
         "device_not_verified":
-            "Device verification failed. This device may not be supported."
-      }
+            "Device verification failed. This device may not be supported.",
+      },
     },
     "common": {
       "ok": "OK",
       "select": "Select",
       "month_short_names": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
       "date_long": "{monthName} {day}, {year}",
-      "date_out_of_range": "That date is outside the allowed range.\nPlease pick a date within the last 3 months",
+      "date_out_of_range":
+          "That date is outside the allowed range.\nPlease pick a date within the last 3 months",
       "date_invalid": "This date does not exist",
       "cancel": "Cancel",
       "save": "Save",
@@ -84,7 +85,7 @@ class CodegenLoader extends AssetLoader {
       "unit_thousand": "k",
       "guest_login_action": "Log In / Register",
       "guest_login_continue_local": "Continue local experience",
-      "later": "Later"
+      "later": "Later",
     },
     "auth": {
       "logout": "Logout",
@@ -116,14 +117,14 @@ class CodegenLoader extends AssetLoader {
           "user_canceled": "Authentication was canceled by user.",
           "app_canceled": "Authentication was canceled by the app.",
           "system_canceled": "Authentication was canceled by the system.",
-          "generic": "Authentication error: {error}"
-        }
+          "generic": "Authentication error: {error}",
+        },
       },
       "otp": {
         "invalid": "Invalid OTP code",
         "expired": "OTP code has expired",
-        "too_many_attempts": "Too many attempts. Please try again later"
-      }
+        "too_many_attempts": "Too many attempts. Please try again later",
+      },
     },
     "validation": {
       "required": "This field is required",
@@ -131,14 +132,14 @@ class CodegenLoader extends AssetLoader {
       "password_length": "Password must be at least {length} characters",
       "password_match": "Passwords do not match",
       "max_length_reached": "Maximum {count} characters reached",
-      "phone": "Invalid phone number format"
+      "phone": "Invalid phone number format",
     },
     "home": {
       "title": "Home",
       "welcome": "Welcome, {name}!",
       "recent_activity": "Recent Activity",
       "view_all": "View All",
-      "my_wallets": "My Wallets"
+      "my_wallets": "My Wallets",
     },
     "settings": {
       "title": "Settings",
@@ -159,7 +160,7 @@ class CodegenLoader extends AssetLoader {
       "notifications": "Notifications",
       "privacy": "Privacy",
       "help": "Help & Support",
-      "about": "About"
+      "about": "About",
     },
     "nav": {
       "home": "Home",
@@ -173,7 +174,7 @@ class CodegenLoader extends AssetLoader {
       "profile": "Profile",
       "profile_info": "Personal Information",
       "nav_reconcile": "Reconcile",
-      "reconciliation.title": "Reconcile"
+      "reconciliation.title": "Reconcile",
     },
     "dashboard": {
       "item_count": "Item Count",
@@ -186,8 +187,8 @@ class CodegenLoader extends AssetLoader {
         "hour": "{count} hour ago",
         "hours": "{count} hours ago",
         "minute": "{count} minute ago",
-        "minutes": "{count} minutes ago"
-      }
+        "minutes": "{count} minutes ago",
+      },
     },
     "wallet": {
       "my_account": "My Account",
@@ -256,15 +257,15 @@ class CodegenLoader extends AssetLoader {
       "liabilities_desc":
           "Loans + Credit cards · balance tracking, stress monitor",
       "investment_roi": "ROI",
-      "investment_breakeven": "Breakeven Rate"
+      "investment_breakeven": "Breakeven Rate",
     },
     "comment": {
       "detail": {
         "title": "Comment Detail",
         "content": "Comment Content",
         "post_id": "Post ID",
-        "id": "Comment ID"
-      }
+        "id": "Comment ID",
+      },
     },
     "transaction": {
       "title": "Transaction",
@@ -376,10 +377,7 @@ class CodegenLoader extends AssetLoader {
       "location_match_hint": "You're nearby: {label}",
       "bill_match_hint": "Monthly bill: {label}",
       "monthly_income_match_hint": "Monthly income: {label}",
-      "auto_save_countdown": "Auto-save in {countdown}s...",
       "quick_entry_hint": "spend phone {amount} by cash",
-      "quick_entry_parsed_result": "Got it: {label}",
-      "quick_entry_category_missing": "Category not found (need +): {label}",
       "quick_entry_could_not_parse":
           "Couldn't understand that — please fill in manually",
       "quick_entry_daily_limit_reached":
@@ -402,13 +400,20 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "Take photo",
       "quick_entry_choose_gallery": "Choose from gallery",
       "quick_entry_camera_not_available": "Camera feature is not available yet",
-      "quick_entry_mic_open_settings": "Microphone access is off — tap the mic again to open Settings",
-      "quick_entry_speech_unavailable": "Voice input isn't available — check speech recognition in Settings",
-      "quick_entry_image_unreadable": "Couldn't read this image — try a JPEG or PNG photo",
-      "quick_entry_batch_limit_notice": "Only the first {count} photos were read",
+      "quick_entry_mic_open_settings":
+          "Microphone access is off — tap the mic again to open Settings",
+      "quick_entry_speech_unavailable":
+          "Voice input isn't available — check speech recognition in Settings",
+      "quick_entry_image_unreadable":
+          "Couldn't read this image — try a JPEG or PNG photo",
+      "quick_entry_batch_limit_notice":
+          "Only the first {count} photos were read",
       "quick_entry_voice_input": "Voice input",
       "quick_entry_voice_stop": "Stop listening",
-      "quick_entry_ai_unavailable": "AI entry is unavailable right now — please fill in manually",
+      "quick_entry_voice_no_speech":
+          "Didn't catch that — tap the mic and try again",
+      "quick_entry_ai_unavailable":
+          "AI entry is unavailable right now — please fill in manually",
       "smart_entry_preview_title_one": "Review transaction",
       "smart_entry_preview_title_many": "Review {count} transactions",
       "smart_entry_preview_subtitle": "Check and edit before saving",
@@ -437,7 +442,7 @@ class CodegenLoader extends AssetLoader {
         "not_editable": "This transaction can't be edited",
         "reconciled":
             "This transaction is in a reconciled period. Add a new transaction to offset it instead.",
-        "edit_window": "You can only edit transactions from the last 30 days"
+        "edit_window": "You can only edit transactions from the last 30 days",
       },
       "transfer_money": "Transfer money",
       "reconciled_title": "Already reconciled",
@@ -450,7 +455,7 @@ class CodegenLoader extends AssetLoader {
       "transfer_from": "From wallet",
       "transfer_to": "To wallet",
       "transfer_swap": "Swap wallets",
-      "transfer_saved": "Transfer saved successfully"
+      "transfer_saved": "Transfer saved successfully",
     },
     "liability": {
       "title": "Liabilities",
@@ -480,7 +485,7 @@ class CodegenLoader extends AssetLoader {
       "borrow_prefix": "Borrowed: ",
       "received": "Received",
       "to_collect": "To collect",
-      "total_lend": "Total lent"
+      "total_lend": "Total lent",
     },
     "notification": {
       "channel_name": "Reminders",
@@ -498,7 +503,7 @@ class CodegenLoader extends AssetLoader {
       "loan_due_title": "Loan due date approaching",
       "loan_due_body": "Loan '{name}' is due on {date}.",
       "budget_near_limit_body": "Budget \"{name}\" reached 80%.",
-      "budget_over_body": "Budget \"{name}\" exceeded its limit."
+      "budget_over_body": "Budget \"{name}\" exceeded its limit.",
     },
     "tutorial": {
       "nav_title": "Your navigation bar",
@@ -506,7 +511,7 @@ class CodegenLoader extends AssetLoader {
           "Phân bổ shows your wallets and budgets, Giao dịch logs a transaction, Hồ sơ is your profile and settings.",
       "transaction_title": "Log a transaction",
       "transaction_desc":
-          "Pick Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ here, then fill in the amount and save."
+          "Pick Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ here, then fill in the amount and save.",
     },
     "budget": {
       "title": "Budget",
@@ -564,7 +569,7 @@ class CodegenLoader extends AssetLoader {
           "{count} unusual expense(s) vs. the last 3 months' average",
       "insights_title": "Insights & warnings",
       "insights_action_review": "View report",
-      "estimate_hint": "Suggested: {amount} (last 3-month avg)"
+      "estimate_hint": "Suggested: {amount} (last 3-month avg)",
     },
     "reconciliation": {
       "title": "Reconciliation",
@@ -624,7 +629,7 @@ class CodegenLoader extends AssetLoader {
       "locked_got_it": "Got it",
       "locked_view_history": "View history",
       "locked_message":
-          "You have already reconciled this cycle. The next one opens after your audit day."
+          "You have already reconciled this cycle. The next one opens after your audit day.",
     },
     "report": {
       "title": "Report",
@@ -686,7 +691,7 @@ class CodegenLoader extends AssetLoader {
       "ai_advice_generated_just_now": "Generated just now",
       "ai_advice_generated_minutes_ago": "Generated {count} minutes ago",
       "ai_advice_generated_hours_ago": "Generated {count} hours ago",
-      "ai_advice_generated_days_ago": "Generated {count} days ago"
+      "ai_advice_generated_days_ago": "Generated {count} days ago",
     },
     "category": {
       "settings_title": "Category Settings",
@@ -794,7 +799,7 @@ class CodegenLoader extends AssetLoader {
       "market_supermarket": "Market & Supermarket",
       "religious": "Religious/Spirituality",
       "leisure": "Leisure",
-      "expense_settings_title": "Expense Categories"
+      "expense_settings_title": "Expense Categories",
     },
     "sync": {
       "offline_tooltip":
@@ -810,7 +815,7 @@ class CodegenLoader extends AssetLoader {
       "discard_message":
           "Some of your data could not be backed up and will be permanently deleted from this device. This cannot be undone.",
       "discard_confirm": "Discard",
-      "discard_done": "Discarded unsynced data"
+      "discard_done": "Discarded unsynced data",
     },
     "profile": {
       "guest": "Guest",
@@ -957,7 +962,7 @@ class CodegenLoader extends AssetLoader {
       "feedback_criticism_limits": "Hard to edit limit",
       "feedback_criticism_notifications": "No notifications",
       "feedback_criticism_charts": "Charts are hard to view",
-      "feedback_criticism_speed": "App is slow"
+      "feedback_criticism_speed": "App is slow",
     },
     "guideline": {
       "tasks_title": "Tasks",
@@ -994,7 +999,7 @@ class CodegenLoader extends AssetLoader {
       "reset_confirm_desc":
           "You have {count} completed tasks. Resetting will undo all progress.",
       "reset_confirm_agree": "View Tutorial",
-      "reset_confirm_cancel": "Cancel"
+      "reset_confirm_cancel": "Cancel",
     },
     "level_lock": {
       "unlock_at_lv": "UNLOCK AT LV{level}",
@@ -1012,8 +1017,8 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "Audit discipline {current}/{total} weeks",
       "task_fixed_budgets": "Setup {current}/{total} fixed budgets",
       "task_positive_cash_flow": "Positive cash flow this month",
-      "progress_archived": "{percent}% XP achieved"
-    }
+      "progress_archived": "{percent}% XP achieved",
+    },
   };
 
   static const Map<String, dynamic> _vi = {
@@ -1038,7 +1043,7 @@ class CodegenLoader extends AssetLoader {
         "general": "Đã xảy ra lỗi",
         "retry": "Nhấn vào đây để tải lại",
         "network": "Lỗi kết nối mạng. Vui lòng kiểm tra kết nối của bạn.",
-        "server": "Lỗi máy chủ. Vui lòng thử lại sau."
+        "server": "Lỗi máy chủ. Vui lòng thử lại sau.",
       },
       "app_check": {
         "initialization_failed":
@@ -1046,15 +1051,17 @@ class CodegenLoader extends AssetLoader {
         "token_refresh_failed":
             "Không thể làm mới mã bảo mật. Vui lòng kiểm tra kết nối của bạn.",
         "device_not_verified":
-            "Xác minh thiết bị thất bại. Thiết bị này có thể không được hỗ trợ."
-      }
+            "Xác minh thiết bị thất bại. Thiết bị này có thể không được hỗ trợ.",
+      },
     },
     "common": {
       "ok": "Đồng ý",
       "select": "Chọn",
-      "month_short_names": "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
+      "month_short_names":
+          "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
       "date_long": "{day} tháng {month}, {year}",
-      "date_out_of_range": "Ngày này nằm ngoài khoảng được chọn,\nhãy chọn ngày trong 3 tháng gần nhất",
+      "date_out_of_range":
+          "Ngày này nằm ngoài khoảng được chọn,\nhãy chọn ngày trong 3 tháng gần nhất",
       "date_invalid": "Ngày này không tồn tại",
       "cancel": "Hủy",
       "save": "Lưu",
@@ -1087,7 +1094,7 @@ class CodegenLoader extends AssetLoader {
       "unit_thousand": "k",
       "guest_login_action": "Đăng nhập / Đăng ký",
       "guest_login_continue_local": "Tiếp tục trải nghiệm local",
-      "later": "Để sau"
+      "later": "Để sau",
     },
     "auth": {
       "logout": "Đăng xuất",
@@ -1121,14 +1128,14 @@ class CodegenLoader extends AssetLoader {
           "user_canceled": "Người dùng đã hủy xác thực.",
           "app_canceled": "Ứng dụng đã hủy xác thực.",
           "system_canceled": "Hệ thống đã hủy xác thực.",
-          "generic": "Lỗi xác thực: {error}"
-        }
+          "generic": "Lỗi xác thực: {error}",
+        },
       },
       "otp": {
         "invalid": "Mã OTP không hợp lệ",
         "expired": "Mã OTP đã hết hạn",
-        "too_many_attempts": "Quá nhiều lần thử. Vui lòng thử lại sau"
-      }
+        "too_many_attempts": "Quá nhiều lần thử. Vui lòng thử lại sau",
+      },
     },
     "validation": {
       "required": "Trường này là bắt buộc",
@@ -1136,14 +1143,14 @@ class CodegenLoader extends AssetLoader {
       "password_length": "Mật khẩu phải có ít nhất {length} ký tự",
       "password_match": "Mật khẩu không khớp",
       "max_length_reached": "Đã đạt tối đa {count} ký tự",
-      "phone": "Số điện thoại không hợp lệ"
+      "phone": "Số điện thoại không hợp lệ",
     },
     "home": {
       "title": "Trang chủ",
       "welcome": "Xin chào, {name}!",
       "recent_activity": "Hoạt động gần đây",
       "view_all": "Xem tất cả",
-      "my_wallets": "Ví tiền"
+      "my_wallets": "Ví tiền",
     },
     "settings": {
       "title": "Cài đặt",
@@ -1164,7 +1171,7 @@ class CodegenLoader extends AssetLoader {
       "notifications": "Thông báo",
       "privacy": "Bảo mật",
       "help": "Trợ giúp & Hỗ trợ",
-      "about": "Giới thiệu"
+      "about": "Giới thiệu",
     },
     "nav": {
       "home": "Trang chủ",
@@ -1178,7 +1185,7 @@ class CodegenLoader extends AssetLoader {
       "profile": "Hồ sơ",
       "profile_info": "Thông tin cá nhân",
       "nav_reconcile": "Kiểm toán",
-      "reconciliation.title": "Kiểm toán"
+      "reconciliation.title": "Kiểm toán",
     },
     "dashboard": {
       "item_count": "Số lượng mục",
@@ -1191,8 +1198,8 @@ class CodegenLoader extends AssetLoader {
         "hour": "{count} giờ trước",
         "hours": "{count} giờ trước",
         "minute": "{count} phút trước",
-        "minutes": "{count} phút trước"
-      }
+        "minutes": "{count} phút trước",
+      },
     },
     "wallet": {
       "my_account": "Tài khoản của tôi",
@@ -1261,15 +1268,15 @@ class CodegenLoader extends AssetLoader {
       "liabilities_desc":
           "Vay + Thẻ tín dụng • dư nợ còn lại, theo dõi áp lực tài chính",
       "investment_roi": "ROI",
-      "investment_breakeven": "Tỷ lệ hòa vốn"
+      "investment_breakeven": "Tỷ lệ hòa vốn",
     },
     "comment": {
       "detail": {
         "title": "Chi tiết bình luận",
         "content": "Nội dung bình luận",
         "post_id": "ID bài đăng",
-        "id": "ID bình luận"
-      }
+        "id": "ID bình luận",
+      },
     },
     "transaction": {
       "title": "Giao dịch",
@@ -1379,10 +1386,7 @@ class CodegenLoader extends AssetLoader {
       "bill_match_hint": "Hóa đơn hàng tháng: {label}",
       "monthly_income_match_hint": "Thu nhập hàng tháng: {label}",
       "location_match_hint": "Bạn đang ở gần đây: {label}",
-      "auto_save_countdown": "Tự động lưu trong {countdown}s...",
       "quick_entry_hint": "chi điện thoại {amount} từ tiền mặt",
-      "quick_entry_parsed_result": "Đã nhận diện: {label}",
-      "quick_entry_category_missing": "Danh mục chưa có (hãy thêm +): {label}",
       "quick_entry_could_not_parse":
           "Không hiểu được nội dung này — vui lòng nhập thủ công",
       "quick_entry_daily_limit_reached":
@@ -1406,13 +1410,18 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_choose_gallery": "Chọn từ thư viện",
       "quick_entry_camera_not_available":
           "Tính năng chụp/quét ảnh chưa khả dụng",
-      "quick_entry_mic_open_settings": "Quyền micro đang tắt — chạm mic lần nữa để mở Cài đặt",
-      "quick_entry_speech_unavailable": "Không dùng được nhập bằng giọng nói — hãy kiểm tra nhận dạng giọng nói trong Cài đặt",
-      "quick_entry_image_unreadable": "Không đọc được ảnh này — hãy thử ảnh JPEG hoặc PNG",
+      "quick_entry_mic_open_settings":
+          "Quyền micro đang tắt — chạm mic lần nữa để mở Cài đặt",
+      "quick_entry_speech_unavailable":
+          "Không dùng được nhập bằng giọng nói — hãy kiểm tra nhận dạng giọng nói trong Cài đặt",
+      "quick_entry_image_unreadable":
+          "Không đọc được ảnh này — hãy thử ảnh JPEG hoặc PNG",
       "quick_entry_batch_limit_notice": "Chỉ đọc {count} ảnh đầu tiên",
       "quick_entry_voice_input": "Nhập bằng giọng nói",
       "quick_entry_voice_stop": "Dừng nghe",
-      "quick_entry_ai_unavailable": "Nhập bằng AI tạm thời không khả dụng — vui lòng nhập tay",
+      "quick_entry_voice_no_speech": "Chưa nghe rõ — chạm mic và nói lại nhé",
+      "quick_entry_ai_unavailable":
+          "Nhập bằng AI tạm thời không khả dụng — vui lòng nhập tay",
       "smart_entry_preview_title_one": "Xem lại giao dịch",
       "smart_entry_preview_title_many": "Xem lại {count} giao dịch",
       "smart_entry_preview_subtitle": "Kiểm tra và chỉnh sửa trước khi lưu",
@@ -1441,7 +1450,7 @@ class CodegenLoader extends AssetLoader {
         "not_editable": "Không thể sửa giao dịch này!",
         "reconciled":
             "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ.",
-        "edit_window": "Chỉ có thể sửa giao dịch trong 30 ngày gần nhất!"
+        "edit_window": "Chỉ có thể sửa giao dịch trong 30 ngày gần nhất!",
       },
       "transfer_money": "Chuyển tiền",
       "reconciled_title": "Đã kiểm toán",
@@ -1454,7 +1463,7 @@ class CodegenLoader extends AssetLoader {
       "transfer_from": "Ví nguồn",
       "transfer_to": "Ví nhận",
       "transfer_swap": "Đổi ví",
-      "transfer_saved": "Đã lưu chuyển tiền thành công"
+      "transfer_saved": "Đã lưu chuyển tiền thành công",
     },
     "budget": {
       "title": "Ngân sách",
@@ -1512,7 +1521,7 @@ class CodegenLoader extends AssetLoader {
           "{count} chi tiêu bất thường so với trung bình 3 tháng trước",
       "insights_title": "Thông tin & cảnh báo",
       "insights_action_review": "Xem báo cáo",
-      "estimate_hint": "Đề xuất: {amount} (trung bình 3 tháng gần nhất)"
+      "estimate_hint": "Đề xuất: {amount} (trung bình 3 tháng gần nhất)",
     },
     "reconciliation": {
       "title": "Đối soát số dư",
@@ -1571,7 +1580,7 @@ class CodegenLoader extends AssetLoader {
       "undo": "Hoàn tác",
       "undo_title": "Hoàn tác đối soát",
       "undo_confirm":
-          "Hoàn tác đối soát mới nhất và xóa các bút toán điều chỉnh?"
+          "Hoàn tác đối soát mới nhất và xóa các bút toán điều chỉnh?",
     },
     "report": {
       "title": "Báo cáo",
@@ -1632,7 +1641,7 @@ class CodegenLoader extends AssetLoader {
       "ai_advice_generated_just_now": "Vừa tạo xong",
       "ai_advice_generated_minutes_ago": "Tạo {count} phút trước",
       "ai_advice_generated_hours_ago": "Tạo {count} giờ trước",
-      "ai_advice_generated_days_ago": "Tạo {count} ngày trước"
+      "ai_advice_generated_days_ago": "Tạo {count} ngày trước",
     },
     "liability": {
       "title": "Vay nợ",
@@ -1662,7 +1671,7 @@ class CodegenLoader extends AssetLoader {
       "borrow_prefix": "Đi vay: ",
       "received": "Đã nhận",
       "to_collect": "Cần thu",
-      "total_lend": "Tổng mượn"
+      "total_lend": "Tổng mượn",
     },
     "profile": {
       "guest": "Khách",
@@ -1809,7 +1818,7 @@ class CodegenLoader extends AssetLoader {
       "feedback_criticism_limits": "Khó sửa hạn mức",
       "feedback_criticism_notifications": "Không có thông báo",
       "feedback_criticism_charts": "Biểu đồ khó xem",
-      "feedback_criticism_speed": "Ứng dụng chậm"
+      "feedback_criticism_speed": "Ứng dụng chậm",
     },
     "guideline": {
       "tasks_title": "Nhiệm vụ",
@@ -1845,7 +1854,7 @@ class CodegenLoader extends AssetLoader {
       "reset_confirm_desc":
           "Bạn có {count} nhiệm vụ đã hoàn thành. Đặt lại sẽ hủy bỏ mọi tiến độ.",
       "reset_confirm_agree": "Xem hướng dẫn",
-      "reset_confirm_cancel": "Hủy"
+      "reset_confirm_cancel": "Hủy",
     },
     "level_lock": {
       "unlock_at_lv": "MỞ KHÓA Ở LV{level}",
@@ -1863,7 +1872,7 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "Kỷ luật đối soát {current}/{total} tuần",
       "task_fixed_budgets": "Thiết lập {current}/{total} ngân sách cố định",
       "task_positive_cash_flow": "Dòng tiền dương trong tháng này",
-      "progress_archived": "đã đạt {percent}% exp"
+      "progress_archived": "đã đạt {percent}% exp",
     },
     "category": {
       "settings_title": "Cài đặt danh mục",
@@ -1971,7 +1980,7 @@ class CodegenLoader extends AssetLoader {
       "market_supermarket": "Chợ & Siêu thị",
       "religious": "Tôn giáo/Tâm linh",
       "leisure": "Vui chơi",
-      "expense_settings_title": "Danh mục chi tiêu"
+      "expense_settings_title": "Danh mục chi tiêu",
     },
     "notification": {
       "channel_name": "Reminders",
@@ -1989,7 +1998,7 @@ class CodegenLoader extends AssetLoader {
       "loan_due_title": "Loan due date approaching",
       "loan_due_body": "Loan '{name}' is due on {date}.",
       "budget_near_limit_body": "Budget \"{name}\" reached 80%.",
-      "budget_over_body": "Budget \"{name}\" exceeded its limit."
+      "budget_over_body": "Budget \"{name}\" exceeded its limit.",
     },
     "tutorial": {
       "nav_title": "Your navigation bar",
@@ -1997,7 +2006,7 @@ class CodegenLoader extends AssetLoader {
           "Phân bổ shows your wallets and budgets, Giao dịch logs a transaction, Hồ sơ is your profile and settings.",
       "transaction_title": "Log a transaction",
       "transaction_desc":
-          "Pick Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ here, then fill in the amount and save."
+          "Pick Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ here, then fill in the amount and save.",
     },
     "sync": {
       "offline_tooltip":
@@ -2013,8 +2022,8 @@ class CodegenLoader extends AssetLoader {
       "discard_message":
           "Một phần dữ liệu của bạn không thể sao lưu và sẽ bị xoá vĩnh viễn khỏi thiết bị này. Hành động này không thể hoàn tác.",
       "discard_confirm": "Xoá",
-      "discard_done": "Đã xoá dữ liệu chưa đồng bộ"
-    }
+      "discard_done": "Đã xoá dữ liệu chưa đồng bộ",
+    },
   };
 
   static const Map<String, dynamic> _ko = {
@@ -2038,13 +2047,13 @@ class CodegenLoader extends AssetLoader {
         "general": "오류가 발생했습니다",
         "retry": "다시 로드하려면 탭하세요",
         "network": "네트워크 오류. 연결을 확인하세요.",
-        "server": "서버 오류. 나중에 다시 시도하세요."
+        "server": "서버 오류. 나중에 다시 시도하세요.",
       },
       "app_check": {
         "initialization_failed": "App Check 초기화 실패. 앱을 다시 시작하세요.",
         "token_refresh_failed": "보안 토큰 새로고침 실패. 연결을 확인하세요.",
-        "device_not_verified": "기기 확인 실패. 이 기기는 지원되지 않을 수 있습니다."
-      }
+        "device_not_verified": "기기 확인 실패. 이 기기는 지원되지 않을 수 있습니다.",
+      },
     },
     "common": {
       "ok": "확인",
@@ -2083,7 +2092,7 @@ class CodegenLoader extends AssetLoader {
       "unit_thousand": "천",
       "guest_login_action": "로그인 / 회원가입",
       "guest_login_continue_local": "로컬 체험 계속하기",
-      "later": "나중에"
+      "later": "나중에",
     },
     "auth": {
       "logout": "로그아웃",
@@ -2113,14 +2122,14 @@ class CodegenLoader extends AssetLoader {
           "user_canceled": "사용자가 인증을 취소했습니다.",
           "app_canceled": "앱이 인증을 취소했습니다.",
           "system_canceled": "시스템이 인증을 취소했습니다.",
-          "generic": "인증 오류: {error}"
-        }
+          "generic": "인증 오류: {error}",
+        },
       },
       "otp": {
         "invalid": "잘못된 OTP 코드",
         "expired": "OTP 코드가 만료되었습니다",
-        "too_many_attempts": "시도 횟수 초과. 나중에 다시 시도하세요"
-      }
+        "too_many_attempts": "시도 횟수 초과. 나중에 다시 시도하세요",
+      },
     },
     "validation": {
       "required": "이 필드는 필수입니다",
@@ -2128,14 +2137,14 @@ class CodegenLoader extends AssetLoader {
       "password_length": "비밀번호는 최소 {length}자 이상이어야 합니다",
       "password_match": "비밀번호가 일치하지 않습니다",
       "phone": "잘못된 전화번호 형식",
-      "max_length_reached": "최대 {count}자에 도달했습니다"
+      "max_length_reached": "최대 {count}자에 도달했습니다",
     },
     "home": {
       "title": "홈",
       "welcome": "환영합니다, {name}님!",
       "recent_activity": "최근 활동",
       "view_all": "모두 보기",
-      "my_wallets": "내 지갑"
+      "my_wallets": "내 지갑",
     },
     "settings": {
       "title": "설정",
@@ -2156,7 +2165,7 @@ class CodegenLoader extends AssetLoader {
       "notifications": "알림",
       "privacy": "개인정보 보호",
       "help": "도움말 및 지원",
-      "about": "정보"
+      "about": "정보",
     },
     "nav": {
       "home": "홈",
@@ -2168,7 +2177,7 @@ class CodegenLoader extends AssetLoader {
       "quick_test_page": "빠른 테스트 페이지",
       "notification": "알림",
       "profile": "프로필",
-      "profile_info": "개인 정보"
+      "profile_info": "개인 정보",
     },
     "dashboard": {
       "item_count": "항목 수",
@@ -2181,8 +2190,8 @@ class CodegenLoader extends AssetLoader {
         "hour": "{count}시간 전",
         "hours": "{count}시간 전",
         "minute": "{count}분 전",
-        "minutes": "{count}분 전"
-      }
+        "minutes": "{count}분 전",
+      },
     },
     "wallet": {
       "my_account": "내 계좌",
@@ -2237,15 +2246,15 @@ class CodegenLoader extends AssetLoader {
       "liabilities": "부채",
       "liabilities_desc": "대출 + 신용카드 · 잔액 추적, 스트레스 모니터링",
       "investment_roi": "ROI",
-      "investment_breakeven": "손익분기점"
+      "investment_breakeven": "손익분기점",
     },
     "comment": {
       "detail": {
         "title": "댓글 세부정보",
         "content": "댓글 내용",
         "post_id": "게시물 ID",
-        "id": "댓글 ID"
-      }
+        "id": "댓글 ID",
+      },
     },
     "transaction": {
       "title": "거래",
@@ -2337,10 +2346,7 @@ class CodegenLoader extends AssetLoader {
       "location_match_hint": "근처에 있음: {label}",
       "bill_match_hint": "월간 청구서: {label}",
       "monthly_income_match_hint": "월간 수입: {label}",
-      "auto_save_countdown": "{countdown}초 후 자동 저장...",
       "quick_entry_hint": "현금으로 휴대폰 {amount} 지출",
-      "quick_entry_parsed_result": "이해됨: {label}",
-      "quick_entry_category_missing": "카테고리를 찾을 수 없음 (+ 필요): {label}",
       "quick_entry_could_not_parse": "이해할 수 없습니다 — 수동으로 입력하세요",
       "quick_entry_daily_limit_reached": "오늘 AI 빠른 입력 한도에 도달했습니다 — 수동으로 입력하세요",
       "quick_entry_device_not_genuine": "이 기능은 정품 기기에서만 사용할 수 있습니다",
@@ -2360,10 +2366,12 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_camera_not_available": "카메라 기능을 아직 사용할 수 없습니다",
       "quick_entry_mic_open_settings": "마이크 권한이 꺼져 있습니다 — 마이크를 다시 눌러 설정을 여세요",
       "quick_entry_speech_unavailable": "음성 입력을 사용할 수 없습니다 — 설정에서 음성 인식을 확인하세요",
-      "quick_entry_image_unreadable": "이 이미지를 읽을 수 없습니다 — JPEG 또는 PNG 사진을 사용해 보세요",
+      "quick_entry_image_unreadable":
+          "이 이미지를 읽을 수 없습니다 — JPEG 또는 PNG 사진을 사용해 보세요",
       "quick_entry_batch_limit_notice": "처음 {count}장의 사진만 읽었습니다",
       "quick_entry_voice_input": "음성 입력",
       "quick_entry_voice_stop": "듣기 중지",
+      "quick_entry_voice_no_speech": "잘 듣지 못했어요 — 마이크를 눌러 다시 말해 주세요",
       "quick_entry_ai_unavailable": "지금은 AI 입력을 사용할 수 없습니다 — 직접 입력해 주세요",
       "smart_entry_preview_title_one": "거래 확인",
       "smart_entry_preview_title_many": "거래 {count}건 확인",
@@ -2392,7 +2400,7 @@ class CodegenLoader extends AssetLoader {
         "liability_settled": "이 부채는 이미 정산되었습니다",
         "not_editable": "이 거래는 편집할 수 없습니다",
         "reconciled": "이 거래는 대사가 완료된 기간에 속합니다. 상쇄할 새 거래를 추가하세요.",
-        "edit_window": "최근 30일 이내의 거래만 편집할 수 있습니다"
+        "edit_window": "최근 30일 이내의 거래만 편집할 수 있습니다",
       },
       "transfer_money": "송금",
       "reconciled_title": "대사 완료",
@@ -2402,7 +2410,7 @@ class CodegenLoader extends AssetLoader {
       "transfer_from": "출금 지갑",
       "transfer_to": "입금 지갑",
       "transfer_swap": "지갑 바꾸기",
-      "transfer_saved": "송금이 저장되었습니다"
+      "transfer_saved": "송금이 저장되었습니다",
     },
     "liability": {
       "title": "부채",
@@ -2430,7 +2438,7 @@ class CodegenLoader extends AssetLoader {
       "borrow_prefix": "차용됨: ",
       "received": "수신됨",
       "to_collect": "수금",
-      "total_lend": "총 대여"
+      "total_lend": "총 대여",
     },
     "notification": {
       "channel_name": "알림",
@@ -2444,7 +2452,7 @@ class CodegenLoader extends AssetLoader {
       "loan_due_title": "대출 만기일이 다가오고 있습니다",
       "loan_due_body": "대출 '{name}'이(가) {date}에 만기됩니다.",
       "budget_near_limit_body": "예산 \"{name}\"이(가) 80%에 도달했습니다.",
-      "budget_over_body": "예산 \"{name}\"이(가) 한도를 초과했습니다."
+      "budget_over_body": "예산 \"{name}\"이(가) 한도를 초과했습니다.",
     },
     "tutorial": {
       "nav_title": "내비게이션 바",
@@ -2452,7 +2460,7 @@ class CodegenLoader extends AssetLoader {
           "Phân 할당은 지갑과 예산을 보여주고, Giao dịch는 거래를 기록하며, Hồ sơ는 프로필과 설정입니다.",
       "transaction_title": "거래 기록",
       "transaction_desc":
-          "여기에서 Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ를 선택한 다음 금액을 입력하고 저장하세요."
+          "여기에서 Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ를 선택한 다음 금액을 입력하고 저장하세요.",
     },
     "budget": {
       "title": "예산",
@@ -2505,7 +2513,7 @@ class CodegenLoader extends AssetLoader {
       "anomaly_hint": "지난 3개월 평균 대비 {count}개의 이상 지출",
       "insights_title": "인사이트 및 경고",
       "insights_action_review": "보고서 보기",
-      "estimate_hint": "제안: {amount} (최근 3개월 평균)"
+      "estimate_hint": "제안: {amount} (최근 3개월 평균)",
     },
     "reconciliation": {
       "title": "조정",
@@ -2560,7 +2568,7 @@ class CodegenLoader extends AssetLoader {
       "locked_sooner": "더 일찍 대조하려면 **프로필**에서 **대조일**을 바꿔 주세요.",
       "locked_got_it": "확인",
       "locked_view_history": "기록 보기",
-      "locked_message": "이번 주기는 이미 대조했어요. 다음 대조는 대조일 다음 날부터 가능해요."
+      "locked_message": "이번 주기는 이미 대조했어요. 다음 대조는 대조일 다음 날부터 가능해요.",
     },
     "report": {
       "title": "보고서",
@@ -2616,7 +2624,7 @@ class CodegenLoader extends AssetLoader {
       "ai_advice_generated_just_now": "방금 생성됨",
       "ai_advice_generated_minutes_ago": "{count}분 전 생성됨",
       "ai_advice_generated_hours_ago": "{count}시간 전 생성됨",
-      "ai_advice_generated_days_ago": "{count}일 전 생성됨"
+      "ai_advice_generated_days_ago": "{count}일 전 생성됨",
     },
     "category": {
       "settings_title": "카테고리 설정",
@@ -2724,7 +2732,7 @@ class CodegenLoader extends AssetLoader {
       "market_supermarket": "시장 및 슈퍼마켓",
       "religious": "종교/영성",
       "leisure": "여가",
-      "expense_settings_title": "지출 카테고리"
+      "expense_settings_title": "지출 카테고리",
     },
     "sync": {
       "offline_tooltip": "오프라인 — 데이터는 재연결될 때까지 이 기기에만 저장됩니다",
@@ -2738,7 +2746,7 @@ class CodegenLoader extends AssetLoader {
       "discard_message":
           "일부 데이터를 백업할 수 없었으며 이 기기에서 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
       "discard_confirm": "삭제",
-      "discard_done": "동기화되지 않은 데이터가 삭제되었습니다"
+      "discard_done": "동기화되지 않은 데이터가 삭제되었습니다",
     },
     "profile": {
       "guest": "게스트",
@@ -2870,7 +2878,7 @@ class CodegenLoader extends AssetLoader {
       "feedback_criticism_limits": "한도 수정이 어려움",
       "feedback_criticism_notifications": "알림 없음",
       "feedback_criticism_charts": "차트를 보기 어려움",
-      "feedback_criticism_speed": "앱이 느림"
+      "feedback_criticism_speed": "앱이 느림",
     },
     "guideline": {
       "tasks_title": "할 일",
@@ -2901,7 +2909,7 @@ class CodegenLoader extends AssetLoader {
       "success_dialog_message": "축하합니다!\n초기 설정을 완료했습니다.",
       "reset_confirm_desc": "{count}개 완료된 작업이 있습니다. 재설정하면 모든 진행 상태가 취소됩니다.",
       "reset_confirm_agree": "튜토리얼 보기",
-      "reset_confirm_cancel": "취소"
+      "reset_confirm_cancel": "취소",
     },
     "level_lock": {
       "unlock_at_lv": "LV{level}에서 잠금 해제",
@@ -2918,8 +2926,8 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "감사 규율 {current}/{total}주",
       "task_fixed_budgets": "고정 예산 {current}/{total}개 설정",
       "task_positive_cash_flow": "이번 달 양의 현금 흐름",
-      "progress_archived": "경험치 {percent}% 달성"
-    }
+      "progress_archived": "경험치 {percent}% 달성",
+    },
   };
   static const Map<String, dynamic> _ja = {
     "app": {
@@ -2942,13 +2950,13 @@ class CodegenLoader extends AssetLoader {
         "general": "エラーが発生しました",
         "retry": "タップして再読み込み",
         "network": "ネットワークエラー。接続を確認してください。",
-        "server": "サーバーエラー。後でもう一度お試しください。"
+        "server": "サーバーエラー。後でもう一度お試しください。",
       },
       "app_check": {
         "initialization_failed": "App Checkの初期化に失敗しました。アプリを再起動してください。",
         "token_refresh_failed": "セキュリティトークンの更新に失敗しました。接続を確認してください。",
-        "device_not_verified": "デバイスの認証に失敗しました。このデバイスはサポートされていない可能性があります。"
-      }
+        "device_not_verified": "デバイスの認証に失敗しました。このデバイスはサポートされていない可能性があります。",
+      },
     },
     "common": {
       "ok": "OK",
@@ -2987,7 +2995,7 @@ class CodegenLoader extends AssetLoader {
       "unit_thousand": "千",
       "guest_login_action": "ログイン / 登録",
       "guest_login_continue_local": "ローカル体験を続ける",
-      "later": "後で"
+      "later": "後で",
     },
     "auth": {
       "logout": "ログアウト",
@@ -3017,14 +3025,14 @@ class CodegenLoader extends AssetLoader {
           "user_canceled": "ユーザーが認証をキャンセルしました。",
           "app_canceled": "アプリが認証をキャンセルしました。",
           "system_canceled": "システムが認証をキャンセルしました。",
-          "generic": "認証エラー: {error}"
-        }
+          "generic": "認証エラー: {error}",
+        },
       },
       "otp": {
         "invalid": "無効なOTPコード",
         "expired": "OTPコードの有効期限が切れました",
-        "too_many_attempts": "試行回数が多すぎます。後でもう一度お試しください"
-      }
+        "too_many_attempts": "試行回数が多すぎます。後でもう一度お試しください",
+      },
     },
     "validation": {
       "required": "このフィールドは必須です",
@@ -3032,14 +3040,14 @@ class CodegenLoader extends AssetLoader {
       "password_length": "パスワードは最低{length}文字である必要があります",
       "password_match": "パスワードが一致しません",
       "phone": "無効な電話番号形式",
-      "max_length_reached": "最大{count}文字に達しました"
+      "max_length_reached": "最大{count}文字に達しました",
     },
     "home": {
       "title": "ホーム",
       "welcome": "ようこそ、{name}さん！",
       "recent_activity": "最近のアクティビティ",
       "view_all": "すべて表示",
-      "my_wallets": "マイウォレット"
+      "my_wallets": "マイウォレット",
     },
     "settings": {
       "title": "設定",
@@ -3060,7 +3068,7 @@ class CodegenLoader extends AssetLoader {
       "notifications": "通知",
       "privacy": "プライバシー",
       "help": "ヘルプとサポート",
-      "about": "情報"
+      "about": "情報",
     },
     "nav": {
       "home": "ホーム",
@@ -3072,7 +3080,7 @@ class CodegenLoader extends AssetLoader {
       "quick_test_page": "クイックテストページ",
       "notification": "通知",
       "profile": "プロフィール",
-      "profile_info": "個人情報"
+      "profile_info": "個人情報",
     },
     "dashboard": {
       "item_count": "アイテム数",
@@ -3085,8 +3093,8 @@ class CodegenLoader extends AssetLoader {
         "hour": "{count}時間前",
         "hours": "{count}時間前",
         "minute": "{count}分前",
-        "minutes": "{count}分前"
-      }
+        "minutes": "{count}分前",
+      },
     },
     "wallet": {
       "my_account": "マイアカウント",
@@ -3140,15 +3148,15 @@ class CodegenLoader extends AssetLoader {
       "liabilities": "負債",
       "liabilities_desc": "ローン + クレジットカード · 残高追跡、ストレス監視",
       "investment_roi": "ROI",
-      "investment_breakeven": "損益分岐点"
+      "investment_breakeven": "損益分岐点",
     },
     "comment": {
       "detail": {
         "title": "コメント詳細",
         "content": "コメント内容",
         "post_id": "投稿ID",
-        "id": "コメントID"
-      }
+        "id": "コメントID",
+      },
     },
     "transaction": {
       "title": "取引",
@@ -3240,10 +3248,7 @@ class CodegenLoader extends AssetLoader {
       "location_match_hint": "近くにいます: {label}",
       "bill_match_hint": "月次請求書: {label}",
       "monthly_income_match_hint": "月次収入: {label}",
-      "auto_save_countdown": "{countdown}秒後に自動保存...",
       "quick_entry_hint": "現金で携帯電話{amount}を支出",
-      "quick_entry_parsed_result": "理解しました: {label}",
-      "quick_entry_category_missing": "カテゴリが見つかりません（+が必要）: {label}",
       "quick_entry_could_not_parse": "理解できませんでした — 手動で入力してください",
       "quick_entry_daily_limit_reached": "本日のAI高速入力の上限に達しました — 手動で入力してください",
       "quick_entry_device_not_genuine": "この機能は正規のデバイスでのみ利用できます",
@@ -3260,12 +3265,14 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_take_photo": "写真を撮影",
       "quick_entry_choose_gallery": "ギャラリーから選択",
       "quick_entry_camera_not_available": "カメラ機能はまだ利用できません",
-      "quick_entry_mic_open_settings": "マイクへのアクセスがオフです — もう一度マイクをタップして設定を開いてください",
+      "quick_entry_mic_open_settings":
+          "マイクへのアクセスがオフです — もう一度マイクをタップして設定を開いてください",
       "quick_entry_speech_unavailable": "音声入力を利用できません — 設定で音声認識を確認してください",
       "quick_entry_image_unreadable": "この画像を読み込めません — JPEG または PNG の写真をお試しください",
       "quick_entry_batch_limit_notice": "最初の{count}枚の写真のみ読み込みました",
       "quick_entry_voice_input": "音声入力",
       "quick_entry_voice_stop": "聞き取りを停止",
+      "quick_entry_voice_no_speech": "聞き取れませんでした — マイクをタップしてもう一度話してください",
       "quick_entry_ai_unavailable": "現在AI入力は利用できません — 手動で入力してください",
       "smart_entry_preview_title_one": "取引を確認",
       "smart_entry_preview_title_many": "{count}件の取引を確認",
@@ -3294,7 +3301,7 @@ class CodegenLoader extends AssetLoader {
         "liability_settled": "この負債はすでに決済されています",
         "not_editable": "この取引は編集できません",
         "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。",
-        "edit_window": "過去30日以内の取引のみ編集できます"
+        "edit_window": "過去30日以内の取引のみ編集できます",
       },
       "transfer_money": "送金",
       "reconciled_title": "照合済み",
@@ -3304,7 +3311,7 @@ class CodegenLoader extends AssetLoader {
       "transfer_from": "送金元ウォレット",
       "transfer_to": "送金先ウォレット",
       "transfer_swap": "ウォレットを入れ替え",
-      "transfer_saved": "送金を保存しました"
+      "transfer_saved": "送金を保存しました",
     },
     "liability": {
       "title": "負債",
@@ -3332,7 +3339,7 @@ class CodegenLoader extends AssetLoader {
       "borrow_prefix": "借り入れ: ",
       "received": "受取済み",
       "to_collect": "回収",
-      "total_lend": "総貸付"
+      "total_lend": "総貸付",
     },
     "notification": {
       "channel_name": "通知",
@@ -3346,14 +3353,14 @@ class CodegenLoader extends AssetLoader {
       "loan_due_title": "ローン支払期日が近づいています",
       "loan_due_body": "ローン'{name}'の支払期日は{date}です。",
       "budget_near_limit_body": "予算\"{name}\"が80%に達しました。",
-      "budget_over_body": "予算\"{name}\"が上限を超えました。"
+      "budget_over_body": "予算\"{name}\"が上限を超えました。",
     },
     "tutorial": {
       "nav_title": "ナビゲーションバー",
       "nav_desc": "Phân 割り当てはウォレットと予算を表示し、Giao dịchは取引を記録し、Hồ sơはプロフィールと設定です。",
       "transaction_title": "取引を記録",
       "transaction_desc":
-          "ここでChi tiêu/Thu nhập/Đầu tư/Vay-Nợを選択し、金額を入力して保存してください。"
+          "ここでChi tiêu/Thu nhập/Đầu tư/Vay-Nợを選択し、金額を入力して保存してください。",
     },
     "budget": {
       "title": "予算",
@@ -3403,7 +3410,7 @@ class CodegenLoader extends AssetLoader {
       "anomaly_hint": "過去3ヶ月の平均と比較して{count}件の異常な支出",
       "insights_title": "インサイトと警告",
       "insights_action_review": "レポートを表示",
-      "estimate_hint": "提案: {amount}（過去3ヶ月の平均）"
+      "estimate_hint": "提案: {amount}（過去3ヶ月の平均）",
     },
     "reconciliation": {
       "title": "調整",
@@ -3457,7 +3464,7 @@ class CodegenLoader extends AssetLoader {
       "locked_sooner": "早めに照合したい場合は、**プロフィール**で**照合日**を変更してください。",
       "locked_got_it": "了解",
       "locked_view_history": "履歴を見る",
-      "locked_message": "この期間はすでに照合済みです。次回は照合日の翌日から可能です。"
+      "locked_message": "この期間はすでに照合済みです。次回は照合日の翌日から可能です。",
     },
     "report": {
       "title": "レポート",
@@ -3513,7 +3520,7 @@ class CodegenLoader extends AssetLoader {
       "ai_advice_generated_just_now": "たった今生成されました",
       "ai_advice_generated_minutes_ago": "{count}分前に生成されました",
       "ai_advice_generated_hours_ago": "{count}時間前に生成されました",
-      "ai_advice_generated_days_ago": "{count}日前に生成されました"
+      "ai_advice_generated_days_ago": "{count}日前に生成されました",
     },
     "category": {
       "settings_title": "カテゴリ設定",
@@ -3621,7 +3628,7 @@ class CodegenLoader extends AssetLoader {
       "market_supermarket": "市場とスーパーマーケット",
       "religious": "宗教/精神性",
       "leisure": "余暇",
-      "expense_settings_title": "支出カテゴリ"
+      "expense_settings_title": "支出カテゴリ",
     },
     "sync": {
       "offline_tooltip": "オフライン — データは再接続するまでこのデバイスにのみ保存されます",
@@ -3633,7 +3640,7 @@ class CodegenLoader extends AssetLoader {
       "discard_title": "同期されていないデータを破棄しますか？",
       "discard_message": "一部のデータをバックアップできず、このデバイスから永続的に削除されます。この操作は取り消せません。",
       "discard_confirm": "破棄",
-      "discard_done": "同期されていないデータが破棄されました"
+      "discard_done": "同期されていないデータが破棄されました",
     },
     "profile": {
       "guest": "ゲスト",
@@ -3763,7 +3770,7 @@ class CodegenLoader extends AssetLoader {
       "feedback_criticism_limits": "上限の編集が難しい",
       "feedback_criticism_notifications": "通知がない",
       "feedback_criticism_charts": "グラフが見づらい",
-      "feedback_criticism_speed": "アプリが遅い"
+      "feedback_criticism_speed": "アプリが遅い",
     },
     "guideline": {
       "tasks_title": "タスク",
@@ -3794,7 +3801,7 @@ class CodegenLoader extends AssetLoader {
       "success_dialog_message": "おめでとうございます！\n初期設定を完了しました。",
       "reset_confirm_desc": "{count}個の完了したタスクがあります。リセットするとすべての進行状況が取り消されます。",
       "reset_confirm_agree": "チュートリアルを見る",
-      "reset_confirm_cancel": "キャンセル"
+      "reset_confirm_cancel": "キャンセル",
     },
     "level_lock": {
       "unlock_at_lv": "LV{level}でロック解除",
@@ -3810,8 +3817,8 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "監査規律{current}/{total}週",
       "task_fixed_budgets": "固定予算{current}/{total}個を設定",
       "task_positive_cash_flow": "今月プラスのキャッシュフロー",
-      "progress_archived": "経験値 {percent}% 達成"
-    }
+      "progress_archived": "経験値 {percent}% 達成",
+    },
   };
   static const Map<String, dynamic> _zh = {
     "app": {
@@ -3834,13 +3841,13 @@ class CodegenLoader extends AssetLoader {
         "general": "发生错误",
         "retry": "点击此处重新加载",
         "network": "网络错误。请检查您的连接。",
-        "server": "服务器错误。请稍后再试。"
+        "server": "服务器错误。请稍后再试。",
       },
       "app_check": {
         "initialization_failed": "App Check 初始化失败。请重新启动应用程序。",
         "token_refresh_failed": "无法刷新安全令牌。请检查您的连接。",
-        "device_not_verified": "设备验证失败。此设备可能不受支持。"
-      }
+        "device_not_verified": "设备验证失败。此设备可能不受支持。",
+      },
     },
     "common": {
       "ok": "确定",
@@ -3879,7 +3886,7 @@ class CodegenLoader extends AssetLoader {
       "unit_thousand": "千",
       "guest_login_action": "登录 / 注册",
       "guest_login_continue_local": "继续本地体验",
-      "later": "以后再说"
+      "later": "以后再说",
     },
     "auth": {
       "logout": "退出",
@@ -3909,14 +3916,14 @@ class CodegenLoader extends AssetLoader {
           "user_canceled": "用户取消了身份验证。",
           "app_canceled": "应用程序取消了身份验证。",
           "system_canceled": "系统取消了身份验证。",
-          "generic": "身份验证错误: {error}"
-        }
+          "generic": "身份验证错误: {error}",
+        },
       },
       "otp": {
         "invalid": "无效的 OTP 代码",
         "expired": "OTP 代码已过期",
-        "too_many_attempts": "尝试次数过多。请稍后再试"
-      }
+        "too_many_attempts": "尝试次数过多。请稍后再试",
+      },
     },
     "validation": {
       "required": "此字段为必填项",
@@ -3924,14 +3931,14 @@ class CodegenLoader extends AssetLoader {
       "password_length": "密码必须至少 {length} 个字符",
       "password_match": "密码不匹配",
       "phone": "无效的手机号码格式",
-      "max_length_reached": "已达到最大 {count} 个字符"
+      "max_length_reached": "已达到最大 {count} 个字符",
     },
     "home": {
       "title": "首页",
       "welcome": "欢迎，{name}！",
       "recent_activity": "最近活动",
       "view_all": "查看全部",
-      "my_wallets": "我的钱包"
+      "my_wallets": "我的钱包",
     },
     "settings": {
       "title": "设置",
@@ -3952,7 +3959,7 @@ class CodegenLoader extends AssetLoader {
       "notifications": "通知",
       "privacy": "隐私",
       "help": "帮助与支持",
-      "about": "关于"
+      "about": "关于",
     },
     "nav": {
       "home": "首页",
@@ -3964,7 +3971,7 @@ class CodegenLoader extends AssetLoader {
       "quick_test_page": "快速测试页面",
       "notification": "通知",
       "profile": "个人资料",
-      "profile_info": "个人信息"
+      "profile_info": "个人信息",
     },
     "dashboard": {
       "item_count": "项目数量",
@@ -3977,8 +3984,8 @@ class CodegenLoader extends AssetLoader {
         "hour": "{count}小时前",
         "hours": "{count}小时前",
         "minute": "{count}分钟前",
-        "minutes": "{count}分钟前"
-      }
+        "minutes": "{count}分钟前",
+      },
     },
     "wallet": {
       "my_account": "我的账户",
@@ -4031,15 +4038,15 @@ class CodegenLoader extends AssetLoader {
       "liabilities": "负债",
       "liabilities_desc": "贷款 + 信用卡 · 余额跟踪、压力监控",
       "investment_roi": "ROI",
-      "investment_breakeven": "盈亏平衡点"
+      "investment_breakeven": "盈亏平衡点",
     },
     "comment": {
       "detail": {
         "title": "评论详情",
         "content": "评论内容",
         "post_id": "帖子 ID",
-        "id": "评论 ID"
-      }
+        "id": "评论 ID",
+      },
     },
     "transaction": {
       "title": "交易",
@@ -4131,10 +4138,7 @@ class CodegenLoader extends AssetLoader {
       "location_match_hint": "您在附近: {label}",
       "bill_match_hint": "月度账单: {label}",
       "monthly_income_match_hint": "月度收入: {label}",
-      "auto_save_countdown": "{countdown}秒后自动保存...",
       "quick_entry_hint": "现金支付手机 {amount}",
-      "quick_entry_parsed_result": "已理解: {label}",
-      "quick_entry_category_missing": "未找到类别（需要 +）: {label}",
       "quick_entry_could_not_parse": "无法理解 — 请手动填写",
       "quick_entry_daily_limit_reached": "今日 AI 快速输入上限已达到 — 请手动输入",
       "quick_entry_device_not_genuine": "此功能仅限正品设备使用",
@@ -4156,6 +4160,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "仅读取了前 {count} 张照片",
       "quick_entry_voice_input": "语音输入",
       "quick_entry_voice_stop": "停止聆听",
+      "quick_entry_voice_no_speech": "没听清 — 请点击麦克风再说一次",
       "quick_entry_ai_unavailable": "AI 输入暂时不可用 — 请手动填写",
       "smart_entry_preview_title_one": "确认交易",
       "smart_entry_preview_title_many": "确认 {count} 笔交易",
@@ -4183,7 +4188,7 @@ class CodegenLoader extends AssetLoader {
         "liability_settled": "此债务已清算",
         "not_editable": "此交易无法编辑",
         "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。",
-        "edit_window": "您只能编辑过去 30 天内的交易"
+        "edit_window": "您只能编辑过去 30 天内的交易",
       },
       "transfer_money": "转账",
       "reconciled_title": "已对账",
@@ -4193,7 +4198,7 @@ class CodegenLoader extends AssetLoader {
       "transfer_from": "转出钱包",
       "transfer_to": "转入钱包",
       "transfer_swap": "交换钱包",
-      "transfer_saved": "转账已成功保存"
+      "transfer_saved": "转账已成功保存",
     },
     "liability": {
       "title": "负债",
@@ -4220,7 +4225,7 @@ class CodegenLoader extends AssetLoader {
       "borrow_prefix": "已借入: ",
       "received": "已收到",
       "to_collect": "待收款",
-      "total_lend": "总借出"
+      "total_lend": "总借出",
     },
     "notification": {
       "channel_name": "提醒",
@@ -4234,13 +4239,13 @@ class CodegenLoader extends AssetLoader {
       "loan_due_title": "贷款到期日即将到来",
       "loan_due_body": "贷款 '{name}' 将于 {date} 到期。",
       "budget_near_limit_body": "预算 \"{name}\" 已达到 80%。",
-      "budget_over_body": "预算 \"{name}\" 超出了限额。"
+      "budget_over_body": "预算 \"{name}\" 超出了限额。",
     },
     "tutorial": {
       "nav_title": "您的导航栏",
       "nav_desc": "Phân 分配显示您的钱包和预算，Giao dịch 记录交易，Hồ sơ 是您的个人资料和设置。",
       "transaction_title": "记录交易",
-      "transaction_desc": "在这里选择 Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ，然后填写金额并保存。"
+      "transaction_desc": "在这里选择 Chi tiêu/Thu nhập/Đầu tư/Vay-Nợ，然后填写金额并保存。",
     },
     "budget": {
       "title": "预算",
@@ -4289,7 +4294,7 @@ class CodegenLoader extends AssetLoader {
       "anomaly_hint": "与过去 3 个月平均相比有 {count} 笔异常支出",
       "insights_title": "洞察与警告",
       "insights_action_review": "查看报告",
-      "estimate_hint": "建议: {amount}（过去 3 个月平均）"
+      "estimate_hint": "建议: {amount}（过去 3 个月平均）",
     },
     "reconciliation": {
       "title": "对账",
@@ -4339,7 +4344,7 @@ class CodegenLoader extends AssetLoader {
       "locked_sooner": "想提前对账，请在**个人资料**中更改**对账日**。",
       "locked_got_it": "知道了",
       "locked_view_history": "查看记录",
-      "locked_message": "本周期已对账。下次对账在对账日之后开放。"
+      "locked_message": "本周期已对账。下次对账在对账日之后开放。",
     },
     "report": {
       "title": "报告",
@@ -4394,7 +4399,7 @@ class CodegenLoader extends AssetLoader {
       "ai_advice_generated_just_now": "刚刚生成",
       "ai_advice_generated_minutes_ago": "{count} 分钟前生成",
       "ai_advice_generated_hours_ago": "{count} 小时前生成",
-      "ai_advice_generated_days_ago": "{count} 天前生成"
+      "ai_advice_generated_days_ago": "{count} 天前生成",
     },
     "category": {
       "settings_title": "类别设置",
@@ -4502,7 +4507,7 @@ class CodegenLoader extends AssetLoader {
       "market_supermarket": "市场与超市",
       "religious": "宗教/精神",
       "leisure": "休闲",
-      "expense_settings_title": "支出类别"
+      "expense_settings_title": "支出类别",
     },
     "sync": {
       "offline_tooltip": "离线 — 数据仅在重新连接前保存在此设备上",
@@ -4514,7 +4519,7 @@ class CodegenLoader extends AssetLoader {
       "discard_title": "丢弃未同步的数据？",
       "discard_message": "某些数据无法备份，并将从此设备永久删除。此操作无法撤销。",
       "discard_confirm": "丢弃",
-      "discard_done": "已丢弃未同步的数据"
+      "discard_done": "已丢弃未同步的数据",
     },
     "profile": {
       "guest": "访客",
@@ -4642,7 +4647,7 @@ class CodegenLoader extends AssetLoader {
       "feedback_criticism_limits": "限额编辑困难",
       "feedback_criticism_notifications": "没有通知",
       "feedback_criticism_charts": "图表难以查看",
-      "feedback_criticism_speed": "应用程序缓慢"
+      "feedback_criticism_speed": "应用程序缓慢",
     },
     "guideline": {
       "tasks_title": "任务",
@@ -4673,7 +4678,7 @@ class CodegenLoader extends AssetLoader {
       "success_dialog_message": "恭喜！\n您已完成初始设置。",
       "reset_confirm_desc": "您已完成 {count} 个任务。重置将撤消所有进度。",
       "reset_confirm_agree": "查看教程",
-      "reset_confirm_cancel": "取消"
+      "reset_confirm_cancel": "取消",
     },
     "level_lock": {
       "unlock_at_lv": "在 LV{level} 解锁",
@@ -4689,8 +4694,8 @@ class CodegenLoader extends AssetLoader {
       "task_reconciliation_streak": "对账纪律 {current}/{total} 周",
       "task_fixed_budgets": "设置 {current}/{total} 个固定预算",
       "task_positive_cash_flow": "本月正向现金流",
-      "progress_archived": "已达成 {percent}% 经验"
-    }
+      "progress_archived": "已达成 {percent}% 经验",
+    },
   };
 
   static final Map<String, Map<String, dynamic>> mapLocales = {
@@ -4698,7 +4703,7 @@ class CodegenLoader extends AssetLoader {
     'vi': _vi,
     'ko': _ko,
     'ja': _ja,
-    'zh': _zh
+    'zh': _zh,
   };
 }
 
@@ -5099,10 +5104,6 @@ class PrjLocaleKeys {
   static const transaction_location_match_hint =
       'transaction.location_match_hint';
   static const transaction_quick_entry_hint = 'transaction.quick_entry_hint';
-  static const transaction_quick_entry_parsed_result =
-      'transaction.quick_entry_parsed_result';
-  static const transaction_quick_entry_category_missing =
-      'transaction.quick_entry_category_missing';
   static const transaction_quick_entry_could_not_parse =
       'transaction.quick_entry_could_not_parse';
   static const transaction_quick_entry_daily_limit_reached =
@@ -5143,6 +5144,8 @@ class PrjLocaleKeys {
       'transaction.quick_entry_voice_input';
   static const transaction_quick_entry_voice_stop =
       'transaction.quick_entry_voice_stop';
+  static const transaction_quick_entry_voice_no_speech =
+      'transaction.quick_entry_voice_no_speech';
   static const transaction_quick_entry_ai_unavailable =
       'transaction.quick_entry_ai_unavailable';
   static const transaction_smart_entry_preview_title_one =
@@ -5172,10 +5175,6 @@ class PrjLocaleKeys {
 
   // Aliases for quick_entry keys (for convenience)
   static const quick_entry_hint = 'transaction.quick_entry_hint';
-  static const quick_entry_parsed_result =
-      'transaction.quick_entry_parsed_result';
-  static const quick_entry_category_missing =
-      'transaction.quick_entry_category_missing';
   static const quick_entry_could_not_parse =
       'transaction.quick_entry_could_not_parse';
   static const quick_entry_daily_limit_reached =
@@ -5209,10 +5208,10 @@ class PrjLocaleKeys {
       'transaction.quick_entry_image_unreadable';
   static const quick_entry_batch_limit_notice =
       'transaction.quick_entry_batch_limit_notice';
-  static const quick_entry_voice_input =
-      'transaction.quick_entry_voice_input';
-  static const quick_entry_voice_stop =
-      'transaction.quick_entry_voice_stop';
+  static const quick_entry_voice_input = 'transaction.quick_entry_voice_input';
+  static const quick_entry_voice_stop = 'transaction.quick_entry_voice_stop';
+  static const quick_entry_voice_no_speech =
+      'transaction.quick_entry_voice_no_speech';
   static const quick_entry_ai_unavailable =
       'transaction.quick_entry_ai_unavailable';
   static const smart_entry_preview_title_one =
@@ -5241,8 +5240,6 @@ class PrjLocaleKeys {
       'transaction.smart_entry_preview_saved_many';
   static const transaction_claims_in_progress =
       'transaction.claims_in_progress';
-  static const transaction_auto_save_countdown =
-      'transaction.auto_save_countdown';
   static const transaction_validation = 'transaction.validation';
   static const transaction_validation_amount_required =
       'transaction.validation.amount_required';
@@ -5816,7 +5813,8 @@ class PrjLocaleKeys {
   static const guideline_task_wallet_balance = 'guideline.task_wallet_balance';
   static const guideline_task_budget_limit = 'guideline.task_budget_limit';
   static const guideline_task_min_living = 'guideline.task_min_living';
-  static const guideline_task_first_transaction = 'guideline.task_first_transaction';
+  static const guideline_task_first_transaction =
+      'guideline.task_first_transaction';
   static const guideline_task_investment = 'guideline.task_investment';
   static const guideline_task_liability = 'guideline.task_liability';
   static const guideline_banner_title_completed =

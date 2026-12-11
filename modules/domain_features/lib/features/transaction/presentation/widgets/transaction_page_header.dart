@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../get_x/expense_form_controller.dart';
-import '../get_x/quick_entry_session.dart';
 import '../get_x/transaction_controller.dart';
-import '../get_x/transaction_form_controller.dart';
 import 'transaction_header_actions.dart';
 import 'transaction_header_title.dart';
 
@@ -115,11 +113,7 @@ class TransactionPageHeader extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  TransactionHeaderTitle(
-                    controller: controller,
-                    quickEntryControllerFor: _quickEntryControllerFor,
-                    flex: 2,
-                  ),
+                  TransactionHeaderTitle(controller: controller, flex: 2),
                   const CcSpaceMD(),
                   Expanded(
                     flex: 3,
@@ -176,10 +170,7 @@ class TransactionPageHeader extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              TransactionHeaderTitle(
-                controller: controller,
-                quickEntryControllerFor: _quickEntryControllerFor,
-              ),
+              TransactionHeaderTitle(controller: controller),
               TransactionHeaderActions(
                 controller: controller,
                 onSubmit: onSubmit,
@@ -199,13 +190,5 @@ class TransactionPageHeader extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  QuickEntrySession? _quickEntryControllerFor(TransactionTabKind tab) {
-    final TransactionFormController? form =
-        (tab == TransactionTabKind.expense && expenseFormController != null)
-        ? expenseFormController
-        : controller.getQuickEntryControllerForTab(tab);
-    return form?.quickEntry;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
@@ -43,6 +45,17 @@ class ParseSmartEntryUseCase {
   /// The remote policy turned the cloud AI off (kill switch, or a region
   /// it is not rolled out to yet).
   static const String cloudDisabledReason = 'cloud_disabled';
+
+  /// The model did not answer in time.
+  static const String timeoutReason = 'ai_timeout';
+
+  /// How long the model may take to read a text, and a set of photos: a
+  /// request that hangs (a poor connection, a stalled call) must not leave
+  /// the entry box locked.
+  @visibleForTesting
+  Duration textTimeout = const Duration(seconds: 30);
+  @visibleForTesting
+  Duration imageTimeout = const Duration(seconds: 60);
 
   final GetCategoriesUseCase _getCategories;
   final CurrencyConversionService _conversionService;
@@ -92,7 +105,17 @@ class ParseSmartEntryUseCase {
       return const Error(CcValidationFailure(dailyLimitReachedReason));
     }
 
-    final result = await _generate(input, context, maxTransactions);
+    final CcAiResult result;
+    try {
+      result = await _generate(
+        input,
+        context,
+        maxTransactions,
+      ).timeout(input is SmartEntryImagesInput ? imageTimeout : textTimeout);
+    } on TimeoutException {
+      '[AI_PARSING] [GEMINI] ⏱️ Gemini timed out'.Log('ParseSmartEntryUseCase');
+      return const Error(CcServerFailure(timeoutReason));
+    }
     final response = result.text;
     if (response == null) {
       '[AI_PARSING] [GEMINI] ❌ Gemini failed: ${result.failure}'.Log(

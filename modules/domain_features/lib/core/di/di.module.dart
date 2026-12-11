@@ -276,8 +276,6 @@ import 'package:domain_features/features/transaction/presentation/get_x/investme
     as _i135;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_analytics.dart'
     as _i306;
-import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_auto_save_helper.dart'
-    as _i84;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_batch_committer.dart'
     as _i985;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart'
@@ -324,8 +322,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     gh.factory<_i917.QuickEditTransactionSheetController>(
         () => _i917.QuickEditTransactionSheetController());
-    gh.factory<_i84.QuickEntryAutoSaveHelper>(
-        () => _i84.QuickEntryAutoSaveHelper());
     gh.lazySingleton<_i866.AiAdviceCacheDataSource>(
         () => _i866.AiAdviceCacheDataSource());
     gh.lazySingleton<_i556.FirestoreSyncService>(

@@ -5,22 +5,17 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
-import '../get_x/quick_entry_session.dart';
 import '../get_x/transaction_controller.dart';
-import 'transaction_auto_save_message.dart';
 import 'transaction_wallet_summary.dart';
 
 class TransactionHeaderTitle extends StatelessWidget {
   const TransactionHeaderTitle({
     super.key,
     required this.controller,
-    this.quickEntryControllerFor,
     this.flex = 1,
   });
 
   final TransactionController controller;
-  final QuickEntrySession? Function(TransactionTabKind tab)?
-  quickEntryControllerFor;
 
   /// Share of the header row this title takes (it is an [Expanded]).
   final int flex;
@@ -32,22 +27,11 @@ class TransactionHeaderTitle extends StatelessWidget {
       child: Obx(() {
         final bool showSummary = controller.showWalletSummaryTemporarily.value;
 
-        final tabs = controller.visibleTabs;
-        final activeTab =
-            tabs[controller.selectedTabIndex.value.clamp(0, tabs.length - 1)];
-        final quickEntry = quickEntryControllerFor?.call(activeTab);
-        final countdown = quickEntry?.autoSaveCountdown.value ?? 0;
-
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           child: showSummary
               ? const TransactionWalletSummary(key: ValueKey('wallet_summary'))
-              : (countdown > 0 && quickEntry != null
-                    ? TransactionAutoSaveMessage(
-                        countdown: countdown,
-                        onCancel: quickEntry.cancelAutoSaveManually,
-                      )
-                    : _buildPageTitle(context)),
+              : _buildPageTitle(context),
         );
       }),
     );

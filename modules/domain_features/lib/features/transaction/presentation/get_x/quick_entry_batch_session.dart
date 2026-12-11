@@ -110,7 +110,7 @@ class QuickEntryBatchSession extends QuickEntrySession {
     }
     '[AI_PARSING] [GEMINI] ✅ Gemini AI batch parsing succeeded | rowsCount=${cloud.rows.length} rows=${cloud.rows.map((r) => r.toJson()).toList()}'
         .Log('QuickEntryBatchSession');
-    if (context.mounted) await presentQuickEntryPreview(context, cloud.rows);
+    if (context.mounted) await deliverQuickEntryRows(context, cloud.rows);
   }
 
   @override

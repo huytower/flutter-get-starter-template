@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cc_sdk/export_cc_sdk.dart';
@@ -149,7 +150,31 @@ void main() {
       );
       expect(await prefs.getTodayFallbackCount(), 1);
     });
+
+    test('gives up with ai_timeout when the model never answers', () async {
+      final useCase = ParseSmartEntryUseCase(
+        _StubGetCategories([_food]),
+        CurrencyConversionService(_UnusedRateRepository()),
+        _SilentAiClient(),
+        _StubWalletRepository(),
+        prefs,
+      )..textTimeout = const Duration(milliseconds: 20);
+
+      final result = await useCase.call(input: _text);
+
+      expect(failureOf(result), ParseSmartEntryUseCase.timeoutReason);
+    });
   });
+}
+
+/// A model that never answers (a stalled connection).
+class _SilentAiClient implements CcAiClient {
+  @override
+  Future<CcAiResult> generate({
+    required String prompt,
+    List<CcAiImage> images = const [],
+    CcAiSchema? responseSchema,
+  }) => Completer<CcAiResult>().future;
 }
 
 /// These tests never reach the AI call; if one does, it fails like an

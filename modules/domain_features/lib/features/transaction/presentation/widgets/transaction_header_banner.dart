@@ -171,36 +171,29 @@ class TransactionHeaderBanner extends StatelessWidget {
     );
   }
 
+  /// Its own [Obx]: this is built inside `ValueListenableBuilder`s, whose
+  /// builders run after the banner's [Obx] has stopped recording, so reads
+  /// here would never rebuild the mic, the spinner or the message.
   Widget _buildQuickEntrySection(
     BuildContext context,
     QuickEntrySession controller,
     Color accentColor,
   ) {
-    final suggestion = controller.quickEntrySuggestion.value;
-    final errorKey = controller.quickEntryErrorKey.value;
-    return QuickEntrySection(
-      controller: controller.quickEntryController,
-      hasParsing: controller.hasParsingQuickEntry.value,
-      hasListening: controller.hasListeningQuickEntry.value,
-      suggestionLabel: suggestion != null
-          ? controller.quickEntryResultLabel(suggestion)
-          : null,
-      hasCategoryMissing: controller.hasQuickEntryCategoryInvalid,
-      errorText: errorKey != null ? el.tr(errorKey) : null,
-      hintText: _hintText(),
-      activeColor: accentColor,
-      onSubmitted: (_) => controller.submitQuickEntry(context),
-      onMicTap: () => controller.toggleVoiceQuickEntry(context),
-      onScanTap: () => controller.scanReceipt(context),
-      onApplySuggestion: () {
-        if (suggestion != null) controller.applyQuickEntryParse(suggestion);
-      },
-      onDismissSuggestion: controller.dismissQuickEntrySuggestion,
-      onClear: () {
-        controller.dismissQuickEntrySuggestion();
-        controller.hasParsingQuickEntry.value = false;
-      },
-    );
+    return Obx(() {
+      final errorKey = controller.quickEntryErrorKey.value;
+      return QuickEntrySection(
+        controller: controller.quickEntryController,
+        hasParsing: controller.hasParsingQuickEntry.value,
+        hasListening: controller.hasListeningQuickEntry.value,
+        errorText: errorKey != null ? el.tr(errorKey) : null,
+        hintText: _hintText(),
+        activeColor: accentColor,
+        onSubmitted: (_) => controller.submitQuickEntry(context),
+        onMicTap: () => controller.toggleVoiceQuickEntry(context),
+        onScanTap: () => controller.scanReceipt(context),
+        onClear: controller.abandonQuickEntryParse,
+      );
+    });
   }
 
   /// "spend phone 100 $ by cash": the example amount in the user's currency.

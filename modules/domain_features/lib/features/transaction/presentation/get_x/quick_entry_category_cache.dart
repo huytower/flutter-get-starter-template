@@ -1,14 +1,12 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 
-import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/domain/entities/category_entity.dart';
 import '../../domain/entities/parsed_transaction_entity.dart';
 import 'quick_entry_parser.dart';
 import 'transaction_form_controller.dart';
 
 /// The categories a quick entry may resolve to in one form: loads and caches
-/// them, labels a parsed result, and says whether its category is usable.
+/// them, and says whether a parsed result's category is usable.
 class QuickEntryCategoryCache {
   QuickEntryCategoryCache(this._form, this._parser);
 
@@ -47,26 +45,6 @@ class QuickEntryCategoryCache {
       if (category.id == id) return category;
     }
     return null;
-  }
-
-  /// Display label for a suggestion, e.g. "50.00k · Cà phê · 12/08" — lists
-  /// only whatever actually resolved.
-  String labelFor(ParsedTransactionEntity result) {
-    final parts = <String>[];
-    if (result.amount != null) {
-      parts.add(formatShortCurrencyWithSymbol(result.amount!));
-    }
-    if (result.categoryId != null && _form.quickEntryShowsCategoryInLabel) {
-      final category = find(result.categoryId!);
-      if (category != null) parts.add(el.tr(category.nameKey));
-    }
-    if (result.date != null) {
-      parts.add(el.DateFormat('dd/MM').format(result.date!));
-    }
-    if (parts.isEmpty && result.note != null) {
-      parts.add(result.note!);
-    }
-    return parts.join(' · ');
   }
 
   /// Whether [result]'s category is unusable in this form — never resolved,

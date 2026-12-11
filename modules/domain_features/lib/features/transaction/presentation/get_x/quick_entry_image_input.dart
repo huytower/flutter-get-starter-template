@@ -148,7 +148,7 @@ class QuickEntryImageInput {
       '[AI_PARSING] [GEMINI] ✅ Gemini AI parsing succeeded | rowsCount=${cloud.rows.length} rows=${cloud.rows.map((r) => r.toJson()).toList()}'
           .Log('QuickEntryInput');
       if (context.mounted) {
-        await _session.presentQuickEntryPreview(context, cloud.rows);
+        await _session.deliverQuickEntryRows(context, cloud.rows);
       }
       return;
     }

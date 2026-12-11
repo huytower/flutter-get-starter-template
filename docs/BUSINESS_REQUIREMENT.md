@@ -519,22 +519,26 @@ user's consent to share data with Gemini, because every AI input is sent to Gemi
 - **Daily limit:** **5 Gemini calls per day** in release builds (unlimited in debug), counted on the device only.
   Reinstalling the app resets the count. Accepted by design: a reinstall also loses the user's local financial
   data, so it is not a practical way around the limit.
-- **Currency and language (today):** Smart Entry is shown once the onboarding guideline is complete, and only
-  when the book currency is **VND** and the app language is Vietnamese or English (`QuickEntrySection`,
-  `TransactionHeaderBanner`). A user with another book currency does not see it, even at LV3 / VIP with
-  consent. The local parser and its datasets are built for Vietnamese amounts ("50k", "2tr").
-- [Planned] **All app currencies**: open Smart Entry for USD, JPY, EUR, KRW and CNY books once the parser,
-  quick-amount datasets and Gemini prompts handle each currency; the VND-only gate is then removed.
+- **Currency and language:** Smart Entry is shown once the onboarding guideline is complete, in every region the
+  remote policy opens the cloud AI to, and wherever the on-device parser reads the input (Vietnamese or English
+  with a **VND** book). The local parser and its datasets are built for Vietnamese amounts ("50k", "2tr"); other
+  languages and currencies are read by Gemini only. Rollout and kill switch: `docs/AI_QUICK_ENTRY_ROLLOUT.md`.
 
 **Smart Entry (Tăng tốc bằng AI & Logic):**
 - **Text**: e.g. "50k cafe" → amount 50,000, category Cafe. Parsed locally first (regex and alias datasets per
   language), then **always sent to Gemini** on submit. The local result is used only once the daily limit is
   reached.
-- **Voice**: dictation feeds the same text pipeline.
+- **Voice**: dictation feeds the same text pipeline. Listening ends after 2 s of silence, or 15 s at most (a
+  watchdog stops a recognizer that misses both); the words are then sent without waiting for the user. Nothing
+  heard → "Didn't catch that".
 - **Receipt image**: from camera or gallery, sent directly to Gemini. Up to 5 images per batch; up to 20 transactions per parse.
-- **Preview before save**: parsed rows open in a preview sheet where amount, category, wallet and date can be corrected, then saved as a batch.
+- **Clear result → form**: one entry with an amount, the tab's type and a category the user keeps (enabled in
+  category settings; on Investment / Borrow / Lend, one of their records) fills the form; only Save is left.
+- **Unclear result → preview**: several entries, or a category the user does not keep, open a preview sheet where
+  amount, category, wallet and date can be corrected. Confirming saves directly on Expense / Income (no form), and
+  fills the form on the asset tabs.
+- **Time limit**: a cloud call gives up after 30 s (60 s for receipts), so the entry box never stays locked.
 - **Safety**: amounts above 500,000,000 are rejected as likely phone or serial numbers; phone numbers and invoice numbers are stripped before parsing.
-- [Planned] Auto-save countdown (code exists but is switched off).
 
 **Smart Suggestions (no AI call):**
 - **Time-based**: 06–10 → coffee/breakfast · 11–14 → eating out · 18–21 → food & drink

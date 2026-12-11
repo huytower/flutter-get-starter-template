@@ -389,8 +389,8 @@ class ProfileController extends PrjGetController {
 `QuickEntryBatchSession`) built from itself and an injected `QuickEntryHandler`; per-form behaviour comes from hooks
 on `TransactionFormController` (`quickEntryCategoryType`, `applyQuickEntryCategory`, ...), not from a mixin.
 The session itself only holds state and orchestration; each flow is a small class it owns: `QuickEntryTextInput`,
-`QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, plus the stateless
-`QuickEntryIntentRouter`.
+`QuickEntryImageInput`, `QuickEntryVoiceInput`, `QuickEntryCategoryCache`, `QuickEntryResultDelivery`, plus the
+stateless `QuickEntryIntentRouter`.
 **Legacy, do not copy:** controllers above 5 dependencies (`ReportController`, ...) and widgets below the page that
 still call `getIt` are debt to migrate, not patterns. Do not add new ones.
 **Reference for points 1–3:** `wallet`. `WalletController` takes 5 collaborators: `LoadWalletOverviewUseCase`,
