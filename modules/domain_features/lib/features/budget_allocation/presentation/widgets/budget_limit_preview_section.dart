@@ -123,6 +123,9 @@ class BudgetLimitPreviewSection extends StatelessWidget {
       horizontal: CcPaddingParams.SPACE_LG,
       child: GridView.builder(
         shrinkWrap: true,
+        // A grid adds the window's bottom inset (the floating bar) to itself
+        // unless told otherwise; the page already leaves that room.
+        padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: _columns,

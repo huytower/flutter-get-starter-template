@@ -23,6 +23,20 @@ void main() {
     }
   });
 
+  test('every navigation tab has its icon file', () {
+    for (final name in [
+      PrjPopIcons.navAllocation,
+      PrjPopIcons.navTransaction,
+      PrjPopIcons.navProfile,
+    ]) {
+      expect(
+        File(PrjPopIcons.assetOf(name)).existsSync(),
+        isTrue,
+        reason: name,
+      );
+    }
+  });
+
   test('only the Pop theme registers the icon pack', () {
     for (final brightness in Brightness.values) {
       expect(

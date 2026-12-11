@@ -142,15 +142,25 @@ class _NavigationBarState extends State<NavigationBar>
       : null;
 
   /// A tab icon from the nav icon set: a white-on-clear image the bar tints
-  /// with the selected or unselected colour.
-  Widget Function(double size, Color color) _navIcon(String asset) =>
-      (size, color) => Image.asset(
-        asset,
-        width: size,
-        height: size,
-        color: color,
-        colorBlendMode: BlendMode.srcIn,
-        filterQuality: FilterQuality.high,
+  /// with the selected or unselected colour. The Pop style draws the colour
+  /// art [popIcon] instead, the same in both states (the bar marks the
+  /// selected tab by size, shadow and label); the art leaves room for its own
+  /// shadow, so it is drawn a little larger to match the glyphs.
+  Widget Function(double size, Color color) _navIcon(
+    String asset,
+    String popIcon,
+  ) =>
+      (size, color) => PrjStyleIcon(
+        popIcon: popIcon,
+        popSize: size * 1.1,
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          color: color,
+          colorBlendMode: BlendMode.srcIn,
+          filterQuality: FilterQuality.high,
+        ),
       );
 
   List<CcCurvedNavigationItem> get _destinations => [
@@ -158,7 +168,7 @@ class _NavigationBarState extends State<NavigationBar>
       inactiveIcon: Icons.pie_chart_outline,
       activeIcon: Icons.pie_chart,
       inactiveIconBuilder: _popIcon(PrjPopIcons.chart),
-      iconBuilder: _navIcon(_budgetIcon),
+      iconBuilder: _navIcon(_budgetIcon, PrjPopIcons.navAllocation),
       label: el.tr(PrjLocaleKeys.nav_budget_allocation_tab),
       badgeWidget: mainShell.tabBadge(MainTab.budget),
     ),
@@ -166,7 +176,7 @@ class _NavigationBarState extends State<NavigationBar>
     CcCurvedNavigationItem(
       inactiveIcon: Icons.add,
       activeIcon: Icons.add,
-      iconBuilder: _navIcon(_transactionIcon),
+      iconBuilder: _navIcon(_transactionIcon, PrjPopIcons.navTransaction),
       label: el.tr(PrjLocaleKeys.nav_transaction),
       badgeWidget: mainShell.tabBadge(MainTab.entry),
     ),
@@ -174,7 +184,7 @@ class _NavigationBarState extends State<NavigationBar>
       inactiveIcon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
       inactiveIconBuilder: _popIcon(PrjPopIcons.user),
-      iconBuilder: _navIcon(_profileIcon),
+      iconBuilder: _navIcon(_profileIcon, PrjPopIcons.navProfile),
       label: el.tr(PrjLocaleKeys.nav_profile),
       badgeWidget: mainShell.tabBadge(MainTab.profile),
     ),

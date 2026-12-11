@@ -12,6 +12,11 @@ abstract final class PrjPopIcons {
   static const String chart = 'chart';
   static const String user = 'user';
 
+  /// The bottom navigation bar's tabs.
+  static const String navAllocation = 'nav_allocation';
+  static const String navTransaction = 'nav_transaction';
+  static const String navProfile = 'nav_profile';
+
   /// The asset path of the icon [name] inside the `theme` package.
   static String assetOf(String name) => 'assets/pop_icons/$name.svg';
 }
