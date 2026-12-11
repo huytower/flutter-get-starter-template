@@ -20,6 +20,8 @@ import 'package:bridge/src/impl/financial_refresh_provider_impl.dart' as _i139;
 import 'package:bridge/src/impl/guideline_provider_impl.dart' as _i490;
 import 'package:bridge/src/impl/main_shell_provider_impl.dart' as _i598;
 import 'package:bridge/src/impl/main_tab_contract_impl.dart' as _i949;
+import 'package:bridge/src/impl/navigation_bar_visibility_provider_impl.dart'
+    as _i150;
 import 'package:bridge/src/impl/regional_settings_contract_impl.dart' as _i576;
 import 'package:bridge/src/impl/user_level_provider_impl.dart' as _i533;
 import 'package:cc_bridge/export_cc_bridge.dart' as _i727;
@@ -27,6 +29,8 @@ import 'package:domain_features/core/contracts/financial_refresh_provider.dart'
     as _i953;
 import 'package:domain_features/core/contracts/guideline_provider.dart'
     as _i373;
+import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart'
+    as _i789;
 import 'package:domain_features/core/currency/book_currency_aligner.dart'
     as _i62;
 import 'package:domain_features/core/navigation/coordinator/guideline_task_coordinator.dart'
@@ -49,10 +53,10 @@ class BridgePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i1015.MainTabContract>(() => _i949.MainTabContractImpl());
     gh.lazySingleton<_i91.RegionalSettingsContract>(
         () => _i576.RegionalSettingsContractImpl());
-    gh.lazySingleton<_i883.MainShellProvider>(
-        () => _i598.MainShellProviderImpl());
     gh.lazySingleton<_i1025.AppLifecycleProvider>(
         () => _i243.AppLifecycleProviderImpl());
+    gh.lazySingleton<_i789.NavigationBarVisibilityProvider>(
+        () => _i150.NavigationBarVisibilityProviderImpl());
     gh.lazySingleton<_i727.AuthCoordinator>(() => _i103.AuthCoordinatorImpl());
     gh.lazySingleton<_i857.UserLevelProvider>(
         () => _i533.UserLevelProviderImpl(gh<_i857.UserLevelController>()));
@@ -68,5 +72,7 @@ class BridgePackageModule extends _i526.MicroPackageModule {
               gh<_i953.FinancialRefreshProvider>(),
               gh<_i569.GetProfileSettingsUseCase>(),
             ));
+    gh.lazySingleton<_i883.MainShellProvider>(() => _i598.MainShellProviderImpl(
+        gh<_i789.NavigationBarVisibilityProvider>()));
   }
 }

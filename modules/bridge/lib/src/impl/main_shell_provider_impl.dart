@@ -1,4 +1,5 @@
 import 'package:cc_bridge/export_cc_bridge.dart';
+import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart';
 import 'package:domain_features/features/budget_allocation/presentation/get_x/budget_allocation_controller.dart';
 import 'package:domain_features/features/budget_allocation/presentation/pages/budget_allocation_page.dart';
 import 'package:domain_features/features/budget_limit/presentation/get_x/budget_limit_controller.dart';
@@ -9,6 +10,7 @@ import 'package:domain_features/features/profile/user_level/presentation/get_x/u
 import 'package:domain_features/features/transaction/presentation/get_x/transaction_controller.dart';
 import 'package:domain_features/features/transaction/presentation/pages/transaction_page.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_controller.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
@@ -18,6 +20,13 @@ import '../contracts/main_tab.dart';
 
 @LazySingleton(as: MainShellProvider)
 class MainShellProviderImpl implements MainShellProvider {
+  MainShellProviderImpl(this._barVisibility);
+
+  final NavigationBarVisibilityProvider _barVisibility;
+
+  @override
+  ValueListenable<bool> get hasBarHeldHidden => _barVisibility.hasHeldHidden;
+
   /// Badge size on a navigation item, where only the dot is shown.
   static const double _tabBadgeSize = 8;
 

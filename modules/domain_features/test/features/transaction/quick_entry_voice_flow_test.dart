@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/features/transaction/domain/entities/parsed_transaction_entity.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/expense_form_controller.dart';
@@ -16,6 +18,7 @@ import '../../support/quick_entry_voice_fakes.dart';
 /// the preview sheet) shows the result.
 
 typedef _Setup = ({
+  FakeNavigationBar navigationBar,
   ExpenseFormController form,
   QuickEntrySession session,
   FakeSpeechRecognizer speech,
@@ -29,7 +32,10 @@ Future<_Setup> _setUp(
 }) async {
   final speech = FakeSpeechRecognizer();
   final parser = FakeQuickEntryParser(cloudRows);
-  final form = voiceExpenseForm(speech, parser);
+  final navigationBar = FakeNavigationBar();
+  final form = voiceExpenseForm(speech, parser, navigationBar);
+  form.quickEntry.initQuickEntry();
+  addTearDown(form.quickEntry.disposeQuickEntry);
 
   // A phone-sized window, tall enough for the preview sheet's cards.
   tester.view.physicalSize = const Size(400, 900) * 2;
@@ -51,6 +57,7 @@ Future<_Setup> _setUp(
     ),
   );
   return (
+    navigationBar: navigationBar,
     form: form,
     session: form.quickEntry,
     speech: speech,
@@ -220,5 +227,81 @@ void main() {
 
     expect(setup.session.hasListeningQuickEntry.value, isFalse);
     expect(setup.speech.hasListening, isFalse);
+  });
+
+  testWidgets(
+    'the navigation bar is away while listening and parsing, back after',
+    (tester) async {
+      final setup = await _setUp(tester);
+      final bar = setup.navigationBar;
+      setup.parser.gate = Completer<void>();
+
+      await setup.session.toggleVoiceQuickEntry(setup.context);
+      await tester.pump();
+      expect(bar.hasHeldHidden.value, isTrue);
+
+      setup.speech.hear(voiceSpoken, isFinal: true);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(setup.session.hasParsingQuickEntry.value, isTrue);
+      expect(bar.hasHeldHidden.value, isTrue);
+
+      setup.parser.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(bar.hasHeldHidden.value, isFalse);
+    },
+  );
+
+  testWidgets('going to the background stops dictation and drops its words', (
+    tester,
+  ) async {
+    final setup = await _setUp(tester);
+
+    await setup.session.toggleVoiceQuickEntry(setup.context);
+    setup.speech.hear('One coffee');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pumpAndSettle();
+
+    expect(setup.speech.stopCalls, 1);
+    expect(setup.session.hasListeningQuickEntry.value, isFalse);
+    expect(setup.session.quickEntryController.text, isEmpty);
+    expect(setup.navigationBar.hasHeldHidden.value, isFalse);
+    expect(setup.parser.sentTexts, isEmpty);
+  });
+
+  testWidgets(
+    'going to the background drops a parse in flight, keeps the text',
+    (tester) async {
+      final setup = await _setUp(tester);
+      setup.parser.gate = Completer<void>();
+      setup.session.quickEntryController.text = voiceSpoken;
+
+      unawaited(setup.session.submitQuickEntry(setup.context));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(setup.session.hasParsingQuickEntry.value, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(setup.session.hasParsingQuickEntry.value, isFalse);
+      expect(setup.navigationBar.hasHeldHidden.value, isFalse);
+
+      // The answer arrives late: nobody looks at it.
+      setup.parser.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(setup.form.amountStr.value, '0');
+      expect(setup.session.quickEntryController.text, voiceSpoken);
+    },
+  );
+
+  testWidgets('an inactive app (a dialog on top) keeps dictating', (
+    tester,
+  ) async {
+    final setup = await _setUp(tester);
+
+    await setup.session.toggleVoiceQuickEntry(setup.context);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+
+    expect(setup.session.hasListeningQuickEntry.value, isTrue);
+    await setup.session.cancelVoiceQuickEntry();
   });
 }

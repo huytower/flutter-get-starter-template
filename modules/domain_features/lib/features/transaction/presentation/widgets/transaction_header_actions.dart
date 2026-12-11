@@ -30,7 +30,11 @@ class TransactionHeaderActions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildSubmitButton(context),
-        const CcSpaceXS(),
+        ValueListenableBuilder<bool>(
+          valueListenable: controller.hasQuickEntryBusy,
+          builder: (context, hasBusy, _) =>
+              hasBusy ? const SizedBox.shrink() : const CcSpaceXS(),
+        ),
         _buildReportButton(context),
       ],
     );
@@ -68,7 +72,17 @@ class TransactionHeaderActions extends StatelessWidget {
     });
   }
 
+  /// Steps aside while a quick entry listens or parses.
   Widget _buildReportButton(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: controller.hasQuickEntryBusy,
+      builder: (context, hasBusy, child) =>
+          hasBusy ? const SizedBox.shrink() : child!,
+      child: _buildReportIcon(context),
+    );
+  }
+
+  Widget _buildReportIcon(BuildContext context) {
     return CcIconButton.bouncing(
       onTap: onOpenReport ?? () {},
       icon: PrjStyleIcon(

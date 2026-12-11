@@ -13,6 +13,8 @@ import 'package:domain_features/features/transaction/presentation/get_x/quick_en
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
+import '../../support/quick_entry_voice_fakes.dart';
+
 class _Categories implements GetCategoriesUseCase {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -34,6 +36,9 @@ class _Guideline implements GuidelineProvider {
 }
 
 class _QuickEntry implements QuickEntryHandler {
+  @override
+  final navigationBar = FakeNavigationBar();
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

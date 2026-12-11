@@ -233,7 +233,12 @@ class QuickEntryVoiceInput {
       _finalWait = null;
       if (_session.hasQuickEntryDisposed) return;
       _session.hasListeningQuickEntry.value = false;
-      if (!shouldSubmit || !context.mounted) return;
+      if (!shouldSubmit) {
+        // Words that were never sent are not an entry: nothing is kept.
+        _session.quickEntryController.clear();
+        return;
+      }
+      if (!context.mounted) return;
 
       final text = _session.quickEntryController.text.trim();
       if (text.isEmpty) {

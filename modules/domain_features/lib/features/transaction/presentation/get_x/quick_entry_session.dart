@@ -13,6 +13,7 @@ import '../helper/receipt_image_picker_helper.dart';
 import 'quick_entry_category_cache.dart';
 import 'quick_entry_handler.dart';
 import 'quick_entry_image_input.dart';
+import 'quick_entry_navigation_bar_hold.dart';
 import 'quick_entry_result_delivery.dart';
 import 'quick_entry_text_input.dart';
 import 'quick_entry_voice_input.dart';
@@ -59,10 +60,14 @@ class QuickEntrySession with WidgetsBindingObserver {
   /// flight, so a stale cloud response can't overwrite a newer entry.
   int _quickEntryGeneration = 0;
 
+  /// Completes to give up the cloud call in flight; null between calls.
+  Completer<void>? _cloudCancel;
+
   /// Call from the host's `onInit`.
   void initQuickEntry() {
     WidgetsBinding.instance.addObserver(this);
     quickEntryController.addListener(_text.onTextChanged);
+    _barHold.start();
     refreshQuickEntryCategories();
   }
 
@@ -70,6 +75,8 @@ class QuickEntrySession with WidgetsBindingObserver {
   void disposeQuickEntry() {
     WidgetsBinding.instance.removeObserver(this);
     _quickEntryDisposed = true;
+    abandonQuickEntryParse();
+    _barHold.dispose();
     quickEntryController
       ..removeListener(_text.onTextChanged)
       ..dispose();
@@ -77,14 +84,24 @@ class QuickEntrySession with WidgetsBindingObserver {
     unawaited(_voice.cancelVoiceQuickEntry());
   }
 
-  /// A dictation does not outlive the app going to the background: the
-  /// microphone would stay open for words no one sees.
+  /// Nothing runs for a screen the user has left (another app, the home
+  /// screen, the app closing): the microphone is closed and a cloud call in
+  /// flight is dropped, so neither keeps memory, the radio or the battery
+  /// busy. What was already read stays: a typed entry keeps its text; words
+  /// still being dictated are discarded.
+  ///
+  /// Not on `inactive`: a permission dialog or the notification shade also
+  /// make the app inactive. And only a cloud call is dropped: picking a photo
+  /// sends the app to the background by itself.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      unawaited(_voice.cancelVoiceQuickEntry());
+    if (state != AppLifecycleState.hidden &&
+        state != AppLifecycleState.paused &&
+        state != AppLifecycleState.detached) {
+      return;
     }
+    unawaited(_voice.cancelVoiceQuickEntry());
+    if (_cloudCancel != null) abandonQuickEntryParse();
   }
 
   /// Bumps the generation to invalidate any in-flight cloud call.
@@ -100,6 +117,8 @@ class QuickEntrySession with WidgetsBindingObserver {
     quickEntryErrorKey.value = null;
     _quickEntryGeneration++;
     hasParsingQuickEntry.value = false;
+    final cancel = _cloudCancel;
+    if (cancel != null && !cancel.isCompleted) cancel.complete();
   }
 
   late final QuickEntryCategoryCache _categories = QuickEntryCategoryCache(
@@ -143,6 +162,9 @@ class QuickEntrySession with WidgetsBindingObserver {
 
   late final QuickEntryImageInput _image = QuickEntryImageInput(this);
   late final QuickEntryVoiceInput _voice = QuickEntryVoiceInput(this);
+  late final QuickEntryNavigationBarHold _barHold = QuickEntryNavigationBarHold(
+    this,
+  );
 
   /// The camera button: source sheet, AI consent, pick, parse; see
   /// [QuickEntryImageInput.scanReceipt].
@@ -225,14 +247,24 @@ class QuickEntrySession with WidgetsBindingObserver {
     required ParsedTransactionEntity local,
     String? languageCode,
   }) async {
-    final result = await handler.parser.parseSmart(
-      input: input,
-      categoryTypes: quickEntryCloudCategoryTypes,
-      groupIds: host.quickEntryCategoryGroupIds,
-      languageCode: languageCode,
-      maxTransactions: quickEntryCloudMaxTransactions,
-      localResult: local,
-    );
+    final cancel = _cloudCancel = Completer<void>();
+    final result = await Future.any([
+      handler.parser.parseSmart(
+        input: input,
+        categoryTypes: quickEntryCloudCategoryTypes,
+        groupIds: host.quickEntryCategoryGroupIds,
+        languageCode: languageCode,
+        maxTransactions: quickEntryCloudMaxTransactions,
+        localResult: local,
+      ),
+      cancel.future.then((_) => null),
+    ]);
+    if (identical(_cloudCancel, cancel)) _cloudCancel = null;
+    // Given up (the app left the screen): the answer, if it ever comes, is
+    // not looked at, and the callers see a stale generation.
+    if (result == null) {
+      return (rows: const <ParsedTransactionEntity>[], errorKey: null);
+    }
     final failure = result.tryGetError();
     if (failure != null) {
       '[AI_PARSING] [GEMINI] ❌ Smart entry failed | ${failure.message}'.Log(

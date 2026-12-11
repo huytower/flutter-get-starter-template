@@ -4,6 +4,7 @@ import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
+import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/quick_entry/quick_entry_intent.dart';
@@ -16,6 +17,7 @@ import 'package:domain_features/features/transaction/presentation/get_x/quick_en
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_batch_committer.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_parser.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
@@ -169,6 +171,27 @@ class FakeQuickEntryParser implements QuickEntryParser {
   }
 }
 
+/// Records who holds the navigation bar hidden.
+class FakeNavigationBar implements NavigationBarVisibilityProvider {
+  final Set<Object> holders = {};
+  final ValueNotifier<bool> _hidden = ValueNotifier(false);
+
+  @override
+  ValueListenable<bool> get hasHeldHidden => _hidden;
+
+  @override
+  void holdHidden(Object holder) {
+    holders.add(holder);
+    _hidden.value = true;
+  }
+
+  @override
+  void release(Object holder) {
+    holders.remove(holder);
+    _hidden.value = holders.isNotEmpty;
+  }
+}
+
 class _Unused
     implements
         TransactionRepository,
@@ -183,8 +206,9 @@ class _Unused
 /// [speech] and [parser].
 ExpenseFormController voiceExpenseForm(
   FakeSpeechRecognizer speech,
-  FakeQuickEntryParser parser,
-) {
+  FakeQuickEntryParser parser, [
+  NavigationBarVisibilityProvider? navigationBar,
+]) {
   final form = ExpenseFormController(
     _Unused(),
     _Unused(),
@@ -194,6 +218,7 @@ ExpenseFormController voiceExpenseForm(
       speech,
       _Unused(),
       QuickEntryAnalytics(const CcNoopAnalytics()),
+      navigationBar ?? FakeNavigationBar(),
     ),
   );
   form.wallets.add(voiceCash);

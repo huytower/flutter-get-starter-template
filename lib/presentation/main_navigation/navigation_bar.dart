@@ -58,11 +58,13 @@ class _NavigationBarState extends State<NavigationBar>
   void initState() {
     super.initState();
     _tabRequests.requestedTab.addListener(_showRequestedTab);
+    mainShell.hasBarHeldHidden.addListener(_syncBarHold);
   }
 
   @override
   void dispose() {
     _tabRequests.requestedTab.removeListener(_showRequestedTab);
+    mainShell.hasBarHeldHidden.removeListener(_syncBarHold);
     _barController.dispose();
     super.dispose();
   }
@@ -87,6 +89,16 @@ class _NavigationBarState extends State<NavigationBar>
       if (!mounted) return;
       isFirstLaunch ? _barController.expand() : _barController.reveal();
     });
+  }
+
+  /// A feature (a voice dictation) wants the whole screen: the bar goes away
+  /// and comes back when it is done.
+  void _syncBarHold() {
+    if (mainShell.hasBarHeldHidden.value) {
+      _barController.holdHidden();
+    } else {
+      _barController.releaseHidden();
+    }
   }
 
   void _showRequestedTab() {

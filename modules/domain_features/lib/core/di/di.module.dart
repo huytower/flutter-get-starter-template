@@ -23,6 +23,8 @@ import 'package:domain_features/core/contracts/financial_refresh_provider.dart'
     as _i953;
 import 'package:domain_features/core/contracts/guideline_provider.dart'
     as _i373;
+import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart'
+    as _i789;
 import 'package:domain_features/core/contracts/user_level_provider.dart'
     as _i136;
 import 'package:domain_features/core/currency/book_currency_aligner.dart'
@@ -589,12 +591,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i727.SessionContract>(),
               gh<_i483.NotificationService>(),
             ));
-    gh.factory<_i700.TransactionController>(() => _i700.TransactionController(
-          gh<_i570.GetWalletBalancesUseCase>(),
-          gh<_i570.WalletRepository>(),
-          gh<_i136.UserLevelProvider>(),
-          gh<_i953.FinancialRefreshProvider>(),
-        ));
     gh.lazySingleton<_i743.GetBudgetLimitStatsUseCase>(
         () => _i743.GetBudgetLimitStatsUseCase(
               gh<_i544.BudgetLimitRepository>(),
@@ -611,6 +607,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1027.TransactionRepository>(),
           gh<_i195.CurrencyConversionService>(),
           gh<_i179.ReconciledPeriodLock>(),
+        ));
+    gh.factory<_i700.TransactionController>(() => _i700.TransactionController(
+          gh<_i570.GetWalletBalancesUseCase>(),
+          gh<_i570.WalletRepository>(),
+          gh<_i136.UserLevelProvider>(),
+          gh<_i953.FinancialRefreshProvider>(),
+          gh<_i789.NavigationBarVisibilityProvider>(),
         ));
     gh.lazySingleton<_i463.UpdateLiabilityCategoryUseCase>(() =>
         _i463.UpdateLiabilityCategoryUseCase(gh<_i813.LiabilityRepository>()));
@@ -895,6 +898,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i54.CcSpeechRecognizer>(),
           gh<_i985.QuickEntryBatchCommitter>(),
           gh<_i306.QuickEntryAnalytics>(),
+          gh<_i789.NavigationBarVisibilityProvider>(),
         ));
     gh.factory<_i797.AddInvestmentSheetController>(
         () => _i797.AddInvestmentSheetController(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'main_tab.dart';
@@ -19,6 +20,11 @@ abstract interface class MainShellProvider {
   /// Rebuilds [builder] whenever anything [tabBadge] depends on changes, and
   /// when the guideline asks the tabs to bounce.
   Widget watchTabs(Widget Function() builder);
+
+  /// True while a feature asks for the navigation bar to be off screen (a
+  /// voice dictation in progress); the shell hides the bar, and brings it
+  /// back when this turns false.
+  ValueListenable<bool> get hasBarHeldHidden;
 
   /// Reloads the data of [tab] when the user selects it.
   Future<void> refreshTab(MainTab tab);

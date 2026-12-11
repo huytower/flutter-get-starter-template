@@ -3,8 +3,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
+import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
 import 'package:domain_features/features/wallet/export_wallet.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
@@ -32,7 +34,14 @@ class TransactionController extends PrjGetController {
     this._walletRepository,
     this._userLevel,
     this._refresh,
+    this._navigationBar,
   );
+
+  final NavigationBarVisibilityProvider _navigationBar;
+
+  /// True while a quick entry listens or parses: the navigation bar and the
+  /// report shortcut step aside.
+  ValueListenable<bool> get hasQuickEntryBusy => _navigationBar.hasHeldHidden;
 
   final FinancialRefreshProvider _refresh;
 
