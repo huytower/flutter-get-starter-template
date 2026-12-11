@@ -27,7 +27,9 @@ class SmartEntryPreviewRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final config = state.config;
     final hasIncome = row.type == CategoryType.income;
-    final activeColor = hasIncome ? context.incomeAccent : context.expenseAccent;
+    final activeColor = hasIncome
+        ? context.incomeAccent
+        : context.expenseAccent;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,6 +50,8 @@ class SmartEntryPreviewRowCard extends StatelessWidget {
         const CcSpaceSM(),
         _buildDateSelectionSection(context, activeColor),
         const CcSpaceSM(),
+        CcFormLabel(text: el.tr(PrjLocaleKeys.transaction_note)),
+        const CcSpaceXS(),
         SmartEntryNoteField(
           note: row.note,
           onChanged: (value) =>
@@ -107,10 +111,8 @@ class SmartEntryPreviewRowCard extends StatelessWidget {
           selectedCategoryId: row.categoryId,
           activeColor: activeColor,
           itemKeyPrefix: 'smart_preview_cat_${row.id}_',
-          onSelected: (category) => state.edit(
-            row.id,
-            (r) => r.copyWith(categoryId: category.id),
-          ),
+          onSelected: (category) =>
+              state.edit(row.id, (r) => r.copyWith(categoryId: category.id)),
         ),
       ],
     );
@@ -140,25 +142,30 @@ class SmartEntryPreviewRowCard extends StatelessWidget {
     );
   }
 
+  /// "Time: Today": the date is always shown, so the label never stands
+  /// alone above the note field.
   Widget _buildDateSelectionSection(BuildContext context, Color activeColor) {
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(days: 1));
-    final hasCustomDate =
-        !_hasSameDay(row.date, now) && !_hasSameDay(row.date, yesterday);
+    final label = _hasSameDay(row.date, now)
+        ? el.tr(PrjLocaleKeys.transaction_today)
+        : _hasSameDay(row.date, yesterday)
+        ? el.tr(PrjLocaleKeys.transaction_yesterday)
+        : el.DateFormat('dd/MM/yyyy').format(row.date);
 
     return Row(
       children: [
         CcFormLabel(text: el.tr(PrjLocaleKeys.transaction_time)),
         const CcSpaceSM(),
-        if (hasCustomDate) ...[
-          _buildDatePill(
+        Flexible(
+          child: _buildDatePill(
             context,
-            el.DateFormat('dd/MM/yyyy').format(row.date),
+            label,
             row.date,
             activeColor,
-            hasSelected: false,
+            hasSelected: true,
           ),
-        ],
+        ),
       ],
     );
   }
