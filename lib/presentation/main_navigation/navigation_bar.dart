@@ -50,6 +50,10 @@ class _NavigationBarState extends State<NavigationBar>
 
   late final MainTabContract _tabRequests = getIt<MainTabContract>();
 
+  static const String _budgetIcon = 'assets/icon/nav_budget.webp';
+  static const String _transactionIcon = 'assets/icon/nav_transaction.webp';
+  static const String _profileIcon = 'assets/icon/nav_profile.webp';
+
   /// Opens and closes the frosted bar; see [CcGlassNavigationBar].
   final CcGlassNavigationController _barController =
       CcGlassNavigationController();
@@ -137,11 +141,24 @@ class _NavigationBarState extends State<NavigationBar>
         )
       : null;
 
+  /// A tab icon from the nav icon set: a white-on-clear image the bar tints
+  /// with the selected or unselected colour.
+  Widget Function(double size, Color color) _navIcon(String asset) =>
+      (size, color) => Image.asset(
+        asset,
+        width: size,
+        height: size,
+        color: color,
+        colorBlendMode: BlendMode.srcIn,
+        filterQuality: FilterQuality.high,
+      );
+
   List<CcCurvedNavigationItem> get _destinations => [
     CcCurvedNavigationItem(
       inactiveIcon: Icons.pie_chart_outline,
       activeIcon: Icons.pie_chart,
       inactiveIconBuilder: _popIcon(PrjPopIcons.chart),
+      iconBuilder: _navIcon(_budgetIcon),
       label: el.tr(PrjLocaleKeys.nav_budget_allocation_tab),
       badgeWidget: mainShell.tabBadge(MainTab.budget),
     ),
@@ -149,6 +166,7 @@ class _NavigationBarState extends State<NavigationBar>
     CcCurvedNavigationItem(
       inactiveIcon: Icons.add,
       activeIcon: Icons.add,
+      iconBuilder: _navIcon(_transactionIcon),
       label: el.tr(PrjLocaleKeys.nav_transaction),
       badgeWidget: mainShell.tabBadge(MainTab.entry),
     ),
@@ -156,6 +174,7 @@ class _NavigationBarState extends State<NavigationBar>
       inactiveIcon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
       inactiveIconBuilder: _popIcon(PrjPopIcons.user),
+      iconBuilder: _navIcon(_profileIcon),
       label: el.tr(PrjLocaleKeys.nav_profile),
       badgeWidget: mainShell.tabBadge(MainTab.profile),
     ),
@@ -194,6 +213,7 @@ class _NavigationBarState extends State<NavigationBar>
             hasNavigation: !showSplash,
             style: CcNavigationBarStyle.glass,
             glassController: _barController,
+            glassLayout: CcGlassNavigationLayout.stacked,
             activeColor: context.ccColorScheme.primary,
             activeIconColor: context.ccColorScheme.onPrimary,
             fabColor: context.ccColorScheme.primary,
@@ -201,7 +221,7 @@ class _NavigationBarState extends State<NavigationBar>
                 ? PrjColors.popNavInactive
                 : null,
             inactiveLabelWeight: context.popWeight(FontWeight.w600),
-            barHeight: context.respDim(64),
+            barHeight: context.respDim(76),
             body: CcFadePageWrapper(child: _buildContent()),
           ),
         ),
