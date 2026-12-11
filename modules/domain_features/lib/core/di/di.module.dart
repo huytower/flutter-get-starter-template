@@ -16,7 +16,7 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:domain_features/core/ai/ai_advice_cache_datasource.dart'
     as _i866;
 import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart'
-    as _i305;
+    as _i306;
 import 'package:domain_features/core/ai/ai_quick_entry_config_repository.dart'
     as _i563;
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart'
@@ -277,7 +277,7 @@ import 'package:domain_features/features/transaction/presentation/get_x/income_f
 import 'package:domain_features/features/transaction/presentation/get_x/investment_form_controller.dart'
     as _i135;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_analytics.dart'
-    as _i306;
+    as _i305;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_batch_committer.dart'
     as _i985;
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart'
@@ -393,11 +393,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i556.FirestoreSyncService>(),
           gh<_i727.SessionContract>(),
         ));
-    gh.lazySingleton<_i305.AiFallbackPreferenceDataSource>(() =>
-        _i305.AiFallbackPreferenceDataSource(
-            gh<_i563.AiQuickEntryConfigRepository>()));
-    gh.factory<_i306.QuickEntryAnalytics>(
-        () => _i306.QuickEntryAnalytics(gh<_i54.CcAnalytics>()));
+    gh.factory<_i305.QuickEntryAnalytics>(
+        () => _i305.QuickEntryAnalytics(gh<_i54.CcAnalytics>()));
     gh.lazySingleton<_i130.CommentRemote>(
         () => _i130.CommentRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
     gh.lazySingleton<_i195.CurrencyConversionService>(() =>
@@ -435,8 +432,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i954.ProfileGroupsController>(() =>
         _i954.ProfileGroupsController(
             gh<_i950.ProfileGroupPreferenceDataSource>()));
+    gh.lazySingleton<_i306.AiFallbackPreferenceDataSource>(
+        () => _i306.AiFallbackPreferenceDataSource(
+              gh<_i563.AiQuickEntryConfigRepository>(),
+              gh<_i54.CcAppAttestation>(),
+            ));
     gh.factory<_i237.ProfileAppActions>(() => _i237.ProfileAppActions(
-          gh<_i305.AiFallbackPreferenceDataSource>(),
+          gh<_i306.AiFallbackPreferenceDataSource>(),
           gh<_i54.CcFeedbackReporter>(),
         ));
     gh.lazySingleton<_i473.CrashLogRepository>(
@@ -724,7 +726,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i195.CurrencyConversionService>(),
               gh<_i54.CcAiClient>(),
               gh<_i572.WalletRepository>(),
-              gh<_i305.AiFallbackPreferenceDataSource>(),
+              gh<_i306.AiFallbackPreferenceDataSource>(),
             ));
     gh.lazySingleton<_i613.GetLiabilityCategoriesUseCase>(() =>
         _i613.GetLiabilityCategoriesUseCase(gh<_i1041.GetCategoriesUseCase>()));
@@ -840,7 +842,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i224.GetCategoriesUseCase>(),
           gh<_i121.ParseQuickEntryUseCase>(),
           gh<_i263.ParseSmartEntryUseCase>(),
-          gh<_i305.AiFallbackPreferenceDataSource>(),
+          gh<_i306.AiFallbackPreferenceDataSource>(),
           gh<_i136.UserLevelProvider>(),
         ));
     gh.lazySingleton<_i436.GenerateAiFinancialAdviceUseCase>(
@@ -850,7 +852,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i701.GetFinancialRunwayUseCase>(),
               gh<_i895.GetMonthlyCashFlowUseCase>(),
               gh<_i54.CcAiClient>(),
-              gh<_i305.AiFallbackPreferenceDataSource>(),
+              gh<_i306.AiFallbackPreferenceDataSource>(),
             ));
     gh.lazySingleton<_i451.BudgetAllocationController>(
         () => _i451.BudgetAllocationController(
@@ -897,7 +899,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1005.QuickEntryParser>(),
           gh<_i54.CcSpeechRecognizer>(),
           gh<_i985.QuickEntryBatchCommitter>(),
-          gh<_i306.QuickEntryAnalytics>(),
+          gh<_i305.QuickEntryAnalytics>(),
           gh<_i789.NavigationBarVisibilityProvider>(),
         ));
     gh.factory<_i797.AddInvestmentSheetController>(
@@ -942,7 +944,7 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i436.GenerateAiFinancialAdviceUseCase>(),
           gh<_i195.CurrencyConversionService>(),
           gh<_i54.CcAnalytics>(),
-          gh<_i305.AiFallbackPreferenceDataSource>(),
+          gh<_i306.AiFallbackPreferenceDataSource>(),
           gh<_i179.ReconciledPeriodLock>(),
         ));
     gh.factory<_i135.InvestmentFormController>(

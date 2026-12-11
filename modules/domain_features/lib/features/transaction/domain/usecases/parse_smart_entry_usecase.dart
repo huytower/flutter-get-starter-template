@@ -77,6 +77,10 @@ class ParseSmartEntryUseCase {
     if (!await _aiPreferences.hasCloudEnabled()) {
       return const Error(CcValidationFailure(cloudDisabledReason));
     }
+    // Before the prompt is built or a daily call is spent.
+    if (!await _aiPreferences.hasGenuineDevice()) {
+      return const Error(CcValidationFailure(deviceNotGenuineReason));
+    }
     if (input is SmartEntryImagesInput && input.images.isEmpty) {
       return const Error(CcValidationFailure('no_input'));
     }
@@ -122,6 +126,7 @@ class ParseSmartEntryUseCase {
         'ParseSmartEntryUseCase',
       );
       if (result.failure?.kind == CcAiFailureKind.deviceAttestation) {
+        _aiPreferences.markDeviceVerdict(isGenuine: false);
         return const Error(CcValidationFailure(deviceNotGenuineReason));
       }
       return const Error(CcServerFailure('empty_response'));

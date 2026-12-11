@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,9 +13,43 @@ import 'ai_quick_entry_config_repository.dart';
 /// remote policy ([AiQuickEntryConfig]: kill switch, daily cap).
 @lazySingleton
 class AiFallbackPreferenceDataSource {
-  AiFallbackPreferenceDataSource(this._configRepository);
+  AiFallbackPreferenceDataSource(this._configRepository, this._attestation);
 
   final AiQuickEntryConfigRepository _configRepository;
+  final CcAppAttestation _attestation;
+
+  /// How long a verdict on the device is trusted before it is asked again.
+  static const Duration deviceVerdictLifetime = Duration(minutes: 5);
+
+  bool? _hasGenuineDevice;
+  DateTime? _deviceVerdictAt;
+
+  /// Whether the device passes app attestation (App Check), so the cloud AI
+  /// will answer. Asked before a prompt is built or a daily call is spent: a
+  /// device that fails would only get a 403 back. The verdict is kept for
+  /// [deviceVerdictLifetime]; a failed token request counts as not genuine.
+  Future<bool> hasGenuineDevice() async {
+    final at = _deviceVerdictAt;
+    final known = _hasGenuineDevice;
+    if (known != null &&
+        at != null &&
+        DateTime.now().difference(at) < deviceVerdictLifetime) {
+      return known;
+    }
+    try {
+      await _attestation.getToken();
+      markDeviceVerdict(isGenuine: true);
+    } on Object {
+      markDeviceVerdict(isGenuine: false);
+    }
+    return _hasGenuineDevice!;
+  }
+
+  /// Records what a call just proved (a 403 'App attestation failed').
+  void markDeviceVerdict({required bool isGenuine}) {
+    _hasGenuineDevice = isGenuine;
+    _deviceVerdictAt = DateTime.now();
+  }
 
   static const String _keyCallCountDate = 'ai_fallback_call_count_date';
   static const String _keyCallCount = 'ai_fallback_call_count';

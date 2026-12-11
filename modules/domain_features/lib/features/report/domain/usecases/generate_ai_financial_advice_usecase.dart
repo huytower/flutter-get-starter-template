@@ -77,6 +77,9 @@ class GenerateAiFinancialAdviceUseCase {
     if (!await _aiPreferences.hasGeminiEnabled()) {
       return const Error(CcValidationFailure(aiDisabledReason));
     }
+    if (!await _aiPreferences.hasGenuineDevice()) {
+      return const Error(CcValidationFailure(deviceNotGenuineReason));
+    }
     final results = await Future.wait([
       _getInsights.call(),
       _getAnomalies.call(),
@@ -151,6 +154,9 @@ class GenerateAiFinancialAdviceUseCase {
             ),
             StackTrace.current,
           );
+        }
+        if (failure?.kind == CcAiFailureKind.deviceAttestation) {
+          _aiPreferences.markDeviceVerdict(isGenuine: false);
         }
         return Error(failureFor(failure));
       }

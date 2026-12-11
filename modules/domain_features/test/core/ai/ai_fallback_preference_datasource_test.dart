@@ -1,3 +1,4 @@
+import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart';
 import 'package:domain_features/core/ai/ai_quick_entry_config.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ void main() {
       SharedPreferences.setMockInitialValues({'ai_gemini_enabled': true});
       final prefs = AiFallbackPreferenceDataSource(
         const FixedAiQuickEntryConfig(),
+        const CcNoopAppAttestation(),
       );
 
       final listenable = prefs.geminiEnabledListenable;
@@ -26,6 +28,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = AiFallbackPreferenceDataSource(
         const FixedAiQuickEntryConfig(),
+        const CcNoopAppAttestation(),
       );
 
       expect(await prefs.hasGeminiEnabled(), isFalse);
@@ -36,6 +39,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = AiFallbackPreferenceDataSource(
         const FixedAiQuickEntryConfig(),
+        const CcNoopAppAttestation(),
       );
       final seen = <bool?>[];
       prefs.geminiEnabledListenable.addListener(
@@ -57,6 +61,7 @@ void main() {
         const FixedAiQuickEntryConfig(
           AiQuickEntryConfig(hasCloudEnabled: false, dailyCallLimit: 2),
         ),
+        const CcNoopAppAttestation(),
       )..enforceDailyLimit = true;
 
       expect(prefs.remoteConfigListenable.value, isNull);
@@ -72,6 +77,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final prefs = AiFallbackPreferenceDataSource(
         const FixedAiQuickEntryConfig(AiQuickEntryConfig(), true),
+        const CcNoopAppAttestation(),
       );
 
       expect(await prefs.hasCloudEnabled(), isTrue);

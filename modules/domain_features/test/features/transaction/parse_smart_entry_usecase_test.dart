@@ -104,7 +104,10 @@ ParseSmartEntryUseCase _useCaseWith(_FakeRateRepository repository) =>
       CurrencyConversionService(repository),
       const _UnusedAiClient(),
       _UnusedWalletRepository(),
-      AiFallbackPreferenceDataSource(const FixedAiQuickEntryConfig()),
+      AiFallbackPreferenceDataSource(
+        const FixedAiQuickEntryConfig(),
+        const CcNoopAppAttestation(),
+      ),
     );
 
 class _UnusedWalletRepository implements WalletRepository {

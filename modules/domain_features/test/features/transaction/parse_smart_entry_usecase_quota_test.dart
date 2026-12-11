@@ -43,6 +43,19 @@ class _UnusedRateRepository implements ExchangeRateRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// App Check refusing to hand out a token ('App attestation failed').
+class _FailingAttestation extends CcNoopAppAttestation {
+  _FailingAttestation();
+
+  int tokenRequests = 0;
+
+  @override
+  Future<String> getToken({bool forceRefresh = false}) async {
+    tokenRequests++;
+    throw StateError('App attestation failed');
+  }
+}
+
 const _food = CategoryEntity(
   id: 'food',
   nameKey: 'food',
@@ -72,8 +85,10 @@ void main() {
     // AI data sharing is opt-in (off by default); these tests cover the quota
     // of a user who already agreed.
     SharedPreferences.setMockInitialValues({'ai_gemini_enabled': true});
-    prefs = AiFallbackPreferenceDataSource(const FixedAiQuickEntryConfig())
-      ..enforceDailyLimit = true;
+    prefs = AiFallbackPreferenceDataSource(
+      const FixedAiQuickEntryConfig(),
+      const CcNoopAppAttestation(),
+    )..enforceDailyLimit = true;
   });
 
   String? failureOf(Result<Object?, CcFailure> result) =>
@@ -88,6 +103,37 @@ void main() {
       expect(failureOf(result), ParseSmartEntryUseCase.geminiDisabledReason);
       expect(await prefs.getTodayFallbackCount(), 0);
     });
+
+    test('a device that fails attestation never reaches the model', () async {
+      final notGenuine = AiFallbackPreferenceDataSource(
+        const FixedAiQuickEntryConfig(),
+        _FailingAttestation(),
+      )..enforceDailyLimit = true;
+
+      // _UnusedAiClient throws if it is called: no prompt, no call.
+      final result = await _useCase([_food], notGenuine).call(input: _text);
+
+      expect(failureOf(result), ParseSmartEntryUseCase.deviceNotGenuineReason);
+      expect(await notGenuine.getTodayFallbackCount(), 0);
+    });
+
+    test(
+      'a failed attestation is remembered, a good one asked again',
+      () async {
+        final attestation = _FailingAttestation();
+        final data = AiFallbackPreferenceDataSource(
+          const FixedAiQuickEntryConfig(),
+          attestation,
+        );
+
+        expect(await data.hasGenuineDevice(), isFalse);
+        expect(await data.hasGenuineDevice(), isFalse);
+        expect(attestation.tokenRequests, 1);
+
+        data.markDeviceVerdict(isGenuine: true);
+        expect(await data.hasGenuineDevice(), isTrue);
+      },
+    );
 
     test('fails with daily_limit_reached once the cap is used up', () async {
       for (
@@ -113,6 +159,7 @@ void main() {
         const FixedAiQuickEntryConfig(
           AiQuickEntryConfig(hasCloudEnabled: false),
         ),
+        const CcNoopAppAttestation(),
       )..enforceDailyLimit = true;
 
       final result = await _useCase([_food], remoteOff).call(input: _text);
