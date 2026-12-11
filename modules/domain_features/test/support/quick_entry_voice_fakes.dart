@@ -9,14 +9,21 @@ import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/quick_entry/quick_entry_intent.dart';
 import 'package:domain_features/features/category/domain/usecases/get_categories_usecase.dart';
+import 'package:domain_features/features/liability/presentation/get_x/borrow_form_controller.dart';
+import 'package:domain_features/features/liability/presentation/get_x/lend_form_controller.dart';
+import 'package:domain_features/features/profile/domain/usecases/get_profile_settings_usecase.dart';
 import 'package:domain_features/features/transaction/domain/entities/parsed_transaction_entity.dart';
 import 'package:domain_features/features/transaction/domain/entities/smart_entry_input.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
+import 'package:domain_features/features/transaction/domain/usecases/create_investment_transaction_usecase.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/expense_form_controller.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/income_form_controller.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/investment_form_controller.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_analytics.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_batch_committer.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_parser.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/transaction_form_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,6 +138,7 @@ class FakeQuickEntryParser implements QuickEntryParser {
 
   final List<ParsedTransactionEntity> cloudRows;
   final List<String> sentTexts = [];
+  int sentImages = 0;
   Completer<void>? gate;
 
   @override
@@ -165,7 +173,11 @@ class FakeQuickEntryParser implements QuickEntryParser {
     required int maxTransactions,
     ParsedTransactionEntity? localResult,
   }) async {
-    sentTexts.add((input as SmartEntryTextInput).text);
+    if (input is SmartEntryTextInput) {
+      sentTexts.add(input.text);
+    } else {
+      sentImages++;
+    }
     await gate?.future;
     return Success(cloudRows);
   }
@@ -192,14 +204,60 @@ class FakeNavigationBar implements NavigationBarVisibilityProvider {
   }
 }
 
+class _Categories implements GetCategoriesUseCase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Settings implements GetProfileSettingsUseCase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Create implements CreateInvestmentTransactionUseCase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Unused
     implements
         TransactionRepository,
-        GetCategoriesUseCase,
         GuidelineProvider,
         QuickEntryBatchCommitter {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The tabs of the transaction page, each with its own quick entry.
+enum VoiceForm { expense, income, investment, borrow, lend }
+
+/// A real form of [kind], its quick entry wired to [speech] and [parser].
+TransactionFormController voiceForm(
+  VoiceForm kind,
+  FakeSpeechRecognizer speech,
+  FakeQuickEntryParser parser,
+  NavigationBarVisibilityProvider navigationBar,
+) {
+  final handler = QuickEntryHandler(
+    parser,
+    speech,
+    _Unused(),
+    QuickEntryAnalytics(const CcNoopAnalytics()),
+    navigationBar,
+  );
+  return switch (kind) {
+    VoiceForm.expense => voiceExpenseForm(speech, parser, navigationBar),
+    VoiceForm.income => IncomeFormController(_Unused(), _Categories(), handler),
+    VoiceForm.investment => InvestmentFormController(
+      _Categories(),
+      _Settings(),
+      _Create(),
+      _Unused(),
+      handler,
+    ),
+    VoiceForm.borrow => BorrowFormController(handler),
+    VoiceForm.lend => LendFormController(handler),
+  };
 }
 
 /// A real expense form with [voiceCash] selected, its quick entry wired to
@@ -211,7 +269,7 @@ ExpenseFormController voiceExpenseForm(
 ]) {
   final form = ExpenseFormController(
     _Unused(),
-    _Unused(),
+    _Categories(),
     _Unused(),
     QuickEntryHandler(
       parser,
