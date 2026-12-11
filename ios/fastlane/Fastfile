@@ -291,11 +291,18 @@ platform :ios do
     end
 
     # 5. Upload to TestFlight (Pilot)
-    upload_to_testflight(
+    # "What to Test" notes (TESTFLIGHT_CHANGELOG, from the manual workflow run)
+    # can only be set once Apple has processed the build, so the lane waits for
+    # processing only when there are notes; a plain push uploads and returns.
+    changelog = (ENV["TESTFLIGHT_CHANGELOG"] || "").strip
+    testflight_options = {
       api_key: api_key,
       ipa: "../../build/ios/ipa/Runner.ipa",
-      skip_waiting_for_build_processing: true,
-      skip_submission: true
-    )
+      skip_submission: true,
+      skip_waiting_for_build_processing: changelog.empty?
+    }
+    testflight_options[:changelog] = changelog unless changelog.empty?
+    upload_to_testflight(**testflight_options)
+    UI.success("Build #{next_build_number} uploaded to TestFlight")
   end
 end

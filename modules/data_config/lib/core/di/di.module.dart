@@ -8,6 +8,8 @@ import 'dart:async' as _i687;
 
 import 'package:data_config/core/di/di.dart' as _i177;
 import 'package:data_config/core/di/module/data_module.dart' as _i291;
+import 'package:data_config/data/ai/ai_quick_entry_config_repository_impl.dart'
+    as _i168;
 import 'package:data_config/data/exchange_rates/exchange_rate_local_datasource.dart'
     as _i25;
 import 'package:data_config/data/exchange_rates/exchange_rate_repository_impl.dart'
@@ -16,9 +18,12 @@ import 'package:data_config/data/exchange_rates/frankfurter_remote.dart'
     as _i1048;
 import 'package:data_config/data/exchange_rates/rate_freshness.dart' as _i221;
 import 'package:dio/dio.dart' as _i361;
+import 'package:domain_features/core/ai/ai_quick_entry_config_repository.dart'
+    as _i563;
 import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart'
     as _i104;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
+import 'package:firebase_remote_config/firebase_remote_config.dart' as _i627;
 import 'package:google_sign_in/google_sign_in.dart' as _i116;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart'
@@ -32,10 +37,15 @@ class DataConfigPackageModule extends _i526.MicroPackageModule {
     final dataModule = _$DataModule();
     gh.lazySingleton<_i59.FirebaseAuth>(() => firebaseModule.firebaseAuth);
     gh.lazySingleton<_i116.GoogleSignIn>(() => firebaseModule.googleSignIn);
+    gh.lazySingleton<_i627.FirebaseRemoteConfig>(
+        () => firebaseModule.remoteConfig);
     gh.lazySingleton<_i25.ExchangeRateLocalDataSource>(
         () => _i25.ExchangeRateLocalDataSource());
     gh.lazySingleton<_i221.RateFreshness>(
         () => _i221.RateFreshness.defaultPolicy());
+    gh.lazySingleton<_i563.AiQuickEntryConfigRepository>(() =>
+        _i168.AiQuickEntryConfigRepositoryImpl(
+            gh<_i627.FirebaseRemoteConfig>()));
     gh.lazySingleton<_i361.Interceptor>(
       () => dataModule.cacheInterceptor,
       instanceName: 'cacheInterceptor',

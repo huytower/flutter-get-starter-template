@@ -310,8 +310,10 @@ class QuickEntrySession with WidgetsBindingObserver {
         'QuickEntrySession',
       );
     }
+    final rows = result.tryGetSuccess() ?? const <ParsedTransactionEntity>[];
+    handler.analytics.logParse(input, rows: rows.length, failure: failure);
     return (
-      rows: result.tryGetSuccess() ?? const [],
+      rows: rows,
       errorKey: switch (failure?.message) {
         ParseSmartEntryUseCase.geminiDisabledReason =>
           PrjLocaleKeys.report_ai_advice_gemini_disabled,
@@ -319,6 +321,8 @@ class QuickEntrySession with WidgetsBindingObserver {
           PrjLocaleKeys.quick_entry_device_not_genuine,
         ParseSmartEntryUseCase.dailyLimitReachedReason =>
           PrjLocaleKeys.quick_entry_daily_limit_reached,
+        ParseSmartEntryUseCase.cloudDisabledReason =>
+          PrjLocaleKeys.quick_entry_ai_unavailable,
         _ => null,
       },
     );

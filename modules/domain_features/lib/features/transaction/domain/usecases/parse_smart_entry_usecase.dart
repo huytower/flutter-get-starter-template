@@ -40,6 +40,10 @@ class ParseSmartEntryUseCase {
   static const String dailyLimitReachedReason = 'daily_limit_reached';
   static const String deviceNotGenuineReason = 'device_not_genuine';
 
+  /// The remote policy turned the cloud AI off (kill switch, or a region
+  /// it is not rolled out to yet).
+  static const String cloudDisabledReason = 'cloud_disabled';
+
   final GetCategoriesUseCase _getCategories;
   final CurrencyConversionService _conversionService;
   final CcAiClient _ai;
@@ -56,6 +60,9 @@ class ParseSmartEntryUseCase {
   }) async {
     if (!await _aiPreferences.hasGeminiEnabled()) {
       return const Error(CcValidationFailure(geminiDisabledReason));
+    }
+    if (!await _aiPreferences.hasCloudEnabled()) {
+      return const Error(CcValidationFailure(cloudDisabledReason));
     }
     if (input is SmartEntryImagesInput && input.images.isEmpty) {
       return const Error(CcValidationFailure('no_input'));

@@ -4,16 +4,58 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ai_quick_entry_config.dart';
+import 'ai_quick_entry_config_repository.dart';
+
 /// Persists the cloud-LLM fallback's enabled flag and per-day call counter
-/// (auto-resets when the stored date is no longer today).
+/// (auto-resets when the stored date is no longer today), and applies the
+/// remote policy ([AiQuickEntryConfig]: kill switch, daily cap).
 @lazySingleton
 class AiFallbackPreferenceDataSource {
+  AiFallbackPreferenceDataSource(this._configRepository);
+
+  final AiQuickEntryConfigRepository _configRepository;
+
   static const String _keyCallCountDate = 'ai_fallback_call_count_date';
   static const String _keyCallCount = 'ai_fallback_call_count';
   static const String _keyGeminiEnabled = 'ai_gemini_enabled';
 
-  /// Default daily cap on cloud-LLM fallback calls (5 calls/day).
-  static const int dailyCallLimit = 5;
+  /// Daily cap on cloud-LLM calls until the remote policy is loaded.
+  static const int defaultDailyCallLimit =
+      AiQuickEntryConfig.defaultDailyCallLimit;
+
+  final ValueNotifier<AiQuickEntryConfig?> _remoteConfig =
+      ValueNotifier<AiQuickEntryConfig?>(null);
+  Future<AiQuickEntryConfig>? _remoteConfigLoad;
+
+  /// Live view of the remote policy for the widgets that show or hide AI
+  /// entry; null while it is still loading (the first read starts here).
+  ValueListenable<AiQuickEntryConfig?> get remoteConfigListenable {
+    unawaited(loadRemoteConfig());
+    return _remoteConfig;
+  }
+
+  /// Loads the remote policy once per app session; a failure keeps the
+  /// [AiQuickEntryConfig] defaults.
+  Future<AiQuickEntryConfig> loadRemoteConfig() =>
+      _remoteConfigLoad ??= _loadRemoteConfig();
+
+  Future<AiQuickEntryConfig> _loadRemoteConfig() async {
+    final config =
+        (await _configRepository.getConfig()).tryGetSuccess() ??
+        const AiQuickEntryConfig();
+    _remoteConfig.value = config;
+    return config;
+  }
+
+  /// Whether the remote policy allows the cloud AI at all (kill switch,
+  /// regions not rolled out yet).
+  Future<bool> hasCloudEnabled() async =>
+      (await loadRemoteConfig()).hasCloudEnabled;
+
+  /// Cloud-LLM calls allowed per day under the loaded remote policy.
+  int get dailyCallLimit =>
+      _remoteConfig.value?.dailyCallLimit ?? defaultDailyCallLimit;
 
   /// Whether to enforce the daily limit.
   /// Defaults to [!kDebugMode] (bypassed in debug builds, enforced in release).
@@ -62,6 +104,7 @@ class AiFallbackPreferenceDataSource {
 
   Future<bool> hasUnderDailyLimit() async {
     if (!enforceDailyLimit) return true;
+    await loadRemoteConfig();
     return await getTodayFallbackCount() < dailyCallLimit;
   }
 
@@ -87,6 +130,9 @@ class AiFallbackPreferenceDataSource {
   /// cap is reached for today.
   Future<bool> tryConsumeDailyCall() async {
     if (!enforceDailyLimit) return true;
+    // Before taking the lock: nothing may await between reading and
+    // replacing [_lock].
+    await loadRemoteConfig();
     final previous = _lock;
     final completer = Completer<void>();
     _lock = completer.future;

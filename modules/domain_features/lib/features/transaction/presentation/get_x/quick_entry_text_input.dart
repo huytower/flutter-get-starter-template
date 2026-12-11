@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
-import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import 'quick_entry_intent_router.dart';
 import 'quick_entry_session.dart';
@@ -49,7 +48,7 @@ class QuickEntryTextInput {
         .Log('QuickEntryTextInput');
 
     // Text that belongs to another tab moves there and is parsed there.
-    final intent = detectQuickEntryIntent(text);
+    final intent = _session.handler.parser.detectIntent(text);
     if (intent != null &&
         QuickEntryIntentRouter.routeOrApply(
           from: _session.host,
@@ -122,7 +121,10 @@ class QuickEntryTextInput {
     final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
     final prefs = _session.handler.parser.aiPreferences;
     final geminiEnabled = await prefs.hasGeminiEnabled();
-    final cloudAllowed = geminiEnabled && await prefs.hasUnderDailyLimit();
+    final cloudAllowed =
+        geminiEnabled &&
+        await prefs.hasCloudEnabled() &&
+        await prefs.hasUnderDailyLimit();
     // Guards a fast double-submit from firing two concurrent cloud calls.
     if (_session.hasParsingQuickEntry.value) return;
     final text = _session.quickEntryController.text.trim();
@@ -134,7 +136,7 @@ class QuickEntryTextInput {
 
     // Text that belongs to another tab moves there; that tab submits it too
     // when the cloud AI is on.
-    final intent = detectQuickEntryIntent(text);
+    final intent = _session.handler.parser.detectIntent(text);
     if (intent != null &&
         QuickEntryIntentRouter.routeOrApply(
           from: _session.host,

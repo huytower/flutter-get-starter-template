@@ -1,6 +1,7 @@
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
@@ -30,4 +31,7 @@ abstract class FirebaseModule {
 
   @lazySingleton
   GoogleSignIn get googleSignIn => GoogleSignIn.instance;
+
+  @lazySingleton
+  FirebaseRemoteConfig get remoteConfig => FirebaseRemoteConfig.instance;
 }

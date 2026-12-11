@@ -5,8 +5,10 @@ import 'package:multiple_result/multiple_result.dart';
 import '../../../../core/ai/ai_fallback_preference_datasource.dart';
 import '../../../../core/contracts/user_level_provider.dart';
 import '../../../../core/domain/entities/category_entity.dart';
+import '../../../../core/quick_entry/quick_entry_intent.dart';
+import '../../../../core/quick_entry/quick_entry_locale_registry.dart';
+import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../../category/domain/usecases/get_categories_usecase.dart';
-import '../../domain/entities/parsed_transaction_entity.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import '../../domain/usecases/parse_quick_entry_usecase.dart';
 import '../../domain/usecases/parse_smart_entry_usecase.dart';
@@ -38,15 +40,29 @@ class QuickEntryParser {
   Future<Result<List<CategoryEntity>, CcFailure>> loadCategories() =>
       _getCategories.call();
 
+  /// Whether the on-device parser reads the current language and currency;
+  /// elsewhere only the cloud AI parses.
+  bool get hasLocalParsing => QuickEntryLocaleRegistry.supportsLocalParsing();
+
+  /// Empty where [hasLocalParsing] is false, so the Vietnamese rules never
+  /// misread text in another language or currency.
   Future<ParsedTransactionEntity> parseLocally(
     String text, {
     required String categoryType,
     List<String>? groupIds,
-  }) => _parseQuickEntry.parseLocally(
-    text,
-    categoryType: categoryType,
-    groupIds: groupIds,
-  );
+  }) async {
+    if (!hasLocalParsing) return const ParsedTransactionEntity();
+    return _parseQuickEntry.parseLocally(
+      text,
+      categoryType: categoryType,
+      groupIds: groupIds,
+    );
+  }
+
+  /// The tab [text] belongs to, read by the on-device rules; null where
+  /// [hasLocalParsing] is false.
+  QuickEntryIntent? detectIntent(String text) =>
+      hasLocalParsing ? detectQuickEntryIntent(text) : null;
 
   Future<Result<List<ParsedTransactionEntity>, CcFailure>> parseSmart({
     required SmartEntryInput input,

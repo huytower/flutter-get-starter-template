@@ -25,6 +25,7 @@ class QuickEntrySection extends StatelessWidget {
     required this.suggestionLabel,
     required this.hasCategoryMissing,
     required this.errorText,
+    required this.hintText,
     required this.activeColor,
     required this.onSubmitted,
     required this.onMicTap,
@@ -40,6 +41,9 @@ class QuickEntrySection extends StatelessWidget {
   final String? suggestionLabel;
   final bool hasCategoryMissing;
   final String? errorText;
+
+  /// Example entry shown while the field is empty, in the user's currency.
+  final String hintText;
   final Color activeColor;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onMicTap;
@@ -88,7 +92,7 @@ class QuickEntrySection extends StatelessWidget {
       decoration: InputDecoration(
         isCollapsed: true,
         border: InputBorder.none,
-        hintText: el.tr(PrjLocaleKeys.quick_entry_hint),
+        hintText: hintText,
         hintStyle: textTheme.labelSmall?.copyWith(
           fontWeight: context.popWeight(FontWeight.w500),
           color: scheme.onSurface.withValues(alpha: 0.4),

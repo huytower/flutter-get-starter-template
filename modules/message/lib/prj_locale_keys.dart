@@ -377,7 +377,7 @@ class CodegenLoader extends AssetLoader {
       "bill_match_hint": "Monthly bill: {label}",
       "monthly_income_match_hint": "Monthly income: {label}",
       "auto_save_countdown": "Auto-save in {countdown}s...",
-      "quick_entry_hint": "spend phone 50,000 by cash",
+      "quick_entry_hint": "spend phone {amount} by cash",
       "quick_entry_parsed_result": "Got it: {label}",
       "quick_entry_category_missing": "Category not found (need +): {label}",
       "quick_entry_could_not_parse":
@@ -408,6 +408,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "Only the first {count} photos were read",
       "quick_entry_voice_input": "Voice input",
       "quick_entry_voice_stop": "Stop listening",
+      "quick_entry_ai_unavailable": "AI entry is unavailable right now — please fill in manually",
       "smart_entry_preview_title_one": "Review transaction",
       "smart_entry_preview_title_many": "Review {count} transactions",
       "smart_entry_preview_subtitle": "Check and edit before saving",
@@ -1379,7 +1380,7 @@ class CodegenLoader extends AssetLoader {
       "monthly_income_match_hint": "Thu nhập hàng tháng: {label}",
       "location_match_hint": "Bạn đang ở gần đây: {label}",
       "auto_save_countdown": "Tự động lưu trong {countdown}s...",
-      "quick_entry_hint": "chi điện thoại 50.000 từ tiền mặt",
+      "quick_entry_hint": "chi điện thoại {amount} từ tiền mặt",
       "quick_entry_parsed_result": "Đã nhận diện: {label}",
       "quick_entry_category_missing": "Danh mục chưa có (hãy thêm +): {label}",
       "quick_entry_could_not_parse":
@@ -1411,6 +1412,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "Chỉ đọc {count} ảnh đầu tiên",
       "quick_entry_voice_input": "Nhập bằng giọng nói",
       "quick_entry_voice_stop": "Dừng nghe",
+      "quick_entry_ai_unavailable": "Nhập bằng AI tạm thời không khả dụng — vui lòng nhập tay",
       "smart_entry_preview_title_one": "Xem lại giao dịch",
       "smart_entry_preview_title_many": "Xem lại {count} giao dịch",
       "smart_entry_preview_subtitle": "Kiểm tra và chỉnh sửa trước khi lưu",
@@ -2336,7 +2338,7 @@ class CodegenLoader extends AssetLoader {
       "bill_match_hint": "월간 청구서: {label}",
       "monthly_income_match_hint": "월간 수입: {label}",
       "auto_save_countdown": "{countdown}초 후 자동 저장...",
-      "quick_entry_hint": "현금으로 휴대폰 50,000 지출",
+      "quick_entry_hint": "현금으로 휴대폰 {amount} 지출",
       "quick_entry_parsed_result": "이해됨: {label}",
       "quick_entry_category_missing": "카테고리를 찾을 수 없음 (+ 필요): {label}",
       "quick_entry_could_not_parse": "이해할 수 없습니다 — 수동으로 입력하세요",
@@ -2362,6 +2364,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "처음 {count}장의 사진만 읽었습니다",
       "quick_entry_voice_input": "음성 입력",
       "quick_entry_voice_stop": "듣기 중지",
+      "quick_entry_ai_unavailable": "지금은 AI 입력을 사용할 수 없습니다 — 직접 입력해 주세요",
       "smart_entry_preview_title_one": "거래 확인",
       "smart_entry_preview_title_many": "거래 {count}건 확인",
       "smart_entry_preview_subtitle": "저장하기 전에 확인하고 수정하세요",
@@ -3238,7 +3241,7 @@ class CodegenLoader extends AssetLoader {
       "bill_match_hint": "月次請求書: {label}",
       "monthly_income_match_hint": "月次収入: {label}",
       "auto_save_countdown": "{countdown}秒後に自動保存...",
-      "quick_entry_hint": "現金で携帯電話50,000を支出",
+      "quick_entry_hint": "現金で携帯電話{amount}を支出",
       "quick_entry_parsed_result": "理解しました: {label}",
       "quick_entry_category_missing": "カテゴリが見つかりません（+が必要）: {label}",
       "quick_entry_could_not_parse": "理解できませんでした — 手動で入力してください",
@@ -3263,6 +3266,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "最初の{count}枚の写真のみ読み込みました",
       "quick_entry_voice_input": "音声入力",
       "quick_entry_voice_stop": "聞き取りを停止",
+      "quick_entry_ai_unavailable": "現在AI入力は利用できません — 手動で入力してください",
       "smart_entry_preview_title_one": "取引を確認",
       "smart_entry_preview_title_many": "{count}件の取引を確認",
       "smart_entry_preview_subtitle": "保存する前に確認・編集してください",
@@ -4128,7 +4132,7 @@ class CodegenLoader extends AssetLoader {
       "bill_match_hint": "月度账单: {label}",
       "monthly_income_match_hint": "月度收入: {label}",
       "auto_save_countdown": "{countdown}秒后自动保存...",
-      "quick_entry_hint": "现金支付手机 50,000",
+      "quick_entry_hint": "现金支付手机 {amount}",
       "quick_entry_parsed_result": "已理解: {label}",
       "quick_entry_category_missing": "未找到类别（需要 +）: {label}",
       "quick_entry_could_not_parse": "无法理解 — 请手动填写",
@@ -4152,6 +4156,7 @@ class CodegenLoader extends AssetLoader {
       "quick_entry_batch_limit_notice": "仅读取了前 {count} 张照片",
       "quick_entry_voice_input": "语音输入",
       "quick_entry_voice_stop": "停止聆听",
+      "quick_entry_ai_unavailable": "AI 输入暂时不可用 — 请手动填写",
       "smart_entry_preview_title_one": "确认交易",
       "smart_entry_preview_title_many": "确认 {count} 笔交易",
       "smart_entry_preview_subtitle": "保存前请检查并编辑",
@@ -5138,6 +5143,8 @@ class PrjLocaleKeys {
       'transaction.quick_entry_voice_input';
   static const transaction_quick_entry_voice_stop =
       'transaction.quick_entry_voice_stop';
+  static const transaction_quick_entry_ai_unavailable =
+      'transaction.quick_entry_ai_unavailable';
   static const transaction_smart_entry_preview_title_one =
       'transaction.smart_entry_preview_title_one';
   static const transaction_smart_entry_preview_title_many =
@@ -5206,6 +5213,8 @@ class PrjLocaleKeys {
       'transaction.quick_entry_voice_input';
   static const quick_entry_voice_stop =
       'transaction.quick_entry_voice_stop';
+  static const quick_entry_ai_unavailable =
+      'transaction.quick_entry_ai_unavailable';
   static const smart_entry_preview_title_one =
       'transaction.smart_entry_preview_title_one';
   static const smart_entry_preview_title_many =

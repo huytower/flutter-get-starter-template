@@ -20,6 +20,8 @@ import 'package:domain_features/features/wallet/domain/repositories/wallet_repos
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
 
+import '../../support/fixed_ai_quick_entry_config.dart';
+
 class _FakeGetCategories implements GetCategoriesUseCase {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -102,7 +104,7 @@ ParseSmartEntryUseCase _useCaseWith(_FakeRateRepository repository) =>
       CurrencyConversionService(repository),
       const _UnusedAiClient(),
       _UnusedWalletRepository(),
-      AiFallbackPreferenceDataSource(),
+      AiFallbackPreferenceDataSource(const FixedAiQuickEntryConfig()),
     );
 
 class _UnusedWalletRepository implements WalletRepository {

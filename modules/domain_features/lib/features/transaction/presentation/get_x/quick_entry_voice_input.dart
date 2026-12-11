@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../core/quick_entry/quick_entry_speech_locale.dart';
 import 'quick_entry_session.dart';
 
 /// Voice quick entry: microphone permission, dictation into the quick-entry
@@ -61,7 +62,7 @@ class QuickEntryVoiceInput {
   }
 
   Future<void> _startDictation(BuildContext context) async {
-    final localeId = _speechLocaleOf(context);
+    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
 
     // A permission the user turned off for good can only come back from
     // Settings: the second tap after the message opens it.
@@ -78,12 +79,22 @@ class QuickEntryVoiceInput {
     );
     if (_session.hasQuickEntryDisposed) return;
     if (!status.isGranted) {
+      _session.handler.analytics.logVoice(outcome: 'permission_denied');
       _session.quickEntryErrorKey.value = status.isPermanentlyDenied
           ? PrjLocaleKeys.quick_entry_mic_open_settings
           : PrjLocaleKeys.quick_entry_mic_permission_denied;
       return;
     }
-    if (!context.mounted || _hasListening) return;
+    // The recognizer listens in the app language when the device has it.
+    final localeId = QuickEntrySpeechLocale.pick(
+      languageCode: languageCode,
+      available: await _session.handler.speech.localeIds(),
+    );
+    '[VoiceWorkflow] 🌐 Speech locale: $localeId (app language $languageCode)'
+        .Log('QuickEntryInput');
+    if (_session.hasQuickEntryDisposed || !context.mounted || _hasListening) {
+      return;
+    }
 
     _session.host.hideKeypad();
     _session.quickEntryErrorKey.value = null;
@@ -130,26 +141,20 @@ class QuickEntryVoiceInput {
       },
     );
 
-    if (started || hasEnded) return;
+    if (started) {
+      _session.handler.analytics.logVoice(outcome: 'started');
+      return;
+    }
+    if (hasEnded) return;
     '[VoiceWorkflow] ❌ Failed to start speech recognizer'.Log(
       'QuickEntryInput',
     );
+    _session.handler.analytics.logVoice(outcome: 'unavailable');
     end(shouldSubmit: false);
     if (_session.hasQuickEntryDisposed) return;
     // Mic permission is granted at this point: the recognizer itself is
     // missing or not allowed (iOS speech recognition permission).
     _session.quickEntryErrorKey.value =
         PrjLocaleKeys.quick_entry_speech_unavailable;
-  }
-
-  /// The recognizer listens in the app's language; other languages use the
-  /// device default.
-  static String? _speechLocaleOf(BuildContext context) {
-    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
-    return switch (languageCode) {
-      'vi' => 'vi_VN',
-      'en' => 'en_US',
-      _ => null,
-    };
   }
 }

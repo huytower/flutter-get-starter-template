@@ -338,4 +338,36 @@ void main() {
       expect(prompt, contains('3 months 14 days (caution)'));
     });
   });
+
+  group('smartEntryText across regions', () {
+    for (final (language, currency, text) in [
+      ('Korean', 'KRW', '커피 4천원'),
+      ('Japanese', 'JPY', 'コーヒー 500円'),
+      ('Chinese', 'CNY', '咖啡 30元'),
+      ('English', 'USD', 'coffee \$4.50'),
+      ('Vietnamese', 'VND', 'cafe 50k'),
+    ]) {
+      test('$language / $currency: app language and currency', () {
+        final prompt = AiPrompts.smartEntryText(
+          text: text,
+          context: SmartEntryContext(
+            types: const [CategoryType.expense],
+            categories: const [
+              (id: 'food', label: 'Food', type: CategoryType.expense),
+            ],
+            wallets: const [(id: 'w1', name: 'Cash')],
+            currency: CurrencyCatalog.getDefinition(currency),
+            language: language,
+            today: DateTime(2026, 12, 11),
+          ),
+          maxTransactions: 1,
+        );
+
+        expect(prompt, contains('most often $language'));
+        expect(prompt, isNot(contains('Vietnamese is the most common')));
+        expect(prompt, contains('primary currency is $currency '));
+        expect(prompt, contains(text));
+      });
+    }
+  });
 }

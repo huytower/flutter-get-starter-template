@@ -8,8 +8,12 @@ import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
+import '../../../../core/ai/ai_quick_entry_config.dart';
+import '../../../../core/constant/currency_catalog.dart';
 import '../../../../core/constant/currency_constants.dart';
+import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
+import '../../../../core/quick_entry/quick_entry_availability.dart';
 import '../../../guideline/export_guideline.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../get_x/expense_form_controller.dart';
@@ -35,15 +39,6 @@ class TransactionHeaderBanner extends StatelessWidget {
   /// Shows only the challenge title (one line) — for the one-row header on
   /// short wide windows, where a wrapped description would not fit.
   final bool hideGuidelineDescription;
-
-  bool _hasSupportedLanguageAndCurrency(BuildContext context) {
-    final languageCode = el.EasyLocalization.of(
-      context,
-    )?.locale.languageCode.toLowerCase();
-    final currencyCode = CurrencyConstants.currentPrimaryCurrency.toUpperCase();
-    return (languageCode == 'vi' || languageCode == 'en') &&
-        currencyCode == 'VND';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,10 +91,6 @@ class TransactionHeaderBanner extends StatelessWidget {
     BuildContext context,
     TransactionTabKind activeTab,
   ) {
-    if (!_hasSupportedLanguageAndCurrency(context)) {
-      return const SizedBox.shrink();
-    }
-
     final quickEntry = _quickEntryControllerFor(activeTab);
 
     if (quickEntry == null) return const SizedBox.shrink();
@@ -109,17 +100,36 @@ class TransactionHeaderBanner extends StatelessWidget {
     final canUseAiSmartEntry =
         getIt<UserLevelProvider>().status.canUseAiSmartEntry;
     final accentColor = _getTabColor(context, activeTab);
+    final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
 
     return SizedBox(
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildLockedQuickEntry(
-            context,
-            quickEntry.quickEntry,
-            accentColor,
-            canUseAiSmartEntry,
+          // Offered in every region the remote policy opens the cloud AI to,
+          // and wherever the on-device parser reads the language/currency.
+          ValueListenableBuilder<AiQuickEntryConfig?>(
+            valueListenable: quickEntry
+                .quickEntry
+                .handler
+                .parser
+                .aiPreferences
+                .remoteConfigListenable,
+            builder: (context, config, _) {
+              final isOffered = QuickEntryAvailability.isOffered(
+                hasCloudEnabled: config?.hasCloudEnabled,
+                languageCode: languageCode,
+                currencyCode: CurrencyConstants.currentPrimaryCurrency,
+              );
+              if (!isOffered) return const SizedBox.shrink();
+              return _buildLockedQuickEntry(
+                context,
+                quickEntry.quickEntry,
+                accentColor,
+                canUseAiSmartEntry,
+              );
+            },
           ),
           if (canUseAiSmartEntry && suggestionSource != null)
             TransactionSmartSuggestionChip(
@@ -177,6 +187,7 @@ class TransactionHeaderBanner extends StatelessWidget {
           : null,
       hasCategoryMissing: controller.hasQuickEntryCategoryInvalid,
       errorText: errorKey != null ? el.tr(errorKey) : null,
+      hintText: _hintText(),
       activeColor: accentColor,
       onSubmitted: (_) => controller.submitQuickEntry(context),
       onMicTap: () => controller.toggleVoiceQuickEntry(context),
@@ -188,6 +199,22 @@ class TransactionHeaderBanner extends StatelessWidget {
       onClear: () {
         controller.dismissQuickEntrySuggestion();
         controller.hasParsingQuickEntry.value = false;
+      },
+    );
+  }
+
+  /// "spend phone 100 $ by cash": the example amount in the user's currency.
+  static String _hintText() {
+    final currency = CurrencyCatalog.getDefinition(
+      CurrencyConstants.currentPrimaryCurrency,
+    );
+    return el.tr(
+      PrjLocaleKeys.quick_entry_hint,
+      namedArgs: {
+        'amount': MoneyFormatter.formatWithSymbol(
+          currency.sampleAmount,
+          currencyCode: currency.code,
+        ),
       },
     );
   }

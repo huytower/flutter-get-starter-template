@@ -159,6 +159,20 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 - The workflow runs `melos run gen` once and sets `SKIP_GEN=true`, so the Fastlane lanes do not repeat it. Running a
   lane locally (without `SKIP_GEN`) still generates code first.
 
+### Shipping a TestFlight build on demand
+
+**Actions > CI/CD Pipeline > Run workflow** (branch `qltc`) takes three inputs:
+
+| Input | Values | Effect |
+|---|---|---|
+| `flavor` | `prod` | App flavor. |
+| `platforms` | `all` (default), `ios`, `android` | `ios` builds only the TestFlight upload (no Play alpha release); `android` only the Play one. A push always ships both. |
+| `testflight_notes` | free text, optional | Set as the build's **What to Test** in TestFlight. Apple only accepts notes once the build is processed, so with notes the iOS job waits for processing (about 5–20 extra minutes); without notes it uploads and finishes. |
+
+Internal testers receive the build as soon as Apple finishes processing it (App Store Connect > TestFlight >
+Internal Testing, with automatic distribution on). The job log ends with `Build <n> uploaded to TestFlight`; that
+number is the build to look for in the TestFlight app.
+
 ### Jobs & Auto-versioning:
 
 1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.

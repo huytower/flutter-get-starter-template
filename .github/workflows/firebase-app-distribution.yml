@@ -21,6 +21,17 @@ on:
         default: 'prod'
         type: choice
         options: [ prod ]
+      platforms:
+        description: 'Which stores to ship to'
+        required: true
+        default: 'all'
+        type: choice
+        options: [ all, ios, android ]
+      testflight_notes:
+        description: 'TestFlight "What to Test" notes (optional; the job then waits for Apple to process the build)'
+        required: false
+        default: ''
+        type: string
 
 # Least privilege: jobs only read the repo; deployments authenticate with their own secrets.
 permissions:
@@ -99,7 +110,7 @@ jobs:
   # `environment: production` lets you require manual approval in
   # Settings > Environments before anything is published.
   android-distribute:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.platforms != 'ios') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
     needs: quality-check
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -183,7 +194,7 @@ jobs:
 
   # 4. iOS Deployment: runs on push to qltc or workflow_dispatch (same approval gate).
   ios-distribute:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.platforms != 'android') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
     needs: quality-check
     # App Store Connect (ITMS-90725): from April 2027 uploads must be built with
     # the iOS 27 SDK (Xcode 27+). macos-latest (macOS 26) tops out at Xcode 26.x,
@@ -244,3 +255,5 @@ jobs:
           APP_STORE_CONNECT_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
           APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # "What to Test" for testers; empty on a push (no wait for processing).
+          TESTFLIGHT_CHANGELOG: ${{ github.event.inputs.testflight_notes }}

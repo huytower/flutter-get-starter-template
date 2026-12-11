@@ -16,8 +16,8 @@ abstract final class AiPrompts {
     required int maxTransactions,
   }) =>
       'You extract ${_kind(context)} transactions from a short free-text or '
-      'dictated quick-entry string in any language (Vietnamese is the most '
-      'common). '
+      'dictated quick-entry string in any language (most often '
+      "${context.language}, the user's app language). "
       'Text: "$text". '
       'For each transaction extract the amount, a category id, a wallet id, '
       'the transaction date and a short note (merchant/item). '

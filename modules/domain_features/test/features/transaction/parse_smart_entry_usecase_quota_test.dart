@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart';
+import 'package:domain_features/core/ai/ai_quick_entry_config.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
@@ -14,6 +15,8 @@ import 'package:domain_features/features/wallet/domain/repositories/wallet_repos
 import 'package:flutter_test/flutter_test.dart';
 import 'package:multiple_result/multiple_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/fixed_ai_quick_entry_config.dart';
 
 class _StubGetCategories implements GetCategoriesUseCase {
   _StubGetCategories(this.categories);
@@ -68,7 +71,8 @@ void main() {
     // AI data sharing is opt-in (off by default); these tests cover the quota
     // of a user who already agreed.
     SharedPreferences.setMockInitialValues({'ai_gemini_enabled': true});
-    prefs = AiFallbackPreferenceDataSource()..enforceDailyLimit = true;
+    prefs = AiFallbackPreferenceDataSource(const FixedAiQuickEntryConfig())
+      ..enforceDailyLimit = true;
   });
 
   String? failureOf(Result<Object?, CcFailure> result) =>
@@ -85,7 +89,11 @@ void main() {
     });
 
     test('fails with daily_limit_reached once the cap is used up', () async {
-      for (var i = 0; i < AiFallbackPreferenceDataSource.dailyCallLimit; i++) {
+      for (
+        var i = 0;
+        i < AiFallbackPreferenceDataSource.defaultDailyCallLimit;
+        i++
+      ) {
         await prefs.incrementTodayFallbackCount();
       }
 
@@ -94,8 +102,22 @@ void main() {
       expect(failureOf(result), ParseSmartEntryUseCase.dailyLimitReachedReason);
       expect(
         await prefs.getTodayFallbackCount(),
-        AiFallbackPreferenceDataSource.dailyCallLimit,
+        AiFallbackPreferenceDataSource.defaultDailyCallLimit,
       );
+    });
+
+    test('fails with cloud_disabled and spends nothing when the remote '
+        'policy turns the cloud off', () async {
+      final remoteOff = AiFallbackPreferenceDataSource(
+        const FixedAiQuickEntryConfig(
+          AiQuickEntryConfig(hasCloudEnabled: false),
+        ),
+      )..enforceDailyLimit = true;
+
+      final result = await _useCase([_food], remoteOff).call(input: _text);
+
+      expect(failureOf(result), ParseSmartEntryUseCase.cloudDisabledReason);
+      expect(await remoteOff.getTodayFallbackCount(), 0);
     });
 
     test('does not spend a call when there are no categories', () async {
