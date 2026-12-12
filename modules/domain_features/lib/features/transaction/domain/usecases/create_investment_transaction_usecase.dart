@@ -77,12 +77,9 @@ class CreateInvestmentTransactionUseCase {
   ) async {
     if (params.amount <= 0) {
       return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_amount_required),
-      );
-    }
-    if (params.date.isAfter(DateTime.now())) {
-      return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_amount_required,
+        ),
       );
     }
 

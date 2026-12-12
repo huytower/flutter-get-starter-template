@@ -32,6 +32,7 @@
     "select": "Chọn",
     "month_short_names": "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
     "date_long": "{day} tháng {month}, {year}",
+    "date_outside_picker_range": "Hãy chọn ngày trong khoảng cho phép.",
     "date_out_of_range": "Ngày này nằm ngoài khoảng được chọn,\nhãy chọn ngày trong 3 tháng gần nhất",
     "date_exceeds_3_months": "Vượt quá mốc 3 tháng gần nhất",
     "date_future_not_allowed": "Không thể chọn ngày trong tương lai",

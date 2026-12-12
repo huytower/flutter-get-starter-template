@@ -110,6 +110,7 @@ void main() {
     await tapTicket(tester);
 
     expect(find.text('mua nước'), findsOneWidget);
+    expect(note.text, 'mua nước');
     expect(tester.takeException(), isNull);
   });
 

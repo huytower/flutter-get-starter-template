@@ -32,6 +32,7 @@
     "select": "选择",
     "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
     "date_long": "{year}年{month}月{day}日",
+    "date_outside_picker_range": "请选择允许范围内的日期。",
     "date_out_of_range": "该日期超出可选范围，\n请选择最近3个月内的日期",
     "date_exceeds_3_months": "已超过最近3个月的限制",
     "date_future_not_allowed": "不能选择未来的日期",

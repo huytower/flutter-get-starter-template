@@ -265,7 +265,7 @@ void main() {
     );
   });
 
-  test('validation: amount, wallet and future date', () async {
+  test('rejects zero amount and records a selected future date', () async {
     liabilities.store['loan'] = _liability('loan', LiabilityDirection.borrow);
 
     expect((await useCase()(pay('loan', amount: 0))).isError(), isTrue);
@@ -275,7 +275,7 @@ void main() {
       amount: 10,
       date: DateTime.now().add(const Duration(days: 1)),
     );
-    expect((await useCase()(future)).isError(), isTrue);
-    expect(transactions.created, isEmpty);
+    expect((await useCase()(future)).isSuccess(), isTrue);
+    expect(transactions.created.single.date, future.date);
   });
 }

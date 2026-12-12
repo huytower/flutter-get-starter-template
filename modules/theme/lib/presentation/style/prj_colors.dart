@@ -157,7 +157,7 @@ abstract final class PrjColors {
   // -- Dark Mode Specifics
   static const Color darkBackground = CcBaseColors.gray950;
   static const Color darkOnBackground = CcBaseColors.white100;
-  static const Color darkSurface = CcBaseColors.gray900;
+  static const Color darkSurface = darkPageLower;
   static const Color darkOnSurface = CcBaseColors.white100;
   static const Color darkSurfaceVariant = CcBaseColors.gray800;
   static const Color darkOnSurfaceVariant = CcBaseColors.gray300;

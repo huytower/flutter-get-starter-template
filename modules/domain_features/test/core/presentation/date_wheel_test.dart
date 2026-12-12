@@ -71,6 +71,7 @@ void main() {
       DateTime initial, {
       DateTime? firstDate,
       DateTime? lastDate,
+      bool hasFutureDates = false,
     }) async {
       await _speak('vi');
       tester.view.physicalSize = const Size(400, 900);
@@ -88,6 +89,7 @@ void main() {
                       initial,
                       firstDate: firstDate,
                       lastDate: lastDate,
+                      hasFutureDates: hasFutureDates,
                     ),
                 child: const Text('open'),
               ),
@@ -127,7 +129,17 @@ void main() {
       await open(tester, DateTime(now.year - 2));
       await select(tester);
 
-      expect(picked, DateTime(now.year, now.month - 3, now.day));
+      final month = DateTime(now.year, now.month - 3);
+      final days = DateUtils.getDaysInMonth(month.year, month.month);
+      expect(picked, DateTime(month.year, month.month, now.day.clamp(1, days)));
+    });
+
+    testWidgets('an entry can confirm a date ten days ahead', (tester) async {
+      final now = DateTime.now();
+      final futureDate = DateTime(now.year, now.month, now.day + 10);
+      await open(tester, futureDate, hasFutureDates: true);
+      await select(tester);
+      expect(picked, futureDate);
     });
 
     testWidgets('a due date range reaches into the future', (tester) async {

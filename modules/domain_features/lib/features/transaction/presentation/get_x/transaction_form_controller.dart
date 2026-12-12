@@ -121,7 +121,11 @@ abstract class TransactionFormController extends PrjGetController
   }
 
   Future<void> pickDate(BuildContext context) async {
-    final picked = await TransactionFormHelpers.pickDate(context, date.value);
+    final picked = await TransactionFormHelpers.pickDate(
+      context,
+      date.value,
+      hasFutureDates: true,
+    );
     if (picked == null) return;
     _hasChosenDate = true;
     date.value = TransactionFormHelpers.updateDatePreserveTime(
@@ -157,15 +161,21 @@ abstract class TransactionFormController extends PrjGetController
   void setParsedDate(DateTime? parsed) =>
       parsed == null ? followToday() : setDate(parsed);
 
-  void showKeypadAndScroll(BuildContext context, {GlobalKey? fieldKey}) {
+  void showKeypadAndScroll(
+    BuildContext context, {
+    GlobalKey? fieldKey,
+    BuildContext? scrollTarget,
+  }) {
     followToday();
     FocusScope.of(context).unfocus();
     showKeypad.value = true;
     _notifyParentKeypad(true);
     // Wait for the 200ms header collapse animation to complete before scrolling
     Future.delayed(const Duration(milliseconds: 220), () {
-      final ctx = (fieldKey ?? amountFieldKey).currentContext;
-      if (ctx != null && ctx.mounted) {
+      final ctx = scrollTarget ?? (fieldKey ?? amountFieldKey).currentContext;
+      if (ctx != null &&
+          ctx.mounted &&
+          (scrollTarget == null || showKeypad.value)) {
         Scrollable.ensureVisible(
           ctx,
           duration: const Duration(milliseconds: 250),

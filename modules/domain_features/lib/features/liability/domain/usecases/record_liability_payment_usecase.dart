@@ -86,11 +86,6 @@ class RecordLiabilityPaymentUseCase {
         ),
       );
     }
-    if (params.date.isAfter(DateTime.now())) {
-      return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
-      );
-    }
 
     final liabilityResult = await _LiabilityRepository.findLiability(
       params.liabilityId,

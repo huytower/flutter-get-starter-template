@@ -138,6 +138,10 @@ ThemeData createDarkTheme([AppStyle style = AppStyle.standard]) {
   return _withPopStyle(
     ThemeData.dark().copyWith(
       scaffoldBackgroundColor: Colors.transparent,
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: PrjColors.darkSurface,
+        modalBackgroundColor: PrjColors.darkSurface,
+      ),
       useMaterial3: true,
       colorScheme: createColorScheme(Brightness.dark, style),
       extensions: createThemeExtensions(Brightness.dark, style),

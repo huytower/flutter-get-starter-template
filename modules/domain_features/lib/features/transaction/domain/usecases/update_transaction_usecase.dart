@@ -127,11 +127,6 @@ class UpdateTransactionUseCase {
         ),
       );
     }
-    if (params.date.isAfter(DateTime.now())) {
-      return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
-      );
-    }
 
     final walletResult = await _walletRepository.getWallet(params.walletId);
     if (walletResult.isError()) {

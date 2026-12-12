@@ -347,7 +347,7 @@ class BorrowFormController extends LiabilityBaseFormController {
 
   void showKeypadForInstallment(BuildContext context, int index) {
     editingInstallmentIndex.value = index;
-    showKeypadAndScroll(context);
+    showKeypadAndScroll(context, scrollTarget: context);
   }
 
   @override
@@ -395,13 +395,12 @@ class BorrowFormController extends LiabilityBaseFormController {
 
   @override
   String? composeNote() {
-    final userNote = super.composeNote();
-    final subsegment = action.value == LiabilityDirectionForm.increase
-        ? el.tr(PrjLocaleKeys.transaction_liability_direction_borrow)
-        : el.tr(PrjLocaleKeys.transaction_record_repay);
-
-    if (userNote == null || userNote.isEmpty) return subsegment;
-    return '$subsegment · $userNote';
+    return super.composeNote() ??
+        el.tr(
+          action.value == LiabilityDirectionForm.increase
+              ? PrjLocaleKeys.transaction_liability_direction_borrow
+              : PrjLocaleKeys.transaction_record_repay,
+        );
   }
 
   @override

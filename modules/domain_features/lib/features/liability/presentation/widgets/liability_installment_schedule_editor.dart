@@ -78,54 +78,58 @@ class LiabilityInstallmentScheduleEditor extends StatelessWidget {
           ),
           const CcSpaceXS(),
           Expanded(
-            child: CcBouncing(
-              onTap: () => controller.showKeypadForInstallment(context, index),
-              borderRadius: context.brMd,
-              child: Obx(() {
-                final hasEditingThis =
-                    controller.editingInstallmentIndex.value == index;
-                final amount = draft.amount.value;
-                final hasLimitReached =
-                    controller.installmentsTotal == controller.principalAmount;
+            child: Builder(
+              builder: (fieldContext) => CcBouncing(
+                onTap: () =>
+                    controller.showKeypadForInstallment(fieldContext, index),
+                borderRadius: context.brMd,
+                child: Obx(() {
+                  final hasEditingThis =
+                      controller.editingInstallmentIndex.value == index;
+                  final amount = draft.amount.value;
+                  final hasLimitReached =
+                      controller.installmentsTotal ==
+                      controller.principalAmount;
 
-                return Container(
-                  height: context.respDim(45),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
-                    vertical: context.respPadding(CcPaddingParams.SPACE_XS),
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.ccColorScheme.surfaceVariant.withAlpha(80),
-                    borderRadius: context.brMd,
-                    border: hasEditingThis
-                        ? Border.all(color: activeColor, width: 2)
-                        : hasLimitReached
-                        ? Border.all(
-                            color: activeColor.withAlpha(100),
-                            width: 1.5,
-                          )
-                        : Border.all(
-                            color: context.ccColorScheme.outlineVariant
-                                .withAlpha(10),
-                            width: 0.4,
-                          ),
-                  ),
-                  alignment: Alignment.centerLeft,
-                  child: CcText(
-                    amount == 0
-                        ? '0'
-                        : TransactionFormHelpers.formatAmount(
-                            amount.toString(),
-                          ),
-                    textStyle: context.ccTextTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: amount > 0
-                          ? activeColor
-                          : context.ccColorScheme.onSurfaceVariant,
+                  return Container(
+                    height: context.respDim(45),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+                      vertical: context.respPadding(CcPaddingParams.SPACE_XS),
                     ),
-                  ),
-                );
-              }),
+                    decoration: BoxDecoration(
+                      color: context.ccColorScheme.surfaceVariant.withAlpha(80),
+                      borderRadius: context.brMd,
+                      border: hasEditingThis
+                          ? Border.all(color: activeColor, width: 2)
+                          : hasLimitReached
+                          ? Border.all(
+                              color: activeColor.withAlpha(100),
+                              width: 1.5,
+                            )
+                          : Border.all(
+                              color: context.ccColorScheme.outlineVariant
+                                  .withAlpha(10),
+                              width: 0.4,
+                            ),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: CcText(
+                      amount == 0
+                          ? '0'
+                          : TransactionFormHelpers.formatAmount(
+                              amount.toString(),
+                            ),
+                      textStyle: context.ccTextTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: amount > 0
+                            ? activeColor
+                            : context.ccColorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
           CcIconButton.bouncing(

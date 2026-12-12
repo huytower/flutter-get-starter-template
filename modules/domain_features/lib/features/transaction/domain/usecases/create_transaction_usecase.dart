@@ -78,12 +78,16 @@ class CreateTransactionUseCase {
   ) async {
     if (params.amount <= 0) {
       return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_amount_required),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_amount_required,
+        ),
       );
     }
     if (params.walletId.isEmpty) {
       return const Error(
-        CcValidationFailure(PrjLocaleKeys.transaction_validation_wallet_required),
+        CcValidationFailure(
+          PrjLocaleKeys.transaction_validation_wallet_required,
+        ),
       );
     }
     if (params.type == 'expense' && params.categoryId.isEmpty) {
@@ -93,9 +97,9 @@ class CreateTransactionUseCase {
         ),
       );
     }
-    // A transaction can't happen in the future — guard in case a caller passes
-    // one regardless of the date-picker's bounds.
-    if (params.date.isAfter(DateTime.now())) {
+    if (params.type != TransactionType.expense &&
+        params.type != TransactionType.income &&
+        params.date.isAfter(DateTime.now())) {
       return const Error(
         CcValidationFailure(PrjLocaleKeys.transaction_validation_future_date),
       );

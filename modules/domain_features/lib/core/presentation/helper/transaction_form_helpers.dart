@@ -25,19 +25,30 @@ class TransactionFormHelpers {
     DateTime initialDate, {
     DateTime? firstDate,
     DateTime? lastDate,
+    bool hasFutureDates = false,
   }) {
     final now = DateTime.now();
     return CcDateWheelSheet.show(
       context,
       initialDate: initialDate,
-      firstDate: firstDate ?? DateTime(now.year, now.month - 3, now.day),
-      lastDate: lastDate ?? now,
+      firstDate: firstDate ?? _shiftMonths(now, -3),
+      lastDate: lastDate ?? (hasFutureDates ? _shiftMonths(now, 3) : now),
       monthLabelBuilder: DateWheelLabels.month,
       titleBuilder: DateWheelLabels.title,
       confirmLabel: el.tr(PrjLocaleKeys.common_select),
-      outOfRangeMessage: el.tr(PrjLocaleKeys.common_date_out_of_range),
+      outOfRangeMessage: el.tr(
+        hasFutureDates
+            ? PrjLocaleKeys.common_date_outside_picker_range
+            : PrjLocaleKeys.common_date_out_of_range,
+      ),
       invalidDateMessage: el.tr(PrjLocaleKeys.common_date_invalid),
     );
+  }
+
+  static DateTime _shiftMonths(DateTime date, int months) {
+    final month = DateTime(date.year, date.month + months);
+    final days = DateUtils.getDaysInMonth(month.year, month.month);
+    return DateTime(month.year, month.month, date.day.clamp(1, days));
   }
 
   /// Update date while preserving the time component.

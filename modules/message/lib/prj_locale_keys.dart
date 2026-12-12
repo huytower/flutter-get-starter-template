@@ -52,6 +52,7 @@ class CodegenLoader extends AssetLoader {
       "select": "Select",
       "month_short_names": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
       "date_long": "{monthName} {day}, {year}",
+      "date_outside_picker_range": "Choose a date within the allowed range.",
       "date_out_of_range":
           "That date is outside the allowed range.\nPlease pick a date within the last 3 months",
       "date_invalid": "This date does not exist",
@@ -1060,6 +1061,7 @@ class CodegenLoader extends AssetLoader {
       "month_short_names":
           "Th 1|Th 2|Th 3|Th 4|Th 5|Th 6|Th 7|Th 8|Th 9|Th 10|Th 11|Th 12",
       "date_long": "{day} tháng {month}, {year}",
+      "date_outside_picker_range": "Hãy chọn ngày trong khoảng cho phép.",
       "date_out_of_range":
           "Ngày này nằm ngoài khoảng được chọn,\nhãy chọn ngày trong 3 tháng gần nhất",
       "date_invalid": "Ngày này không tồn tại",
@@ -2060,6 +2062,7 @@ class CodegenLoader extends AssetLoader {
       "select": "선택",
       "month_short_names": "1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월",
       "date_long": "{year}년 {month}월 {day}일",
+      "date_outside_picker_range": "선택할 수 있는 기간 내의 날짜를 선택해 주세요.",
       "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요.\n최근 3개월 이내의 날짜를 선택해 주세요",
       "date_invalid": "존재하지 않는 날짜예요",
       "cancel": "취소",
@@ -2963,6 +2966,7 @@ class CodegenLoader extends AssetLoader {
       "select": "選択",
       "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
       "date_long": "{year}年{month}月{day}日",
+      "date_outside_picker_range": "選択できる範囲内の日付を選んでください。",
       "date_out_of_range": "選択できる期間外の日付です。\n直近3か月以内の日付を選んでください",
       "date_invalid": "存在しない日付です",
       "cancel": "キャンセル",
@@ -3854,6 +3858,7 @@ class CodegenLoader extends AssetLoader {
       "select": "选择",
       "month_short_names": "1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月",
       "date_long": "{year}年{month}月{day}日",
+      "date_outside_picker_range": "请选择允许范围内的日期。",
       "date_out_of_range": "该日期超出可选范围，\n请选择最近3个月内的日期",
       "date_invalid": "该日期不存在",
       "cancel": "取消",
@@ -4744,6 +4749,8 @@ class PrjLocaleKeys {
   static const common_select = 'common.select';
   static const common_month_short_names = 'common.month_short_names';
   static const common_date_long = 'common.date_long';
+  static const common_date_outside_picker_range =
+      'common.date_outside_picker_range';
   static const common_date_out_of_range = 'common.date_out_of_range';
   static const common_date_invalid = 'common.date_invalid';
   static const common_cancel = 'common.cancel';

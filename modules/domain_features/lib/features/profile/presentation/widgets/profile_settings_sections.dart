@@ -53,7 +53,10 @@ class ProfileSettingsSections extends StatelessWidget {
     return Theme(
       data: theme.copyWith(
         colorScheme: scheme.copyWith(
-          surface: scheme.pageCardSurface(scheme.surface),
+          surface: Color.alphaBlend(
+            scheme.pageCardSurface(scheme.surface),
+            PrjColors.darkPageLower,
+          ),
         ),
       ),
       child: sections,
