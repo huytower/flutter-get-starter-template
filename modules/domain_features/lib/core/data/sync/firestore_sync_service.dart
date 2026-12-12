@@ -12,7 +12,15 @@ export 'sync_exception.dart';
 /// using last-write-wins strategy based on timestamps.
 @lazySingleton
 class FirestoreSyncService {
-  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
+  FirestoreSyncService() : _firestoreOverride = null;
+
+  FirestoreSyncService.withFirestore(FirebaseFirestore firestore)
+    : _firestoreOverride = firestore;
+
+  final FirebaseFirestore? _firestoreOverride;
+
+  FirebaseFirestore get _firestore =>
+      _firestoreOverride ?? FirebaseFirestore.instance;
 
   /// Collection path for user-specific data.
   String getUserCollectionPath(String userId, String collectionName) {
@@ -73,6 +81,51 @@ class FirestoreSyncService {
         await collection.doc(localId).set(syncData);
         return localId;
       }
+    } catch (e) {
+      throw SyncException('Failed to sync to Firestore: $e');
+    }
+  }
+
+  /// Compares the stored edit timestamps and writes in one cloud transaction.
+  /// A tie keeps the existing document, including when retrying the same edit.
+  Future<({String remoteId, Map<String, dynamic>? cloudWinner})>
+  syncVersionedRecord({
+    required String userId,
+    required String collectionName,
+    required String localId,
+    required Map<String, dynamic> data,
+    required DateTime? lastModifiedAt,
+    String? remoteId,
+  }) async {
+    try {
+      final collection = _firestore.collection(
+        getUserCollectionPath(userId, collectionName),
+      );
+      final reference = collection.doc(remoteId ?? localId);
+      return await _firestore.runTransaction((transaction) async {
+        final cloudData = (await transaction.get(reference)).data();
+        final cloudTimestamp = cloudData?['lastModifiedAt'];
+        final cloudModifiedAt = cloudTimestamp is String
+            ? DateTime.tryParse(cloudTimestamp)
+            : null;
+        if (cloudData != null &&
+            cloudModifiedAt != null &&
+            (lastModifiedAt == null ||
+                !lastModifiedAt.isAfter(cloudModifiedAt))) {
+          return (
+            remoteId: reference.id,
+            cloudWinner: {...cloudData, 'remoteId': reference.id},
+          );
+        }
+
+        transaction.set(reference, {
+          ...data,
+          'localId': localId,
+          'lastModifiedAt': lastModifiedAt?.toUtc().toIso8601String(),
+          'syncedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        return (remoteId: reference.id, cloudWinner: null);
+      });
     } catch (e) {
       throw SyncException('Failed to sync to Firestore: $e');
     }

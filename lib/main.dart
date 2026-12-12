@@ -19,53 +19,62 @@ import 'core/logging/init_logger.dart';
 import 'core/runner/app_runner.dart';
 
 /// The entry point of the application.
-void main() async {
-  try {
-    WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  unawaited(runBootstrap(_initializeApplication, _runApplication));
+}
 
-    // 0. Edge-to-Edge and System UI Configuration
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
+Future<void> _initializeApplication() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 0. Edge-to-Edge and System UI Configuration
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
+  // Orientation: phones portrait-only, tablets/foldables free. Applied
+  // before the first frame (fire-and-forget) so a phone held sideways never
+  // flashes a landscape UI; CcOrientationPolicyScope keeps it current after.
+  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+  if (view != null) {
+    unawaited(
+      CcOrientationPolicy.apply(view.physicalSize / view.devicePixelRatio),
     );
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
 
-    // Orientation: phones portrait-only, tablets/foldables free. Applied
-    // before the first frame (fire-and-forget) so a phone held sideways never
-    // flashes a landscape UI; CcOrientationPolicyScope keeps it current after.
-    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
-    if (view != null) {
-      unawaited(
-        CcOrientationPolicy.apply(
-          view.physicalSize / view.devicePixelRatio,
-        ),
-      );
-    }
+  // 1. Environment Loading (Critical & Blocking for DI)
+  // We load this first because initializeDependencies() depends on env variables.
+  // This is very fast (~50ms) and prevents race conditions in the parallel block.
+  await initEnv();
 
-    // 1. Environment Loading (Critical & Blocking for DI)
-    // We load this first because initializeDependencies() depends on env variables.
-    // This is very fast (~50ms) and prevents race conditions in the parallel block.
-    await initEnv();
+  await Future.wait([
+    _bootFirebase(),
+    _bootDI(),
+    _bootHive(),
+    _bootLocalization(),
+  ]);
 
-    await Future.wait([
-      _bootFirebase(),
-      _bootDI(),
-      _bootHive(),
-      _bootLocalization(),
-    ]);
+  // 3. Setup error handling immediately after core systems are ready
+  // Non-critical, non-blocking: upload any pending crash log from a previous session.
+  unawaited(getIt<AppLifecycleProvider>().uploadPendingCrashLogs());
+  unawaited(getIt<CcAppAttestation>().activate());
+}
 
-    // 3. Setup error handling immediately after core systems are ready
-    // Non-critical, non-blocking: upload any pending crash log from a previous session.
-    unawaited(getIt<AppLifecycleProvider>().uploadPendingCrashLogs());
-    unawaited(getIt<CcAppAttestation>().activate());
-
-    // 4. UI Launch
-    _runApplication();
+/// Runs startup and launch under the same fallback boundary.
+@visibleForTesting
+Future<void> runBootstrap(
+  Future<void> Function() initialize,
+  Future<void> Function() launch,
+) async {
+  try {
+    await initialize();
+    await launch();
   } catch (error, stackTrace) {
     '❌ FATAL BOOTSTRAP ERROR | error=$error'.Log('Main');
     stackTrace.Log('Main');

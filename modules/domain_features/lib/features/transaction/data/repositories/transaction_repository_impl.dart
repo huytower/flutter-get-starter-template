@@ -68,12 +68,10 @@ class TransactionRepositoryImpl
   ) {
     return safeRequest(() async {
       final model = TransactionModel.fromEntity(transaction);
-      await _local.add(model);
-
       final pending = model.copyWithSyncMetadata(
         SyncMetadata.pending(model.id ?? ''),
       );
-      await _local.update(pending);
+      await _local.add(pending);
 
       _syncService.syncAll();
     });
@@ -85,8 +83,10 @@ class TransactionRepositoryImpl
   ) {
     return safeRequest(() async {
       final model = TransactionModel.fromEntity(transaction);
+      final id = model.id ?? '';
+      final existing = await _local.getById(id);
       final pending = model.copyWithSyncMetadata(
-        SyncMetadata.pending(model.id ?? ''),
+        existing?.syncMetadata.withLocalChange(id) ?? SyncMetadata.pending(id),
       );
       await _local.update(pending);
 

@@ -8,19 +8,32 @@ import '../models/transaction_model.dart';
 @injectable
 class TransactionSyncDataSource {
   final GenericSyncDataSource _delegate;
+  final FirestoreSyncService _syncService;
 
-  TransactionSyncDataSource(
-    FirestoreSyncService syncService,
-    SessionContract session,
-  ) : _delegate = GenericSyncDataSource(syncService, session, 'transactions');
+  TransactionSyncDataSource(this._syncService, SessionContract session)
+    : _delegate = GenericSyncDataSource(_syncService, session, 'transactions');
 
-  Future<String?> syncTransaction(TransactionModel transaction) =>
-      _delegate.sync(
-        localId: transaction.id ?? '',
-        data: transaction.toFirestoreData(),
-        remoteId: transaction.syncMetadata.remoteId,
-        lastSyncedAt: transaction.syncMetadata.lastSyncedAt,
-      );
+  Future<({String remoteId, TransactionModel? cloudWinner})> syncTransaction(
+    TransactionModel transaction, {
+    required String userId,
+    required String localId,
+  }) async {
+    final result = await _syncService.syncVersionedRecord(
+      userId: userId,
+      collectionName: 'transactions',
+      localId: localId,
+      data: transaction.toFirestoreData(),
+      remoteId: transaction.remoteId,
+      lastModifiedAt: transaction.lastModifiedAt,
+    );
+    final cloudWinner = result.cloudWinner;
+    return (
+      remoteId: result.remoteId,
+      cloudWinner: cloudWinner == null
+          ? null
+          : TransactionModel.fromFirestoreData(cloudWinner, localId),
+    );
+  }
 
   Future<List<Map<String, dynamic>>> fetchTransactions() => _delegate.fetch();
 

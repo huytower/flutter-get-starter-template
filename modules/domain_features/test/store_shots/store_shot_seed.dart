@@ -4,7 +4,6 @@ import 'package:domain_features/core/domain/entities/liability_direction.dart';
 import 'package:domain_features/core/domain/entities/liability_repayment_method.dart';
 import 'package:domain_features/core/domain/entities/transaction_type.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
-import 'package:domain_features/core/domain/entities/wallet_type.dart';
 import 'package:domain_features/features/budget_limit/domain/entities/budget_limit_entity.dart';
 import 'package:domain_features/features/budget_limit/domain/repositories/budget_limit_repository.dart';
 import 'package:domain_features/features/category/domain/repositories/category_repository.dart';
@@ -26,24 +25,28 @@ Future<void> seedStoreShotData() async {
   final start = day(40);
 
   final categories = {
-    for (final c in (await getIt<CategoryRepository>().getCategories())
-        .tryGetSuccess()!)
+    for (final c
+        in (await getIt<CategoryRepository>().getCategories()).tryGetSuccess()!)
       c.id: c,
   };
 
   final wallets = getIt<WalletRepository>();
-  WalletEntity wallet(String id, String type, String name, int balance,
-          int order) =>
-      WalletEntity(
-        id: id,
-        name: name,
-        balance: balance,
-        iconCode: 0,
-        type: type,
-        createdAt: start,
-        updatedAt: start,
-        displayOrder: order,
-      );
+  WalletEntity wallet(
+    String id,
+    String type,
+    String name,
+    int balance,
+    int order,
+  ) => WalletEntity(
+    id: id,
+    name: name,
+    balance: balance,
+    iconCode: 0,
+    type: type,
+    createdAt: start,
+    updatedAt: start,
+    displayOrder: order,
+  );
   // The app creates Cash and Bank itself on first read; fill them in.
   final defaults = (await wallets.getWallets()).tryGetSuccess()!;
   for (final w in defaults) {
@@ -117,7 +120,9 @@ Future<void> seedStoreShotData() async {
   }
 
   // ignore: avoid_print
-  print('WALLETS ${(await wallets.getWallets()).tryGetSuccess()!.map((w) => "${w.id}=${w.balance}").join(", ")}');
+  print(
+    'WALLETS ${(await wallets.getWallets()).tryGetSuccess()!.map((w) => "${w.id}=${w.balance}").join(", ")}',
+  );
   final create = getIt<CreateTransactionUseCase>();
   Future<void> spend(
     String type,
@@ -144,15 +149,41 @@ Future<void> seedStoreShotData() async {
   }
 
   await spend(TransactionType.income, 'i1', 3200, day(9, 9));
-  await spend(TransactionType.expense, 'c1', 48, day(9, 13), wallet: 'wallet_cash');
+  await spend(
+    TransactionType.expense,
+    'c1',
+    48,
+    day(9, 13),
+    wallet: 'wallet_cash',
+  );
   await spend(TransactionType.expense, 'c6', 32, day(9, 18));
   await spend(TransactionType.expense, 'c47', 86, day(7, 17));
-  await spend(TransactionType.expense, 'c1', 112, day(5, 20), wallet: 'wallet_cash');
+  await spend(
+    TransactionType.expense,
+    'c1',
+    112,
+    day(5, 20),
+    wallet: 'wallet_cash',
+  );
   await spend(TransactionType.expense, 'c5', 18, day(4, 8));
-  await spend(TransactionType.expense, 'c1', 6, day(1, 8), wallet: 'wallet_cash');
+  await spend(
+    TransactionType.expense,
+    'c1',
+    6,
+    day(1, 8),
+    wallet: 'wallet_cash',
+  );
   await spend(TransactionType.expense, 'c47', 64, day(1, 18));
-  await spend(TransactionType.expense, 'c1', 14, day(0, 9), wallet: 'wallet_cash');
+  await spend(
+    TransactionType.expense,
+    'c1',
+    14,
+    day(0, 9),
+    wallet: 'wallet_cash',
+  );
   final b = await getIt<GetWalletBalancesUseCase>()();
   // ignore: avoid_print
-  print('BALANCES ${b.tryGetSuccess()?.map((x) => "${x.wallet.id}=${x.bookBalance}").join(", ")} ${b.tryGetError()}');
+  print(
+    'BALANCES ${b.tryGetSuccess()?.map((x) => "${x.wallet.id}=${x.bookBalance}").join(", ")} ${b.tryGetError()}',
+  );
 }

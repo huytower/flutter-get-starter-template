@@ -6,6 +6,7 @@ import 'package:cc_micro_features/features/auth/domain/repositories/auth_reposit
 import 'package:cc_micro_features/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:dio/dio.dart';
+import 'package:domain_features/core/ai/ai_quick_entry_config_repository.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart';
@@ -32,10 +33,10 @@ import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
-import 'package:domain_features/core/ai/ai_quick_entry_config_repository.dart';
-import '../support/fixed_ai_quick_entry_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:theme/export_theme.dart';
+
+import '../support/fixed_ai_quick_entry_config.dart';
 
 /// Loads the fonts the store shots are drawn with: the app's Pop font
 /// (Plus Jakarta Sans, from the `theme` package) and the Material icons.
@@ -50,9 +51,9 @@ Future<void> loadStoreShotFonts() async {
         ..addFont(bytes('../theme/assets/fonts/PlusJakartaSans-Variable.ttf')))
       .load();
   final material = '$root/bin/cache/artifacts/material_fonts';
-  await (FontLoader('MaterialIcons')
-        ..addFont(bytes('$material/materialicons-regular.otf')))
-      .load();
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(bytes('$material/materialicons-regular.otf'))).load();
   await (FontLoader('Roboto')
         ..addFont(bytes('$material/roboto-regular.ttf'))
         ..addFont(bytes('$material/roboto-bold.ttf')))
@@ -99,13 +100,13 @@ Future<Directory> startStoreShotApp() async {
       const FixedAiQuickEntryConfig(),
     )
     ..registerSingleton<Dio>(Dio())
-    ..registerSingleton<CcAnalytics>(CcNoopAnalytics())
+    ..registerSingleton<CcAnalytics>(const CcNoopAnalytics())
     ..registerSingleton<CcAiClient>(_Unused())
-    ..registerSingleton<CcAppAttestation>(CcNoopAppAttestation())
-    ..registerSingleton<CcCrashReporter>(CcNoopCrashReporter())
-    ..registerSingleton<CcFeedbackReporter>(CcNoopFeedbackReporter())
+    ..registerSingleton<CcAppAttestation>(const CcNoopAppAttestation())
+    ..registerSingleton<CcCrashReporter>(const CcNoopCrashReporter())
+    ..registerSingleton<CcFeedbackReporter>(const CcNoopFeedbackReporter())
     ..registerSingleton<CcLocationService>(CcNoopLocationService())
-    ..registerSingleton<CcSpeechRecognizer>(CcNoopSpeechRecognizer());
+    ..registerSingleton<CcSpeechRecognizer>(const CcNoopSpeechRecognizer());
   await DomainFeaturesPackageModule().init(GetItHelper(getIt));
   return dir;
 }
@@ -130,19 +131,19 @@ class _Refresh implements FinancialRefreshProvider {
 
 class _Guideline implements GuidelineProvider {
   @override
-  dynamic noSuchMethod(Invocation invocation) => switch (invocation
-      .memberName) {
-    #hasAvailable => false,
-    #hasTaskCompleted => true,
-    #bounceTrigger || #remainingGuidelineStep => 0,
-    #hasCreatedFirstInvestment || #hasCreatedFirstLiability => true,
-    #hasBannerHidden || #hasDescriptionHidden => true,
-    #activeTaskIds || #completedTasks => <String>[],
-    #currentTaskId => null,
-    #currentColor => const Color(0xFF0F9F8F),
-    #bannerDescription => '',
-    _ => Future<void>.value(),
-  };
+  dynamic noSuchMethod(Invocation invocation) =>
+      switch (invocation.memberName) {
+        #hasAvailable => false,
+        #hasTaskCompleted => true,
+        #bounceTrigger || #remainingGuidelineStep => 0,
+        #hasCreatedFirstInvestment || #hasCreatedFirstLiability => true,
+        #hasBannerHidden || #hasDescriptionHidden => true,
+        #activeTaskIds || #completedTasks => <String>[],
+        #currentTaskId => null,
+        #currentColor => const Color(0xFF0F9F8F),
+        #bannerDescription => '',
+        _ => Future<void>.value(),
+      };
 
   @override
   bool hasTaskActive(String taskId) => false;

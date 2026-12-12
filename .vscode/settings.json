@@ -1,5 +1,5 @@
 {
-  "dart.flutterSdkPath": ".fvm/flutter_sdk",
+  "dart.flutterSdkPath": "C:\\Users\\Admin\\fvm\\default",
   "search.exclude": {
     "**/.fvm": true
   },
