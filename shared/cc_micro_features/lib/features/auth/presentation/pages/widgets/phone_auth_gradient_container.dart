@@ -25,7 +25,9 @@ class PhoneAuthGradientContainer extends StatelessWidget {
           vertical: context.respPadding(CcPaddingParams.PAGE_LG),
         );
     return Scaffold(
-      backgroundColor: context.ccColorScheme.surface,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : context.ccColorScheme.surface,
       body: SafeArea(
         right: coverEnd == 0,
         child: CcGradientCardLayout(

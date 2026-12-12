@@ -31,7 +31,9 @@ class CommentDetailPage extends StatelessWidget with CcViewConfigMixin {
 
   @override
   Widget onPageBodyWrapper(BuildContext context, Widget body) =>
-      CcGradientBackground.page(child: body);
+      Theme.of(context).brightness == Brightness.dark
+      ? body
+      : CcGradientBackground.page(child: body);
 
   @override
   Widget? buildContent(BuildContext context) {

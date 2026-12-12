@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../category/export_category.dart';
 import '../../domain/entities/budget_limit_entity.dart';
@@ -193,6 +194,9 @@ class _BudgetLimitGridState extends State<BudgetLimitGrid> {
 
   Widget _buildAddCell(BuildContext context, bool hasEdit) {
     final scheme = context.ccColorScheme;
+    final foreground = scheme.brightness == Brightness.dark
+        ? scheme.onSurfaceVariant
+        : scheme.onSurfaceVariant.withValues(alpha: 0.5);
     return CcBouncing(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<bool>(builder: (_) => const CategorySettingsPage()),
@@ -202,7 +206,7 @@ class _BudgetLimitGridState extends State<BudgetLimitGrid> {
         opacity: hasEdit ? 0.4 : 1.0,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
+            color: scheme.pageCardSurface(scheme.surfaceContainerHighest),
             borderRadius: context.brLg,
             border: Border.all(
               color: scheme.onSurface.withOpacity(0.06),
@@ -214,14 +218,14 @@ class _BudgetLimitGridState extends State<BudgetLimitGrid> {
             children: [
               CcPackIcon(
                 Icons.local_offer_outlined,
-                color: scheme.onSurfaceVariant.withOpacity(0.5),
+                color: foreground,
                 size: 28,
               ),
               const CcSpaceSM(),
               CcText(
                 el.tr(PrjLocaleKeys.budget_customize_category),
                 textStyle: context.ccTextTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant.withOpacity(0.5),
+                  color: foreground,
                   fontWeight: FontWeight.w500,
                 ),
                 align: Alignment.center,

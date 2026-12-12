@@ -7,6 +7,11 @@ import 'prj_colors.dart';
 /// `context.ccColorScheme.investment` etc. Moved out of cc_sdk_ui because
 /// "investment" and "liability" are this app's business concepts.
 extension PrjSemanticColorScheme on ColorScheme {
+  /// A card fill that lets the shared dark page backdrop show through.
+  Color pageCardSurface(Color lightSurface) => brightness == Brightness.dark
+      ? onSurface.withValues(alpha: 0.08)
+      : lightSurface;
+
   Color get investment => CcBaseColors.yellow600;
 
   Color get investmentSecondary =>

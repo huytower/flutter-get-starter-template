@@ -32,6 +32,12 @@ abstract final class PrjColors {
   static const Color gradientBottom = CcBaseColors.white100;
 
   // Dark mode: faint primary tint fading into the dark background.
+  static const Color darkPageTop = Color(0xFF43486B);
+  static const Color darkPageUpper = Color(0xFF333859);
+  static const Color darkPageLower = Color(0xFF252945);
+  static const Color darkPageBottom = Color(0xFF1A1D33);
+  static const Color darkPageGlow = Color(0xFF4F5A8A);
+
   static const Color darkGradientTop = CcBaseColors.teal600;
   static const Color darkGradientBottom = CcBaseColors.gray950;
 

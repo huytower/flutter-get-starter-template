@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
@@ -64,6 +65,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
         ? Get.find<WalletController>()
         : Get.put(getIt<WalletController>());
 
+    final scheme = context.ccColorScheme;
     return Obx(() {
       final currencyCode = walletController.currencyCode.value;
       final totalDaily = computeDailyTotal(
@@ -81,7 +83,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
       return Container(
         margin: EdgeInsets.only(bottom: context.respDim(16)),
         decoration: BoxDecoration(
-          color: context.ccColorScheme.surfaceContainer,
+          color: scheme.pageCardSurface(scheme.surfaceContainer),
           borderRadius: context.brLg,
         ),
         child: Column(

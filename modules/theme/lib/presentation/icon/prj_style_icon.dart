@@ -42,6 +42,17 @@ class PrjStyleIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = popIcon;
     if (name == null || !context.hasPopStyle) return child;
+    final appAsset = PrjPopIcons.appAssetOf(name);
+    if (appAsset != null) {
+      return Image.asset(
+        appAsset,
+        width: popSize,
+        height: popSize,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+        errorBuilder: (context, error, stackTrace) => child,
+      );
+    }
     return SvgPicture.asset(
       PrjPopIcons.assetOf(name),
       package: 'theme',

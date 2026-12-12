@@ -12,6 +12,7 @@ export 'presentation/icon/prj_pop_icon_pack.dart';
 export 'presentation/icon/prj_pop_icons.dart';
 export 'presentation/icon/prj_style_icon.dart';
 // Presentation
+export 'presentation/prj_page_background.dart';
 export 'presentation/provider/theme_provider.dart';
 // Data (semantic color mappings)
 export 'presentation/style/prj_colors.dart';

@@ -38,7 +38,9 @@ class _WebViewPageState extends State<_WebViewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.ccColorScheme.surface,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : context.ccColorScheme.surface,
       appBar: AppBar(
         title: CcText(
           widget.title ?? el.tr(CcMfLocaleKeys.auth_terms),
@@ -50,10 +52,7 @@ class _WebViewPageState extends State<_WebViewPage> {
         leading: CcBackButton(onTap: () => Navigator.of(context).pop()),
       ),
       body: Stack(
-        children: [
-          _buildWebView(context),
-          _buildLoadingIndicator(context),
-        ],
+        children: [_buildWebView(context), _buildLoadingIndicator(context)],
       ),
     );
   }

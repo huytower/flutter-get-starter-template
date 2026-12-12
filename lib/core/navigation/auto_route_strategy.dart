@@ -38,7 +38,7 @@ class AutoRouteStrategy extends RoutingStrategy {
         builder: (context, child) {
           return CcOrientationPolicyScope(
             child: CcKeyboardHelper.dismissOnTap(
-              child: child ?? const SizedBox.shrink(),
+              child: PrjPageBackground(child: child ?? const SizedBox.shrink()),
               context: context,
             ),
           );

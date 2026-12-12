@@ -80,7 +80,9 @@ class _LegalDocumentPageState extends State<LegalDocumentPage> {
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     return Scaffold(
-      backgroundColor: scheme.surface,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : scheme.surface,
       appBar: CcGradientAppBar.create(
         context,
         leading: CcIconButton.bouncing(

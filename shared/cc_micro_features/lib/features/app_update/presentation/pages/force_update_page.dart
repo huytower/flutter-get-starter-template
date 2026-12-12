@@ -40,7 +40,9 @@ class _ForceUpdatePageState extends State<ForceUpdatePage> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: context.ccColorScheme.surface,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).scaffoldBackgroundColor
+            : context.ccColorScheme.surface,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(

@@ -22,7 +22,9 @@ class SimpleCubitPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.ccColorScheme.surface,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : context.ccColorScheme.surface,
       body: SafeArea(
         child: CcFadePageWrapper(
           child: BlocProvider<SimpleCubitInterface>(

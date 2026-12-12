@@ -55,7 +55,9 @@ abstract class PrjGetView<T extends PrjGetController> extends GetView<T>
   /// own.
   @override
   Widget onPageBodyWrapper(BuildContext context, Widget body) =>
-      CcGradientBackground.page(child: body);
+      Theme.of(context).brightness == Brightness.dark
+      ? body
+      : CcGradientBackground.page(child: body);
 
   //----------------------------------------------------------------------------
   @override

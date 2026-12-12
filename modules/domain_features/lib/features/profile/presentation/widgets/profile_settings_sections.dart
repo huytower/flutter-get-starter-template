@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../guideline/export_guideline.dart';
 import '../../domain/entities/profile_settings_group.dart';
@@ -31,7 +32,9 @@ class ProfileSettingsSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final sections = Obx(() {
       if (!groups.hasLoaded.value) return const SizedBox.shrink();
       return CcMultiColumn(
         columns: columns,
@@ -46,6 +49,15 @@ class ProfileSettingsSections extends StatelessWidget {
         ],
       );
     });
+    if (theme.brightness != Brightness.dark) return sections;
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: scheme.copyWith(
+          surface: scheme.pageCardSurface(scheme.surface),
+        ),
+      ),
+      child: sections,
+    );
   }
 
   Widget _buildGroup(ProfileSettingsGroup group) {
