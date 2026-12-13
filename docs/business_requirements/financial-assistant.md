@@ -1,0 +1,108 @@
+# Planned Financial Assistant
+
+Planned chat inputs and guides, evidence and duplicate checks, date validation, automatic recording and acceptance cases.
+
+[Business requirements index](../BUSINESS_REQUIREMENT.md)
+
+**Related requirements**
+
+- [Execution sequence](financial-assistant-sequence.md#sequence-diagram)
+- [Current entry flows](smart-entry.md)
+- [Existing transaction rules](transactions.md)
+- [Report ranges and record navigation](reporting.md)
+
+## Planned Financial Assistant
+
+**[Planned]** The Grok-inspired Assistant accepts a task in chat, checks the current book and records
+eligible income or expenses through the existing transaction use case. A clear request to record a
+transaction authorizes that write. The Assistant asks when material information is missing, the result
+could duplicate a transaction, or the requested date must change. Other requests stay read-only.
+Smart Entry continues to support form autofill and its existing preview flows.
+
+### Implementation plan
+
+1. **Build the chat and guidance.** Open a standalone Assistant page with a solid background and a typed
+   route. Support multi-turn text, mic dictation into an editable composer, and conversation screenshots
+   from camera or gallery. Tapping an input suggestion fills a template for the user to edit and send.
+   Add `assets/lottie/assistant_input_guide.json` using the existing expense and investment guides as
+   references. Show localized examples as wrapping Flutter text so the full sentence stays visible on
+   narrow screens and at large text sizes. The ⓘ action opens a solid bottom sheet with page indicators
+   and circular paging in both directions. Closing it preserves the draft, attachments, chat scroll
+   position and active task. While a task runs, reuse the guide animation with a label for the actual
+   step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
+
+2. **Convert inputs to text and check evidence.** Use the editable transcript for voice/audio and extract
+   text from camera captures and gallery images. Evidence shown in chat is a short text excerpt from
+   these inputs. Convert the user request into a typed, bounded action within the current book and
+   resolve the amount, currency, date and time precision, wallet, category and note where available.
+   Use the explicit user request as authority for a write. When consent permits, send only the input
+   needed for interpretation to the model. Show the evidence excerpt and the result of comparing it
+   with history as text messages. Ask for clarification if transcription or extraction is uncertain or
+   the source only mentions a future payment. Build known prompts, progress labels, lookup results and
+   save notices locally from structured fields.
+
+3. **Validate dates locally.** Use the start of the current `ReportRange.yearly` window through today
+   in the book's local calendar as the Assistant's posting window. The Year range covers 12 calendar
+   months including the current month. Keep the manual forms' existing date behaviour. When a request
+   is older than the start, propose the earliest allowed day and retain the supplied time, amount,
+   wallet and note. Show the reason, the revised transaction and a question asking whether to use the
+   new date. Build these messages locally after parsing. If the user agrees, run the checks on the revised
+   transaction. Reject a future date and ask for a valid date. For today's entries, use the existing
+   `EntryDate.recordedAt` policy when comparing the expected persisted timestamp with the saved record.
+
+4. **Check for duplicates and resolve them in chat.** Query non-deleted transactions in the current book.
+   Compare the transaction type, amount, currency, wallet ID and date at the precision supplied.
+   Compare category, normalized note and location where available. Cosmetic edits and missing optional
+   values leave a possible duplicate unresolved. For a match, show the warning and the existing record
+   once in chat. Under them, show **Đổi số tiền**, **Đổi ví**, **Đổi giờ** and **Bổ sung ghi chú** in
+   `CcHorizontalFadeScrollView`. Selecting a chip fills a localized composer prefix and hides that row.
+   Recheck after the user sends a revision. Enable **Continue** once the updated proposal is valid and
+   the lookup finds no plausible duplicate. Failed lookups offer a retry and block the write. A read-only
+   request can show the matching record without entering this correction flow.
+
+5. **Record once and verify the stored result.** For a valid request with no match, record automatically.
+   For a request that was blocked as a duplicate, proceed after the eligible revision and **Continue**.
+   Recheck account scope, date, duplicate status, wallet, category, currency and balance before writing.
+   Use `CreateTransactionUseCase` and preserve the normal post-save refresh and budget effects. Generate
+   a stable, account-scoped request ID for the write and make a retry recover the same transaction.
+   Read the result back by transaction ID and compare the stored fields against the expected persisted
+   values, including any normal date or currency conversion. A retry must check for its own prior write
+   before treating a matching record as a duplicate. Confirm success in chat only after verification.
+   When verification is unavailable, report that state and retry verification with the same ID.
+
+6. **Open the verified transaction in Reports.** Make **Xem giao dịch** pass the verified transaction ID to
+   the typed Report route. Keep the selected range and period if they include that transaction. Otherwise
+   load the smallest eligible range among **28 days**, **3 months** and **Year**, using the Report range
+   calculations. Ensure the relevant wallet and type filters allow the target to be shown for this
+   navigation. After `ReportDailyList` loads, scroll to the transaction by ID. Reuse `EditTransactionSheet`
+   and `QuickEditTransactionSheet` when the existing edit and reconciliation rules permit editing.
+
+### Conversation lifetime
+
+Keep messages, drafts, evidence and pending questions in memory for the current app session only.
+When the user exits and reopens the app, Assistant opens an empty conversation whether the previous
+task was finished or unfinished. Previously saved transactions remain available in Reports. Records
+needed for financial write deduplication follow the transaction lifecycle independently of chat state.
+
+### Acceptance checks
+
+- Send a clear expense or income by typing, dictation and image attachment. Verify one saved record and the
+  same ID in the chat result and the Report row. A request to check history alone must leave the book unchanged.
+- With the book date fixed at **13/12/2026**, submit `Chi 85.000 đ lúc 12:15 ngày 12/12/2020, ví Tiền mặt,
+  ghi chú đi ăn trưa`. Expect a local proposal for **12:15 on 01/01/2026**. Declining leaves the book unchanged.
+  Accepting checks the revised date for duplicates and records it if eligible, with no second model call.
+- Test matching, possibly matching and unclear evidence from voice/audio, camera and gallery. Verify that
+  each source appears as text in the conversation. An edit that is still a plausible
+  duplicate must keep **Continue** disabled. A resolved edit enables it and writes once when tapped.
+- Test rapid retries, a session change during the task and interruption after the write but before read-back.
+  Verify that no retry creates an extra record and that the chat status matches what has been verified.
+- Open a saved transaction in each Report range, including a previously selected reporting period that
+  excludes it. Check that editable rows open the existing editor and reconciled records keep their edit lock.
+- Open the ⓘ guide while the composer has text and an attachment. Swipe in both directions across the
+  wrap point, verify no text clipping and close the sheet without losing the draft or interrupting the task.
+
+- Exit and relaunch after both a completed and an unfinished conversation. Verify the chat opens empty
+  and that any previously saved transaction still appears in Reports.
+
+Routine scheduling, long-term memory, external-app actions, real payments and execution after the app
+closes are outside this milestone.

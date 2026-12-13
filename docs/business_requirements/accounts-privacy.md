@@ -1,0 +1,100 @@
+# Accounts, authentication and privacy
+
+Profile, sign-in, location data, privacy declarations, account deletion and legal actions.
+
+[Business requirements index](../BUSINESS_REQUIREMENT.md)
+
+**Related requirements**
+
+- [Guest and VIP access](access-levels.md)
+- [Local storage and sync](app-architecture.md#mobile-app-architecture)
+- [Consent and location suggestions](smart-entry.md)
+
+## Authentication System
+- **Sign-in methods**: Phone number (OTP), Google, Apple. Guest (no account) is the default starting state.
+- **Account Linkage**: phone, Google and Apple can be linked to the same user
+- **Profile Editing**: Edit display name
+- **Settings groups** (Profile tab): three cards, each collapsible from its header: *Personal setup* (categories,
+  birth year, weekly audit day), *Features & data* (unlock Invest / Liability / AI, share data with AI), *App
+  preferences* (language, currency, theme, reminder). All are open at first; which
+  ones are collapsed is remembered on the device. A collapsed card that holds the current guideline step shows the
+  guideline dot on its header. Below the cards, a single *View more* row opens a sheet: tutorial, terms, privacy
+  policy, rating.
+- **Sign-in reminder** (guest, Profile tab): starts collapsed to its title; a tap or the chevron opens it, a tap on the
+  open card goes to login. The collapsed state is not saved.
+- **Tasks card** (Profile tab, under the reminder): the onboarding steps open to the user with done / total, collapsed at
+  first (not saved), gone once all are done. *Do it now* goes straight to where the step is confirmed: birth year and
+  categories from Profile; cash balance, spending limit, minimum living cost (fixed cost pre-ticked), first investment
+  and first debt as sheets over Profile; recording the first expense, or the investment / debt entry after it is
+  created, on the matching Transaction form.
+- **Sync Status Indicator** (Profile tab, driven by `isOnline`, `isSyncing`, `pendingCount`):
+  - Offline: cloud-off icon with a warning badge (not tappable) — data is safe locally but not backed up yet
+  - Syncing: spinner (not tappable)
+  - Pending records while online: cloud-sync icon with a badge and the pending count in the tooltip; tap to
+    sync manually
+  - Fully synced: cloud-done icon (not tappable)
+
+## Privacy: Location Data
+**What is collected (today's behaviour):**
+
+| Use | When | What is kept | Where it goes |
+|---|---|---|---|
+| Currency suggestion | First launch, only while the currency is still "detected" (not chosen by the user) | The **country code** only (device setting) | Stays on the device; coordinates are not kept |
+| Location-based suggestion ([§6](smart-entry.md#ai-integration)) | Opening the Expense form, **only for users with AI Smart Entry access (LV3 or VIP)** | The **precise** coordinates (latitude/longitude, high accuracy) saved on each new **expense** made while a fix is available | Stored with the transaction in Hive, and for signed-in users **uploaded to Firestore** (`users/{uid}/transactions`) like the rest of the transaction; deleted with the transaction / account. Guests: device only |
+
+- **Permission**: the OS "while using the app" location prompt appears the first time a position is needed (first currency detection or the first Expense form for an LV3/VIP user). Denying it is fully supported: no coordinates are saved, the currency falls back to the device region, and location suggestions are off. There is no separate in-app switch today; the user manages it in the device Settings.
+- **Purpose**: location is used only for the two features above. It is not used for ads, analytics or sharing with third parties, and is never sent to Gemini.
+
+**Required disclosures (must be true before each store release):**
+- [Done] **In-app Privacy Policy** (`assets/legal/privacy_policy.html`, updated 26/11/2026, Vietnamese and English): two location rows — country detection (only the country code kept, on the device) and precise location attached to expenses (LV3/VIP, stored with the expense, backed up to the user's cloud account, deleted with the transaction or account, not used for ads/tracking, not shared, never sent to AI); the rights section says new expenses carry no coordinates once the location permission is off. Keep it in sync with the table above whenever location use changes.
+- [Partial] **Release blocker.** **App Store privacy label** and **Google Play Data safety** form: the full answers
+  (every data type, linked or not, purpose, optional/required, no tracking, nothing shared) are in
+  [`docs/STORE_PRIVACY_LABELS.md`](../STORE_PRIVACY_LABELS.md). Left to do by hand in the store consoles: enter them, and give Play the
+  account-deletion web link **https://app-qltc.vercel.app/delete-account**. Keep that file, the privacy policy,
+  `ios/Runner/PrivacyInfo.xcprivacy` and this section in step.
+- [Done] **iOS privacy manifest** `ios/Runner/PrivacyInfo.xcprivacy` (registered in the Runner target): no
+  tracking, the collected data types of the App Store label.
+- [Done] **Android permissions**: shared-storage permissions (`MANAGE_EXTERNAL_STORAGE`, `READ/WRITE_EXTERNAL_STORAGE`,
+  `WRITE_INTERNAL_STORAGE`, `requestLegacyExternalStorage`) removed; nothing used them.
+- [Done] **No personal data in diagnostics**: the temporary Slack report of each account deletion (masked email)
+  is removed; deletion steps are logged on the device only.
+- [Done] **iOS purpose strings**: `NSLocationWhenInUseUsageDescription` (base `Info.plist`, `en.lproj` and
+  `vi.lproj/InfoPlist.strings`) now says the location suggests the currency (only the country is kept) and, once
+  smart suggestions are unlocked, is saved with each expense and backed up to the account; it is optional. The
+  unused `NSLocationAlwaysAndWhenInUseUsageDescription` key is removed (the app only asks "while in use").
+- [Planned] **In-app control**: a Profile switch "Save location with expenses" (default on for LV3/VIP, off turns off capture without revoking the OS permission), and a way to strip saved coordinates from past transactions.
+
+## Legal & Account Management
+- **Terms of Use**: Available from the Profile menu
+- **Delete Account**: Separate red text line next to the "Logout" button - not grouped with other menu items (Apple Guideline 5.1.1(v) compliance)
+  - Also available on the web, without the app: https://app-qltc.vercel.app/delete-account (required by Google Play).
+  - **Order of the flow**: confirm the account → re-authenticate if needed → delete the cloud data (all
+    collections, `profile` included) → delete the sign-in account → clear the device. Re-authentication always
+    happens **before** any data is deleted, so cancelling a confirmation sheet never leaves an account without
+    its data. The steps are logged on the device only (`[DeleteAccount]`), never sent off it.
+  - **The confirmation sheet always shows the same account that is being deleted.** The app never shows an Apple
+    or Google sheet that could belong to someone else: the Apple sheet always shows the *device's* Apple ID, so it
+    is shown only when Apple confirms that this Apple ID is the one linked to the account; the Google sheet lets
+    the user pick any Google account, so the picked one is checked against the account's own Google email and a
+    mismatch stops the deletion ("this is not the account you are deleting").
+  - **Sign in with Apple token** (Apple guideline 5.1.1(v) asks apps to revoke it on account deletion).
+
+  | Situation | What the user sees | Apple token | Status |
+  |---|---|---|---|
+  | Apple linked and the device's Apple ID is the linked one (`authorized`) — signed in **with Apple or with Google** | Apple sheet with the same Apple ID used at sign-in | **Revoked** (`revokeTokenWithAuthorizationCode`); the app disappears from the user's "Sign in with Apple" list | [Done] — verified on a release build, iOS 26.7.3, 27/11/2026: authorized → same Apple ID → re-auth ok → token revoked → data deleted → account deleted |
+  | Signed in with Apple, but the Apple token was already revoked by the user (`revoked`) | No Apple sheet | Nothing left to revoke | [Done] |
+  | Signed in with Apple, but the device's Apple ID is a different one (`notFound`), or Apple cannot answer | No Apple sheet (it would show someone else's Apple ID); re-authenticated another way, or asked to log in again | **Not revoked** | [Partial] |
+  | Account has **Apple and Google** linked, signed in **with Google**, device Apple ID = linked one | Apple sheet with that Apple ID (same as Apple sign-in), then deletion. Cancelling the Apple sheet cancels the deletion (nothing deleted). If the Apple step fails for another reason (e.g. the 24/11/2026 error "credentials do not correspond"), the deletion is **not** blocked: it continues through the Google / recent-login path, without revoke | **Revoked** (not revoked on the fallback) | [Partial] — implemented 27/11/2026 (before: never the Apple sheet for a Google sign-in, log of 26/11/2026); becomes [Done] once verified on a release build |
+  | Account has Apple and Google linked, signed in with Google, device Apple ID is another one or none | Google sheet only if the sign-in is older than ~4 minutes; never the Apple sheet | **Not revoked** | [Partial] |
+  | Google only | Google sheet if the sign-in is older than ~4 minutes, checked against the account's email | — | [Done] |
+  | Phone only | Nothing if signed in recently; otherwise "log in again", then delete | — | [Done] |
+  | Android, account with Apple linked | No Apple sheet (no Apple credential check on Android) | **Not revoked** | [Partial] |
+
+  - In the **[Partial]** cases the account and all its data are still deleted; only the Apple authorization
+    remains listed in the user's Apple ID. The privacy policy (§4) tells the user to remove the app in Settings →
+    [name] → Sign in with Apple. The remaining gap (device without the linked Apple ID, Android) can only be closed by a server
+    that keeps the Apple refresh token and revokes it. [Planned]
+  - A failed revoke (e.g. wrong Apple key setup in Firebase) does **not** block the deletion: the user asked to
+    leave. It is logged locally and must be checked in Firebase Console → Authentication → Apple.
+- **Re-access Tutorial**: Manual restart from Profile
+- **Rate the app**: rating and feedback sheet in Profile

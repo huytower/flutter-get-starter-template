@@ -2,7 +2,7 @@
 
 What to fill in **App Store Connect → App Privacy** and **Google Play Console → App content → Data safety**
 for Sổ Sách Xịn. These forms live in the store consoles, not in the repository: this file is the source of truth
-for the answers, kept in step with `assets/legal/privacy_policy.html` and `docs/BUSINESS_REQUIREMENT.md` §5.
+for the answers, kept in step with `assets/legal/privacy_policy.html` and [the account and privacy requirements](business_requirements/accounts-privacy.md).
 Update all three together whenever the app starts or stops collecting something.
 
 Last checked against the code: 27/11/2026.

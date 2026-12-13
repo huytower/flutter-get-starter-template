@@ -1,6 +1,6 @@
 # GEMINI.md
 
-Guidance for Gemini (CLI / Code Assist) working in this repository.
+Guidance for Gemini (CLI / Code Assist) and Google Antigravity working in this repository.
 
 The canonical, tool-agnostic rulebook for this repo — architecture rules, commands, DI convention, design-system
 rules, naming, verification checklist — lives in `AGENTS.md` at the repo root. Read that file in full before

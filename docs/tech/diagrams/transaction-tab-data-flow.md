@@ -4,7 +4,10 @@
 > this file and `AGENTS.md` disagree, `AGENTS.md` and the code win. Known changes:
 >
 > - Quick entry is no longer a mixin: each form controller owns a `QuickEntrySession` built with an injected
->   `QuickEntryHandler` (`AGENTS.md` section IV, point 4). `QuickEntryMixin` no longer exists.
+>   `QuickEntryHandler` (`AGENTS.md` section IV, point 4). For the current parse, autofill and preview flow, see
+>   [Smart Entry requirements](../../business_requirements/smart-entry.md). The
+>   [Financial Assistant sequence diagram](../../business_requirements/financial-assistant-sequence.md#sequence-diagram) shows the planned
+>   chat and automatic recording flow.
 > - Cross-feature refreshes go through `*Provider` contracts (`FinancialRefreshProvider`, `UserLevelProvider`,
 >   `GuidelineProvider`) implemented in `modules/bridge`, not `Get.find` on other features' controllers
 >   (`AGENTS.md` rule 4). The remaining legacy uses are frozen in `scripts/check_imports_baseline.txt`.

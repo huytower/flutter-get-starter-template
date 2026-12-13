@@ -1,8 +1,8 @@
 # AI Context - Sổ Sách Xịn (Flutter Hybrid-Modular Super App)
 
-An offline-first personal finance app (the product spec, `docs/BUSINESS_REQUIREMENT.md`, is a local-only, git-ignored file) built on a modular
-Flutter architecture: **Clean Architecture** and **SOLID principles**, with reusable packages for core SDK, UI, and
-feature modules.
+An offline-first personal finance app built on **Clean Architecture** and **SOLID principles**, with reusable
+packages for core SDK, UI, and feature modules. The [business requirements](BUSINESS_REQUIREMENT.md) describe
+current behaviour and the product roadmap.
 
 **The actionable rulebook lives in `/AGENTS.md`** (repo root) — read it first. This document is the deeper
 narrative/rationale layer: *why* the architecture looks this way, the full project-structure reference, and
@@ -85,6 +85,18 @@ foldable opening or closing. Platform configuration backing it:
   not on orientation; `context.isPortrait` / `context.isLandscape` remain for the rare orientation-specific case.
 - Landscape is worth deliberately designing for on data-heavy screens (dashboards, tables, charts), not just
   tolerating.
+
+## Smart Entry and the planned Financial Assistant
+
+Smart Entry lives in the transaction feature. The form controller owns the `QuickEntrySession`, which applies
+clear parse results to form fields. `QuickEntryResultDelivery` opens a preview for unclear or multiple
+results. Expense and Income can save from that preview.
+
+The [planned Financial Assistant](business_requirements/financial-assistant.md) will own a standalone
+chat page. Use local history and date checks before sending eligible writes through `CreateTransactionUseCase`.
+Read back the saved transaction before confirming in chat and pass its ID to the typed Report route.
+Keep app-specific task handling in `domain_features` and follow the repository and navigation boundaries in
+`AGENTS.md`.
 
 ## Data persistence and sync
 

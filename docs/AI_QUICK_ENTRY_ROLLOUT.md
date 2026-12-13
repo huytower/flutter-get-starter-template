@@ -5,14 +5,13 @@ with VND as the primary currency. It now shows in every region the remote policy
 
 ## Who sees the box
 
-The box shows when **either** holds:
+After the onboarding guideline is complete, the box is offered when either condition holds:
 
 1. the cloud AI is on for this device (`ai_quick_entry_enabled`, below), or
 2. the on-device parser can read the input: app language `vi` / `en` **and** primary currency VND
    (`QuickEntryLocaleRegistry.supportsLocalParsing`).
 
-On top of that, as before: the user must be LV3 (`canUseAiSmartEntry`) and agree to AI data sharing (the
-consent sheet) before the box unlocks.
+The box unlocks for users at LV3 or with VIP (`canUseAiSmartEntry`) after they consent to AI data sharing.
 
 The on-device parser is a Vietnamese/VND dataset (amount shorthand such as `50k`, `.`/`,` as thousands separators,
 VN phone numbers). It is deliberately **not** run for other languages or currencies, where it would misread
@@ -38,8 +37,9 @@ every region**. To roll out in stages instead, create the keys *before* the buil
 3. Raise / lower `ai_quick_entry_daily_limit` per condition to control Gemini cost.
 
 **Kill switch:** set `ai_quick_entry_enabled` to `false` (no condition) and publish. Running apps pick it up at
-their next launch (the app fetches once per session, 10 s timeout); a user who then submits gets "AI entry is
-unavailable right now — please fill in manually" (`quick_entry_ai_unavailable`), and no quota is spent.
+their next launch (the app fetches once per session, 10 s timeout). Where local text parsing is supported, a
+usable local result can still fill the form without spending cloud quota. A cloud-only setup hides the box
+when cloud parsing is disabled. Receipt parsing requires cloud access.
 
 When Remote Config cannot be reached the app keeps the defaults above.
 
@@ -55,6 +55,16 @@ When Remote Config cannot be reached the app keeps the defaults above.
 
 The voice locale falls back to another variant of the same language the device offers (`en_GB`), then to the
 device default (`QuickEntrySpeechLocale`).
+
+## What happens after parsing
+
+For text and dictation, the app detects intent and can switch to the matching transaction tab, then runs
+local parsing where supported. Gemini receives the available category and liquid-wallet IDs and their labels.
+A clear single result prefills the editable form. A missing wallet ID leaves the current selection in place.
+Unclear or multiple results open a preview. For Expense and Income, confirming that preview can save the entries.
+See [Smart Entry requirements](business_requirements/smart-entry.md). The
+[Financial Assistant](business_requirements/financial-assistant.md) is a planned chat workflow that
+checks history before recording an eligible entry and verifies the saved record in chat.
 
 ## Analytics (Firebase Analytics)
 

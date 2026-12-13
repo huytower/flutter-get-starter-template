@@ -4,7 +4,7 @@
 architecture (Clean Architecture + SOLID), organised as a Melos workspace of independent packages rather than one
 monolith. The philosophy: *smart, effective, and disciplined spending*.
 
-- Product spec: `docs/BUSINESS_REQUIREMENT.md` — kept locally only (git-ignored, not in this repository); ask the project owner for a copy
+- Product spec and roadmap: [Business Requirements](docs/BUSINESS_REQUIREMENT.md)
 - Architecture rulebook (read first): [`AGENTS.md`](AGENTS.md)
 
 ## What the app does
@@ -12,7 +12,7 @@ monolith. The philosophy: *smart, effective, and disciplined spending*.
 | Area | Features |
 |---|---|
 | Transactions | Expense, income, wallet transfer and investment entry; custom keypad, quick-amount chips, smart suggestions |
-| Smart Entry (AI) | Text, voice, camera and gallery receipt parsing (Gemini) into a preview the user confirms; batch save |
+| Smart Entry (AI) | Text and voice input with on-device parsing where supported, plus Gemini for cloud parsing and receipts. Clear single entries prefill an editable form. Unclear or multiple entries open a preview with batch save for Expense and Income. |
 | Wallets | Liquid wallets (cash, bank, e-wallet), investment wallets with ROI, emergency fund |
 | Reconciliation | Weekly audit: compare book vs. actual balance, auto-create adjustment slips, history and undo |
 | Budgets | Per-category monthly limits, threshold notifications, anomaly detection, budget insights |
@@ -20,6 +20,9 @@ monolith. The philosophy: *smart, effective, and disciplined spending*.
 | Reports | Weekly / monthly / yearly trends, category spending, financial runway, AI financial advice |
 | Levels | LV1 → LV3 progression that unlocks Investment and Debt/Loan based on reconciliation streak, budgets and cash flow |
 | Account & data | Phone / Google / Apple sign-in, guest mode, Hive local storage with automatic Firestore sync |
+
+**Planned:** A Grok-inspired Financial Assistant will accept text, dictation and images, check the book and
+record eligible income or expenses directly from chat. See the [implementation plan](docs/business_requirements/financial-assistant.md) and [sequence diagram](docs/business_requirements/financial-assistant-sequence.md).
 
 ### Data & sync model
 
@@ -120,7 +123,7 @@ the SDK its share through `CcSdkConfig`. In CI the file is generated from GitHub
 ## Documentation map
 
 - [`AGENTS.md`](AGENTS.md) — canonical architecture and workflow rules (also used by AI agents)
-- `docs/BUSINESS_REQUIREMENT.md` — product requirements and roadmap (local only, git-ignored)
+- [Business Requirements](docs/BUSINESS_REQUIREMENT.md) — topic index, roadmap and links between requirements
 - [`docs/onboarding.md`](docs/onboarding.md) — new-developer fast path
 - [`docs/AI_CONTEXT.md`](docs/AI_CONTEXT.md) — rationale behind the architecture
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — PR checklist and doc-sync obligations

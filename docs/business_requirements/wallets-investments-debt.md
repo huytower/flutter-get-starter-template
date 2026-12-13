@@ -1,0 +1,98 @@
+# Wallets, investments and debt
+
+Wallet types and lifecycle, debt and lending, investment ROI and Emergency Fund access.
+
+[Business requirements index](../BUSINESS_REQUIREMENT.md)
+
+**Related requirements**
+
+- [Unlock rules](access-levels.md)
+- [Linked entries and edit locks](transactions.md#b-daily-transaction-management)
+- [Balances used by runway](budgeting-runway.md#financial-runway-survival-indicator)
+
+## Debt & Loan Management (LV3 or VIP)
+- **Separation Policy**: Debt (Liability) and Loan (Lend) are separate tabs to prevent data mixing.
+- **Linkage**: All payments are linked to specific wallets and generate corresponding transactions for the audit trail.
+- **UI Position**: the **Secondary Card** of the Transaction Entry page (Investment · Liability · Lend), reached via the Card Stack Reveal.
+- **Lend Sub-segment**: **Lend (Cho vay)** — outgoing principal; **Collect (Thu nợ)** — incoming repayments.
+- **Liability Sub-segment**: **Borrow (Đi vay)** — incoming principal; **Repay (Trả nợ)** — outgoing payments.
+- **Outstanding balance**: always derived from linked transactions, never stored.
+- **Repayment methods**: installment schedule (due date + amount per period) or lump sum (one final due date).
+- **Reminders** (optional per record, 09:00 local): installment — 1 day before each due date; lump sum — 30 days, 7 days and 1 day before the final due date.
+
+## Emergency Fund ((LV3 and ebook viewed) or VIP)
+**Emergency Fund ("Quỹ dự phòng khẩn cấp")**
+
+**Concept:**
+Knowing how long you can "survive" without income is the most critical step toward financial freedom. This is the "Safety Index" that helps users handle crises (unemployment, illness) without falling into debt.
+
+**Example:**
+After listing essential expenses, user determines minimum survival cost is 10M/month.
+If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
+
+**Implementation:**
+- A wallet type of its own, shown in its own banner on the Budget Allocation page
+- Unlock: (LV3 and the user has opened the emergency fund ebook) or VIP
+- Balance is entered by the user; it counts as available money for the runway and is reconciled normally
+- [Undone] **Ebook — release blocker.** The guide does not exist yet: the link (`emergencyFundEbookUrl`) points to
+  a placeholder (`https://example.com/terms-of-service`), so "viewing the ebook" unlocks the wallet without the
+  user reading anything. To do: write and host the real guide, link it, and only then ship ([§2 Release
+  blockers](product-roadmap.md#release-blockers-must-be-done-before-the-next-store-release)).
+
+## Investment Tracking (LV2 or VIP)
+- An investment position is a wallet of type investment, classified by an investment category (stocks, personal business, …)
+- **Name suggestions follow the user's region** (add-investment sheet), shown left to right as listed in
+  `InvestmentNameCatalog`: regions **VN**, **US / Global**, **KR**, **JP**, **CN**, one list per category, written
+  in that market's own language whatever the app language is.
+  - The region (`SuggestionRegion.resolve`) is, in order: the currency the user **chose** in Profile; otherwise the
+    **detected country** (GPS or device locale); otherwise the book currency. USD, EUR and any other country use
+    the US / Global list.
+  - The lists are a fixed editorial set for filling in a name quickly. They are **not** ranked by performance, not
+    updated with the market and **not investment advice**. Changing them requires an app release.
+- **Chi ra** records contributed capital; **Thu vào** records returns
+- **ROI** = total returns ÷ total contributed capital, across all positions
+  - **Known limitation** ([§2](product-roadmap.md#2-roadmap)): there is no market value and no time weighting, and capital taken back out of a
+    position can only be recorded as *Thu vào*, so it counts as a return and inflates ROI. Treat ROI as a rough
+    indicator. [Planned] a proper return (current value, capital withdrawals kept apart from profit).
+- Kept out of the runway and out of reconciliation (the position itself is not counted; its *Chi ra* out-leg and
+  *Thu vào* sit on liquid wallets, which are)
+- **Deleting a position** refunds the *Chi ra* to the liquid wallet and removes the position from ROI; it is
+  refused once any of its transactions is reconciled — see [§9 Functions](#functions)
+- **Unlocks at LV2 or with VIP** (independent paths, [§3](access-levels.md#3-access-model-levels-vip-and-guests)): the Investment tab appears in the Transaction secondary
+  card and the investment section on the Budget Allocation page. A non-VIP user creates positions from the
+  Investment tab with the category's default name; a custom name and the Budget Allocation add sheet require VIP.
+
+## 9. Wallet Management (Budget Allocation)
+
+### Wallet Types
+- **Cash**: a single wallet with a fixed name and icon
+- **Bank** and **e-Wallet**: user-managed, custom names. The default Bank wallet created on first launch cannot
+  be deleted but can be renamed; until it is renamed it shows the localized "Bank" label
+- **Emergency Fund**: see [§6](#emergency-fund-lv3-and-ebook-viewed-or-vip)
+- **Investment**: investment positions, see [§6](#investment-tracking-lv2-or-vip)
+- Bank, e-Wallet and Emergency Fund count as liquid money in Expense/Income pickers; only Investment is excluded.
+
+### Functions
+- **Add / edit / delete wallet** with custom name and icon
+- **Deleting a wallet follows the closed-period rule ([§4.B](transactions.md#b-daily-transaction-management)):** a reconciled period is immutable, so no delete
+  may change a balance a reconciliation has confirmed.
+  - **Liquid wallet** (cash, bank, e-wallet, emergency fund): can be deleted only while it has **no
+    transactions** ("not empty" otherwise); Cash and the default Bank are protected. With no transactions,
+    nothing else changes.
+  - **Investment position**: deleting it soft-deletes every linked transaction — its own *Chi ra* in-leg, and
+    the legs that live on a **liquid** wallet: the *Chi ra* out-leg and every *Thu vào* (matched by
+    `investmentWalletId`). That is consistent everywhere, because every balance and stat is derived from the
+    remaining transactions: the liquid wallet gets the *Chi ra* money **back** and loses the *Thu vào*
+    amounts, and the position leaves ROI and the investment totals.
+  - **The delete confirmation lists these effects as bullets** (`InvestmentDeleteSheet`: linked entries deleted,
+    contributed money returned, collected returns taken back, ROI, and preserving reconciled entries), styled like the
+    reconciliation guide (`HighlightedGuideRow`).
+  - **Reconciled transactions preserved when deleting an investment position**: open-period transactions (dated
+    after the latest reconciliation) are soft-deleted, while closed-period transactions (dated at or before the
+    latest reconciliation) are kept intact (`WalletLedger.removeTransactionsOf`).
+  - Debug trace: every step logs with the `[DeleteWallet]` prefix (request, linked transactions with their
+    `RECONCILED (kept)` / `open (soft-deleting)` state, soft delete, cloud delete, outcome).
+  - [Planned] archive a closed position (hide it, keep its history) instead of deleting it.
+- **Transfer** between wallets
+- **Ordering**: liquid wallets are grouped by type, then sorted by name
+- **Budget Allocation page sections**: liquid assets (hero banner + wallet strip) · investments (LV2 or VIP) · liabilities and lending (LV3 or VIP) · budget limits preview · insights

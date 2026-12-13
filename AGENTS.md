@@ -11,6 +11,19 @@ workspace of independent packages instead of one monolithic app. `docs/AI_CONTEX
 for *why* the architecture looks this way; this file is the actionable rulebook — read it first, and treat it as
 authoritative if the two ever disagree (report the disagreement rather than guessing which is stale).
 
+## Load business requirements for the task
+
+For changes to product behaviour, UI flows, permissions or financial data, start with the
+[business requirements index](docs/BUSINESS_REQUIREMENT.md). Open the full topic that governs the task
+and follow its **Related requirements** and rule references wherever they affect the change. Include
+the relevant acceptance checks and sequence diagram when implementing or reviewing a workflow. Use
+the roadmap status to distinguish shipped behaviour from planned work.
+
+For a handoff or after context compaction, retain the requirements file paths and any unresolved
+conditions. Reopen the source topics before continuing if their details are no longer in context.
+When a requirement appears missing or contradicts the implementation, verify the related topic and
+code and report the discrepancy.
+
 ## Before you start: canonical example, and what NOT to copy
 
 When scaffolding a new feature or screen, base the structure on **`modules/domain_features/lib/features/wallet/`**
