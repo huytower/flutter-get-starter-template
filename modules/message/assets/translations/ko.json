@@ -824,6 +824,8 @@
   "guideline": {
     "tasks_title": "할 일",
     "task_action": "바로 하기",
+    "guide_first_expense": "카테고리를 선택하고 금액을 입력한 뒤 저장하세요.",
+    "guide_first_investment": "투자 항목을 선택하고 금액을 입력한 뒤 저장하세요.",
     "task_done": "완료",
     "task_birth_year": "출생 연도 선택",
     "task_categories": "카테고리 정리",

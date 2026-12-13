@@ -39,6 +39,7 @@ dependencies:
   hive_ce: ^2.12.0
   injectable: ^3.0.0
   json_annotation: ^4.12.0
+  lottie: ^3.5.1
   multiple_result: ^5.3.0
   retrofit: ^4.10.0
   fl_chart: ^1.2.0

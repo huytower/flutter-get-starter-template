@@ -19,6 +19,8 @@ import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart'
     as _i306;
 import 'package:domain_features/core/ai/ai_quick_entry_config_repository.dart'
     as _i563;
+import 'package:domain_features/core/contracts/category_change_provider.dart'
+    as _i423;
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart'
     as _i953;
 import 'package:domain_features/core/contracts/guideline_provider.dart'
@@ -350,8 +352,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i648.TransactionLocalDataSource());
     gh.lazySingleton<_i1058.WalletLocalDataSource>(
         () => _i1058.WalletLocalDataSource());
-    gh.lazySingleton<_i128.GuidelineController>(
-        () => _i128.GuidelineController(gh<_i136.UserLevelProvider>()));
     gh.factory<_i865.GenericSyncDataSource>(() => _i865.GenericSyncDataSource(
           gh<_i556.FirestoreSyncService>(),
           gh<_i727.SessionContract>(),
@@ -384,11 +384,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i556.FirestoreSyncService>(),
               gh<_i727.SessionContract>(),
             ));
-    gh.factory<_i784.TransactionSyncDataSource>(
-        () => _i784.TransactionSyncDataSource(
-              gh<_i556.FirestoreSyncService>(),
-              gh<_i727.SessionContract>(),
-            ));
     gh.factory<_i156.WalletSyncDataSource>(() => _i156.WalletSyncDataSource(
           gh<_i556.FirestoreSyncService>(),
           gh<_i727.SessionContract>(),
@@ -397,6 +392,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i305.QuickEntryAnalytics(gh<_i54.CcAnalytics>()));
     gh.lazySingleton<_i130.CommentRemote>(
         () => _i130.CommentRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
+    gh.factory<_i784.TransactionSyncDataSource>(
+        () => _i784.TransactionSyncDataSource(
+              gh<_i556.FirestoreSyncService>(),
+              gh<_i727.SessionContract>(),
+            ));
     gh.lazySingleton<_i195.CurrencyConversionService>(() =>
         _i195.CurrencyConversionService(gh<_i104.ExchangeRateRepository>()));
     gh.factory<_i429.CurrencySelectionController>(() =>
@@ -692,6 +692,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i743.GetBudgetLimitStatsUseCase>(),
               gh<_i483.NotificationService>(),
             ));
+    gh.lazySingleton<_i128.GuidelineController>(() => _i128.GuidelineController(
+          gh<_i136.UserLevelProvider>(),
+          gh<_i572.WalletRepository>(),
+          gh<_i663.GetLiabilityBalancesUseCase>(),
+        ));
     gh.lazySingleton<_i62.BookCurrencyAligner>(() => _i62.BookCurrencyAligner(
           gh<_i572.WalletRepository>(),
           gh<_i1027.TransactionRepository>(),
@@ -791,14 +796,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i610.DeleteLiabilityUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
             ));
-    gh.lazySingleton<_i1003.BudgetLimitController>(
-        () => _i1003.BudgetLimitController(
-              gh<_i743.GetBudgetLimitStatsUseCase>(),
-              gh<_i77.CreateBudgetLimitUseCase>(),
-              gh<_i829.UpdateBudgetLimitUseCase>(),
-              gh<_i256.UpdateBudgetLimitOrdersUseCase>(),
-              gh<_i106.DeleteBudgetLimitUseCase>(),
-            ));
     gh.lazySingleton<_i701.GetFinancialRunwayUseCase>(
         () => _i701.GetFinancialRunwayUseCase(
               gh<_i1027.TransactionRepository>(),
@@ -823,6 +820,17 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i455.DeleteTransactionUseCase(
               gh<_i1027.TransactionRepository>(),
               gh<_i347.TransactionLegs>(),
+            ));
+    gh.lazySingleton<_i1003.BudgetLimitController>(
+        () => _i1003.BudgetLimitController(
+              gh<_i743.GetBudgetLimitStatsUseCase>(),
+              gh<_i77.CreateBudgetLimitUseCase>(),
+              gh<_i829.UpdateBudgetLimitUseCase>(),
+              gh<_i256.UpdateBudgetLimitOrdersUseCase>(),
+              gh<_i106.DeleteBudgetLimitUseCase>(),
+              gh<_i195.CurrencyConversionService>(),
+              gh<_i569.GetProfileSettingsUseCase>(),
+              gh<_i423.CategoryChangeProvider>(),
             ));
     gh.lazySingleton<_i231.WalletController>(() => _i231.WalletController(
           gh<_i572.WalletRepository>(),

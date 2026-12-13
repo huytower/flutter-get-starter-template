@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
 import '../../../../core/contracts/guideline_provider.dart';
+import 'profile_task_guide_sheet.dart';
 import 'profile_task_row.dart';
 
 /// The onboarding steps, one line each: icon, what it is, and either "done" or
-/// the button that goes straight to where it is done.
+/// the button that opens the step, with a walkthrough where available.
 ///
 /// Returns the id of the step whose button was tapped, or null when the sheet
 /// was closed — the caller does the navigating, once the sheet is gone.
@@ -58,11 +59,24 @@ class ProfileTaskSheet extends StatelessWidget {
                 taskId: id,
                 hasDone: done.contains(id),
                 hasCurrent: guideline.currentTaskId == id,
-                onOpen: () => Navigator.of(context).pop(id),
+                onOpen: () => _openTask(context, id),
               ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _openTask(BuildContext context, String taskId) async {
+    if (ModalRoute.isCurrentOf(context) != true) return;
+    final guide = ProfileTaskGuideSheet.forTask(taskId);
+    if (guide != null) {
+      final confirmed = await CcAdaptiveBottomSheet.show<bool>(
+        context: context,
+        builder: (_) => guide,
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    Navigator.of(context).pop(taskId);
   }
 }

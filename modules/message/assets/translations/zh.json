@@ -824,6 +824,8 @@
   "guideline": {
     "tasks_title": "任务",
     "task_action": "去完成",
+    "guide_first_expense": "选择类别，输入金额，然后保存。",
+    "guide_first_investment": "选择投资项目，输入金额，然后保存。",
     "task_done": "已完成",
     "task_birth_year": "选择出生年份",
     "task_categories": "整理类别",

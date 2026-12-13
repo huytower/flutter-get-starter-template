@@ -16,6 +16,7 @@ import 'package:bridge/src/coordinators/guideline_task_coordinator_impl.dart'
     as _i67;
 import 'package:bridge/src/impl/app_lifecycle_provider_impl.dart' as _i243;
 import 'package:bridge/src/impl/book_currency_provider_impl.dart' as _i849;
+import 'package:bridge/src/impl/category_change_provider_impl.dart' as _i585;
 import 'package:bridge/src/impl/financial_refresh_provider_impl.dart' as _i139;
 import 'package:bridge/src/impl/guideline_provider_impl.dart' as _i490;
 import 'package:bridge/src/impl/main_shell_provider_impl.dart' as _i598;
@@ -25,6 +26,8 @@ import 'package:bridge/src/impl/navigation_bar_visibility_provider_impl.dart'
 import 'package:bridge/src/impl/regional_settings_contract_impl.dart' as _i576;
 import 'package:bridge/src/impl/user_level_provider_impl.dart' as _i533;
 import 'package:cc_bridge/export_cc_bridge.dart' as _i727;
+import 'package:domain_features/core/contracts/category_change_provider.dart'
+    as _i423;
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart'
     as _i953;
 import 'package:domain_features/core/contracts/guideline_provider.dart'
@@ -53,6 +56,8 @@ class BridgePackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i1015.MainTabContract>(() => _i949.MainTabContractImpl());
     gh.lazySingleton<_i91.RegionalSettingsContract>(
         () => _i576.RegionalSettingsContractImpl());
+    gh.lazySingleton<_i423.CategoryChangeProvider>(
+        () => _i585.CategoryChangeProviderImpl());
     gh.lazySingleton<_i1025.AppLifecycleProvider>(
         () => _i243.AppLifecycleProviderImpl());
     gh.lazySingleton<_i789.NavigationBarVisibilityProvider>(

@@ -968,6 +968,8 @@ class CodegenLoader extends AssetLoader {
     "guideline": {
       "tasks_title": "Tasks",
       "task_action": "Do it now",
+      "guide_first_expense": "Choose a category, enter the amount, then save.",
+      "guide_first_investment": "Choose an investment, enter the amount, then save.",
       "task_done": "Done",
       "task_birth_year": "Pick your birth year",
       "task_categories": "Arrange categories",
@@ -1825,6 +1827,8 @@ class CodegenLoader extends AssetLoader {
     "guideline": {
       "tasks_title": "Nhiệm vụ",
       "task_action": "Làm ngay",
+      "guide_first_expense": "Chọn danh mục, nhập số tiền rồi lưu.",
+      "guide_first_investment": "Chọn khoản đầu tư, nhập số tiền rồi lưu.",
       "task_done": "Xong",
       "task_birth_year": "Chọn năm sinh",
       "task_categories": "Xếp danh mục",
@@ -2886,6 +2890,8 @@ class CodegenLoader extends AssetLoader {
     "guideline": {
       "tasks_title": "할 일",
       "task_action": "바로 하기",
+      "guide_first_expense": "카테고리를 선택하고 금액을 입력한 뒤 저장하세요.",
+      "guide_first_investment": "투자 항목을 선택하고 금액을 입력한 뒤 저장하세요.",
       "task_done": "완료",
       "task_birth_year": "출생 연도 선택",
       "task_categories": "카테고리 정리",
@@ -3779,6 +3785,8 @@ class CodegenLoader extends AssetLoader {
     "guideline": {
       "tasks_title": "タスク",
       "task_action": "今すぐ",
+      "guide_first_expense": "カテゴリを選び、金額を入力して保存します。",
+      "guide_first_investment": "投資先を選び、金額を入力して保存します。",
       "task_done": "完了",
       "task_birth_year": "生まれ年を選ぶ",
       "task_categories": "カテゴリを整える",
@@ -4657,6 +4665,8 @@ class CodegenLoader extends AssetLoader {
     "guideline": {
       "tasks_title": "任务",
       "task_action": "去完成",
+      "guide_first_expense": "选择类别，输入金额，然后保存。",
+      "guide_first_investment": "选择投资项目，输入金额，然后保存。",
       "task_done": "已完成",
       "task_birth_year": "选择出生年份",
       "task_categories": "整理类别",
@@ -5814,6 +5824,9 @@ class PrjLocaleKeys {
   static const guideline = 'guideline';
   static const guideline_tasks_title = 'guideline.tasks_title';
   static const guideline_task_action = 'guideline.task_action';
+  static const guideline_guide_first_expense = 'guideline.guide_first_expense';
+  static const guideline_guide_first_investment =
+      'guideline.guide_first_investment';
   static const guideline_task_done = 'guideline.task_done';
   static const guideline_task_birth_year = 'guideline.task_birth_year';
   static const guideline_task_categories = 'guideline.task_categories';

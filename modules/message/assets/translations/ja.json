@@ -824,6 +824,8 @@
   "guideline": {
     "tasks_title": "タスク",
     "task_action": "今すぐ",
+    "guide_first_expense": "カテゴリを選び、金額を入力して保存します。",
+    "guide_first_investment": "投資先を選び、金額を入力して保存します。",
     "task_done": "完了",
     "task_birth_year": "生まれ年を選ぶ",
     "task_categories": "カテゴリを整える",

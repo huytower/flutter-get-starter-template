@@ -2,6 +2,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/user_level_status_entity.dart';
 import 'package:domain_features/features/profile/presentation/widgets/profile_task_card.dart';
+import 'package:domain_features/features/profile/presentation/widgets/profile_task_guide_sheet.dart';
 import 'package:domain_features/features/profile/presentation/widgets/profile_task_row.dart';
 // Loads the real strings without the EasyLocalization widget and its storage.
 // ignore: implementation_imports
@@ -11,6 +12,7 @@ import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Translations;
+import 'package:lottie/lottie.dart';
 import 'package:message/export_message.dart';
 
 import '../../adaptive/adaptive_test_devices.dart';
@@ -19,12 +21,13 @@ const _ids = [...UserLevelStatusEntity.lv1GuidelineTaskIds];
 
 class _FakeGuideline extends Fake implements GuidelineProvider {
   final RxList<String> done = <String>[].obs;
+  List<String> taskIds = _ids;
 
   @override
   bool get hasAvailable => true;
 
   @override
-  List<String> get activeTaskIds => _ids;
+  List<String> get activeTaskIds => taskIds;
 
   @override
   List<String> get completedTasks => done;
@@ -113,6 +116,58 @@ void main() {
     expect(opened, isEmpty);
     expect(find.byType(ProfileTaskRow), findsNWidgets(6));
   });
+
+  for (final (taskId, title, asset) in [
+    (
+      'first_transaction',
+      'Ghi khoản chi đầu tiên',
+      'assets/lottie/first_expense_guide.json',
+    ),
+    (
+      'investment',
+      'Đầu tư đầu tiên',
+      'assets/lottie/first_investment_guide.json',
+    ),
+  ]) {
+    testWidgets('$title opens a guide before continuing', (tester) async {
+      setTestDevice(tester, CcReferenceWindows.sideInsets.first);
+      guideline.taskIds = [taskId];
+      await pump(tester);
+      await openSheet(tester);
+
+      final guide = find.byType(ProfileTaskGuideSheet);
+      final taskAction = find.descendant(
+        of: find.byType(ProfileTaskRow),
+        matching: text('Làm ngay'),
+      );
+      await tester.tap(taskAction);
+      await tester.pumpAndSettle();
+
+      expect(opened, isEmpty);
+      expect(tester.widget<ProfileTaskGuideSheet>(guide).asset, asset);
+      expect(
+        find.descendant(of: guide, matching: find.byType(LottieBuilder)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(
+        find.descendant(of: guide, matching: find.byType(CcCloseButton)),
+      );
+      await tester.pumpAndSettle();
+      expect(taskAction.hitTestable(), findsOneWidget);
+      expect(opened, isEmpty);
+
+      await tester.tap(taskAction);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: guide, matching: text('Làm ngay')));
+      await tester.pumpAndSettle();
+
+      expect(guide, findsNothing);
+      expect(find.byType(ProfileTaskRow), findsNothing);
+      expect(opened, [taskId]);
+    });
+  }
 
   testWidgets('goes away once every step is done', (tester) async {
     await pump(tester);

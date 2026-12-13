@@ -7,6 +7,7 @@ import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import 'quick_entry_intent_router.dart';
 import 'quick_entry_session.dart';
+import 'transaction_form_controller.dart';
 
 /// Typed or dictated quick entry: on submit, reads the text on-device, then
 /// with the cloud AI when allowed, and hands the result to
@@ -51,9 +52,11 @@ class QuickEntryTextInput {
 
     // Text that belongs to another tab moves there, and is submitted there.
     final intent = _session.handler.parser.detectIntent(text);
+    final form = _session.host;
     if (intent != null &&
+        form is TransactionFormController &&
         QuickEntryIntentRouter.routeOrApply(
-          from: _session.host,
+          from: form,
           intent: intent,
           text: text,
           afterHandOff: (target) => target.quickEntry.submitQuickEntry(context),

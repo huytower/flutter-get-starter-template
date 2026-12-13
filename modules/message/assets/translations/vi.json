@@ -696,6 +696,8 @@
   "guideline": {
     "tasks_title": "Nhiệm vụ",
     "task_action": "Làm ngay",
+    "guide_first_expense": "Chọn danh mục, nhập số tiền rồi lưu.",
+    "guide_first_investment": "Chọn khoản đầu tư, nhập số tiền rồi lưu.",
     "task_done": "Xong",
     "task_birth_year": "Chọn năm sinh",
     "task_categories": "Xếp danh mục",

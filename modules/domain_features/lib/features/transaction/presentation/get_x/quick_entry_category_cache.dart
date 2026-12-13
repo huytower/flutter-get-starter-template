@@ -1,16 +1,16 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
 
 import '../../../../core/domain/entities/category_entity.dart';
+import '../../../../core/quick_entry/quick_entry_host.dart';
 import '../../domain/entities/parsed_transaction_entity.dart';
 import 'quick_entry_parser.dart';
-import 'transaction_form_controller.dart';
 
 /// The categories a quick entry may resolve to in one form: loads and caches
 /// them, and says whether a parsed result's category is usable.
 class QuickEntryCategoryCache {
   QuickEntryCategoryCache(this._form, this._parser);
 
-  final TransactionFormController _form;
+  final QuickEntryHost _form;
   final QuickEntryParser _parser;
 
   List<CategoryEntity> _categories = [];

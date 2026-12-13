@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
 
+import '../../../../core/quick_entry/quick_entry_host.dart';
 import '../../../../core/quick_entry/quick_entry_parser_helper.dart';
 import '../../domain/entities/smart_entry_input.dart';
 import '../../domain/usecases/parse_smart_entry_usecase.dart';
@@ -18,7 +19,6 @@ import 'quick_entry_result_delivery.dart';
 import 'quick_entry_text_input.dart';
 import 'quick_entry_voice_input.dart';
 import 'smart_entry_preview_state.dart';
-import 'transaction_form_controller.dart';
 
 typedef QuickEntryCloudResult = ({
   List<ParsedTransactionEntity> rows,
@@ -35,13 +35,13 @@ typedef QuickEntryCloudResult = ({
 /// Owned by each form controller (`quickEntry`); the controller calls
 /// [initQuickEntry]/[disposeQuickEntry]/[resetQuickEntry] from its own
 /// `onInit`/`onClose`/reset. Per-form behaviour comes from the hooks on
-/// [TransactionFormController].
+/// [QuickEntryHost].
 class QuickEntrySession with WidgetsBindingObserver {
   QuickEntrySession(this.host, this.handler);
 
   /// The form this session fills in; also supplies the per-form hooks
   /// (category type, groups, direction, how a category is applied, ...).
-  final TransactionFormController host;
+  final QuickEntryHost host;
   final QuickEntryHandler handler;
 
   final TextEditingController quickEntryController = TextEditingController();
@@ -136,7 +136,7 @@ class QuickEntrySession with WidgetsBindingObserver {
   bool hasCategoryMissingFor(ParsedTransactionEntity result) =>
       _categories.hasMissingFor(result);
 
-  /// The default for [TransactionFormController.quickEntryAvailableCategoryIds].
+  /// The default for [QuickEntryHost.quickEntryAvailableCategoryIds].
   List<String> get loadedCategoryIds => _categories.ids;
 
   /// One submission's generation token: `isCurrent` reports whether
@@ -192,7 +192,7 @@ class QuickEntrySession with WidgetsBindingObserver {
   /// Stops a dictation without submitting it (leaving the tab).
   Future<void> cancelVoiceQuickEntry() => _voice.cancelVoiceQuickEntry();
 
-  /// Default for [TransactionFormController.applyQuickEntryCategory]: marks
+  /// Default for [QuickEntryHost.applyQuickEntryCategory]: marks
   /// the id for the category picker and selects it right away when cached,
   /// so the form can be submitted without waiting for the picker to remount.
   void applyCategoryDefault(String categoryId) {

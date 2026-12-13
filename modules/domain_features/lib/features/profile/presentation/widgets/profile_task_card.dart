@@ -28,7 +28,8 @@ class ProfileTaskCard extends StatelessWidget {
 
     return Obx(() {
       final ids = guideline.activeTaskIds;
-      final doneCount = ids.where(guideline.completedTasks.toSet().contains)
+      final doneCount = ids
+          .where(guideline.completedTasks.toSet().contains)
           .length;
       if (doneCount == ids.length) return const SizedBox.shrink();
 
@@ -76,6 +77,6 @@ class ProfileTaskCard extends StatelessWidget {
 
   Future<void> _openSheet(BuildContext context) async {
     final id = await ProfileTaskSheet.show(context, guideline: guideline);
-    if (id != null) onOpen(id);
+    if (context.mounted && id != null) onOpen(id);
   }
 }

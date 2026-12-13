@@ -12,14 +12,20 @@ import 'package:message/export_message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:theme/export_theme.dart';
 
-import '../budget_allocation/presentation/get_x/budget_allocation_controller.dart';
-import '../wallet/presentation/get_x/wallet_controller.dart';
+import '../liability/domain/usecases/get_liability_balances_usecase.dart';
+import '../wallet/domain/repositories/wallet_repository.dart';
 
 @lazySingleton
 class GuidelineController extends GetxController {
-  GuidelineController(this._userLevelController);
+  GuidelineController(
+    this._userLevelController,
+    this._walletRepository,
+    this._getLiabilityBalances,
+  );
 
   final UserLevelProvider _userLevelController;
+  final WalletRepository _walletRepository;
+  final GetLiabilityBalancesUseCase _getLiabilityBalances;
 
   /// The 6 LV1 tasks (the LV2 requirement, one shared list), then the two
   /// unlocked later. Where each is done: birth_year → Profile birth year;
@@ -102,15 +108,16 @@ class GuidelineController extends GetxController {
     }
 
     try {
-      final walletController = getIt<WalletController>();
-      if (walletController.wallets.any(
-        (w) => w.type == WalletType.investment,
-      )) {
+      final walletsResult = await _walletRepository.getWallets();
+      if (walletsResult.tryGetSuccess()?.any(
+            (w) => w.type == WalletType.investment,
+          ) ??
+          false) {
         hasCreatedFirstInvestment.value = true;
         await prefs.setBool('has_created_first_investment', true);
       }
     } catch (_) {
-      // WalletController not ready yet; will be checked on next signal.
+      // Wallet data not ready yet; will be checked on next signal.
     }
   }
 
@@ -124,13 +131,13 @@ class GuidelineController extends GetxController {
     }
 
     try {
-      final budgetController = getIt<BudgetAllocationController>();
-      if (budgetController.liabilityBalances.isNotEmpty) {
+      final balancesResult = await _getLiabilityBalances();
+      if (balancesResult.tryGetSuccess()?.isNotEmpty ?? false) {
         hasCreatedFirstLiability.value = true;
         await prefs.setBool('has_created_first_liability', true);
       }
     } catch (_) {
-      // Controller not ready yet
+      // Liability data not ready yet.
     }
   }
 

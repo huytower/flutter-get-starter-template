@@ -4,10 +4,10 @@ import 'package:get/get.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/constant/currency_constants.dart';
-import '../../../../core/di/di.dart';
+import '../../../../core/contracts/category_change_provider.dart';
+import '../../../../core/exchange_rates/currency_conversion_service.dart';
 import '../../../../core/get_x/prj_get_controller.dart';
-import '../../../category/presentation/get_x/category_settings_controller.dart';
-import '../../../wallet/presentation/get_x/wallet_controller.dart';
+import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../domain/entities/budget_limit_stats_entity.dart';
 import '../../domain/usecases/create_budget_limit_usecase.dart';
 import '../../domain/usecases/delete_budget_limit_usecase.dart';
@@ -23,6 +23,9 @@ class BudgetLimitController extends PrjGetController {
     this._updateBudget,
     this._updateBudgetOrders,
     this._deleteBudget,
+    this._conversionService,
+    this._getProfileSettings,
+    this._categoryChanges,
   );
 
   final GetBudgetLimitStatsUseCase _getBudgetStats;
@@ -30,6 +33,9 @@ class BudgetLimitController extends PrjGetController {
   final UpdateBudgetLimitUseCase _updateBudget;
   final UpdateBudgetLimitOrdersUseCase _updateBudgetOrders;
   final DeleteBudgetLimitUseCase _deleteBudget;
+  final CurrencyConversionService _conversionService;
+  final GetProfileSettingsUseCase _getProfileSettings;
+  final CategoryChangeProvider _categoryChanges;
 
   final RxList<BudgetLimitStatsEntity> budgets = <BudgetLimitStatsEntity>[].obs;
   final RxBool hasEditMode = false.obs;
@@ -44,8 +50,14 @@ class BudgetLimitController extends PrjGetController {
   @override
   void onInit() {
     super.onInit();
-    ever(CategorySettingsController.onCategoriesChanged, (_) => loadBudgets());
+    _categoryChanges.addChangeListener(loadBudgets);
     ever(CurrencyConstants.onCurrencyChanged, (_) => loadBudgets());
+  }
+
+  @override
+  void onClose() {
+    _categoryChanges.removeChangeListener(loadBudgets);
+    super.onClose();
   }
 
   @override
@@ -64,27 +76,23 @@ class BudgetLimitController extends PrjGetController {
     final result = await _getBudgetStats.call();
     result.when(
       (success) async {
-        final walletController = Get.isRegistered<WalletController>()
-            ? Get.find<WalletController>()
-            : Get.put(getIt<WalletController>());
-        final targetCurrency = walletController.currencyCode.value;
+        final settings = await _getProfileSettings.call();
+        final targetCurrency = settings.currencyCode;
 
         final convertedStats = <BudgetLimitStatsEntity>[];
         for (final stat in success) {
-          final convLimit = await walletController.conversionService
-              .convertAmount(
-                amount: stat.budget.limit,
-                fromCurrency: stat.budget.currencyCode,
-                toCurrency: targetCurrency,
-              );
+          final convLimit = await _conversionService.convertAmount(
+            amount: stat.budget.limit,
+            fromCurrency: stat.budget.currencyCode,
+            toCurrency: targetCurrency,
+          );
           final convertedLimit = convLimit.tryGetSuccess() ?? stat.budget.limit;
 
-          final convSpent = await walletController.conversionService
-              .convertAmount(
-                amount: stat.spent,
-                fromCurrency: stat.budget.currencyCode,
-                toCurrency: targetCurrency,
-              );
+          final convSpent = await _conversionService.convertAmount(
+            amount: stat.spent,
+            fromCurrency: stat.budget.currencyCode,
+            toCurrency: targetCurrency,
+          );
           final convertedSpent = convSpent.tryGetSuccess() ?? stat.spent;
 
           final updatedBudget = stat.budget.copyWith(
