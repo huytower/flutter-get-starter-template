@@ -9,9 +9,14 @@ import 'report_daily_list.dart';
 /// daily transaction list and the AI advice section below it. Hosted by
 /// [ReportDailyDetailPage], whose app bar carries the page title.
 class ReportDailyDetailSection extends StatelessWidget {
-  const ReportDailyDetailSection({super.key, required this.controller});
+  const ReportDailyDetailSection({
+    super.key,
+    required this.controller,
+    this.focusTransactionId,
+  });
 
   final ReportController controller;
+  final String? focusTransactionId;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +30,7 @@ class ReportDailyDetailSection extends StatelessWidget {
                 controller.userLevel.status.canUseInvestment ||
                 controller.userLevel.status.canUseLiability,
             hasEditMode: controller.hasEditMode.value,
+            focusTransactionId: focusTransactionId,
             reconciledUntil: controller.reconciledUntil.value,
           ),
         ),

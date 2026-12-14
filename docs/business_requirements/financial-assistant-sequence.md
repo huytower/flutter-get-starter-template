@@ -1,12 +1,13 @@
 # Financial Assistant sequence
 
-Mermaid sequence from input and clarification through automatic recording, verification and Report navigation.
+Mermaid sequence for mobile chat and planned website and widget entry, through recording and Report navigation.
 
 [Business requirements index](../BUSINESS_REQUIREMENT.md)
 
 **Related requirements**
 
 - [Implementation plan and acceptance checks](financial-assistant.md)
+- [Website and widget platform plan](financial-assistant-platforms.md)
 - [Report ranges](reporting.md)
 - [Transaction lifecycle](transactions.md)
 
@@ -15,6 +16,8 @@ Mermaid sequence from input and clarification through automatic recording, verif
 ```mermaid
 sequenceDiagram
     actor U as User
+    participant W as Android/iOS widget
+    participant E as Platform entry
     participant C as Assistant chat
     participant A as Assistant
     participant G as Gemini
@@ -22,8 +25,22 @@ sequenceDiagram
     participant T as CreateTransactionUseCase
     participant P as Report page
 
-    U->>C: Open Assistant after app launch
-    C-->>U: Start an empty in-memory conversation
+    alt Android or iOS app
+        U->>E: Tap the in-app Assistant button
+    else Signed-in website (planned)
+        U->>E: Open Assistant from the dashboard
+    else Android or iOS home-screen widget (planned)
+        U->>W: Tap Open Assistant
+        W->>E: Open the mobile Assistant route
+    end
+    E->>E: Resolve current session and book access
+    break Access needs to be resolved
+        E-->>U: Show the applicable access or sign-in flow
+    end
+    E->>C: Open the Assistant page
+    opt New app session or browser page
+        C-->>U: Start an empty in-memory conversation
+    end
 
     alt Typed message
         U->>C: Type the task
@@ -31,11 +48,12 @@ sequenceDiagram
         U->>C: Speak into the composer
         C-->>U: Show editable transcript
     else Conversation image
-        U->>C: Attach camera or gallery image and add instruction
+        U->>C: Attach a capture or select an image and add instruction
     end
     U->>C: Send
     C->>A: Submit task for the current book
-    opt Model interpretation is needed and consent permits it
+    Note over A,R: Mobile uses its book repository. Web recording requires the authorized shared book service.
+    opt Model interpretation is needed and consent and policy permit it
         A->>G: Interpret the request and transcribe or extract relevant text if needed
         G-->>A: Structured intent and text excerpt
     end
@@ -116,5 +134,5 @@ sequenceDiagram
         A-->>C: Show verification status and keep the same request ID
     end
 
-    Note over U,R: On app exit, discard chat state. Saved transactions remain in the book.
+    Note over U,R: On app exit or browser page reload or close, discard chat state. Saved transactions remain in the book.
 ```

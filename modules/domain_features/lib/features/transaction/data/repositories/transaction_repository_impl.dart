@@ -63,6 +63,13 @@ class TransactionRepositoryImpl
   }
 
   @override
+  Future<Result<TransactionEntity?, CcFailure>> getTransactionById(String id) =>
+      safeRequest(() async {
+        final record = (await _local.getById(id))?.toEntity();
+        return record;
+      });
+
+  @override
   Future<Result<void, CcFailure>> createTransaction(
     TransactionEntity transaction,
   ) {

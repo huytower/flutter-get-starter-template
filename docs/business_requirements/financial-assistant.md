@@ -1,12 +1,13 @@
 # Planned Financial Assistant
 
-Planned chat inputs and guides, evidence and duplicate checks, date validation, automatic recording and acceptance cases.
+Chat inputs and guides, text evidence, duplicate and date checks, automatic recording and planned platform extensions.
 
 [Business requirements index](../BUSINESS_REQUIREMENT.md)
 
 **Related requirements**
 
 - [Execution sequence](financial-assistant-sequence.md#sequence-diagram)
+- [Website and Android/iOS home-screen widgets](financial-assistant-platforms.md)
 - [Current entry flows](smart-entry.md)
 - [Existing transaction rules](transactions.md)
 - [Report ranges and record navigation](reporting.md)
@@ -21,12 +22,15 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 ### Implementation plan
 
-1. **Build the chat and guidance.** Open a standalone Assistant page with a solid background and a typed
-   route. Support multi-turn text, mic dictation into an editable composer, and conversation screenshots
+1. **Build the chat and guidance.** Open a standalone Assistant page on the app's Light or Dark surface
+   through a typed route. Use the Assistant artwork for the Profile's selected Standard or Pop style in
+   both the launcher and chat backdrop. Use the app typography and shared input and suggestion components.
+   Support multi-turn text, mic dictation into an editable composer, and conversation screenshots
    from camera or gallery. Tapping an input suggestion fills a template for the user to edit and send.
-   Add `assets/lottie/assistant_input_guide.json` using the existing expense and investment guides as
-   references. Show localized examples as wrapping Flutter text so the full sentence stays visible on
-   narrow screens and at large text sizes. The ⓘ action opens a solid bottom sheet with page indicators
+   Reuse the launcher, chat page, suggestion rail, media composer and guide asset in `cc_micro_features`.
+   The finance adapter supplies wording, suggestions, evidence and actions for the current book. Show localized examples as wrapping Flutter text so the full sentence stays visible on
+   narrow screens and at large text sizes. Use the same currency catalog and amount formatter as Smart Entry
+   for the examples, with the selected book currency and a localized wallet name. The ⓘ action opens a solid bottom sheet with page indicators
    and circular paging in both directions. Closing it preserves the draft, attachments, chat scroll
    position and active task. While a task runs, reuse the guide animation with a label for the actual
    step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
@@ -36,7 +40,9 @@ Smart Entry continues to support form autofill and its existing preview flows.
    these inputs. Convert the user request into a typed, bounded action within the current book and
    resolve the amount, currency, date and time precision, wallet, category and note where available.
    Use the explicit user request as authority for a write. When consent permits, send only the input
-   needed for interpretation to the model. Show the evidence excerpt and the result of comparing it
+   needed for interpretation to the model. Share Smart Entry's app language mapping, book currency and
+   regional cloud policy. Assistant conversation and image interpretation require Gemini. The on-device
+   VND parser is available in Smart Entry for Vietnamese and English. Show the evidence excerpt and the result of comparing it
    with history as text messages. Ask for clarification if transcription or extraction is uncertain or
    the source only mentions a future payment. Build known prompts, progress labels, lookup results and
    save notices locally from structured fields.
@@ -77,15 +83,29 @@ Smart Entry continues to support form autofill and its existing preview flows.
    navigation. After `ReportDailyList` loads, scroll to the transaction by ID. Reuse `EditTransactionSheet`
    and `QuickEditTransactionSheet` when the existing edit and reconciliation rules permit editing.
 
+7. **Support Assistant on the website [Planned].** Add chat to the signed-in dashboard and adapt typing,
+   microphone dictation, image upload and camera capture to browser capabilities. Apply the same date, duplicate,
+   automatic recording and read-back rules. Resolve web/mobile book access, authoritative writes and sync before
+   enabling website recording. Follow the [website implementation plan](financial-assistant-platforms.md#website).
+
+8. **Support Android and iOS home-screen widgets [Planned].** Add an **Open Assistant** action that routes into
+   the existing mobile page. Capture and send requests from the foreground chat. Follow the
+   [widget implementation plan](financial-assistant-platforms.md#android-and-ios-home-screen-widgets).
+
 ### Conversation lifetime
 
-Keep messages, drafts, evidence and pending questions in memory for the current app session only.
-When the user exits and reopens the app, Assistant opens an empty conversation whether the previous
-task was finished or unfinished. Previously saved transactions remain available in Reports. Records
-needed for financial write deduplication follow the transaction lifecycle independently of chat state.
+Keep messages, drafts, evidence and pending questions in memory in the current app or browser session.
+Assistant opens an empty conversation after the app restarts or the website page reloads or reopens,
+whether the last task was finished or unfinished. A widget follows the mobile session rules. Saved
+transactions remain available in Reports. Records needed for deduplication follow the transaction lifecycle.
 
 ### Acceptance checks
 
+- Switch Standard/Pop and Light/Dark independently in Profile. Verify the launcher and chat artwork,
+  readable messages, and the shared input and suggestion layouts at larger text sizes.
+- In Vietnamese, English, Korean, Japanese and Chinese, verify that the chat and guide are localized and
+  that an explicit request can record a transaction. A history question must stay read-only in each language.
+  Switch the book among VND, USD, EUR, JPY, KRW and CNY and verify the guide examples and recorded amount.
 - Send a clear expense or income by typing, dictation and image attachment. Verify one saved record and the
   same ID in the chat result and the Report row. A request to check history alone must leave the book unchanged.
 - With the book date fixed at **13/12/2026**, submit `Chi 85.000 đ lúc 12:15 ngày 12/12/2020, ví Tiền mặt,
@@ -103,6 +123,8 @@ needed for financial write deduplication follow the transaction lifecycle indepe
 
 - Exit and relaunch after both a completed and an unfinished conversation. Verify the chat opens empty
   and that any previously saved transaction still appears in Reports.
+- For the planned extensions, run the [platform acceptance checks](financial-assistant-platforms.md#acceptance-checks)
+  for browser capability fallback, authenticated book access, cross-client deduplication and widget routing.
 
-Routine scheduling, long-term memory, external-app actions, real payments and execution after the app
-closes are outside this milestone.
+This milestone covers user-initiated tasks in the foreground Assistant. Routine scheduling, long-term memory,
+external-app actions and real payments are outside this milestone.

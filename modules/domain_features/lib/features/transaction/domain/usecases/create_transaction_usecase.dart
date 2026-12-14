@@ -72,10 +72,55 @@ class CreateTransactionUseCase {
   final WalletRepository _walletRepository;
   final GetWalletBookBalanceUseCase _getWalletBookBalance;
   final CurrencyConversionService _conversionService;
+  final _pendingWrites =
+      <String, Future<Result<TransactionEntity, CcFailure>>>{};
 
   Future<Result<TransactionEntity, CcFailure>> call(
     CreateTransactionParams params,
-  ) async {
+  ) => create(params);
+
+  /// The Assistant can provide a stable identity and a final session guard.
+  Future<Result<TransactionEntity, CcFailure>> create(
+    CreateTransactionParams params, {
+    String? transactionId,
+    int? expectedWalletAmount,
+    bool Function()? canWrite,
+  }) async {
+    if (transactionId == null) return _create(params);
+    final pending = _pendingWrites[transactionId];
+    if (pending != null) return pending;
+    final save = _create(
+      params,
+      transactionId: transactionId,
+      expectedWalletAmount: expectedWalletAmount,
+      canWrite: canWrite,
+    );
+    _pendingWrites[transactionId] = save;
+    try {
+      return await save;
+    } finally {
+      _pendingWrites.remove(transactionId);
+    }
+  }
+
+  Future<Result<TransactionEntity, CcFailure>> _create(
+    CreateTransactionParams params, {
+    String? transactionId,
+    int? expectedWalletAmount,
+    bool Function()? canWrite,
+  }) async {
+    if (transactionId != null) {
+      if (canWrite != null && !canWrite()) {
+        return const Error(
+          CcValidationFailure(PrjLocaleKeys.assistant_unavailable),
+        );
+      }
+      final existing = await _transactionRepository.getTransactionById(
+        transactionId,
+      );
+      if (existing.isError()) return Error(existing.tryGetError()!);
+      if (existing.tryGetSuccess() case final record?) return Success(record);
+    }
     if (params.amount <= 0) {
       return const Error(
         CcValidationFailure(
@@ -126,6 +171,12 @@ class CreateTransactionUseCase {
       }
     }
 
+    if (expectedWalletAmount != null && finalAmount != expectedWalletAmount) {
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_unavailable),
+      );
+    }
+
     // Block overspending: an expense can't exceed the wallet's book balance
     // (no negative balances). Income is unrestricted.
     if (params.type == 'expense') {
@@ -144,7 +195,7 @@ class CreateTransactionUseCase {
     }
 
     final transaction = TransactionEntity(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: transactionId ?? DateTime.now().microsecondsSinceEpoch.toString(),
       type: params.type,
       amount: finalAmount,
       category: params.categoryLabel,
@@ -160,6 +211,11 @@ class CreateTransactionUseCase {
       currencyCode: finalCurrency,
     );
 
+    if (canWrite != null && !canWrite()) {
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_unavailable),
+      );
+    }
     final result = await _transactionRepository.createTransaction(transaction);
     if (result.isError()) {
       return Error(result.tryGetError()!);

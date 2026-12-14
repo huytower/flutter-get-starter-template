@@ -120,6 +120,14 @@ import 'package:domain_features/features/examples/bloc_simple_page/cubit/simple/
     as _i402;
 import 'package:domain_features/features/examples/bloc_simple_page/origin/advance/advance_bloc.dart'
     as _i1004;
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_ledger.dart'
+    as _i215;
+import 'package:domain_features/features/financial_assistant/domain/usecases/interpret_assistant_request_usecase.dart'
+    as _i312;
+import 'package:domain_features/features/financial_assistant/domain/usecases/load_assistant_catalog_usecase.dart'
+    as _i433;
+import 'package:domain_features/features/financial_assistant/presentation/state/assistant_save_effects.dart'
+    as _i799;
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart'
     as _i963;
 import 'package:domain_features/features/firestore/guest_login_prompt_service.dart'
@@ -447,6 +455,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         _i892.UploadPendingCrashLogsUseCase(gh<_i473.CrashLogRepository>()));
     gh.factory<_i730.CommentController>(
         () => _i730.CommentController(gh<_i670.CommentRepository>()));
+    gh.factory<_i312.InterpretAssistantRequestUseCase>(
+        () => _i312.InterpretAssistantRequestUseCase(
+              gh<_i306.AiFallbackPreferenceDataSource>(),
+              gh<_i54.CcAiClient>(),
+            ));
     gh.lazySingleton<_i963.FinancialDataSyncService>(
         () => _i963.FinancialDataSyncService(
               gh<_i556.FirestoreSyncService>(),
@@ -553,6 +566,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1027.TransactionRepository>(),
           gh<_i1059.CategoryRepository>(),
         ));
+    gh.factory<_i433.LoadAssistantCatalogUseCase>(
+        () => _i433.LoadAssistantCatalogUseCase(
+              gh<_i572.WalletRepository>(),
+              gh<_i1059.CategoryRepository>(),
+            ));
     gh.lazySingleton<_i224.GetCategoriesUseCase>(
         () => _i224.GetCategoriesUseCase(gh<_i1059.CategoryRepository>()));
     gh.lazySingleton<_i397.GetCategoryGroupsUseCase>(
@@ -832,6 +850,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i569.GetProfileSettingsUseCase>(),
               gh<_i423.CategoryChangeProvider>(),
             ));
+    gh.factory<_i799.AssistantSaveEffects>(() => _i799.AssistantSaveEffects(
+          gh<_i953.FinancialRefreshProvider>(),
+          gh<_i373.GuidelineProvider>(),
+          gh<_i390.CheckBudgetThresholdUseCase>(),
+        ));
     gh.lazySingleton<_i231.WalletController>(() => _i231.WalletController(
           gh<_i572.WalletRepository>(),
           gh<_i591.LoadWalletOverviewUseCase>(),
@@ -871,6 +894,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i206.GetBudgetInsightsUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
             ));
+    gh.factory<_i215.AssistantLedger>(() => _i215.AssistantLedger(
+          gh<_i1027.TransactionRepository>(),
+          gh<_i28.CreateTransactionUseCase>(),
+          gh<_i195.CurrencyConversionService>(),
+        ));
     gh.factory<_i1007.AddLiabilitySheetController>(
         () => _i1007.AddLiabilitySheetController(
               gh<_i613.GetLiabilityCategoriesUseCase>(),

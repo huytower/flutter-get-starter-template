@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:bridge/export_bridge.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' show getIt;
+import 'package:cc_micro_features/export_micro_features.dart'
+    show CcAssistantLauncher;
 import 'package:cc_mixin/export_cc_mixin.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:domain_features/core/navigation/domain_router.gr.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -241,6 +244,18 @@ class _NavigationBarState extends State<NavigationBar>
 
   Widget _buildContent() {
     if (showSplash) return const Center(child: CcLoadingIconWidget());
-    return mainShell.buildTab(MainTab.fromIndex(_currentIndex));
+    final page = mainShell.buildTab(MainTab.fromIndex(_currentIndex));
+    if (_currentIndex != _indexEntry) return page;
+    return ValueListenableBuilder<bool>(
+      valueListenable: mainShell.hasBarHeldHidden,
+      child: page,
+      builder: (context, hasBarHeldHidden, child) => CcAssistantLauncher(
+        hasVisible: !hasBarHeldHidden,
+        label: el.tr(PrjLocaleKeys.assistant_title),
+        artwork: context.assistantArtwork,
+        onOpen: () => context.router.push(const FinancialAssistantRoute()),
+        child: child!,
+      ),
+    );
   }
 }

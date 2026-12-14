@@ -48,7 +48,15 @@ Packages, local storage and sync, interface conventions, themes, localization an
 - **Performance Target**: Transaction entry must be fast and easy
 
 ### Home Screen Widgets
-- [Planned] **Android/iOS Widgets**: Display balance and 2 quick buttons: [+ Chi] and [+ Thu]
+- [Planned] **Android/iOS Widgets**: Display balance and quick buttons for **+ Chi** and **+ Thu**.
+- [Planned] **Open Assistant**: The home-screen widget opens the mobile Assistant page. The app handles
+  input, validation and recording in the foreground. [Widget plan](financial-assistant-platforms.md#android-and-ios-home-screen-widgets)
+
+### Website Assistant
+
+- [Planned] Add Assistant chat to the signed-in dashboard. Website recording depends on an authorized
+  shared book and an authoritative write path that works with the mobile sync model.
+  [Website plan](financial-assistant-platforms.md#website)
 
 ### UI/UX Guidelines
 - **Minimal Text**: Use icons extensively, very little text

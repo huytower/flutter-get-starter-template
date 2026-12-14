@@ -15,8 +15,9 @@
    content before relying on its rules.
 
 For Assistant work, open the [implementation plan](business_requirements/financial-assistant.md) and
-[sequence diagram](business_requirements/financial-assistant-sequence.md) together. Changes to saving
-or opening a recorded transaction also use [transaction rules](business_requirements/transactions.md)
+[sequence diagram](business_requirements/financial-assistant-sequence.md) together. For the website or
+Android/iOS home-screen widgets, also open the [platform implementation plan](business_requirements/financial-assistant-platforms.md).
+Changes to saving or opening a recorded transaction also use the [transaction rules](business_requirements/transactions.md)
 and [reporting ranges](business_requirements/reporting.md).
 
 ## Requirements by topic
@@ -40,7 +41,10 @@ and [reporting ranges](business_requirements/reporting.md).
 
 ### Planned Financial Assistant
 
-[Implementation plan and acceptance checks](business_requirements/financial-assistant.md) cover inputs, evidence, duplicates, dates and automatic recording.
+- [Shared implementation plan and acceptance checks](business_requirements/financial-assistant.md) cover chat inputs,
+  evidence, duplicate checks, dates, automatic recording and Report navigation.
+- [Website and Android/iOS home-screen widgets](business_requirements/financial-assistant-platforms.md) **[Planned]**
+  adds browser chat in the signed-in dashboard and a widget entry point into the mobile Assistant.
 
 #### Sequence diagram
 

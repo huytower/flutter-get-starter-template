@@ -36,6 +36,7 @@ export 'features/comment/presentation/pages/comment_page.dart';
 // Examples
 export 'features/examples/bloc_simple_page/cubit/simple/simple_cubit_page.dart';
 export 'features/examples/bloc_simple_page/origin/advance/advance_bloc_page.dart';
+export 'features/financial_assistant/export_financial_assistant.dart';
 export 'features/firestore/financial_data_sync_service.dart';
 export 'features/guideline/export_guideline.dart';
 // Loan

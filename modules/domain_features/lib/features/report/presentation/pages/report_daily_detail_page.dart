@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:cc_bridge/export_cc_bridge.dart' show getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
@@ -7,19 +8,64 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/get_x/prj_get_view.dart';
 import '../../domain/report_range.dart';
+import '../../domain/usecases/trend_window.dart';
 import '../get_x/report_controller.dart';
 import '../widgets/report_daily_detail_section.dart';
 
 @RoutePage()
-class ReportDailyDetailPage extends StatelessWidget {
-  const ReportDailyDetailPage({super.key});
+class ReportDailyDetailPage extends StatefulWidget {
+  const ReportDailyDetailPage({
+    super.key,
+    this.focusTransactionId,
+    this.focusDate,
+  });
+
+  final String? focusTransactionId;
+  final DateTime? focusDate;
 
   @override
-  Widget build(BuildContext context) => const _ReportDailyDetailView();
+  State<ReportDailyDetailPage> createState() => _ReportDailyDetailPageState();
+}
+
+class _ReportDailyDetailPageState extends State<ReportDailyDetailPage> {
+  @override
+  void initState() {
+    super.initState();
+    final date = widget.focusDate;
+    if (date == null || widget.focusTransactionId == null) return;
+
+    final hasController = Get.isRegistered<ReportController>();
+    final controller = hasController
+        ? Get.find<ReportController>()
+        : Get.put(getIt<ReportController>());
+    bool contains(ReportRange range, int offset) {
+      final window = trendWindowFor(range, offset);
+      return !date.isBefore(window.start) && !date.isAfter(window.end);
+    }
+
+    if (!contains(controller.range.value, controller.navigationOffset.value)) {
+      controller.range.value = ReportRange.values.firstWhere(
+        (range) => contains(range, 0),
+        orElse: () => ReportRange.yearly,
+      );
+      controller.navigationOffset.value = 0;
+    }
+    controller.filterWalletId.value = null;
+    controller.filterWalletName.value = null;
+    controller.filterType.value = ReportFilterType.all;
+    controller.hasEditMode.value = false;
+    if (hasController) controller.load();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _ReportDailyDetailView(focusTransactionId: widget.focusTransactionId);
 }
 
 class _ReportDailyDetailView extends PrjGetView<ReportController> {
-  const _ReportDailyDetailView();
+  const _ReportDailyDetailView({this.focusTransactionId});
+
+  final String? focusTransactionId;
 
   @override
   bool get enableBottomNavigationBar => false;
@@ -130,7 +176,12 @@ class _ReportDailyDetailView extends PrjGetView<ReportController> {
             padding: EdgeInsets.symmetric(
               horizontal: context.respPadding(CcPaddingParams.PAGE_XS),
             ),
-            children: [ReportDailyDetailSection(controller: controller)],
+            children: [
+              ReportDailyDetailSection(
+                controller: controller,
+                focusTransactionId: focusTransactionId,
+              ),
+            ],
           ),
         ),
       ),

@@ -90,6 +90,7 @@ class _IncomeFormState extends State<IncomeForm> {
         controller.hideKeypad();
       },
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         controller: controller.scrollController,
         physics: const BouncingScrollPhysics(
           parent: AlwaysScrollableScrollPhysics(),

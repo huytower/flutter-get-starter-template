@@ -4,6 +4,15 @@
 // ignore_for_file: constant_identifier_names
 
 abstract final class CcMfLocaleKeys {
+  static const assistant_input = 'mf.assistant.input';
+  static const assistant_guide = 'mf.assistant.guide';
+  static const assistant_camera = 'mf.assistant.camera';
+  static const assistant_gallery = 'mf.assistant.gallery';
+  static const assistant_mic = 'mf.assistant.mic';
+  static const assistant_stop = 'mf.assistant.stop';
+  static const assistant_send = 'mf.assistant.send';
+  static const assistant_photo_added = 'mf.assistant.photo_added';
+  static const assistant_media_error = 'mf.assistant.media_error';
   static const app_update_current_version = 'mf.app_update.current_version';
   static const app_update_message = 'mf.app_update.message';
   static const app_update_open_store_failed = 'mf.app_update.open_store_failed';
@@ -43,8 +52,7 @@ abstract final class CcMfLocaleKeys {
   static const auth_login_phone = 'mf.auth.login_phone';
   static const auth_phone_number = 'mf.auth.phone_number';
   static const auth_phone_number_hint = 'mf.auth.phone_number_hint';
-  static const auth_reauth_account_mismatch =
-      'mf.auth.reauth_account_mismatch';
+  static const auth_reauth_account_mismatch = 'mf.auth.reauth_account_mismatch';
   static const auth_recent_login_required = 'mf.auth.recent_login_required';
   static const auth_resend = 'mf.auth.resend';
   static const auth_security_warning_bullet_ai =

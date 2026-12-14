@@ -66,6 +66,25 @@ To maintain a **< 2s startup time**, all heavy infrastructure (repositories, dat
    melos run gen
    ```
 
+## Chat Assistant
+
+Use `CcAssistantLauncher` around the host page to place the button above the navigation inset. Set
+`onOpen` to the host's route. Build `CcAssistantPage` with a speech recognizer, an `onSend` handler
+and a fresh `CcAssistantViewState` when the conversation changes. Pass optional theme-specific
+`artwork` to the launcher and the page to use the same brand image on the button and chat backdrop. The page owns the editable draft,
+photo attachment and dictation lifecycle. It passes the host text and an optional image without
+storing messages or sending network requests.
+
+Supply suggestions as label/prompt pairs, message actions as callbacks, and guide pages as
+localized examples. The host owns permissions configuration, account scope, AI consent, model
+calls, evidence extraction and domain actions. Merge `CcMfTranslations.mapLocales` into the host's
+localization loader for composer and guide labels. Mount a fresh page for a new conversation.
+
+The planned website integration adapts media and permissions at the host boundary. The planned Android
+and iOS home-screen widgets open the host's Assistant route. See the
+[Financial Assistant platform plan](../../docs/business_requirements/financial-assistant-platforms.md)
+for the app's requirements and acceptance checks.
+
 ## 📦 Core Dependencies
 
 - `cc_core_sdk`: The engine for logic and UI.

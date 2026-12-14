@@ -20,6 +20,7 @@ import 'report_source_chip.dart';
 
 class ReportTransactionTile extends StatelessWidget {
   const ReportTransactionTile({
+    super.key,
     required this.transaction,
     required this.hasEditMode,
     this.reconciledUntil,

@@ -76,6 +76,7 @@ class _InvestmentFormState extends State<InvestmentForm> {
         controller.hideKeypad();
       },
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         controller: controller.scrollController,
         child: CcFormTwoColumn.shouldUse(context)
             ? _buildTwoColumnContent(context, controller, accentColor)

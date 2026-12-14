@@ -13,11 +13,13 @@ class ReportDailyList extends StatelessWidget {
     required this.includeInvestmentAndLiability,
     required this.hasEditMode,
     this.reconciledUntil,
+    this.focusTransactionId,
   });
 
   final List<TransactionEntity> transactions;
   final bool includeInvestmentAndLiability;
   final bool hasEditMode;
+  final String? focusTransactionId;
 
   /// Latest reconciliation: edit/delete is offered only for transactions
   /// dated after it (unreconciled). Null when nothing was reconciled yet.
@@ -54,6 +56,7 @@ class ReportDailyList extends StatelessWidget {
             transactions: groups[date]!,
             includeInvestmentAndLiability: includeInvestmentAndLiability,
             hasEditMode: hasEditMode,
+            focusTransactionId: focusTransactionId,
             reconciledUntil: reconciledUntil,
           ),
         ),

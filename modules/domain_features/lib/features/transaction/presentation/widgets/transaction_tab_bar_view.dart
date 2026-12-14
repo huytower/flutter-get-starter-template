@@ -46,14 +46,14 @@ class TransactionTabBarView extends StatelessWidget {
               ),
             ),
           ),
-          // The floating navigation bar hovers over the page
-          // (Scaffold.extendBody), so its height arrives as the bottom inset:
-          // the forms and the keypad stop above it, while the tinted
-          // backdrop above keeps running to the window's edge behind it.
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom,
-            ),
+          // Forms reserve the inset inside their scroll content so they can
+          // pass behind the floating controls. A pinned keypad uses the inset
+          // at the viewport edge; SafeArea consumes it for the scroll view.
+          SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            bottom: controller.hasKeypadOpen.value,
             child: TabBarView(
               controller: tabController,
               children: [for (final tab in tabs) _buildPage(context, tab)],

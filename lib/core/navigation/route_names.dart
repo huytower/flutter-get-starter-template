@@ -25,6 +25,7 @@ enum AppRoute {
   walletDetail,
   transaction,
   transactionDetail,
+  financialAssistant,
   budgetLimit,
   reconcile,
   liabilityList,

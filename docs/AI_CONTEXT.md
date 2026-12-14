@@ -95,8 +95,10 @@ results. Expense and Income can save from that preview.
 The [planned Financial Assistant](business_requirements/financial-assistant.md) will own a standalone
 chat page. Use local history and date checks before sending eligible writes through `CreateTransactionUseCase`.
 Read back the saved transaction before confirming in chat and pass its ID to the typed Report route.
-Keep app-specific task handling in `domain_features` and follow the repository and navigation boundaries in
-`AGENTS.md`.
+Keep reusable chat UI in `cc_micro_features` and app-specific task handling in `domain_features`.
+For the [planned website and home-screen widgets](business_requirements/financial-assistant-platforms.md),
+adapt platform input and navigation at the host boundary. Preserve the same task and verification rules.
+Website recording depends on a shared book and authoritative write path. The widget opens the foreground mobile chat.
 
 ## Data persistence and sync
 
@@ -119,8 +121,8 @@ Local-first: Hive (`hive_ce`) is the source of truth on device; Firestore is the
   conventions are in `AGENTS.md` section IV.
 - **State management**: no lock-in. Every `cc_core_sdk` package, `cc_bridge`, and every `domain/` and `data/` layer
   stay agnostic; `presentation/` layers choose Bloc or GetX per feature (`AGENTS.md` rule 3).
-- **Platforms**: Android and iOS. There is no web target yet; see `AGENTS.md` rule 9 for the adaptive layout
-  rules that already cover wide windows.
+- **Current targets**: Android and iOS. The repository's adaptive tests include wide windows. The
+  [planned website and OS widgets](business_requirements/financial-assistant-platforms.md) have separate acceptance checks.
 - **Melos workspace**: scripts are defined once, in root `pubspec.yaml`'s `melos.scripts` — melos 8.10.0 reads
   scripts from `pubspec.yaml`, not `melos.yaml`. Keep `melos.yaml` free of a `scripts:` section to avoid drift
   between two divergent script definitions.

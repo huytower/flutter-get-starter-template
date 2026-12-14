@@ -64,7 +64,9 @@ A clear single result prefills the editable form. A missing wallet ID leaves the
 Unclear or multiple results open a preview. For Expense and Income, confirming that preview can save the entries.
 See [Smart Entry requirements](business_requirements/smart-entry.md). The
 [Financial Assistant](business_requirements/financial-assistant.md) is a planned chat workflow that
-checks history before recording an eligible entry and verifies the saved record in chat.
+checks history before recording an eligible entry and verifies the saved record in chat. The
+[platform plan](business_requirements/financial-assistant-platforms.md) covers applying the consent
+and regional policy to the website and to the app when launched from a home-screen widget.
 
 ## Analytics (Firebase Analytics)
 

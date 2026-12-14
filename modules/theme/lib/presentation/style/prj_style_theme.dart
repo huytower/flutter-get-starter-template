@@ -25,6 +25,14 @@ extension PrjStyleContext on BuildContext {
 
   bool get hasPopStyle => appStyle == AppStyle.pop;
 
+  /// Assistant artwork from the app's bundled icon set, in the active style.
+  AssetImage get assistantArtwork => switch (appStyle) {
+    AppStyle.standard => const AssetImage(
+      'assets/icon/ic_chat_assistant_standard.webp',
+    ),
+    AppStyle.pop => const AssetImage('assets/icon/ic_chat_assistant_pop.webp'),
+  };
+
   /// [weight] under Pop, null under Standard (so the widget keeps its own).
   /// Pop's font looks stiff in regular, so resting labels go heavier.
   FontWeight? popWeight(FontWeight weight) => hasPopStyle ? weight : null;

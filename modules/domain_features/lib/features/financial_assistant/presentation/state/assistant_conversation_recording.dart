@@ -1,0 +1,194 @@
+part of 'assistant_conversation.dart';
+
+extension AssistantConversationRecording on AssistantConversation {
+  Future<void> _check(
+    bool Function() current, {
+    bool hasContinued = false,
+  }) async {
+    final request = _request;
+    if (request == null || request.action != 'record' || !_hasWriteIntent)
+      return;
+
+    final loaded = await _loadCatalog();
+    if (!current()) return;
+    final catalog = loaded.tryGetSuccess();
+    if (catalog == null) return _retryNotice();
+
+    if (_recordId case final id?) {
+      final existing = await _ledger.find(id);
+      if (!current()) return;
+      if (existing.isError()) return _retryNotice();
+      if (existing.tryGetSuccess() case final record?) {
+        return _verify(record, catalog);
+      }
+      if (_expected != null) return _retryNotice();
+    }
+
+    final now = DateTime.now();
+    final day = request.date;
+    if (day == null) return _say(PrjLocaleKeys.assistant_missing);
+    final year = ReportRange.yearly.bounds(now);
+    if (day.isBefore(year.start)) {
+      final proposed = DateTime(
+        year.start.year,
+        year.start.month,
+        1,
+        day.hour,
+        day.minute,
+      );
+      _suggestedDate = proposed;
+      _say(PrjLocaleKeys.assistant_old_date, {
+        'date': el.DateFormat.yMd().format(proposed),
+      });
+      _say(PrjLocaleKeys.assistant_date_proposal, {
+        'amount': request.amount == null
+            ? '—'
+            : MoneyFormatter.formatWithSymbol(
+                request.amount!,
+                currencyCode: request.currency,
+              ),
+        'date': el.DateFormat.yMd().add_Hm().format(proposed),
+        'wallet': _walletLabel(catalog, request.walletId),
+        'note': request.note ?? '—',
+      });
+      _say(PrjLocaleKeys.assistant_date_question);
+      return;
+    }
+    if (day.isAfter(now)) return _say(PrjLocaleKeys.assistant_future_date);
+
+    final resolved = await _ledger.resolve(request, catalog);
+    if (!current()) return;
+    final entry = resolved.tryGetSuccess();
+    if (entry == null) {
+      final failure = resolved.tryGetError();
+      if (failure?.message == PrjLocaleKeys.assistant_missing) {
+        messages.add(
+          AssistantMessage(
+            request.reply ?? el.tr(PrjLocaleKeys.assistant_missing),
+          ),
+        );
+      } else {
+        _retryNotice();
+      }
+      return;
+    }
+    final duplicates = await _ledger.duplicates(entry);
+    if (!current()) return;
+    final matches = duplicates.tryGetSuccess();
+    if (matches == null) return _retryNotice();
+    if (matches.isNotEmpty) {
+      _hasDuplicate = true;
+      showSuggestions = true;
+      _say(PrjLocaleKeys.assistant_duplicate);
+      _showRecord(matches.first, catalog, saved: false);
+      return;
+    }
+
+    if (_hasDuplicate && !hasContinued) {
+      canContinue = true;
+      _say(PrjLocaleKeys.assistant_revision_ready, {
+        'amount': MoneyFormatter.formatWithSymbol(
+          entry.walletAmount,
+          currencyCode: entry.wallet.currencyCode,
+        ),
+        'date': el.DateFormat.yMd().add_Hm().format(entry.date),
+        'wallet': _walletLabel(catalog, entry.wallet.id),
+        'note': entry.note,
+      });
+      return;
+    }
+
+    _stage(PrjLocaleKeys.assistant_saving);
+    _writtenEntry = entry;
+    final id = _recordId ??= _newRecordId(now);
+    final result = await _ledger.record(entry, id: id, canWrite: current);
+    if (!current()) return;
+    final expected = result.tryGetSuccess();
+    if (expected == null) {
+      final failure = result.tryGetError();
+      canRetry = true;
+      _say(failure?.message ?? PrjLocaleKeys.assistant_unavailable);
+      return;
+    }
+    _expected = expected;
+    final saved = await _ledger.find(id);
+    if (!current()) return;
+    final record = saved.tryGetSuccess();
+    if (record == null) {
+      canRetry = true;
+      _say(PrjLocaleKeys.assistant_verify_pending);
+    } else {
+      _verify(record, catalog);
+    }
+  }
+
+  void _verify(TransactionEntity record, AssistantCatalog catalog) {
+    final expected = _expected;
+    final entry = _writtenEntry;
+    final day = entry?.date;
+    final hasExpectedDate = expected != null
+        ? record.date.isAtSameMomentAs(expected.date)
+        : day != null &&
+              (DateUtils.isSameDay(day, DateTime.now())
+                  ? DateUtils.isSameDay(record.date, day)
+                  : record.date.isAtSameMomentAs(day));
+    if (record.hasDeleted ||
+        entry == null ||
+        record.id != _recordId ||
+        !hasExpectedDate ||
+        record.amount != entry.walletAmount ||
+        record.type != entry.category.type ||
+        record.currencyCode != entry.wallet.currencyCode ||
+        record.walletId != entry.wallet.id ||
+        record.categoryId != entry.category.id ||
+        record.note != entry.note) {
+      canRetry = true;
+      _say(PrjLocaleKeys.assistant_verify_pending);
+      return;
+    }
+    lastSaved = record;
+    _showRecord(record, catalog, saved: true);
+    _clearRequest();
+  }
+
+  void _showRecord(
+    TransactionEntity record,
+    AssistantCatalog catalog, {
+    required bool saved,
+  }) {
+    final key = saved
+        ? PrjLocaleKeys.assistant_saved
+        : PrjLocaleKeys.assistant_existing;
+    messages.add(
+      AssistantMessage(
+        el.tr(
+          key,
+          namedArgs: {
+            'amount': MoneyFormatter.formatWithSymbol(
+              record.amount,
+              currencyCode: record.currencyCode,
+            ),
+            'date': el.DateFormat.yMd().add_Hm().format(record.date),
+            'wallet': _walletLabel(catalog, record.walletId),
+            'note': record.note ?? '—',
+          },
+        ),
+        transaction: record,
+      ),
+    );
+  }
+
+  String _walletLabel(AssistantCatalog catalog, String? id) {
+    final wallet = catalog.wallet(id);
+    return wallet == null ? '—' : catalog.walletLabel(wallet);
+  }
+
+  static String _newRecordId(DateTime now) {
+    final random = Random.secure();
+    final suffix = List.generate(
+      4,
+      (_) => random.nextInt(1 << 30).toRadixString(36),
+    ).join();
+    return '${now.microsecondsSinceEpoch}_assistant_$suffix';
+  }
+}

@@ -1,0 +1,22 @@
+import '../../../../core/domain/entities/category_entity.dart';
+import '../../../../core/domain/entities/wallet_entity.dart';
+
+class AssistantEntry {
+  const AssistantEntry({
+    required this.wallet,
+    required this.category,
+    required this.date,
+    required this.bookAmount,
+    required this.walletAmount,
+    required this.hasTime,
+    required this.note,
+  });
+
+  final WalletEntity wallet;
+  final CategoryEntity category;
+  final DateTime date;
+  final int bookAmount;
+  final int walletAmount;
+  final bool hasTime;
+  final String note;
+}

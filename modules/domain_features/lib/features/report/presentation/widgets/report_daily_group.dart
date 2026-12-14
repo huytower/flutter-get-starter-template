@@ -22,12 +22,14 @@ class ReportDailyGroup extends StatefulWidget {
     required this.includeInvestmentAndLiability,
     required this.hasEditMode,
     this.reconciledUntil,
+    this.focusTransactionId,
   });
 
   final DateTime date;
   final List<TransactionEntity> transactions;
   final bool includeInvestmentAndLiability;
   final bool hasEditMode;
+  final String? focusTransactionId;
   final DateTime? reconciledUntil;
 
   @override
@@ -36,6 +38,14 @@ class ReportDailyGroup extends StatefulWidget {
 
 class _ReportDailyGroupState extends State<ReportDailyGroup> {
   late bool _hasExpanded;
+  final _focusedRow = GlobalKey();
+  bool _hasScrolled = false;
+
+  bool get _hasFocus =>
+      widget.focusTransactionId != null &&
+      widget.transactions.any(
+        (transaction) => transaction.id == widget.focusTransactionId,
+      );
 
   @override
   void initState() {
@@ -50,7 +60,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
     final differenceInDays = today.difference(groupDate).inDays;
 
     // Recent 15 days: default expanded, otherwise collapsed
-    _hasExpanded = differenceInDays <= 15;
+    _hasExpanded = _hasFocus || differenceInDays <= 15;
   }
 
   void _toggleExpand() {
@@ -61,6 +71,15 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
 
   @override
   Widget build(BuildContext context) {
+    if (_hasFocus && _hasExpanded && !_hasScrolled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _hasScrolled) return;
+        final target = _focusedRow.currentContext;
+        if (target == null) return;
+        _hasScrolled = true;
+        Scrollable.ensureVisible(target, alignment: 0.16);
+      });
+    }
     final walletController = Get.isRegistered<WalletController>()
         ? Get.find<WalletController>()
         : Get.put(getIt<WalletController>());
@@ -176,6 +195,9 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
               ),
               for (final tx in widget.transactions)
                 ReportTransactionTile(
+                  key: tx.id == widget.focusTransactionId
+                      ? _focusedRow
+                      : ValueKey(tx.id),
                   transaction: tx,
                   sourceName: walletController.wallets
                       .firstWhereOrNull((w) => w.id == tx.investmentWalletId)

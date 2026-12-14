@@ -85,8 +85,11 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
 - [Planned] Community chat tab (when monthly active users reach 1000)
 
 ### Future feature (delivery phase to be decided)
-- [Planned] **In-app Financial Assistant** (Grok-inspired Assistant/Bot) — accept tasks by text, voice or image,
-  check the book, record eligible income or expenses and open the verified transaction in Reports ([§6](financial-assistant.md#planned-financial-assistant)).
+- [Planned] **Financial Assistant** (Grok-inspired Assistant/Bot) — accept tasks by text, voice or image,
+  check the book, record eligible income or expenses and open the verified transaction in Reports.
+  Validate the in-app flow first. Then extend it to the signed-in website and an **Open Assistant** action
+  in the Android/iOS home-screen widgets. [Shared plan](financial-assistant.md#implementation-plan) ·
+  [Platform plan](financial-assistant-platforms.md)
 
 ### Known limitations (accepted for now, improvement planned)
 - [Planned] **Runway early in the month** — the average-spend fallback counts the current month as a full month,

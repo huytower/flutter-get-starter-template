@@ -12,6 +12,17 @@
 abstract final class CcMfTranslations {
   static const Map<String, dynamic> _en = {
     "mf": {
+      "assistant": {
+        "input": "Type a message",
+        "guide": "Assistant guide",
+        "camera": "Take a photo",
+        "gallery": "Choose a photo",
+        "mic": "Dictate",
+        "stop": "Stop dictation",
+        "send": "Send",
+        "photo_added": "Photo attached",
+        "media_error": "Couldn't open the photo or microphone.",
+      },
       "app_update": {
         "current_version": "Current version: {version}",
         "message":
@@ -40,7 +51,8 @@ abstract final class CcMfTranslations {
         "login_phone": "Login with Phone Number",
         "phone_number": "Phone Number",
         "phone_number_hint": "Enter phone number",
-        "reauth_account_mismatch": "Please confirm with {account}, the account you are deleting.",
+        "reauth_account_mismatch":
+            "Please confirm with {account}, the account you are deleting.",
         "recent_login_required":
             "For security, please log in again before deleting your account.",
         "resend": "Resend after",
@@ -90,6 +102,17 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _vi = {
     "mf": {
+      "assistant": {
+        "input": "Nhập tin nhắn",
+        "guide": "Hướng dẫn Trợ lý",
+        "camera": "Chụp ảnh",
+        "gallery": "Chọn ảnh",
+        "mic": "Nhập bằng giọng nói",
+        "stop": "Dừng nghe",
+        "send": "Gửi",
+        "photo_added": "Đã đính kèm ảnh",
+        "media_error": "Không thể mở ảnh hoặc micrô.",
+      },
       "app_update": {
         "current_version": "Phiên bản hiện tại: {version}",
         "message":
@@ -118,7 +141,8 @@ abstract final class CcMfTranslations {
         "login_phone": "Đăng nhập với số điện thoại",
         "phone_number": "Số điện thoại",
         "phone_number_hint": "Nhập số điện thoại",
-        "reauth_account_mismatch": "Vui lòng xác nhận bằng {account}, là tài khoản bạn đang xóa.",
+        "reauth_account_mismatch":
+            "Vui lòng xác nhận bằng {account}, là tài khoản bạn đang xóa.",
         "recent_login_required":
             "Vì lý do bảo mật, vui lòng đăng nhập lại trước khi xóa tài khoản.",
         "resend": "Gửi lại sau",
@@ -168,6 +192,17 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _ko = {
     "mf": {
+      "assistant": {
+        "input": "메시지 입력",
+        "guide": "어시스턴트 가이드",
+        "camera": "사진 찍기",
+        "gallery": "사진 선택",
+        "mic": "음성 입력",
+        "stop": "음성 입력 중지",
+        "send": "보내기",
+        "photo_added": "사진 첨부됨",
+        "media_error": "사진이나 마이크를 열 수 없습니다.",
+      },
       "app_update": {
         "current_version": "현재 버전: {version}",
         "message":
@@ -243,6 +278,17 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _ja = {
     "mf": {
+      "assistant": {
+        "input": "メッセージを入力",
+        "guide": "アシスタントガイド",
+        "camera": "写真を撮る",
+        "gallery": "写真を選ぶ",
+        "mic": "音声入力",
+        "stop": "音声入力を停止",
+        "send": "送信",
+        "photo_added": "写真を添付しました",
+        "media_error": "写真またはマイクを開けませんでした。",
+      },
       "app_update": {
         "current_version": "現在のバージョン: {version}",
         "message":
@@ -318,6 +364,17 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _zh = {
     "mf": {
+      "assistant": {
+        "input": "输入消息",
+        "guide": "助手指南",
+        "camera": "拍照",
+        "gallery": "选择照片",
+        "mic": "语音输入",
+        "stop": "停止语音输入",
+        "send": "发送",
+        "photo_added": "已附加照片",
+        "media_error": "无法打开照片或麦克风。",
+      },
       "app_update": {
         "current_version": "当前版本：{version}",
         "message": "此版本已不再受支持。请更新到 {version} 或更高版本以继续使用。",

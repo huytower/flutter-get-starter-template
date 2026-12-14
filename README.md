@@ -22,7 +22,10 @@ monolith. The philosophy: *smart, effective, and disciplined spending*.
 | Account & data | Phone / Google / Apple sign-in, guest mode, Hive local storage with automatic Firestore sync |
 
 **Planned:** A Grok-inspired Financial Assistant will accept text, dictation and images, check the book and
-record eligible income or expenses directly from chat. See the [implementation plan](docs/business_requirements/financial-assistant.md) and [sequence diagram](docs/business_requirements/financial-assistant-sequence.md).
+record eligible income or expenses directly from chat. The plan includes the signed-in website and
+Android/iOS home-screen entry points. [Implementation plan](docs/business_requirements/financial-assistant.md) ·
+[Platform plan](docs/business_requirements/financial-assistant-platforms.md) ·
+[Sequence diagram](docs/business_requirements/financial-assistant-sequence.md)
 
 ### Data & sync model
 
@@ -107,7 +110,7 @@ melos run test
 After the first clone, the SDK submodule stays on its `main` branch: update it with
 `git -C shared/cc_core_sdk pull`, not `git submodule update` (see "Submodule branch rule" in `AGENTS.md`).
 
-Platforms: Android and iOS. There is no web target yet (no `web/` folder).
+Current Flutter targets are Android and iOS. Website Assistant support is planned in the dashboard.
 
 Run the app (flavor `prod`, entry `lib/main_prod.dart`):
 

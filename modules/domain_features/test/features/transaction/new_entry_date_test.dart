@@ -56,6 +56,16 @@ class _Transactions implements TransactionRepository {
   final created = <TransactionEntity>[];
 
   @override
+  Future<Result<TransactionEntity?, CcFailure>> getTransactionById(
+    String id,
+  ) async {
+    for (final record in created) {
+      if (record.id == id) return Success(record);
+    }
+    return const Success(null);
+  }
+
+  @override
   Future<Result<void, CcFailure>> createTransaction(
     TransactionEntity transaction,
   ) async {
@@ -127,6 +137,45 @@ void main() {
     await createExpense()(expense(_formOpenedAt));
 
     await expectEditable(1);
+  });
+
+  test('assistant saves with the supplied transaction ID', () async {
+    final result = await createExpense().create(
+      expense(_formOpenedAt),
+      transactionId: '123_assistant_test',
+      expectedWalletAmount: 200000,
+      canWrite: () => true,
+    );
+    expect(result.tryGetSuccess()?.id, '123_assistant_test');
+    expect(transactions.created.single.id, '123_assistant_test');
+  });
+
+  test(
+    'assistant retry returns the original record without writing again',
+    () async {
+      final useCase = createExpense();
+      Future<Result<TransactionEntity, CcFailure>> record() => useCase.create(
+        expense(_formOpenedAt),
+        transactionId: '123_assistant_test',
+      );
+      final results = await Future.wait([record(), record()]);
+      expect(
+        results.map((result) => result.tryGetSuccess()?.id),
+        everyElement('123_assistant_test'),
+      );
+      expect((await record()).tryGetSuccess()?.id, '123_assistant_test');
+      expect(transactions.created, hasLength(1));
+    },
+  );
+
+  test('assistant cannot save after its book scope changes', () async {
+    final result = await createExpense().create(
+      expense(_formOpenedAt),
+      transactionId: '123_assistant_test',
+      canWrite: () => false,
+    );
+    expect(result.isError(), isTrue);
+    expect(transactions.created, isEmpty);
   });
 
   test('both legs of an investment contribution are editable', () async {

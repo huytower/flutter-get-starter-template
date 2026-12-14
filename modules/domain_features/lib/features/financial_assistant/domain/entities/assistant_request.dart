@@ -1,0 +1,55 @@
+/// Financial intent extracted from the current conversation. Only the app
+/// decides whether to execute a write.
+class AssistantRequest {
+  const AssistantRequest({
+    this.action,
+    this.type,
+    this.amount,
+    this.currency,
+    this.walletId,
+    this.categoryId,
+    this.date,
+    this.hasTime = false,
+    this.note,
+    this.evidence,
+    this.reply,
+    this.hasUnclearEvidence = false,
+  });
+
+  final String? action;
+  final String? type;
+  final int? amount;
+  final String? currency;
+  final String? walletId;
+  final String? categoryId;
+  final DateTime? date;
+  final bool hasTime;
+  final String? note;
+  final String? evidence;
+  final String? reply;
+  final bool hasUnclearEvidence;
+
+  AssistantRequest withDate(DateTime value) => AssistantRequest(
+    action: action,
+    type: type,
+    amount: amount,
+    currency: currency,
+    walletId: walletId,
+    categoryId: categoryId,
+    date: value,
+    hasTime: hasTime,
+    note: note,
+  );
+
+  Map<String, Object?> toPrompt() => {
+    'action': action,
+    'type': type,
+    'amount': amount,
+    'currency': currency,
+    'walletId': walletId,
+    'categoryId': categoryId,
+    'date': date?.toIso8601String(),
+    'hasTime': hasTime,
+    'note': note,
+  };
+}

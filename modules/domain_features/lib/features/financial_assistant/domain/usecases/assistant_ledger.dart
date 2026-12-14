@@ -1,0 +1,189 @@
+import 'package:cc_sdk_data/export_cc_sdk_data.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
+import 'package:injectable/injectable.dart';
+import 'package:message/export_message.dart';
+import 'package:multiple_result/multiple_result.dart';
+
+import '../../../../core/constant/currency_constants.dart';
+import '../../../../core/domain/entities/transaction_entity.dart';
+import '../../../../core/exchange_rates/currency_conversion_service.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../../../transaction/domain/usecases/create_transaction_usecase.dart';
+import '../entities/assistant_catalog.dart';
+import '../entities/assistant_entry.dart';
+import '../entities/assistant_request.dart';
+
+@injectable
+class AssistantLedger {
+  const AssistantLedger(this._repository, this._create, this._conversion);
+
+  final TransactionRepository _repository;
+  final CreateTransactionUseCase _create;
+  final CurrencyConversionService _conversion;
+
+  Future<Result<AssistantEntry, CcFailure>> resolve(
+    AssistantRequest request,
+    AssistantCatalog catalog,
+  ) async {
+    final wallet = catalog.wallet(request.walletId);
+    final category = catalog.category(request.categoryId, request.type);
+    final date = request.date;
+    final amount = request.amount;
+    final note = request.note;
+    if (wallet == null ||
+        category == null ||
+        date == null ||
+        amount == null ||
+        note == null ||
+        !const {
+          TransactionType.expense,
+          TransactionType.income,
+        }.contains(request.type)) {
+      return const Error(CcValidationFailure(PrjLocaleKeys.assistant_missing));
+    }
+
+    final currency = CurrencyConstants.currentPrimaryCurrency;
+    final book = await _convert(amount, request.currency ?? currency, currency);
+    final bookAmount = book.tryGetSuccess();
+    if (bookAmount == null) return Error(book.tryGetError()!);
+    final stored = await _convert(bookAmount, currency, wallet.currencyCode);
+    final walletAmount = stored.tryGetSuccess();
+    if (walletAmount == null) return Error(stored.tryGetError()!);
+
+    return Success(
+      AssistantEntry(
+        wallet: wallet,
+        category: category,
+        date: date,
+        bookAmount: bookAmount,
+        walletAmount: walletAmount,
+        hasTime: request.hasTime,
+        note: note,
+      ),
+    );
+  }
+
+  Future<Result<List<TransactionEntity>, CcFailure>> duplicates(
+    AssistantEntry entry,
+  ) async {
+    final result = await _day(entry.date);
+    final records = result.tryGetSuccess();
+    if (records == null) return Error(result.tryGetError()!);
+    return Success(
+      records.where((record) {
+        if (record.type != entry.category.type ||
+            record.walletId != entry.wallet.id ||
+            record.currencyCode != entry.wallet.currencyCode)
+          return false;
+        final recordedNote = _normalize(record.note);
+        final hasSameNote = recordedNote == _normalize(entry.note);
+        final hasSameCategory = record.categoryId == entry.category.id;
+        final hasSameAmount = record.amount == entry.walletAmount;
+        if (!entry.hasTime) {
+          return hasSameAmount &&
+              (hasSameCategory || hasSameNote || recordedNote.isEmpty);
+        }
+        final minutesApart = record.date.difference(entry.date).abs().inMinutes;
+        return (hasSameAmount && minutesApart <= 15) ||
+            (hasSameNote && minutesApart <= 5);
+      }).toList(),
+    );
+  }
+
+  Future<Result<List<TransactionEntity>, CcFailure>> lookup(
+    AssistantRequest request,
+    AssistantCatalog catalog,
+  ) async {
+    final date = request.date;
+    final result = date == null
+        ? await _repository.getListTransactions()
+        : await _day(date);
+    final records = result.tryGetSuccess();
+    if (records == null) return Error(result.tryGetError()!);
+
+    final wallet = catalog.wallet(request.walletId);
+    final category = catalog.category(request.categoryId, request.type);
+    final amount = request.amount;
+    final note = _normalize(request.note);
+    final matches = <TransactionEntity>[];
+    for (final record in records) {
+      if (record.hasDeleted ||
+          record.hasTransfer ||
+          record.hasInvestmentActivity ||
+          record.hasDebtActivity)
+        continue;
+      if (request.type != null && request.type != record.type ||
+          wallet != null && wallet.id != record.walletId ||
+          category != null && category.id != record.categoryId ||
+          request.hasTime &&
+              date != null &&
+              record.date.difference(date).abs().inMinutes > 15 ||
+          note.isNotEmpty && !_normalize(record.note).contains(note))
+        continue;
+      if (amount != null) {
+        final expected = await _convert(
+          amount,
+          request.currency ?? CurrencyConstants.currentPrimaryCurrency,
+          record.currencyCode,
+        );
+        final expectedAmount = expected.tryGetSuccess();
+        if (expectedAmount == null) return Error(expected.tryGetError()!);
+        if (record.amount != expectedAmount) continue;
+      }
+      matches.add(record);
+      if (matches.length == 5) break;
+    }
+    return Success(matches);
+  }
+
+  Future<Result<TransactionEntity, CcFailure>> record(
+    AssistantEntry entry, {
+    required String id,
+    required bool Function() canWrite,
+  }) => _create.create(
+    CreateTransactionParams(
+      type: entry.category.type,
+      amount: entry.bookAmount,
+      categoryId: entry.category.id,
+      categoryLabel: el.tr(entry.category.nameKey),
+      categoryIconCode: entry.category.iconCode,
+      categoryIconFamily: entry.category.iconFamily,
+      walletId: entry.wallet.id,
+      note: entry.note,
+      date: entry.date,
+    ),
+    transactionId: id,
+    expectedWalletAmount: entry.walletAmount,
+    canWrite: canWrite,
+  );
+
+  Future<Result<TransactionEntity?, CcFailure>> find(String id) =>
+      _repository.getTransactionById(id);
+
+  Future<Result<List<TransactionEntity>, CcFailure>> _day(DateTime date) =>
+      _repository.getTransactionsByPeriod(
+        DateTime(date.year, date.month, date.day),
+        DateTime(
+          date.year,
+          date.month,
+          date.day + 1,
+        ).subtract(const Duration(microseconds: 1)),
+      );
+
+  Future<Result<int, CcFailure>> _convert(
+    int amount,
+    String from,
+    String to,
+  ) async {
+    if (from.toUpperCase() == to.toUpperCase()) return Success(amount);
+    return _conversion.convertAmount(
+      amount: amount,
+      fromCurrency: from,
+      toCurrency: to,
+    );
+  }
+
+  static String _normalize(String? value) => (value ?? '')
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+}

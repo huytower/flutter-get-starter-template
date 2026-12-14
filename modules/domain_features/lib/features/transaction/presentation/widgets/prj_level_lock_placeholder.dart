@@ -102,6 +102,9 @@ class PrjLevelLockPlaceholder extends StatelessWidget {
 
       return Center(
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
           child: Padding(
             padding: EdgeInsets.all(
               context.respPadding(CcPaddingParams.PAGE_MD),

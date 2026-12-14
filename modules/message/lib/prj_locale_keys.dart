@@ -15,6 +15,65 @@ class CodegenLoader extends AssetLoader {
   }
 
   static const Map<String, dynamic> _en = {
+    "assistant": {
+      "title": "Bookkeeping Assistant",
+      "intro": "Tell me what to record or check in your book.",
+      "thinking": "Reading your request…",
+      "reading": "Reading text from the photo…",
+      "checking": "Checking the book…",
+      "saving": "Recording and verifying…",
+      "unavailable": "Couldn't complete the check. Please try again.",
+      "cancelled": "I stopped this request.",
+      "evidence": "Excerpt: “{text}”",
+      "unclear":
+          "I need more detail to tell what was paid or received. Tap ⓘ for examples.",
+      "missing":
+          "Please include the amount, date, wallet and what the transaction is for. See ⓘ for examples.",
+      "ask_intent":
+          "Would you like me to check the book or record this transaction?",
+      "no_match": "No matching transaction found in {range}.",
+      "whole_book": "the current book",
+      "old_date":
+          "That date is outside the posting window. The earliest date is {date}.",
+      "date_proposal": "Proposed: {amount} · {date} · {wallet} · {note}",
+      "date_question": "Use this date instead?",
+      "future_date":
+          "That date is in the future. What date did the transaction occur?",
+      "duplicate": "This transaction may already be in the book.",
+      "existing": "Recorded: {amount} · {date} · {wallet} · {note}",
+      "revision_ready":
+          "No duplicate found. Revised: {amount} · {date} · {wallet} · {note}",
+      "saved": "Recorded and verified: {amount} · {date} · {wallet} · {note}",
+      "verify_pending":
+          "I couldn't verify the saved record yet. Retry to check it again.",
+      "view": "View transaction",
+      "next": "Continue",
+      "retry": "Try again",
+      "accept_date": "Use this date",
+      "accept_date_text": "Yes",
+      "expense": "Record an expense",
+      "income": "Record income",
+      "lookup": "Check the book",
+      "expense_template": "Record an expense of ",
+      "income_template": "Record income of ",
+      "lookup_template": "Check whether I already recorded ",
+      "edit_amount": "Change amount",
+      "edit_wallet": "Change wallet",
+      "edit_time": "Change time",
+      "edit_note": "Add note",
+      "edit_amount_input": "Change the amount to: ",
+      "edit_wallet_input": "Change the wallet to: ",
+      "edit_time_input": "Change the time to: ",
+      "edit_note_input": "Add this note: ",
+      "example_expense":
+          "Record {amount} for beef noodle soup this morning in District 1 from {wallet}.",
+      "example_income":
+          "Record {amount} in freelance income from Starbucks in District 1 into {wallet}.",
+      "example_photo":
+          "Attach a screenshot and ask which payments are already in the book.",
+      "report_missing":
+          "This transaction isn't available in the selected report.",
+    },
     "app": {
       "name": "So Sach Xin",
       "version": "Version {version}",
@@ -969,7 +1028,8 @@ class CodegenLoader extends AssetLoader {
       "tasks_title": "Tasks",
       "task_action": "Do it now",
       "guide_first_expense": "Choose a category, enter the amount, then save.",
-      "guide_first_investment": "Choose an investment, enter the amount, then save.",
+      "guide_first_investment":
+          "Choose an investment, enter the amount, then save.",
       "task_done": "Done",
       "task_birth_year": "Pick your birth year",
       "task_categories": "Arrange categories",
@@ -1025,6 +1085,63 @@ class CodegenLoader extends AssetLoader {
   };
 
   static const Map<String, dynamic> _vi = {
+    "assistant": {
+      "title": "Trợ lý Sổ Sách Xịn",
+      "intro": "Bạn muốn ghi hay kiểm tra khoản nào trong sổ?",
+      "thinking": "Đang đọc yêu cầu…",
+      "reading": "Đang đọc chữ trong ảnh…",
+      "checking": "Đang đối chiếu sổ…",
+      "saving": "Đang ghi và xác minh…",
+      "unavailable": "Chưa xử lý được yêu cầu. Bạn thử lại nhé.",
+      "cancelled": "Mình đã dừng yêu cầu này.",
+      "evidence": "Đoạn trích: “{text}”",
+      "unclear":
+          "Mình cần thêm thông tin để biết khoản nào đã chi hoặc đã thu. Bạn có thể xem mẫu ở nút ⓘ.",
+      "missing":
+          "Bạn bổ sung số tiền, ngày, ví và nội dung giao dịch nhé. Có mẫu ở nút ⓘ.",
+      "ask_intent": "Bạn muốn mình kiểm tra sổ hay ghi khoản này?",
+      "no_match": "Mình chưa thấy khoản phù hợp trong phạm vi {range}.",
+      "whole_book": "sổ hiện tại",
+      "old_date": "Ngày này nằm ngoài khung ghi sổ. Ngày sớm nhất là {date}.",
+      "date_proposal":
+          "Đề xuất: {amount} · {date} · Ví {wallet} · Ghi chú: {note}",
+      "date_question": "Bạn có đồng ý đổi sang ngày này không?",
+      "future_date":
+          "Ngày này ở tương lai. Khoản giao dịch phát sinh ngày nào?",
+      "duplicate": "Khoản này có thể đã có trong sổ sách.",
+      "existing": "Đã ghi: {amount} · {date} · Ví {wallet} · Ghi chú: {note}",
+      "revision_ready":
+          "Chưa thấy khoản trùng. Đề xuất: {amount} · {date} · Ví {wallet} · Ghi chú: {note}",
+      "saved": "Đã ghi và xác minh: {amount} · {date} · Ví {wallet} · {note}",
+      "verify_pending":
+          "Mình chưa xác minh được giao dịch đã ghi. Bạn có thể thử kiểm tra lại.",
+      "view": "Xem giao dịch",
+      "next": "Tiếp tục",
+      "retry": "Thử lại",
+      "accept_date": "Dùng ngày này",
+      "accept_date_text": "Đồng ý",
+      "expense": "Ghi khoản chi",
+      "income": "Ghi khoản thu",
+      "lookup": "Kiểm tra khoản đã ghi",
+      "expense_template": "Ghi khoản chi số tiền ",
+      "income_template": "Ghi khoản thu số tiền ",
+      "lookup_template": "Kiểm tra xem đã ghi khoản ",
+      "edit_amount": "Đổi số tiền",
+      "edit_wallet": "Đổi ví",
+      "edit_time": "Đổi giờ",
+      "edit_note": "Bổ sung ghi chú",
+      "edit_amount_input": "Sửa số tiền thành: ",
+      "edit_wallet_input": "Sửa ví thành: ",
+      "edit_time_input": "Sửa thời gian thành: ",
+      "edit_note_input": "Bổ sung ghi chú: ",
+      "example_expense":
+          "Chi {amount} ăn sáng bún bò ở quận 1 bằng ví {wallet}.",
+      "example_income":
+          "Thu {amount} tiền làm thêm ở Starbucks quận 1 vào ví {wallet}, danh mục Làm thêm.",
+      "example_photo":
+          "Đính kèm ảnh hội thoại rồi yêu cầu kiểm tra khoản đã ghi trong sổ.",
+      "report_missing": "Giao dịch này không có trong Báo cáo đang xem.",
+    },
     "app": {
       "name": "Sổ Sách Xịn",
       "version": "Phiên bản {version}",
@@ -2033,6 +2150,55 @@ class CodegenLoader extends AssetLoader {
   };
 
   static const Map<String, dynamic> _ko = {
+    "assistant": {
+      "title": "가계부 도우미",
+      "intro": "가계부에 무엇을 기록하거나 확인할까요?",
+      "thinking": "요청을 읽는 중…",
+      "reading": "사진 속 글을 읽는 중…",
+      "checking": "가계부를 확인하는 중…",
+      "saving": "기록하고 확인하는 중…",
+      "unavailable": "요청을 처리하지 못했어요. 다시 시도해 주세요.",
+      "cancelled": "이 요청을 중단했어요.",
+      "evidence": "발췌: “{text}”",
+      "unclear": "지출이나 수입이 실제로 발생했는지 확인하려면 정보가 더 필요해요. ⓘ에서 예시를 확인해 주세요.",
+      "missing": "금액, 날짜, 지갑, 거래 내용을 알려 주세요. ⓘ에서 예시를 확인할 수 있어요.",
+      "ask_intent": "가계부에서 확인할까요, 아니면 이 거래를 기록할까요?",
+      "no_match": "{range}에서 일치하는 거래를 찾지 못했어요.",
+      "whole_book": "현재 가계부",
+      "old_date": "이 날짜는 기록할 수 있는 기간을 벗어났어요. 가장 이른 날짜는 {date}이에요.",
+      "date_proposal": "제안: {amount} · {date} · {wallet} · {note}",
+      "date_question": "이 날짜로 바꿀까요?",
+      "future_date": "미래 날짜예요. 거래가 발생한 날짜를 알려 주세요.",
+      "duplicate": "이미 가계부에 있는 거래일 수 있어요.",
+      "existing": "기록됨: {amount} · {date} · {wallet} · {note}",
+      "revision_ready":
+          "중복 거래를 찾지 못했어요. 수정안: {amount} · {date} · {wallet} · {note}",
+      "saved": "기록 및 확인 완료: {amount} · {date} · {wallet} · {note}",
+      "verify_pending": "저장된 거래를 아직 확인하지 못했어요. 다시 확인해 주세요.",
+      "view": "거래 보기",
+      "next": "계속",
+      "retry": "다시 시도",
+      "accept_date": "이 날짜 사용",
+      "accept_date_text": "네",
+      "expense": "지출 기록",
+      "income": "수입 기록",
+      "lookup": "가계부 확인",
+      "expense_template": "지출 기록: ",
+      "income_template": "수입 기록: ",
+      "lookup_template": "가계부에서 확인해 줘: ",
+      "edit_amount": "금액 변경",
+      "edit_wallet": "지갑 변경",
+      "edit_time": "시간 변경",
+      "edit_note": "메모 추가",
+      "edit_amount_input": "금액을 다음으로 변경: ",
+      "edit_wallet_input": "지갑을 다음으로 변경: ",
+      "edit_time_input": "시간을 다음으로 변경: ",
+      "edit_note_input": "추가할 메모: ",
+      "example_expense": "오늘 아침 1군에서 쌀국수로 {amount} 쓴 걸 {wallet} 지갑에 기록해 줘.",
+      "example_income": "1군 스타벅스에서 번 아르바이트 수입 {amount}을 {wallet} 지갑에 기록해 줘.",
+      "example_photo": "대화 화면을 첨부하고 어떤 거래가 이미 기록됐는지 물어보세요.",
+      "report_missing": "선택한 보고서에서 이 거래를 볼 수 없어요.",
+    },
     "app": {
       "name": "So Sach Xin",
       "version": "버전 {version}",
@@ -2939,6 +3105,55 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _ja = {
+    "assistant": {
+      "title": "家計簿アシスタント",
+      "intro": "家計簿に記録したいことや確認したいことを教えてください。",
+      "thinking": "リクエストを読み取っています…",
+      "reading": "画像の文字を読み取っています…",
+      "checking": "家計簿を確認しています…",
+      "saving": "記録して確認しています…",
+      "unavailable": "処理できませんでした。もう一度お試しください。",
+      "cancelled": "このリクエストを中止しました。",
+      "evidence": "抜粋：「{text}」",
+      "unclear": "支払いや入金があったかを確認するため、もう少し詳しく教えてください。ⓘから例を確認できます。",
+      "missing": "金額、日付、財布、取引内容を教えてください。ⓘから例を確認できます。",
+      "ask_intent": "家計簿で確認しますか？ それともこの取引を記録しますか？",
+      "no_match": "{range}に一致する取引はありませんでした。",
+      "whole_book": "現在の家計簿",
+      "old_date": "その日付は記録できる期間外です。記録できる最も早い日は{date}です。",
+      "date_proposal": "提案：{amount} · {date} · {wallet} · {note}",
+      "date_question": "この日付に変更しますか？",
+      "future_date": "未来の日付です。取引があった日を教えてください。",
+      "duplicate": "この取引はすでに家計簿に記録されている可能性があります。",
+      "existing": "記録済み：{amount} · {date} · {wallet} · {note}",
+      "revision_ready":
+          "重複は見つかりませんでした。修正案：{amount} · {date} · {wallet} · {note}",
+      "saved": "記録・確認済み：{amount} · {date} · {wallet} · {note}",
+      "verify_pending": "保存された取引をまだ確認できませんでした。もう一度確認してください。",
+      "view": "取引を見る",
+      "next": "続ける",
+      "retry": "再試行",
+      "accept_date": "この日付を使う",
+      "accept_date_text": "はい",
+      "expense": "支出を記録",
+      "income": "収入を記録",
+      "lookup": "家計簿を確認",
+      "expense_template": "支出を記録：",
+      "income_template": "収入を記録：",
+      "lookup_template": "家計簿で確認して：",
+      "edit_amount": "金額を変更",
+      "edit_wallet": "財布を変更",
+      "edit_time": "時刻を変更",
+      "edit_note": "メモを追加",
+      "edit_amount_input": "金額を次の値に変更：",
+      "edit_wallet_input": "財布を次に変更：",
+      "edit_time_input": "時刻を次に変更：",
+      "edit_note_input": "追加するメモ：",
+      "example_expense": "今朝1区で食べたフォー代{amount}を{wallet}の支出に記録して。",
+      "example_income": "1区のスターバックスでのアルバイト代{amount}を{wallet}の収入に記録して。",
+      "example_photo": "会話の画像を添付し、どの取引が記録済みか聞いてください。",
+      "report_missing": "選択中のレポートでは、この取引を表示できません。",
+    },
     "app": {
       "name": "So Sach Xin",
       "version": "バージョン {version}",
@@ -3833,6 +4048,54 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _zh = {
+    "assistant": {
+      "title": "记账助手",
+      "intro": "你想在账本中记录或查询哪笔账？",
+      "thinking": "正在读取你的请求…",
+      "reading": "正在读取图片文字…",
+      "checking": "正在核对账本…",
+      "saving": "正在记账并核验…",
+      "unavailable": "暂时无法处理，请重试。",
+      "cancelled": "已停止处理这项请求。",
+      "evidence": "摘录：“{text}”",
+      "unclear": "还需要更多信息才能判断这笔款项是否已支付或收到。点击 ⓘ 查看示例。",
+      "missing": "请补充金额、日期、钱包和交易用途。点击 ⓘ 查看示例。",
+      "ask_intent": "你想查询账本，还是记录这笔交易？",
+      "no_match": "在{range}中未找到匹配的交易。",
+      "whole_book": "当前账本",
+      "old_date": "该日期不在可记账范围内，最早可记账日期为{date}。",
+      "date_proposal": "建议：{amount} · {date} · {wallet} · {note}",
+      "date_question": "要改用这个日期吗？",
+      "future_date": "这是未来的日期。请告诉我交易实际发生的日期。",
+      "duplicate": "这笔交易可能已经记在账本里了。",
+      "existing": "已记录：{amount} · {date} · {wallet} · {note}",
+      "revision_ready": "未发现重复交易。修改后：{amount} · {date} · {wallet} · {note}",
+      "saved": "已记录并核验：{amount} · {date} · {wallet} · {note}",
+      "verify_pending": "暂时无法核验保存的交易，可以重试核验。",
+      "view": "查看交易",
+      "next": "继续",
+      "retry": "重试",
+      "accept_date": "使用此日期",
+      "accept_date_text": "同意",
+      "expense": "记一笔支出",
+      "income": "记一笔收入",
+      "lookup": "查询账本",
+      "expense_template": "记录一笔支出：",
+      "income_template": "记录一笔收入：",
+      "lookup_template": "查一下是否已经记录：",
+      "edit_amount": "修改金额",
+      "edit_wallet": "更换钱包",
+      "edit_time": "修改时间",
+      "edit_note": "添加备注",
+      "edit_amount_input": "把金额改为：",
+      "edit_wallet_input": "把钱包改为：",
+      "edit_time_input": "把时间改为：",
+      "edit_note_input": "添加备注：",
+      "example_expense": "记录一笔支出：今天早上在第一区吃牛肉粉花了{amount}，用的是{wallet}。",
+      "example_income": "记录一笔收入：在第一区星巴克兼职赚了{amount}，存入{wallet}。",
+      "example_photo": "附上聊天截图，再问哪些交易已经记入账本。",
+      "report_missing": "当前报表中无法查看这笔交易。",
+    },
     "app": {
       "name": "So Sach Xin",
       "version": "版本 {version}",
@@ -4723,6 +4986,52 @@ class CodegenLoader extends AssetLoader {
 }
 
 class PrjLocaleKeys {
+  static const assistant_title = 'assistant.title';
+  static const assistant_intro = 'assistant.intro';
+  static const assistant_thinking = 'assistant.thinking';
+  static const assistant_reading = 'assistant.reading';
+  static const assistant_checking = 'assistant.checking';
+  static const assistant_saving = 'assistant.saving';
+  static const assistant_unavailable = 'assistant.unavailable';
+  static const assistant_cancelled = 'assistant.cancelled';
+  static const assistant_evidence = 'assistant.evidence';
+  static const assistant_unclear = 'assistant.unclear';
+  static const assistant_missing = 'assistant.missing';
+  static const assistant_ask_intent = 'assistant.ask_intent';
+  static const assistant_no_match = 'assistant.no_match';
+  static const assistant_whole_book = 'assistant.whole_book';
+  static const assistant_old_date = 'assistant.old_date';
+  static const assistant_date_proposal = 'assistant.date_proposal';
+  static const assistant_date_question = 'assistant.date_question';
+  static const assistant_future_date = 'assistant.future_date';
+  static const assistant_duplicate = 'assistant.duplicate';
+  static const assistant_existing = 'assistant.existing';
+  static const assistant_revision_ready = 'assistant.revision_ready';
+  static const assistant_saved = 'assistant.saved';
+  static const assistant_verify_pending = 'assistant.verify_pending';
+  static const assistant_view = 'assistant.view';
+  static const assistant_next = 'assistant.next';
+  static const assistant_retry = 'assistant.retry';
+  static const assistant_accept_date = 'assistant.accept_date';
+  static const assistant_accept_date_text = 'assistant.accept_date_text';
+  static const assistant_expense = 'assistant.expense';
+  static const assistant_income = 'assistant.income';
+  static const assistant_lookup = 'assistant.lookup';
+  static const assistant_expense_template = 'assistant.expense_template';
+  static const assistant_income_template = 'assistant.income_template';
+  static const assistant_lookup_template = 'assistant.lookup_template';
+  static const assistant_edit_amount = 'assistant.edit_amount';
+  static const assistant_edit_wallet = 'assistant.edit_wallet';
+  static const assistant_edit_time = 'assistant.edit_time';
+  static const assistant_edit_note = 'assistant.edit_note';
+  static const assistant_edit_amount_input = 'assistant.edit_amount_input';
+  static const assistant_edit_wallet_input = 'assistant.edit_wallet_input';
+  static const assistant_edit_time_input = 'assistant.edit_time_input';
+  static const assistant_edit_note_input = 'assistant.edit_note_input';
+  static const assistant_example_expense = 'assistant.example_expense';
+  static const assistant_example_income = 'assistant.example_income';
+  static const assistant_example_photo = 'assistant.example_photo';
+  static const assistant_report_missing = 'assistant.report_missing';
   PrjLocaleKeys._();
 
   static const app = 'app';

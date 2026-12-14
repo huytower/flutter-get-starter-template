@@ -83,6 +83,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
         controller.hideKeypad();
       },
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         controller: controller.scrollController,
         physics: const BouncingScrollPhysics(
           parent: AlwaysScrollableScrollPhysics(),

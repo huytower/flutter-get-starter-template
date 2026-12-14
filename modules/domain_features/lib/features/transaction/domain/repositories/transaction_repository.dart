@@ -5,6 +5,9 @@ import 'package:multiple_result/multiple_result.dart';
 abstract class TransactionRepository {
   Future<Result<List<TransactionEntity>, CcFailure>> getListTransactions();
 
+  /// Returns the record, including its tombstone, or null when it is missing.
+  Future<Result<TransactionEntity?, CcFailure>> getTransactionById(String id);
+
   Future<Result<List<TransactionEntity>, CcFailure>> getTransactions(
     CcPaginationRequest request, {
     String? type,

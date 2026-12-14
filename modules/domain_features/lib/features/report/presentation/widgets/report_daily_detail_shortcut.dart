@@ -21,7 +21,7 @@ class ReportDailyDetailShortcut extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CcBouncing(
-          onTap: () => context.router.push(const ReportDailyDetailRoute()),
+          onTap: () => context.router.push(ReportDailyDetailRoute()),
           child: CcText(
             el.tr(PrjLocaleKeys.report_daily_detail),
             textStyle: context.ccTextTheme.titleSmall?.copyWith(

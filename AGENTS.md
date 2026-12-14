@@ -17,7 +17,8 @@ For changes to product behaviour, UI flows, permissions or financial data, start
 [business requirements index](docs/BUSINESS_REQUIREMENT.md). Open the full topic that governs the task
 and follow its **Related requirements** and rule references wherever they affect the change. Include
 the relevant acceptance checks and sequence diagram when implementing or reviewing a workflow. Use
-the roadmap status to distinguish shipped behaviour from planned work.
+the roadmap status to distinguish shipped behaviour from planned work. For Assistant changes that touch the website
+or OS widgets, also load the [Assistant platform plan](docs/business_requirements/financial-assistant-platforms.md).
 
 For a handoff or after context compaction, retain the requirements file paths and any unresolved
 conditions. Reopen the source topics before continuing if their details are no longer in context.
@@ -280,8 +281,8 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
       foldables, a flip cover with a side cutout, Android 7"/10" tablets, iPad mini / 11" / 13", iPad Split View,
       landscape, web desktop) — use `setTestDevice` from `modules/domain_features/test/adaptive/`, which also sets
       each window's system insets (`CcReferenceWindow.padding`) — for touch-target size, text overflow, layout
-      overflow and text under a cutout (`CcReferenceWindows.sideInsets`). "Web desktop" is a window size only: the app ships on Android and iOS, and has no web
-      target yet.
+      overflow and text under a cutout (`CcReferenceWindows.sideInsets`). The "web desktop" reference tests
+      wide-window layouts. This Flutter app currently targets Android and iOS.
 10. **Localization** — `el.tr(PrjLocaleKeys.key)`, never hardcoded strings. New strings require all three kept in
     sync (no build step enforces this — treat drift as a bug):
     1. `modules/message/assets/translations/en.json`
