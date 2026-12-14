@@ -14,6 +14,12 @@ Chat inputs and guides, text evidence, duplicate and date checks, automatic reco
 
 ## Planned Financial Assistant
 
+**Temporarily disabled (2026-12-15):** Hide the mobile Assistant launcher
+("Trợ Lý Sổ Sách Xịn") and unregister its app route. Keep the implementation
+for re-enabling later. Smart Entry and AI advice in Reports remain available.
+While disabled, verify that the launcher is absent and the Assistant route cannot open.
+The implementation plan and acceptance checks below apply when the feature is re-enabled.
+
 **[Planned]** The Grok-inspired Assistant accepts a task in chat, checks the current book and records
 eligible income or expenses through the existing transaction use case. A clear request to record a
 transaction authorizes that write. The Assistant asks when material information is missing, the result

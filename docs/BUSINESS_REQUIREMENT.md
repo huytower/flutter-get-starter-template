@@ -35,6 +35,9 @@ and [reporting ranges](business_requirements/reporting.md).
 | [Wallets, investments and debt](business_requirements/wallets-investments-debt.md) | Wallet types and lifecycle, debt and lending, investment ROI and Emergency Fund access. | §§6 (assets and liabilities), 9 |
 | [Transaction categories](business_requirements/categories.md) | Category types and groups, age-based defaults and the transaction entry selector. | §7 |
 
+[Chat Assistant development memory](business_requirements/financial-assistant-memory.md) records the
+2026-12-15 pause, saved implementation checkpoint and requirements to retain on resume.
+
 ## AI Integration
 
 [Smart Entry and suggestions](business_requirements/smart-entry.md) covers current parsing, autofill, previews and AI limits.

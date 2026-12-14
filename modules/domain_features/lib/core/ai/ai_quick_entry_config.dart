@@ -8,7 +8,7 @@ class AiQuickEntryConfig {
   });
 
   /// Daily cap on cloud AI calls per device when Remote Config has no value.
-  static const int defaultDailyCallLimit = 5;
+  static const int defaultDailyCallLimit = 15;
 
   /// Whether the cloud AI (Gemini) may be called at all — the kill switch and
   /// the rollout gate for new regions.

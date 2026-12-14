@@ -13,6 +13,9 @@ Mermaid sequence for mobile chat and planned website and widget entry, through r
 
 ## Sequence diagram
 
+The mobile Assistant is temporarily disabled as of 2026-12-15: its launcher is
+hidden and its app route is unregistered. The sequence below applies when re-enabled.
+
 ```mermaid
 sequenceDiagram
     actor U as User
