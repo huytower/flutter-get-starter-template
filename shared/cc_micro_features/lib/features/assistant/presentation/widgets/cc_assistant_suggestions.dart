@@ -58,7 +58,7 @@ class CcAssistantSuggestions extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(size) * (style?.height ?? 1.3);
     final height = (textHeight + context.respPadding(CcPaddingParams.SPACE_XL))
         .clamp(kMinInteractiveDimension, double.infinity);
-    if (items.isEmpty) return SizedBox(height: height);
+    if (items.isEmpty) return SizedBox(width: double.infinity, height: height);
     return CcHorizontalFadeScrollView(
       height: height,
       builder: (controller) => ListView.separated(

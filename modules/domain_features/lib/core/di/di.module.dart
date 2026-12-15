@@ -566,11 +566,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i1027.TransactionRepository>(),
           gh<_i1059.CategoryRepository>(),
         ));
-    gh.factory<_i433.LoadAssistantCatalogUseCase>(
-        () => _i433.LoadAssistantCatalogUseCase(
-              gh<_i572.WalletRepository>(),
-              gh<_i1059.CategoryRepository>(),
-            ));
     gh.lazySingleton<_i224.GetCategoriesUseCase>(
         () => _i224.GetCategoriesUseCase(gh<_i1059.CategoryRepository>()));
     gh.lazySingleton<_i397.GetCategoryGroupsUseCase>(
@@ -813,6 +808,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i663.GetLiabilityBalancesUseCase>(),
               gh<_i610.DeleteLiabilityUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
+            ));
+    gh.factory<_i433.LoadAssistantCatalogUseCase>(
+        () => _i433.LoadAssistantCatalogUseCase(
+              gh<_i572.WalletRepository>(),
+              gh<_i1059.CategoryRepository>(),
+              gh<_i105.GetWalletBookBalanceUseCase>(),
+              gh<_i195.CurrencyConversionService>(),
             ));
     gh.lazySingleton<_i701.GetFinancialRunwayUseCase>(
         () => _i701.GetFinancialRunwayUseCase(

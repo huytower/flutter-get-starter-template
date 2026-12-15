@@ -262,7 +262,12 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
 
     return ListView(
       padding: EdgeInsets.only(
-        top: context.respPadding(CcPaddingParams.SPACE_SM),
+        top:
+            context.respPadding(CcPaddingParams.SPACE_SM) +
+            (widget.hasFloatingNavigation
+                ? kMinInteractiveDimension +
+                      context.respPadding(CcPaddingParams.SPACE_SM) * 2
+                : 0),
       ),
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

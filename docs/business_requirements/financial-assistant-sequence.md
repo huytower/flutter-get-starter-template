@@ -45,6 +45,14 @@ sequenceDiagram
     end
 
     Note over C,A: Require amount, wallet and category; note is optional and omitted date defaults to today
+    opt Choosing an expense wallet
+        C->>R: Read current wallet balances and convert for comparison
+        R-->>C: Known balances or unavailable values
+        C-->>U: Expand/collapse balances; disable known insufficient wallets
+        opt Exactly two wallets, one eligible, both balances known
+            C-->>U: Fill eligible wallet in draft, awaiting explicit Send
+        end
+    end
     alt Typed message
         U->>C: Type the task
     else Voice or audio

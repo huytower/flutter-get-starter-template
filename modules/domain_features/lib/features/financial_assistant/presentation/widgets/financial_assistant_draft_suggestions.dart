@@ -5,15 +5,24 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
 
+import '../../../../core/constant/money_constants.dart';
+import '../../../../core/currency/money_formatter.dart';
+import '../../../../core/domain/entities/wallet_entity.dart';
+import '../../../../core/presentation/helper/quick_amount_values.dart';
+import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../report/domain/report_range.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../state/financial_assistant_draft.dart';
-import 'financial_assistant_currency_picker.dart';
 
 class FinancialAssistantDraftSuggestions {
-  const FinancialAssistantDraftSuggestions(this.catalog, this.templates);
+  const FinancialAssistantDraftSuggestions(
+    this.catalog,
+    this.templates, {
+    this.birthYear,
+  });
 
   final AssistantCatalog catalog;
+  final int? birthYear;
   final List<({String label, String prompt})> templates;
 
   CcAssistantDraft describe(String text) {
@@ -39,6 +48,21 @@ class FinancialAssistantDraftSuggestions {
       );
     }
     final filled = draft.filled;
+    final hasWalletStep =
+        draft.missingFields.isNotEmpty &&
+        draft.missingFields.first == PrjLocaleKeys.assistant_wallet_label;
+    final eligible = catalog.wallets
+        .where((wallet) => !_hasInsufficient(wallet, draft))
+        .toList();
+    final hasAutoWallet =
+        hasWalletStep &&
+        draft.transactionType == 'expense' &&
+        catalog.wallets.length == 2 &&
+        eligible.length == 1 &&
+        catalog.balanceCurrency == draft.currencyCode &&
+        catalog.wallets.every(
+          (wallet) => catalog.spendable.containsKey(wallet.id),
+        );
     return CcAssistantDraft(
       progress: (
         filled: filled,
@@ -47,18 +71,65 @@ class FinancialAssistantDraftSuggestions {
             ? el.tr(PrjLocaleKeys.assistant_draft_ready)
             : el.tr(_questionKey(draft.missingFields.first)),
       ),
-      statusAction:
+      replacementText: hasAutoWallet
+          ? draft.withWallet(catalog.walletLabel(eligible.single))
+          : null,
+      choices: hasWalletStep
+          ? [
+              for (final wallet in catalog.wallets)
+                (
+                  id: wallet.id,
+                  label: catalog.walletLabel(wallet),
+                  detail: catalog.balances[wallet.id] == null
+                      ? '—'
+                      : MoneyFormatter.formatWithSymbol(
+                          catalog.balances[wallet.id]!,
+                          currencyCode: wallet.currencyCode,
+                        ),
+                  hasEnabled: !_hasInsufficient(wallet, draft),
+                  selection: (
+                    label: catalog.walletLabel(wallet),
+                    icon: null,
+                    apply: (_) async =>
+                        draft.withWallet(catalog.walletLabel(wallet)),
+                  ),
+                ),
+            ]
+          : const [],
+      quickValues:
           draft.missingFields.contains(PrjLocaleKeys.transaction_amount)
-          ? (
-              label: el.tr(PrjLocaleKeys.profile_currency),
-              icon: Icons.attach_money_rounded,
-              apply: (context) async {
-                final code = await FinancialAssistantCurrencyPicker.show(
-                  context,
-                );
-                return code == null ? null : draft.withCurrency(code);
-              },
-            )
+          ? [
+              for (final value in QuickAmountValues.from(
+                MoneyConstants.getExpenseSuggestions(
+                  birthYear,
+                  currencyCode: draft.currencyCode,
+                ),
+                currencyCode: draft.currencyCode,
+              ))
+                CcQuickValue(
+                  label: TransactionFormHelpers.formatShort(
+                    value.value,
+                    currencyCode: draft.currencyCode,
+                  ),
+                  value: (
+                    label: TransactionFormHelpers.formatShort(
+                      value.value,
+                      currencyCode: draft.currencyCode,
+                    ),
+                    icon: null,
+                    apply: (_) async => draft.withAmount(
+                      TransactionFormHelpers.formatShort(
+                        value.value,
+                        currencyCode: draft.currencyCode,
+                      ),
+                    ),
+                  ),
+                ),
+            ]
+          : const [],
+      statusLabel:
+          draft.missingFields.contains(PrjLocaleKeys.transaction_amount)
+          ? draft.currencyCode
           : null,
       suggestions: <CcAssistantDraftSuggestion>[
         if (draft.missingFields.isNotEmpty &&
@@ -70,14 +141,6 @@ class FinancialAssistantDraftSuggestions {
               label: el.tr(category.nameKey),
               icon: null,
               apply: (_) async => draft.withCategory(el.tr(category.nameKey)),
-            ),
-        if (draft.missingFields.isNotEmpty &&
-            draft.missingFields.first == PrjLocaleKeys.assistant_wallet_label)
-          for (final wallet in catalog.wallets)
-            (
-              label: catalog.walletLabel(wallet),
-              icon: null,
-              apply: (_) async => draft.withWallet(catalog.walletLabel(wallet)),
             ),
         if (filled == total) ...[
           if (catalog.wallets.isNotEmpty)
@@ -99,6 +162,15 @@ class FinancialAssistantDraftSuggestions {
         ],
       ],
     );
+  }
+
+  bool _hasInsufficient(WalletEntity wallet, FinancialAssistantDraft draft) {
+    final available = catalog.spendable[wallet.id];
+    return draft.transactionType == 'expense' &&
+        draft.amount != null &&
+        catalog.balanceCurrency == draft.currencyCode &&
+        available != null &&
+        draft.amount! > available;
   }
 
   String _questionKey(String key) => switch (key) {
@@ -125,8 +197,12 @@ class FinancialAssistantDraftSuggestions {
                   catalog.walletLabel(wallet),
                   style: context.ccTextTheme.bodyMedium,
                 ),
-                onTap: () =>
-                    Navigator.of(context).pop(catalog.walletLabel(wallet)),
+                enabled: !_hasInsufficient(wallet, draft),
+                onTap: _hasInsufficient(wallet, draft)
+                    ? null
+                    : () => Navigator.of(
+                        context,
+                      ).pop(catalog.walletLabel(wallet)),
               ),
           ],
         ),

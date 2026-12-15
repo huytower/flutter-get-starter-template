@@ -98,18 +98,29 @@ From first open, show the greeting as a chat bubble with the style-specific avat
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
 After an entry is read back and verified, show its details as an Assistant message with **View
 transaction**. Keep the conversation in view while the user drafts the next message. Floating Back
-and Info buttons sit inside the safe area and leave space above the messages.
+and Info buttons float independently inside the safe area. Reserve initial message spacing with
+scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
 The composer shows a compact status strip above the editor. It counts only the three required
 fields: amount, category and wallet. The label asks one question on one line, in amount → category → wallet order.
 Amount accepts the Vietnamese “số tiền là” prefix and k notation. Category and wallet tags append
 the selection to the same draft without sending. Show the Change wallet, Change date and Add note
-row only after all three required fields are complete. Hide it again if a required field is removed.
-Change wallet opens an adaptive bottom sheet with the shared picker frame. Wallet recognition also accepts “bằng tiền mặt”
-and “bằng tài khoản <name>”. The amount question offers a currency icon button using the shared
-picker frame; selecting a currency affects only the draft.
+row only after all three required fields are complete. While asking for the amount, use the same
+reserved row for CcQuickValueChips, labelled by QuickAmountValues with the draft currency and the
+expense form age-based suggestions. Render the abbreviated amount without a currency symbol and
+insert exactly the chosen chip label (for example 100K) into the existing draft without sending. Hide it again if a required field is removed.
+Change wallet opens an adaptive bottom sheet with the shared picker frame.
+Wallet tags have an independent expand/collapse control for the current balance in the wallet currency.
+Use GetWalletBookBalanceUseCase rather than the opening balance. For expenses, disable choices whose
+known balance, converted to the draft currency, is below the amount. Equality remains selectable.
+If exactly two wallets exist, both balances are known and only one covers the expense, fill that wallet
+in the draft automatically. Do not submit automatically or replace an explicitly selected wallet.
+Income choices are unaffected by balance. Unknown balances or conversion failures never trigger autofill.
+Refresh balances after a verified save; final recording still rechecks the live wallet balance. Wallet recognition also accepts “bằng tiền mặt”
+and “bằng tài khoản <name>”. The amount question displays the current currency code (VND, USD, etc.) read-only at the right
+edge of its two-row question/progress area, using the same book setting as currency selection.
 Note is optional. An omitted date defaults to today, while an explicit date still follows the date checks. The same strip reports
-the current processing step after sending. Camera, gallery and dictation sit beside the shared
+the current processing step after sending, centered vertically and aligned with the draft label and indicator. Camera, gallery and dictation sit beside the shared
 Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
 keeps a fixed two-line height with internal scrolling, and suggestion tags update the visible draft before the user sends.
 The toolbar stays in one row and the tools scale down to fit narrow widths. Reserve the suggestion

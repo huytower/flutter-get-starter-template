@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:cc_micro_features/export_micro_features.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage, CcSpeechRecognizer;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
-    show CcReferenceWindows, CcPickerSheetFrame;
+    show CcReferenceWindows, CcPickerSheetFrame, CcQuickValueChips;
+import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
@@ -188,6 +189,148 @@ void main() {
     }
   });
 
+  testWidgets('Quick amount fills the draft without sending or resizing', (
+    tester,
+  ) async {
+    setTestDevice(tester, CcReferenceWindows.phone);
+    String? sent;
+    await tester.pumpWidget(
+      _chat(
+        theme: createLightTheme(),
+        onSend: (text, _) async {
+          sent = text;
+          return true;
+        },
+      ),
+    );
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'Ghi khoản chi số tiền là');
+    await tester.pumpAndSettle();
+    final input = tester.getRect(field);
+    final finder = find.byType(CcQuickValueChips<CcAssistantDraftSuggestion>);
+    final chips = tester.widget<CcQuickValueChips<CcAssistantDraftSuggestion>>(
+      finder,
+    );
+    expect(chips.items, isNotEmpty);
+    await tester.tap(find.byKey(ValueKey('chip_${chips.items.first.value}')));
+    await tester.pumpAndSettle();
+    expect(sent, isNull);
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'Ghi khoản chi số tiền là ${chips.items.first.label}',
+    );
+    expect(find.text('Danh mục?'), findsOneWidget);
+    expect(finder, findsNothing);
+    expect(tester.getRect(field), input);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Floating controls do not reserve a clipped header strip', (
+    tester,
+  ) async {
+    setTestDevice(tester, CcReferenceWindows.phone);
+    await tester.pumpWidget(_chat(theme: createLightTheme()));
+    await tester.pumpAndSettle();
+    final list = find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is ListView && widget.scrollDirection == Axis.vertical,
+        )
+        .first;
+    final back = find.byTooltip('Back');
+    expect(tester.getRect(list).top, lessThan(tester.getRect(back).bottom));
+  });
+
+  testWidgets('Processing status is centered inside the toolbar', (
+    tester,
+  ) async {
+    setTestDevice(tester, CcReferenceWindows.phone);
+    const stage = 'Đang đọc yêu cầu...';
+    await tester.pumpWidget(
+      _chat(theme: createLightTheme(), stage: stage, onStop: () {}),
+    );
+    await tester.pump();
+    final stop = tester.getRect(find.byTooltip(_stop));
+    final label = tester.getRect(find.text(stage));
+    expect(label.top, greaterThan(stop.top));
+    expect(label.bottom, lessThan(stop.bottom));
+    expect(label.left, greaterThan(35));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets(
+    'Wallet details expand, insufficient choices are disabled, and one eligible wallet autofills',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      final now = DateTime.now();
+      WalletEntity wallet(String id, String name, String type) => WalletEntity(
+        id: id,
+        name: name,
+        balance: 0,
+        iconCode: 0,
+        type: type,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final wallets = [
+        wallet('cash', '', WalletType.cash),
+        wallet('bank', 'VCB salary', WalletType.bank),
+        wallet('third', 'Other', WalletType.bank),
+      ];
+      AssistantCatalog catalog(int count) => AssistantCatalog(
+        wallets.take(count).toList(),
+        const [
+          CategoryEntity(
+            id: 'food',
+            nameKey: 'test_food',
+            iconCode: 0,
+            groupId: 'daily',
+          ),
+        ],
+        balances: {'cash': 20000, 'bank': 300000, 'third': 300000},
+        spendable: {'cash': 20000, 'bank': 300000, 'third': 300000},
+        balanceCurrency: CurrencyConstants.currentPrimaryCurrency,
+      );
+      await tester.pumpWidget(
+        _chat(theme: createLightTheme(), catalogOverride: catalog(3)),
+      );
+      final field = find.byType(TextField);
+      final text = 'Ghi chi 150K, danh mục: ${el.tr('test_food')}';
+      await tester.enterText(field, text);
+      await tester.pumpAndSettle();
+      final input = tester.getRect(field);
+      final cash = find.text(el.tr(PrjLocaleKeys.wallet_cash));
+      final cashButton = find
+          .ancestor(of: cash, matching: find.byType(TextButton))
+          .first;
+      expect(tester.widget<TextButton>(cashButton).onPressed, isNull);
+      final expand = MaterialLocalizations.of(
+        tester.element(field),
+      ).collapsedIconTapHint;
+      await tester.tap(find.byTooltip(expand).first);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('${el.tr(PrjLocaleKeys.wallet_cash)} · '),
+        findsOneWidget,
+      );
+      expect(tester.getRect(field), input);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _chat(theme: createLightTheme(), catalogOverride: catalog(2)),
+      );
+      await tester.enterText(field, text);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        contains('VCB salary'),
+      );
+      expect(find.byTooltip(_confirm), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Change wallet opens the standard picker frame', (tester) async {
     setTestDevice(tester, CcReferenceWindows.phone);
     await tester.pumpWidget(_chat(theme: createLightTheme()));
@@ -257,6 +400,7 @@ void main() {
 
 Widget _chat({
   required ThemeData theme,
+  AssistantCatalog? catalogOverride,
   ImageProvider<Object>? initialAvatar,
   String? stage,
   VoidCallback? onStop,
@@ -264,27 +408,29 @@ Widget _chat({
   double textScale = 1,
 }) {
   final now = DateTime(2026, 12, 16);
-  final catalog = AssistantCatalog(
-    [
-      WalletEntity(
-        id: 'cash',
-        name: 'Tiền mặt',
-        balance: 90000,
-        iconCode: 0,
-        type: WalletType.cash,
-        createdAt: now,
-        updatedAt: now,
-      ),
-    ],
-    const [
-      CategoryEntity(
-        id: 'food',
-        nameKey: 'test_food',
-        iconCode: 0,
-        groupId: 'daily',
-      ),
-    ],
-  );
+  final catalog =
+      catalogOverride ??
+      AssistantCatalog(
+        [
+          WalletEntity(
+            id: 'cash',
+            name: 'Tiền mặt',
+            balance: 90000,
+            iconCode: 0,
+            type: WalletType.cash,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ],
+        const [
+          CategoryEntity(
+            id: 'food',
+            nameKey: 'test_food',
+            iconCode: 0,
+            groupId: 'daily',
+          ),
+        ],
+      );
   return MaterialApp(
     theme: theme,
     builder: (context, child) => MediaQuery(

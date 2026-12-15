@@ -6,9 +6,18 @@ import '../../../../core/domain/entities/category_entity.dart';
 import '../../../../core/domain/entities/wallet_entity.dart';
 
 class AssistantCatalog {
-  const AssistantCatalog(this.wallets, this.categories);
+  const AssistantCatalog(
+    this.wallets,
+    this.categories, {
+    this.balances = const {},
+    this.spendable = const {},
+    this.balanceCurrency,
+  });
 
   final List<WalletEntity> wallets;
+  final Map<String, int> balances;
+  final Map<String, int> spendable;
+  final String? balanceCurrency;
   final List<CategoryEntity> categories;
 
   String walletLabel(WalletEntity wallet) {

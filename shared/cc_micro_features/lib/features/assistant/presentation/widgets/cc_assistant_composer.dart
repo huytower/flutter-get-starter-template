@@ -13,6 +13,7 @@ import '../pages/cc_assistant_composer_options.dart';
 import '../pages/cc_assistant_draft.dart';
 import 'cc_assistant_guided_composer.dart';
 import 'cc_assistant_icon_button.dart';
+import 'cc_assistant_text_field.dart';
 
 class CcAssistantComposer extends StatefulWidget {
   const CcAssistantComposer({
@@ -160,6 +161,17 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
         valueListenable: widget.text,
         builder: (context, value, _) {
           final draft = options.describeDraft(value.text);
+          final replacement = draft.replacementText;
+          if (replacement != null && replacement != value.text && !_hasLocked) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || _hasLocked || widget.text.text != value.text)
+                return;
+              widget.text.value = TextEditingValue(
+                text: replacement,
+                selection: TextSelection.collapsed(offset: replacement.length),
+              );
+            });
+          }
           return CcAssistantGuidedComposer(
             options: options,
             editor: _buildTextField(context, minLines: 2),
@@ -243,36 +255,14 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
     );
   }
 
-  Widget _buildTextField(BuildContext context, {int minLines = 1}) {
-    final textTheme = context.ccTextTheme;
-    final scheme = context.ccColorScheme;
-    return TextField(
-      controller: widget.text,
-      focusNode: widget.focus,
-      enabled: !_hasLocked && !_hasListening,
-      maxLines: widget.options == null ? 4 : minLines,
-      minLines: minLines,
-      maxLength: 1600,
-      style: textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
-      decoration: InputDecoration(
-        isCollapsed: true,
-        contentPadding: EdgeInsets.symmetric(
-          vertical: context.respPadding(CcPaddingParams.SPACE_MD),
-        ),
-        counterText: '',
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        hintText: el.tr(CcMfLocaleKeys.assistant_input),
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: scheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
+  Widget _buildTextField(BuildContext context, {int minLines = 1}) =>
+      CcAssistantTextField(
+        text: widget.text,
+        focus: widget.focus,
+        hasEnabled: !_hasLocked && !_hasListening,
+        minLines: minLines,
+        maxLines: widget.options == null ? 4 : minLines,
+      );
 
   List<Widget> _mediaButtons({Color? foreground, bool hasToolbar = false}) => [
     CcAssistantIconButton(

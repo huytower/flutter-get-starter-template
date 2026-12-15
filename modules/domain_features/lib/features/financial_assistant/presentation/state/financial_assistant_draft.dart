@@ -1,7 +1,10 @@
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:message/export_message.dart';
 
+import '../../../../core/constant/currency_catalog.dart';
+import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/domain/entities/transaction_entity.dart';
+import '../../domain/entities/assistant_amount.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../../domain/entities/assistant_write_intent.dart';
 
@@ -25,9 +28,6 @@ class FinancialAssistantDraft {
     r'|^\s*(?:수입|収入|收入)',
     caseSensitive: false,
   );
-  static final _amount = RegExp(
-    r'^\s*(?:(?:VND|USD|EUR|JPY|KRW|CNY|[$€¥₩])\s*)?([1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)([kK])?(?=$|[\s,.;đ₫$€¥₩])(?![.,]\d)',
-  );
   static final _isoDate = RegExp(r'(?<!\d)\d{4}-\d\d-\d\d(?!\d)');
 
   RegExpMatch? get _expensePrefix => _expense.firstMatch(text);
@@ -37,6 +37,20 @@ class FinancialAssistantDraft {
       AssistantWriteIntent.authorizes(text) &&
       (_expensePrefix != null || _incomePrefix != null);
 
+  int? get amount {
+    final prefix = _expensePrefix ?? _incomePrefix;
+    return prefix == null
+        ? null
+        : AssistantAmount.parsePrefix(
+            text
+                .substring(prefix.end)
+                .replaceFirst(
+                  RegExp(r'^\s*(?:là\s*)?', caseSensitive: false),
+                  '',
+                ),
+          );
+  }
+
   int get filled => hasRecordIntent ? 3 - missingFields.length : 0;
 
   List<String> get missingFields {
@@ -45,16 +59,12 @@ class FinancialAssistantDraft {
     final type = _expensePrefix == null
         ? TransactionType.income
         : TransactionType.expense;
-    final amountMatch = _amount.firstMatch(
+    final amount = AssistantAmount.parsePrefix(
       text
           .substring(prefix.end)
           .replaceFirst(RegExp(r'^\s*(?:là\s*)?', caseSensitive: false), ''),
     );
-    final amount = int.tryParse(
-      amountMatch?.group(1)?.replaceAll(RegExp(r'[.,]'), '') ?? '',
-    );
-    final multiplier = amountMatch?.group(2) == null ? 1 : 1000;
-    final hasAmount = amount != null && amount <= 1000000000000 ~/ multiplier;
+    final hasAmount = amount != null;
     final category = _fieldMatch(
       PrjLocaleKeys.transaction_category,
       catalog.categories
@@ -107,12 +117,24 @@ class FinancialAssistantDraft {
   String withCategory(String label) =>
       _append('${el.tr(PrjLocaleKeys.transaction_category)}: $label');
 
-  String withCurrency(String code) {
-    final original = text.trimRight().replaceFirst(
-      RegExp(r'\s+(?:VND|USD|EUR|JPY|KRW|CNY)$'),
-      '',
-    );
-    return '$original $code ';
+  String get currencyCode {
+    for (final currency in CurrencyCatalog.definitions) {
+      if (RegExp(
+        r'\b' + currency.code + r'\b',
+        caseSensitive: false,
+      ).hasMatch(text)) {
+        return currency.code;
+      }
+    }
+    return CurrencyConstants.currentPrimaryCurrency;
+  }
+
+  String withAmount(String label) {
+    final prefix = _expensePrefix ?? _incomePrefix;
+    if (prefix == null) return text;
+    final fieldEnd = text.indexOf(RegExp('[,;]'), prefix.end);
+    final boundary = fieldEnd < 0 ? text.length : fieldEnd;
+    return '${text.substring(0, boundary).trimRight()} $label${text.substring(boundary)}';
   }
 
   String withWallet(String label) {

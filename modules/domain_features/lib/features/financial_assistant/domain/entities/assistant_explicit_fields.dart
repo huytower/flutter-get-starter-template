@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:message/export_message.dart';
 
+import 'assistant_amount.dart';
 import 'assistant_catalog.dart';
 import 'assistant_request.dart';
 
@@ -32,17 +33,9 @@ class AssistantExplicitFields {
         : prefix.group(1)!.toLowerCase() == 'chi'
         ? 'expense'
         : 'income';
-    final amountMatch = prefix == null
+    final resolvedAmount = prefix == null
         ? null
-        : RegExp(
-            r'^([1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d*)([kK])?(?=$|[\s,;đ₫])',
-          ).firstMatch(text.substring(prefix.end));
-    final amount = int.tryParse(
-      amountMatch?.group(1)?.replaceAll(RegExp(r'[.,]'), '') ?? '',
-    );
-    final resolvedAmount = amount == null
-        ? null
-        : amount * (amountMatch?.group(2) == null ? 1 : 1000);
+        : AssistantAmount.parsePrefix(text.substring(prefix.end));
     final walletLabel = labelled(PrjLocaleKeys.assistant_wallet_label);
     final categoryLabel = labelled(PrjLocaleKeys.transaction_category);
     final wallets = catalog.wallets

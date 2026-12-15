@@ -158,9 +158,10 @@ extension AssistantConversationRecording on AssistantConversation {
       return;
     }
     lastSaved = record;
-    draftCatalog = catalog;
+    draftCatalog = AssistantCatalog(catalog.wallets, catalog.categories);
     _showRecord(record, catalog, saved: true);
     _clearRequest();
+    unawaited(_prepareDraft());
   }
 
   void _showRecord(

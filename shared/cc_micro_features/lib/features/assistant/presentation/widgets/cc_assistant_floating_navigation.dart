@@ -25,10 +25,7 @@ class CcAssistantFloatingNavigation extends StatelessWidget {
       label: title,
       child: Stack(
         children: [
-          Padding(
-            padding: EdgeInsets.only(top: kMinInteractiveDimension + inset * 2),
-            child: child,
-          ),
+          child,
           PositionedDirectional(
             top: inset,
             start: 0,

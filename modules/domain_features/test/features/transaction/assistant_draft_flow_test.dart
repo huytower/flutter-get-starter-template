@@ -1,5 +1,7 @@
+import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/features/financial_assistant/domain/entities/assistant_amount.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_catalog.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/financial_assistant_draft_suggestions.dart';
 import 'package:easy_localization/src/localization.dart';
@@ -9,6 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:message/export_message.dart';
 
 void main() {
+  test('Chip abbreviations keep their value', () {
+    expect(AssistantAmount.parsePrefix('100K'), 100000);
+    expect(AssistantAmount.parsePrefix('1M'), 1000000);
+    expect(AssistantAmount.parsePrefix('1,5tr'), 1500000);
+    expect(AssistantAmount.parsePrefix('85.000'), 85000);
+    expect(AssistantAmount.parsePrefix('1,5'), isNull);
+  });
+
   setUpAll(() async {
     const locale = Locale('vi');
     Localization.load(
@@ -48,7 +58,8 @@ void main() {
     const prefix = 'Ghi khoản chi số tiền là';
     final amount = suggestions.describe(prefix);
     expect(amount.progress!.label, 'Số tiền bao nhiêu?');
-    expect(amount.statusAction, isNotNull);
+    expect(amount.statusAction, isNull);
+    expect(amount.statusLabel, isNotNull);
     final editLabels = ['Đổi ví', 'Đổi ngày', 'Bổ sung ghi chú'];
     for (final text in [
       '',
@@ -68,9 +79,43 @@ void main() {
     const category = '$prefix 85k, danh mục: ăn uống';
     expect(suggestions.describe(category).progress!.label, 'Ví tiền nào?');
     expect(
-      suggestions.describe(category).suggestions.map((s) => s.label),
+      suggestions.describe(category).choices.map((s) => s.label),
       contains('Tiền mặt'),
     );
+    final funded = AssistantCatalog(
+      catalog.wallets,
+      catalog.categories,
+      balances: {'cash': 20000, 'bank': 300000},
+      spendable: {'cash': 20000, 'bank': 300000},
+      balanceCurrency: CurrencyConstants.currentPrimaryCurrency,
+    );
+    final fundedSuggestions = FinancialAssistantDraftSuggestions(
+      funded,
+      const [],
+    );
+    final draft = fundedSuggestions.describe(category);
+    expect(draft.choices.first.hasEnabled, isFalse);
+    expect(draft.choices.last.hasEnabled, isTrue);
+    expect(draft.replacementText, contains('tcb777'));
+    final exact = fundedSuggestions.describe('Ghi chi 20K, danh mục: ăn uống');
+    expect(exact.choices.every((choice) => choice.hasEnabled), isTrue);
+    expect(exact.replacementText, isNull);
+    final unknown = FinancialAssistantDraftSuggestions(
+      AssistantCatalog(catalog.wallets, catalog.categories),
+      const [],
+    ).describe(category);
+    expect(unknown.replacementText, isNull);
+    final poor = FinancialAssistantDraftSuggestions(
+      AssistantCatalog(
+        catalog.wallets,
+        catalog.categories,
+        spendable: {'cash': 0, 'bank': 0},
+        balanceCurrency: CurrencyConstants.currentPrimaryCurrency,
+      ),
+      const [],
+    ).describe(category);
+    expect(poor.choices.every((choice) => !choice.hasEnabled), isTrue);
+    expect(poor.replacementText, isNull);
     for (final ending in ['bằng tiền mặt', 'bằng tài khoản tcb777']) {
       final ready = suggestions.describe('$category, $ending');
       expect(ready.progress!.filled, 3);

@@ -19,6 +19,7 @@ import '../../../../core/constant/currency_catalog.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
+import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../../domain/usecases/assistant_ledger.dart';
 import '../../domain/usecases/interpret_assistant_request_usecase.dart';
@@ -49,6 +50,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
     _session,
   );
   String? _lastSavedId;
+  (String?, int?)? _amountProfile;
 
   static const _templates = [
     (PrjLocaleKeys.assistant_expense, PrjLocaleKeys.assistant_expense_template),
@@ -78,6 +80,14 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
   void initState() {
     super.initState();
     _chat.addListener(_afterSave);
+    unawaited(_loadAmountProfile());
+  }
+
+  Future<void> _loadAmountProfile() async {
+    final account = _session.currentUser?.id;
+    final settings = await getIt<GetProfileSettingsUseCase>()();
+    if (!mounted || account != _session.currentUser?.id) return;
+    setState(() => _amountProfile = (account, settings.birthYear));
   }
 
   void _afterSave() {
@@ -133,6 +143,9 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
     final suggestions = FinancialAssistantDraftSuggestions(
       _chat.draftCatalog,
       _localize(_templates),
+      birthYear: _amountProfile?.$1 == _session.currentUser?.id
+          ? _amountProfile?.$2
+          : null,
     );
     final hasDark = Theme.of(context).brightness == Brightness.dark;
     return CcAssistantComposerOptions(

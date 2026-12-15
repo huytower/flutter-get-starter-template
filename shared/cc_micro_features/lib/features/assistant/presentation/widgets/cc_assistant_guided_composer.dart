@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../pages/cc_assistant_composer_options.dart';
 import '../pages/cc_assistant_draft.dart';
+import 'cc_assistant_choice_rail.dart';
 import 'cc_assistant_composer_toolbar.dart';
 import 'cc_assistant_icon_button.dart';
 import 'cc_assistant_suggestions.dart';
@@ -44,6 +45,7 @@ class CcAssistantGuidedComposer extends StatelessWidget {
             tools: tools,
             stage: stage,
             draft: draft,
+            statusLabel: draft.statusLabel,
             statusAction: draft.statusAction == null
                 ? null
                 : CcAssistantIconButton(
@@ -69,9 +71,36 @@ class CcAssistantGuidedComposer extends StatelessWidget {
                 children: [
                   ?attachment,
                   editor,
-                  CcAssistantSuggestions.outlined(
-                    suggestions: draft.suggestions,
-                    onPick: onPick,
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CcAssistantSuggestions.outlined(
+                        suggestions: draft.suggestions,
+                        onPick: onPick,
+                      ),
+                      if (draft.choices.isNotEmpty)
+                        Positioned.fill(
+                          child: CcAssistantChoiceRail(
+                            draft: draft,
+                            onPick: onPick,
+                          ),
+                        ),
+                      if (draft.quickValues.isNotEmpty)
+                        Positioned.fill(
+                          child: Center(
+                            child: IgnorePointer(
+                              ignoring: onPick == null,
+                              child:
+                                  CcQuickValueChips<CcAssistantDraftSuggestion>(
+                                    items: draft.quickValues,
+                                    onSelected: (suggestion) =>
+                                        onPick?.call(suggestion),
+                                    activeColor: scheme.primary,
+                                  ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const CcSpaceSM(),
                 ],

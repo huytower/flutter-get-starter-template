@@ -11,9 +11,11 @@ class CcAssistantComposerToolbar extends StatelessWidget {
     this.stage,
     this.draft,
     this.statusAction,
+    this.statusLabel,
   });
 
   final Widget? statusAction;
+  final String? statusLabel;
   final Color foreground;
   final List<Widget> tools;
   final String? stage;
@@ -64,24 +66,36 @@ class CcAssistantComposerToolbar extends StatelessWidget {
     if (stage case final label?) {
       return Semantics(
         liveRegion: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Tooltip(
-              message: label,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textStyle,
+            SizedBox(width: context.respIconSize(baseSize: 20)),
+            const CcSpaceSM(),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Tooltip(
+                    message: label,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(label, maxLines: 1, style: textStyle),
+                    ),
+                  ),
+                  const CcSpaceXS(),
+                  FractionallySizedBox(
+                    widthFactor: 0.5,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LinearProgressIndicator(
+                      minHeight: context.respDim(3),
+                      color: foreground,
+                      backgroundColor: foreground.withValues(alpha: 0.28),
+                      value: MediaQuery.disableAnimationsOf(context) ? 1 : null,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const CcSpaceXS(),
-            LinearProgressIndicator(
-              minHeight: context.respDim(3),
-              color: foreground,
-              backgroundColor: foreground.withValues(alpha: 0.28),
-              value: MediaQuery.disableAnimationsOf(context) ? 1 : null,
             ),
           ],
         ),
@@ -141,6 +155,10 @@ class CcAssistantComposerToolbar extends StatelessWidget {
               ],
             ),
           ),
+          if (statusLabel != null) ...[
+            const CcSpaceXS(),
+            Text(statusLabel!, style: textStyle),
+          ],
           if (statusAction != null)
             SizedBox(
               width: context.respDim(24),
