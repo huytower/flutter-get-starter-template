@@ -39,9 +39,12 @@ sequenceDiagram
     end
     E->>C: Open the Assistant page
     opt New app session or browser page
-        C-->>U: Start an empty in-memory conversation
+        C-->>U: Show greeting bubble and guided composer at 0/5
+        C->>R: Load local wallets and categories for draft suggestions
+        R-->>C: Update suggestions for the current account
     end
 
+    Note over C,A: Require amount, wallet and category; note is optional and omitted date defaults to today
     alt Typed message
         U->>C: Type the task
     else Voice or audio
@@ -123,7 +126,13 @@ sequenceDiagram
     A->>R: Read the saved transaction by ID
     R-->>A: Return saved values or a verification failure
     alt Saved values match
-        A-->>C: Show verified result and Xem giao dịch
+        A-->>C: Show verified result as a chat message with Xem giao dịch
+        opt Draft another request in I05
+            C-->>U: Show the compact composer below the conversation
+            U->>C: Type or choose a suggestion
+            C-->>U: Update draft text and field progress in place
+            Note over U,C: Only Send submits the new draft
+        end
         U->>C: Tap Xem giao dịch
         C->>P: Open Report with verified transaction ID
         P->>P: Use a range containing the transaction and scroll to its row

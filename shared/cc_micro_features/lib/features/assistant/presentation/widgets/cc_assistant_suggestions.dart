@@ -1,19 +1,52 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 
+import '../pages/cc_assistant_draft.dart';
+
 class CcAssistantSuggestions extends StatelessWidget {
   const CcAssistantSuggestions({
     super.key,
     required this.suggestions,
-    required this.onPick,
-  });
+    required ValueChanged<String> onPick,
+  }) : _onPick = onPick,
+       _draftSuggestions = const [],
+       _onDraftPick = null,
+       _hasReservedSpace = false;
 
+  const CcAssistantSuggestions.outlined({
+    super.key,
+    required List<CcAssistantDraftSuggestion> suggestions,
+    required ValueChanged<CcAssistantDraftSuggestion>? onPick,
+  }) : suggestions = const [],
+       _onPick = null,
+       _draftSuggestions = suggestions,
+       _onDraftPick = onPick,
+       _hasReservedSpace = true;
+
+  final bool _hasReservedSpace;
   final List<({String label, String prompt})> suggestions;
-  final ValueChanged<String> onPick;
+  final ValueChanged<String>? _onPick;
+  final List<CcAssistantDraftSuggestion> _draftSuggestions;
+  final ValueChanged<CcAssistantDraftSuggestion>? _onDraftPick;
 
   @override
   Widget build(BuildContext context) {
-    if (suggestions.isEmpty) return const SizedBox.shrink();
+    final hasOutline = _draftSuggestions.isNotEmpty;
+    final items = [
+      for (final suggestion in suggestions)
+        (
+          label: suggestion.label,
+          icon: null,
+          onTap: () => _onPick!(suggestion.prompt),
+        ),
+      for (final suggestion in _draftSuggestions)
+        (
+          label: suggestion.label,
+          icon: suggestion.icon,
+          onTap: _onDraftPick == null ? null : () => _onDraftPick(suggestion),
+        ),
+    ];
+    if (items.isEmpty && !_hasReservedSpace) return const SizedBox.shrink();
     final scheme = context.ccColorScheme;
     final style = context.ccTextTheme.labelMedium?.copyWith(
       color: scheme.onSurface,
@@ -23,29 +56,44 @@ class CcAssistantSuggestions extends StatelessWidget {
         style?.fontSize ?? context.respFontSize(CcTypographyParams.labelMedium);
     final textHeight =
         MediaQuery.textScalerOf(context).scale(size) * (style?.height ?? 1.3);
+    final height = (textHeight + context.respPadding(CcPaddingParams.SPACE_XL))
+        .clamp(kMinInteractiveDimension, double.infinity);
+    if (items.isEmpty) return SizedBox(height: height);
     return CcHorizontalFadeScrollView(
-      height: (textHeight + context.respPadding(CcPaddingParams.SPACE_XL))
-          .clamp(kMinInteractiveDimension, double.infinity),
+      height: height,
       builder: (controller) => ListView.separated(
         controller: controller,
         scrollDirection: Axis.horizontal,
-        itemCount: suggestions.length,
+        itemCount: items.length,
         separatorBuilder: (_, _) => const CcSpaceSM(),
         itemBuilder: (_, index) {
-          final (:label, :prompt) = suggestions[index];
+          final (:label, :icon, :onTap) = items[index];
           return Center(
             child: ActionChip(
               label: Text(label, style: style),
-              backgroundColor: Color.alphaBlend(
-                scheme.primary.withValues(alpha: 0.09),
-                scheme.surface,
-              ),
-              side: BorderSide.none,
-              shape: RoundedRectangleBorder(borderRadius: context.brLg),
+              avatar: icon == null
+                  ? null
+                  : CcPackIcon(
+                      icon,
+                      size: context.respIconSize(baseSize: 16),
+                      color: scheme.primary,
+                    ),
+              backgroundColor: hasOutline
+                  ? scheme.surface
+                  : Color.alphaBlend(
+                      scheme.primary.withValues(alpha: 0.09),
+                      scheme.surface,
+                    ),
+              elevation: 0,
+              surfaceTintColor: Colors.transparent,
+              side: hasOutline
+                  ? BorderSide(color: scheme.onSurface.withValues(alpha: 0.10))
+                  : BorderSide.none,
+              shape: const StadiumBorder(),
               labelPadding: EdgeInsets.symmetric(
                 horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
               ),
-              onPressed: () => onPick(prompt),
+              onPressed: onTap,
             ),
           );
         },

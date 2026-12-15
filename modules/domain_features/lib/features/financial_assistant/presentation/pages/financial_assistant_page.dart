@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' show SessionContract, getIt;
 import 'package:cc_micro_features/export_micro_features.dart'
     show
+        CcAssistantComposerOptions,
         CcAssistantMessage,
         CcAssistantPage,
         CcAssistantViewState,
@@ -24,6 +25,8 @@ import '../../domain/usecases/interpret_assistant_request_usecase.dart';
 import '../../domain/usecases/load_assistant_catalog_usecase.dart';
 import '../state/assistant_conversation.dart';
 import '../state/assistant_save_effects.dart';
+import '../widgets/assistant_verified_result.dart';
+import '../widgets/financial_assistant_draft_suggestions.dart';
 
 /// Binds the reusable chat page to the current book and Report navigation.
 @RoutePage()
@@ -93,12 +96,14 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
   }
 
   Future<bool> _send(String text, CcAiImage? image) async {
+    final userId = _session.currentUser?.id;
     if (!await AiConsentSheet.ensure(context, _interpret.preferences) ||
-        !mounted) {
+        !mounted ||
+        _session.currentUser?.id != userId) {
       return false;
     }
-    unawaited(_chat.send(text, context.locale.languageCode, image: image));
-    return true;
+    final language = context.locale.languageCode;
+    return _chat.submitDraft(text, language, image: image);
   }
 
   List<({String label, String prompt})> _localize(
@@ -124,12 +129,41 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
     );
   }
 
+  CcAssistantComposerOptions _composerOptions(BuildContext context) {
+    final suggestions = FinancialAssistantDraftSuggestions(
+      _chat.draftCatalog,
+      _localize(_templates),
+    );
+    final hasDark = Theme.of(context).brightness == Brightness.dark;
+    return CcAssistantComposerOptions(
+      gradient: LinearGradient(
+        colors: [
+          for (final color in const [
+            PrjColors.assistantComposerStart,
+            PrjColors.assistantComposerMiddle,
+            PrjColors.assistantComposerEnd,
+          ])
+            hasDark
+                ? Color.lerp(color, PrjColors.darkBackground, 0.38)!
+                : color,
+        ],
+      ),
+      foreground: PrjColors.onAssistantComposer,
+      describeDraft: suggestions.describe,
+      confirmLabel: el.tr(PrjLocaleKeys.assistant_confirm_record),
+      stopLabel: el.tr(PrjLocaleKeys.assistant_stop_request),
+      onStop: _chat.canStop ? _chat.stop : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _chat,
     builder: (context, _) => CcAssistantPage(
       key: ValueKey(_session.currentUser?.id),
       title: el.tr(PrjLocaleKeys.assistant_title),
+      hasFloatingNavigation: true,
+      composerOptions: _composerOptions(context),
       intro: el.tr(PrjLocaleKeys.assistant_intro),
       artwork: context.assistantArtwork,
       speech: _speech,
@@ -159,8 +193,28 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
             CcAssistantMessage(
               message.text,
               hasUser: message.hasUser,
-              action: switch (message.transaction) {
-                final transaction? => (
+              content: switch ((
+                message.transaction,
+                message.verifiedWalletName,
+              )) {
+                (final transaction?, final walletName?) =>
+                  AssistantVerifiedResult(
+                    transaction: transaction,
+                    walletName: walletName,
+                    onView: () => context.router.push(
+                      ReportDailyDetailRoute(
+                        focusTransactionId: transaction.id,
+                        focusDate: transaction.date,
+                      ),
+                    ),
+                  ),
+                _ => null,
+              },
+              action: switch ((
+                message.transaction,
+                message.verifiedWalletName,
+              )) {
+                (final transaction?, null) => (
                   label: el.tr(PrjLocaleKeys.assistant_view),
                   onPressed: () => context.router.push(
                     ReportDailyDetailRoute(
@@ -169,7 +223,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
                     ),
                   ),
                 ),
-                null => null,
+                _ => null,
               },
             ),
         ],

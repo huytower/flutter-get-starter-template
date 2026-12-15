@@ -7,22 +7,29 @@ class CcAssistantIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.foreground,
+    this.background,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
+  final Color? foreground;
+  final Color? background;
 
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) => CcIconButton.bouncing(
     tooltip: label,
-    onPressed: onPressed,
+    useDebounce: false,
+    width: kMinInteractiveDimension,
+    height: kMinInteractiveDimension,
+    backgroundColor: background,
+    hasEnable: onPressed != null,
+    onTap: () => onPressed?.call(),
     icon: CcPackIcon(
       icon,
       size: context.respIconSize(baseSize: 21),
-      color: onPressed == null
-          ? context.ccColorScheme.outline
-          : context.ccColorScheme.primary,
+      color: foreground ?? context.ccColorScheme.primary,
     ),
   );
 }

@@ -24,9 +24,13 @@ extension AssistantConversationRecording on AssistantConversation {
       if (_expected != null) return _retryNotice();
     }
 
+    final missing = const AssistantExplicitFields().missing(request, catalog);
+    if (missing.isNotEmpty) {
+      _say(PrjLocaleKeys.assistant_missing, {'fields': missing.join(', ')});
+      return;
+    }
     final now = DateTime.now();
-    final day = request.date;
-    if (day == null) return _say(PrjLocaleKeys.assistant_missing);
+    final day = request.date ?? DateUtils.dateOnly(now);
     final year = ReportRange.yearly.bounds(now);
     if (day.isBefore(year.start)) {
       final proposed = DateTime(
@@ -64,7 +68,14 @@ extension AssistantConversationRecording on AssistantConversation {
       if (failure?.message == PrjLocaleKeys.assistant_missing) {
         messages.add(
           AssistantMessage(
-            request.reply ?? el.tr(PrjLocaleKeys.assistant_missing),
+            el.tr(
+              PrjLocaleKeys.assistant_missing,
+              namedArgs: {
+                'fields': const AssistantExplicitFields()
+                    .missing(request, catalog)
+                    .join(', '),
+              },
+            ),
           ),
         );
       } else {
@@ -98,9 +109,9 @@ extension AssistantConversationRecording on AssistantConversation {
       return;
     }
 
-    _stage(PrjLocaleKeys.assistant_saving);
     _writtenEntry = entry;
     final id = _recordId ??= _newRecordId(now);
+    _stage(PrjLocaleKeys.assistant_saving);
     final result = await _ledger.record(entry, id: id, canWrite: current);
     if (!current()) return;
     final expected = result.tryGetSuccess();
@@ -147,6 +158,7 @@ extension AssistantConversationRecording on AssistantConversation {
       return;
     }
     lastSaved = record;
+    draftCatalog = catalog;
     _showRecord(record, catalog, saved: true);
     _clearRequest();
   }
@@ -174,6 +186,9 @@ extension AssistantConversationRecording on AssistantConversation {
           },
         ),
         transaction: record,
+        verifiedWalletName: saved
+            ? _walletLabel(catalog, record.walletId)
+            : null,
       ),
     );
   }

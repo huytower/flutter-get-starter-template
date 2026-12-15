@@ -27,14 +27,12 @@ class AssistantLedger {
   ) async {
     final wallet = catalog.wallet(request.walletId);
     final category = catalog.category(request.categoryId, request.type);
-    final date = request.date;
+    final date = request.date ?? DateTime.now();
     final amount = request.amount;
-    final note = request.note;
+    final note = request.note ?? '';
     if (wallet == null ||
         category == null ||
-        date == null ||
         amount == null ||
-        note == null ||
         !const {
           TransactionType.expense,
           TransactionType.income,

@@ -92,6 +92,37 @@ Smart Entry continues to support form autofill and its existing preview flows.
    the existing mobile page. Capture and send requests from the foreground chat. Follow the
    [widget implementation plan](financial-assistant-platforms.md#android-and-ios-home-screen-widgets).
 
+### I05 review
+
+From first open, show the greeting as a chat bubble with the style-specific avatar and the guided
+composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
+After an entry is read back and verified, show its details as an Assistant message with **View
+transaction**. Keep the conversation in view while the user drafts the next message. Floating Back
+and Info buttons sit inside the safe area and leave space above the messages.
+
+The composer shows a compact status strip above the editor. It counts only the three required
+fields: amount, category and wallet. The label asks one question on one line, in amount → category → wallet order.
+Amount accepts the Vietnamese “số tiền là” prefix and k notation. Category and wallet tags append
+the selection to the same draft without sending. Show the Change wallet, Change date and Add note
+row only after all three required fields are complete. Hide it again if a required field is removed.
+Change wallet opens an adaptive bottom sheet with the shared picker frame. Wallet recognition also accepts “bằng tiền mặt”
+and “bằng tài khoản <name>”. The amount question offers a currency icon button using the shared
+picker frame; selecting a currency affects only the draft.
+Note is optional. An omitted date defaults to today, while an explicit date still follows the date checks. The same strip reports
+the current processing step after sending. Camera, gallery and dictation sit beside the shared
+Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
+keeps a fixed two-line height with internal scrolling, and suggestion tags update the visible draft before the user sends.
+The toolbar stays in one row and the tools scale down to fit narrow widths. Reserve the suggestion
+rail height even when it is empty, so changing a selection does not shift the editor or Send/Stop.
+The editor has no input outline in any state. Suggestion pills have a subtle outline and tools use
+the same bouncing icon-button primitive as transaction forms. Explicit labelled wallet, date and note
+values are preserved before validation. Missing-field replies list only unresolved required values,
+without directing the user to the Info button.
+
+Verify I05 first with an empty conversation, then with a recorded entry and a new two-line draft. Check the floating buttons, theme artwork,
+progress and tag edits in Light/Dark × Standard/Pop. Open the confirmed entry in Reports by its ID.
+Review I05 before extending draft guidance to I01–I04.
+
 ### Conversation lifetime
 
 Keep messages, drafts, evidence and pending questions in memory in the current app or browser session.

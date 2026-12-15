@@ -24,6 +24,12 @@ abstract final class PrjColors {
   static const Color primaryPressed = CcBaseColors.brand600;
   static const Color primaryGradientEnd = CcBaseColors.brand900;
 
+  // Assistant composer strip. Darken these together on a dark page.
+  static const Color assistantComposerStart = CcBaseColors.blue700;
+  static const Color assistantComposerMiddle = CcBaseColors.blue300;
+  static const Color assistantComposerEnd = CcBaseColors.brand300;
+  static const Color onAssistantComposer = CcBaseColors.white100;
+
   // ===========================================================================
   // BRAND GRADIENT BACKGROUND (semantic tokens for CcGradientBackground)
   // ===========================================================================

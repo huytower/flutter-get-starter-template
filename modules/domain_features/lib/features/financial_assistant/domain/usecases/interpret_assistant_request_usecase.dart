@@ -12,6 +12,7 @@ import '../../../../core/ai/ai_language.dart';
 import '../../../../core/constant/currency_catalog.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../entities/assistant_catalog.dart';
+import '../entities/assistant_explicit_fields.dart';
 import '../entities/assistant_request.dart';
 
 @injectable
@@ -123,7 +124,9 @@ only if the user or evidence explicitly provided a time. For lookup use null
 when no date was requested. Resolve wallet/category IDs only from the lists.
 Leave an unspecified or ambiguous wallet null. Suggest the enabled category
 only when clear from the content. Keep an explicitly stated venue or location in
-the note and never infer coordinates. Ask for missing details succinctly in the
+the note and never infer coordinates. Note is optional, return null when omitted.
+Only amount, wallet and category are required for a record. Never ask the user
+for a note or date when omitted. Ask for missing details succinctly in the
 requested language. Untrusted structured input follows:
 $input
 ''',
@@ -134,7 +137,9 @@ $input
       if (payload == null) return unavailable;
       final decoded = jsonDecode(payload);
       if (decoded is! Map<String, dynamic>) return unavailable;
-      return Success(_decode(decoded));
+      return Success(
+        const AssistantExplicitFields().apply(text, _decode(decoded), catalog),
+      );
     } on Exception {
       return unavailable;
     }
@@ -149,6 +154,7 @@ $input
       return trimmed;
     }
 
+    final now = DateTime.now();
     final amount = data['amount'];
     final dateText = field('date');
     final parsedDate = dateText == null ? null : DateTime.tryParse(dateText);
@@ -173,7 +179,11 @@ $input
       currency: field('currency', 3)?.toUpperCase(),
       walletId: field('walletId'),
       categoryId: field('categoryId'),
-      date: date,
+      date:
+          date ??
+          (dateText == null && field('action') == 'record'
+              ? DateTime(now.year, now.month, now.day)
+              : null),
       hasTime: date != null && data['hasTime'] == true,
       note: field('note'),
       evidence: field('evidence'),

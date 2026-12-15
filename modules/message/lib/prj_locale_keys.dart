@@ -16,6 +16,17 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _en = {
     "assistant": {
+      "ask_amount": "How much?",
+      "ask_category": "Category?",
+      "ask_wallet": "Which wallet?",
+      "wallet_label": "Wallet",
+      "verified_title": "Recorded and verified",
+      "draft_ready": "Ready",
+      "draft_fields": "{filled}/{total} fields",
+      "edit_date": "Change date",
+      "confirm_record": "Confirm recording",
+      "stop_request": "Stop request",
+      "date_label": "Date",
       "title": "Bookkeeping Assistant",
       "intro": "Tell me what to record or check in your book.",
       "thinking": "Reading your request…",
@@ -27,8 +38,7 @@ class CodegenLoader extends AssetLoader {
       "evidence": "Excerpt: “{text}”",
       "unclear":
           "I need more detail to tell what was paid or received. Tap ⓘ for examples.",
-      "missing":
-          "Please include the amount, date, wallet and what the transaction is for. See ⓘ for examples.",
+      "missing": "Please add {fields} for this entry.",
       "ask_intent":
           "Would you like me to check the book or record this transaction?",
       "no_match": "No matching transaction found in {range}.",
@@ -1086,6 +1096,17 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _vi = {
     "assistant": {
+      "ask_amount": "Số tiền bao nhiêu?",
+      "ask_category": "Danh mục?",
+      "ask_wallet": "Ví tiền nào?",
+      "wallet_label": "Ví",
+      "verified_title": "Đã ghi và xác minh",
+      "draft_ready": "Đủ thông tin",
+      "draft_fields": "{filled}/{total} thông tin",
+      "edit_date": "Đổi ngày",
+      "confirm_record": "Xác nhận ghi",
+      "stop_request": "Dừng yêu cầu",
+      "date_label": "Ngày",
       "title": "Trợ lý Sổ Sách Xịn",
       "intro": "Bạn muốn ghi hay kiểm tra khoản nào trong sổ?",
       "thinking": "Đang đọc yêu cầu…",
@@ -1097,8 +1118,7 @@ class CodegenLoader extends AssetLoader {
       "evidence": "Đoạn trích: “{text}”",
       "unclear":
           "Mình cần thêm thông tin để biết khoản nào đã chi hoặc đã thu. Bạn có thể xem mẫu ở nút ⓘ.",
-      "missing":
-          "Bạn bổ sung số tiền, ngày, ví và nội dung giao dịch nhé. Có mẫu ở nút ⓘ.",
+      "missing": "Bạn bổ sung {fields} cho khoản này nhé.",
       "ask_intent": "Bạn muốn mình kiểm tra sổ hay ghi khoản này?",
       "no_match": "Mình chưa thấy khoản phù hợp trong phạm vi {range}.",
       "whole_book": "sổ hiện tại",
@@ -2151,6 +2171,17 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _ko = {
     "assistant": {
+      "ask_amount": "금액은 얼마인가요?",
+      "ask_category": "카테고리?",
+      "ask_wallet": "어느 지갑인가요?",
+      "wallet_label": "지갑",
+      "verified_title": "기록 및 확인 완료",
+      "draft_ready": "준비 완료",
+      "draft_fields": "{filled}/{total}개 항목",
+      "edit_date": "날짜 변경",
+      "confirm_record": "기록 확인",
+      "stop_request": "요청 중지",
+      "date_label": "날짜",
       "title": "가계부 도우미",
       "intro": "가계부에 무엇을 기록하거나 확인할까요?",
       "thinking": "요청을 읽는 중…",
@@ -2161,7 +2192,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "이 요청을 중단했어요.",
       "evidence": "발췌: “{text}”",
       "unclear": "지출이나 수입이 실제로 발생했는지 확인하려면 정보가 더 필요해요. ⓘ에서 예시를 확인해 주세요.",
-      "missing": "금액, 날짜, 지갑, 거래 내용을 알려 주세요. ⓘ에서 예시를 확인할 수 있어요.",
+      "missing": "다음 항목을 추가해 주세요. {fields}",
       "ask_intent": "가계부에서 확인할까요, 아니면 이 거래를 기록할까요?",
       "no_match": "{range}에서 일치하는 거래를 찾지 못했어요.",
       "whole_book": "현재 가계부",
@@ -3106,6 +3137,17 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ja = {
     "assistant": {
+      "ask_amount": "金額は？",
+      "ask_category": "カテゴリ？",
+      "ask_wallet": "どのウォレット？",
+      "wallet_label": "財布",
+      "verified_title": "記録・確認済み",
+      "draft_ready": "入力完了",
+      "draft_fields": "{filled}/{total} 件入力済み",
+      "edit_date": "日付を変更",
+      "confirm_record": "記録を確定",
+      "stop_request": "リクエストを停止",
+      "date_label": "日付",
       "title": "家計簿アシスタント",
       "intro": "家計簿に記録したいことや確認したいことを教えてください。",
       "thinking": "リクエストを読み取っています…",
@@ -3116,7 +3158,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "このリクエストを中止しました。",
       "evidence": "抜粋：「{text}」",
       "unclear": "支払いや入金があったかを確認するため、もう少し詳しく教えてください。ⓘから例を確認できます。",
-      "missing": "金額、日付、財布、取引内容を教えてください。ⓘから例を確認できます。",
+      "missing": "次の項目を追加してください。{fields}",
       "ask_intent": "家計簿で確認しますか？ それともこの取引を記録しますか？",
       "no_match": "{range}に一致する取引はありませんでした。",
       "whole_book": "現在の家計簿",
@@ -4049,6 +4091,17 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _zh = {
     "assistant": {
+      "ask_amount": "金额多少？",
+      "ask_category": "分类？",
+      "ask_wallet": "哪个钱包？",
+      "wallet_label": "钱包",
+      "verified_title": "已记录并核验",
+      "draft_ready": "信息齐全",
+      "draft_fields": "已填 {filled}/{total} 项",
+      "edit_date": "更改日期",
+      "confirm_record": "确认记录",
+      "stop_request": "停止请求",
+      "date_label": "日期",
       "title": "记账助手",
       "intro": "你想在账本中记录或查询哪笔账？",
       "thinking": "正在读取你的请求…",
@@ -4059,7 +4112,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "已停止处理这项请求。",
       "evidence": "摘录：“{text}”",
       "unclear": "还需要更多信息才能判断这笔款项是否已支付或收到。点击 ⓘ 查看示例。",
-      "missing": "请补充金额、日期、钱包和交易用途。点击 ⓘ 查看示例。",
+      "missing": "请补充以下信息。{fields}",
       "ask_intent": "你想查询账本，还是记录这笔交易？",
       "no_match": "在{range}中未找到匹配的交易。",
       "whole_book": "当前账本",
@@ -4996,6 +5049,9 @@ class PrjLocaleKeys {
   static const assistant_cancelled = 'assistant.cancelled';
   static const assistant_evidence = 'assistant.evidence';
   static const assistant_unclear = 'assistant.unclear';
+  static const assistant_ask_amount = 'assistant.ask_amount';
+  static const assistant_ask_category = 'assistant.ask_category';
+  static const assistant_ask_wallet = 'assistant.ask_wallet';
   static const assistant_missing = 'assistant.missing';
   static const assistant_ask_intent = 'assistant.ask_intent';
   static const assistant_no_match = 'assistant.no_match';
@@ -5008,6 +5064,14 @@ class PrjLocaleKeys {
   static const assistant_existing = 'assistant.existing';
   static const assistant_revision_ready = 'assistant.revision_ready';
   static const assistant_saved = 'assistant.saved';
+  static const assistant_verified_title = 'assistant.verified_title';
+  static const assistant_draft_ready = 'assistant.draft_ready';
+  static const assistant_draft_fields = 'assistant.draft_fields';
+  static const assistant_edit_date = 'assistant.edit_date';
+  static const assistant_confirm_record = 'assistant.confirm_record';
+  static const assistant_stop_request = 'assistant.stop_request';
+  static const assistant_wallet_label = 'assistant.wallet_label';
+  static const assistant_date_label = 'assistant.date_label';
   static const assistant_verify_pending = 'assistant.verify_pending';
   static const assistant_view = 'assistant.view';
   static const assistant_next = 'assistant.next';

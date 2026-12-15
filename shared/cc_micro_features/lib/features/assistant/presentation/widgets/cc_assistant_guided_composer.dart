@@ -1,0 +1,85 @@
+import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:flutter/material.dart';
+
+import '../pages/cc_assistant_composer_options.dart';
+import '../pages/cc_assistant_draft.dart';
+import 'cc_assistant_composer_toolbar.dart';
+import 'cc_assistant_icon_button.dart';
+import 'cc_assistant_suggestions.dart';
+
+class CcAssistantGuidedComposer extends StatelessWidget {
+  const CcAssistantGuidedComposer({
+    super.key,
+    required this.options,
+    required this.editor,
+    required this.tools,
+    required this.draft,
+    required this.onPick,
+    this.stage,
+    this.attachment,
+  });
+
+  final CcAssistantComposerOptions options;
+  final Widget editor;
+  final List<Widget> tools;
+  final CcAssistantDraft draft;
+  final ValueChanged<CcAssistantDraftSuggestion>? onPick;
+  final String? stage;
+  final Widget? attachment;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.ccColorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: options.gradient,
+        borderRadius: context.brXl,
+        boxShadow: context.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CcAssistantComposerToolbar(
+            foreground: options.foreground,
+            tools: tools,
+            stage: stage,
+            draft: draft,
+            statusAction: draft.statusAction == null
+                ? null
+                : CcAssistantIconButton(
+                    icon: draft.statusAction!.icon!,
+                    label: draft.statusAction!.label,
+                    foreground: options.foreground,
+                    onPressed: onPick == null
+                        ? null
+                        : () => onPick!(draft.statusAction!),
+                  ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              borderRadius: context.brXl,
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ?attachment,
+                  editor,
+                  CcAssistantSuggestions.outlined(
+                    suggestions: draft.suggestions,
+                    onPick: onPick,
+                  ),
+                  const CcSpaceSM(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

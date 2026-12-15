@@ -4,15 +4,17 @@ import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../../l10n/cc_mf_locale_keys.dart';
 import '../widgets/cc_assistant_artwork.dart';
 import '../widgets/cc_assistant_composer.dart';
+import '../widgets/cc_assistant_floating_navigation.dart';
 import '../widgets/cc_assistant_guide_sheet.dart';
 import '../widgets/cc_assistant_icon_button.dart';
 import '../widgets/cc_assistant_message_bubble.dart';
+import '../widgets/cc_assistant_processing_message.dart';
 import '../widgets/cc_assistant_suggestions.dart';
+import 'cc_assistant_composer_options.dart';
 import 'cc_assistant_message.dart';
 import 'cc_assistant_view_state.dart';
 
@@ -30,6 +32,8 @@ class CcAssistantPage extends StatefulWidget {
     this.guides = const [],
     this.onBack,
     this.artwork,
+    this.hasFloatingNavigation = false,
+    this.composerOptions,
   });
 
   final String title;
@@ -40,6 +44,8 @@ class CcAssistantPage extends StatefulWidget {
   final VoidCallback? onRevisionPicked;
   final List<({String title, String example, IconData icon})> guides;
   final VoidCallback? onBack;
+  final bool hasFloatingNavigation;
+  final CcAssistantComposerOptions? composerOptions;
 
   /// Optional artwork supplied by the host for the welcome screen and chat.
   final ImageProvider<Object>? artwork;
@@ -90,64 +96,102 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: context.ccColorScheme.surface,
-    appBar: AppBar(
-      backgroundColor: context.ccColorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      automaticallyImplyLeading: false,
-      leading: CcAssistantIconButton(
-        icon: Icons.arrow_back_ios_new_rounded,
-        label: MaterialLocalizations.of(context).backButtonTooltip,
-        onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
-      ),
-      title: Text(
-        widget.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: context.ccTextTheme.titleMedium,
-      ),
-      actions: [
-        if (widget.guides.isNotEmpty)
-          CcAssistantIconButton(
-            icon: Icons.info_outline,
-            label: el.tr(CcMfLocaleKeys.assistant_guide),
-            onPressed: () => CcAssistantGuideSheet.show(context, widget.guides),
-          ),
-      ],
-    ),
+    appBar: widget.hasFloatingNavigation ? null : _buildAppBar(context),
     body: CcGradientBackground.page(
-      child: SafeArea(
-        top: false,
-        child: CcMaxWidth.content(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.respPadding(CcPaddingParams.SPACE_LG),
+      child: ColoredBox(
+        color: widget.composerOptions == null
+            ? Colors.transparent
+            : Color.alphaBlend(
+                context.ccColorScheme.primary.withValues(alpha: 0.12),
+                context.ccColorScheme.surface,
+              ),
+        child: SafeArea(
+          top: widget.hasFloatingNavigation,
+          child: CcMaxWidth.content(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.respPadding(
+                  widget.composerOptions == null
+                      ? CcPaddingParams.SPACE_LG
+                      : CcPaddingParams.SPACE_SM,
+                ),
+              ),
+              child: widget.hasFloatingNavigation
+                  ? CcAssistantFloatingNavigation(
+                      title: widget.title,
+                      back: _buildBack(context),
+                      info: widget.guides.isEmpty ? null : _buildInfo(context),
+                      child: _buildBody(context),
+                    )
+                  : _buildBody(context),
             ),
-            child: _buildBody(context),
           ),
         ),
       ),
     ),
   );
 
-  Widget _buildBody(BuildContext context) {
-    final state = widget.state;
-    final hasBusy = state.progress != null;
-    return Column(
-      children: [
-        Expanded(child: _buildConversation()),
-        if (!hasBusy && state.revisionSuggestions.isEmpty)
-          CcAssistantSuggestions(suggestions: state.suggestions, onPick: _fill),
-        const CcSpaceSM(),
-        CcAssistantComposer(
-          text: _text,
-          focus: _focus,
-          speech: widget.speech,
-          hasBusy: hasBusy,
-          onSend: widget.onSend,
-        ),
-      ],
-    );
-  }
+  PreferredSizeWidget _buildAppBar(BuildContext context) => AppBar(
+    backgroundColor: context.ccColorScheme.surface,
+    surfaceTintColor: Colors.transparent,
+    automaticallyImplyLeading: false,
+    leading: _buildBack(context),
+    title: Text(
+      widget.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: context.ccTextTheme.titleMedium,
+    ),
+    actions: [if (widget.guides.isNotEmpty) _buildInfo(context)],
+  );
+
+  Widget _buildBack(BuildContext context) => CcAssistantIconButton(
+    icon: Icons.arrow_back_ios_new_rounded,
+    label: MaterialLocalizations.of(context).backButtonTooltip,
+    onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
+  );
+
+  Widget _buildInfo(BuildContext context) => CcAssistantIconButton(
+    icon: Icons.info_outline,
+    label: el.tr(CcMfLocaleKeys.assistant_guide),
+    onPressed: () => CcAssistantGuideSheet.show(context, widget.guides),
+  );
+
+  Widget _buildBody(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final state = widget.state;
+      final options = widget.composerOptions;
+      final hasBusy = state.progress != null;
+      return Column(
+        children: [
+          Expanded(child: _buildConversation()),
+          if (options == null && !hasBusy && state.revisionSuggestions.isEmpty)
+            CcAssistantSuggestions(
+              suggestions: state.suggestions,
+              onPick: _fill,
+            ),
+          const CcSpaceSM(),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: constraints.maxHeight * 0.82,
+            ),
+            child: SingleChildScrollView(
+              child: CcAssistantComposer(
+                text: _text,
+                focus: _focus,
+                speech: widget.speech,
+                hasBusy: hasBusy,
+                onSend: widget.onSend,
+                options: options,
+                stage: state.progress,
+              ),
+            ),
+          ),
+          if (options != null) const CcSpaceXS(),
+        ],
+      );
+    },
+  );
 
   Widget _buildConversation() => LayoutBuilder(
     builder: (context, constraints) {
@@ -157,7 +201,8 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
         context.respDim(220),
         math.min(constraints.maxWidth, constraints.maxHeight) * 0.64,
       );
-      if (artwork != null &&
+      if (widget.composerOptions == null &&
+          artwork != null &&
           state.messages.isEmpty &&
           state.progress == null &&
           state.revisionSuggestions.isEmpty &&
@@ -192,7 +237,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          if (artwork != null)
+          if (artwork != null && widget.composerOptions == null)
             Align(
               alignment: Alignment.center,
               child: CcAssistantArtwork(
@@ -208,6 +253,13 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
   );
 
   Widget _buildMessages(BuildContext context, CcAssistantViewState state) {
+    final hasGuidedComposer = widget.composerOptions != null;
+    Widget bubble(CcAssistantMessage message) => CcAssistantMessageBubble(
+      message: message,
+      hasConversationStyle: hasGuidedComposer,
+      avatar: hasGuidedComposer ? widget.artwork : null,
+    );
+
     return ListView(
       padding: EdgeInsets.only(
         top: context.respPadding(CcPaddingParams.SPACE_SM),
@@ -215,10 +267,9 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
-        if (state.messages.isEmpty)
-          CcAssistantMessageBubble(message: CcAssistantMessage(widget.intro)),
-        for (final message in state.messages)
-          CcAssistantMessageBubble(message: message),
+        if (state.messages.isEmpty || hasGuidedComposer)
+          bubble(CcAssistantMessage(widget.intro)),
+        for (final message in state.messages) bubble(message),
         CcAssistantSuggestions(
           suggestions: state.revisionSuggestions,
           onPick: (value) {
@@ -242,28 +293,10 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
               child: Text(action.label),
             ),
           ),
-        if (state.progress case final stage?) _progress(context, stage),
+        if (!hasGuidedComposer && state.progress != null)
+          CcAssistantProcessingMessage(stage: state.progress!),
         const CcSpaceSM(),
       ],
     );
   }
-
-  Widget _progress(BuildContext context, String stage) => Semantics(
-    liveRegion: true,
-    child: Row(
-      children: [
-        SizedBox(
-          width: context.respDim(40),
-          height: context.respDim(32),
-          child: Lottie.asset(
-            CcAssistantGuideSheet.asset,
-            package: CcAssistantGuideSheet.package,
-            animate: !MediaQuery.disableAnimationsOf(context),
-          ),
-        ),
-        const CcSpaceSM(),
-        Flexible(child: CcFormLabel(text: stage)),
-      ],
-    ),
-  );
 }

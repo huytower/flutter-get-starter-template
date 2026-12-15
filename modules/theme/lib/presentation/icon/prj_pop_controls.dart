@@ -101,6 +101,12 @@ abstract final class PrjPopControls {
     Icons.arrow_drop_up_rounded: const PrjPopControlShape.fill([
       'M7.8 14.5h8.4a1 1 0 0 0 .7-1.7l-4.2-4.2a1 1 0 0 0-1.4 0l-4.2 4.2a1 1 0 0 0 .7 1.7Z',
     ]),
+    Icons.stop_rounded: const PrjPopControlShape.fill([
+      'M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z',
+    ]),
+    Icons.send_outlined: const PrjPopControlShape.stroke([
+      'M3 4L21 12L3 20L6 12ZM6 12H21',
+    ], width: 1.7),
     Icons.send_rounded: const PrjPopControlShape.fill([
       'M3.6 4.3a1 1 0 0 1 1.3-1.2l16 8a1 1 0 0 1 0 1.8l-16 8a1 1 0 0 1-1.3-1.2L5.6 13H12a1 1 0 0 0 0-2H5.6Z',
     ]),

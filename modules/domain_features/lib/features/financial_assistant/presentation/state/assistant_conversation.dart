@@ -16,6 +16,7 @@ import '../../../../core/domain/entities/transaction_entity.dart';
 import '../../../report/domain/report_range.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../../domain/entities/assistant_entry.dart';
+import '../../domain/entities/assistant_explicit_fields.dart';
 import '../../domain/entities/assistant_request.dart';
 import '../../domain/entities/assistant_write_intent.dart';
 import '../../domain/usecases/assistant_ledger.dart';
@@ -24,6 +25,7 @@ import '../../domain/usecases/load_assistant_catalog_usecase.dart';
 import 'assistant_message.dart';
 
 part 'assistant_conversation_recording.dart';
+part 'assistant_conversation_submission.dart';
 
 /// One route owns one conversation. None of its content is persisted.
 class AssistantConversation extends ChangeNotifier {
@@ -34,12 +36,15 @@ class AssistantConversation extends ChangeNotifier {
     this._session,
   ) {
     _account = _session.currentUser?.id;
+    unawaited(_prepareDraft());
     _subscription = _session.userStream.listen((_) {
       if (_account == _session.currentUser?.id) return;
       _account = _session.currentUser?.id;
-      _generation++;
+      _invalidateDraft();
       messages.clear();
       lastSaved = null;
+      draftCatalog = const AssistantCatalog([], []);
+      unawaited(_prepareDraft());
       _clearRequest();
       _retryInterpret = null;
       progress = null;
@@ -55,6 +60,7 @@ class AssistantConversation extends ChangeNotifier {
   String? _account;
   int _generation = 0;
   bool _hasDisposed = false;
+  Completer<bool>? _draftStop;
   final messages = <AssistantMessage>[];
   String? progress;
   bool get hasBusy => progress != null;
@@ -71,6 +77,13 @@ class AssistantConversation extends ChangeNotifier {
   TransactionEntity? _expected;
   AssistantEntry? _writtenEntry;
   TransactionEntity? lastSaved;
+  AssistantCatalog draftCatalog = const AssistantCatalog([], []);
+  void _publishDraftCatalog(AssistantCatalog book) {
+    draftCatalog = book;
+    notifyListeners();
+  }
+
+  bool get canStop => hasBusy && _recordId == null;
   Future<void> Function()? _retryInterpret;
 
   bool Function() _scope() {
@@ -154,6 +167,7 @@ class AssistantConversation extends ChangeNotifier {
       if (!current()) return;
       final book = catalog.tryGetSuccess();
       if (book == null) return _retryNotice();
+      draftCatalog = book;
 
       final result = await _interpret(
         text: input,
@@ -242,7 +256,7 @@ class AssistantConversation extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _stage(String value) {
+  void _stage(String? value) {
     progress = value;
     notifyListeners();
   }
@@ -271,7 +285,7 @@ class AssistantConversation extends ChangeNotifier {
   @override
   void dispose() {
     _hasDisposed = true;
-    _generation++;
+    _invalidateDraft();
     unawaited(_subscription.cancel());
     super.dispose();
   }
