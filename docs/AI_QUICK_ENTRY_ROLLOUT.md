@@ -24,7 +24,7 @@ that cannot read the input.
 | Key | Type | Default in the app | Meaning |
 |---|---|---|---|
 | `ai_quick_entry_enabled` | Boolean | `true` | Cloud AI parsing on / off for this device. |
-| `ai_quick_entry_daily_limit` | Number | `5` | Cloud AI calls per device per day (receipts and text). |
+| `ai_quick_entry_daily_limit` | Number | `15` | Shared cloud AI calls per device per day (Smart Entry, Report advice and Financial Assistant). |
 
 A key that is not defined in the console keeps the app default, so **shipping this build opens the cloud AI to
 every region**. To roll out in stages instead, create the keys *before* the build reaches users:

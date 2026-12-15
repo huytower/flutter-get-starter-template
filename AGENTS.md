@@ -19,6 +19,8 @@ and follow its **Related requirements** and rule references wherever they affect
 the relevant acceptance checks and sequence diagram when implementing or reviewing a workflow. Use
 the roadmap status to distinguish shipped behaviour from planned work. For Assistant changes that touch the website
 or OS widgets, also load the [Assistant platform plan](docs/business_requirements/financial-assistant-platforms.md).
+For paused Chat Assistant work, read the [development memory](docs/business_requirements/financial-assistant-memory.md)
+before resuming. It records the disabled state, saved checkpoint and agreed behavior.
 
 For a handoff or after context compaction, retain the requirements file paths and any unresolved
 conditions. Reopen the source topics before continuing if their details are no longer in context.

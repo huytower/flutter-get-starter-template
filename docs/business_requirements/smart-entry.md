@@ -19,7 +19,8 @@ consent to share data with Gemini. Smart Entry also supports on-device text pars
   the user can withdraw it in Profile at any time.
 - **Without consent the AI features are locked** under `CcLockOverlay`. Tapping a consent lock opens the
   consent sheet. The Smart Entry control stays locked until the user opts in, even where local parsing is available.
-- **Daily limit:** Gemini Smart Entry calls default to **5 per device per day** in release builds. Remote Config
+- **Daily limit:** Gemini calls share a default cap of **15 per device per day** across Smart Entry, Report advice
+  and the Financial Assistant in release builds. Remote Config
   can change the cap. Debug builds are uncapped. The counter is stored on the device and resets on reinstall.
 - **Currency and language:** After the onboarding guideline is complete, the input is offered where cloud parsing
   is enabled or the on-device parser supports the book currency and app language. On-device parsing uses

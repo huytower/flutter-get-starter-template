@@ -39,10 +39,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LiquidWalletListRoute.page, path: AppRoute.walletList.path),
     AutoRoute(page: WalletDetailRoute.page, path: AppRoute.walletDetail.path),
     AutoRoute(page: TransactionRoute.page, path: AppRoute.transaction.path),
-    AutoRoute(
-      page: FinancialAssistantRoute.page,
-      path: AppRoute.financialAssistant.path,
-    ),
+    // Chat Assistant is temporarily disabled; keep its page for re-enabling.
     AutoRoute(page: CommentRoute.page, path: AppRoute.comment.path),
     AutoRoute(page: CommentDetailRoute.page, path: AppRoute.commentDetail.path),
     AutoRoute(page: BudgetLimitListRoute.page, path: AppRoute.budgetLimit.path),
