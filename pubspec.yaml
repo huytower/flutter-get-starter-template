@@ -1,7 +1,7 @@
 name: mobile_flutter_template
 description: Mobile Flutter Template's Overview
 publish_to: none
-version: 2.0.0+27
+version: 2.1.0+28
 
 environment:
   sdk: '^3.12.0'
@@ -109,7 +109,9 @@ dependency_overrides:
   # className, so jni looks up the descriptor "Landroid/content/Context;".
   # Pin the last pigeon-based release. Remove once upstream is fixed.
   path_provider_android: 2.2.17
-  cli_util: ^0.5.0
+  # vector_graphics_compiler 1.3.9 needs flutterExecutable from cli_util 0.6.2.
+  # flutter_launcher_icons 0.14.x still caps cli_util at ^0.4.1.
+  cli_util: ^0.6.2
   # auto_route_generator 10.6.0 (latest) caps analyzer <14, but Flutter 3.50's
   # pinned test_api forces test >=1.31.2 (analyzer 13-14) and hive_ce_generator
   # >=1.11.3 needs analyzer ^14. Upper bound: injectable_generator 3.1.3 ->
