@@ -36,19 +36,21 @@ and [reporting ranges](business_requirements/reporting.md).
 | [Transaction categories](business_requirements/categories.md) | Category types and groups, age-based defaults and the transaction entry selector. | §7 |
 
 [Chat Assistant development memory](business_requirements/financial-assistant-memory.md) records the
-2026-12-15 pause, saved implementation checkpoint and requirements to retain on resume.
+historical 2026-12-15 pause, the resumed 2026-12-16 branch checkpoint and requirements to retain.
 
 ## AI Integration
 
 [Smart Entry and suggestions](business_requirements/smart-entry.md) covers current parsing, autofill, previews and AI limits.
 
-### Planned Financial Assistant
+### Financial Assistant mobile [Partial]
 
 - [Shared implementation plan and acceptance checks](business_requirements/financial-assistant.md) cover chat inputs,
-  evidence, duplicate checks, dates, automatic recording and Report navigation.
+  evidence, required-field guidance, duplicate checks, dates, recording after explicit Send and
+  verified Report navigation. Mobile code is present on the current development branch; see the topic
+  for availability and device-verification status.
 - [Website and Android/iOS home-screen widgets](business_requirements/financial-assistant-platforms.md) **[Planned]**
   adds browser chat in the signed-in dashboard and a widget entry point into the mobile Assistant.
 
 #### Sequence diagram
 
-[Financial Assistant sequence](business_requirements/financial-assistant-sequence.md) traces the planned flow through verification and Report navigation.
+[Financial Assistant sequence](business_requirements/financial-assistant-sequence.md) traces the mobile flow through verification and Report navigation, with planned website/widget entry branches.

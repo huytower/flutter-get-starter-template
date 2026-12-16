@@ -8,7 +8,7 @@ Current parsing, consent, autofill, previews, suggestions and AI entry limits.
 
 - [Eligibility](access-levels.md)
 - [Location privacy](accounts-privacy.md#privacy-location-data)
-- [Planned chat-based recording](financial-assistant.md)
+- [Chat-based recording and its current development status](financial-assistant.md)
 
 ## AI Integration
 

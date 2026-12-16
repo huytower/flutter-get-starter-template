@@ -1,4 +1,4 @@
-# Planned Financial Assistant
+# Financial Assistant
 
 Chat inputs and guides, text evidence, duplicate and date checks, automatic recording and planned platform extensions.
 
@@ -12,15 +12,17 @@ Chat inputs and guides, text evidence, duplicate and date checks, automatic reco
 - [Existing transaction rules](transactions.md)
 - [Report ranges and record navigation](reporting.md)
 
-## Planned Financial Assistant
+## Mobile implementation status
 
-**Temporarily disabled (2026-12-15):** Hide the mobile Assistant launcher
-("Trợ Lý Sổ Sách Xịn") and unregister its app route. Keep the implementation
-for re-enabling later. Smart Entry and AI advice in Reports remain available.
-While disabled, verify that the launcher is absent and the Assistant route cannot open.
-The implementation plan and acceptance checks below apply when the feature is re-enabled.
+**[Partial] Mobile development checkpoint, 2026-12-16:** On branch
+`feat/financial-assistant`, inspected at `840f426a`, the mobile route is registered and the
+launcher is present on the Transaction tab while the bottom bar is visible. The 2026-12-15
+disable notice is historical. The merge from `qltc` is `c92cc497`. This records the current
+branch implementation; it does not assert a production release. Website and home-screen
+widget extensions remain planned. See the [development memory](financial-assistant-memory.md)
+for the checkpoint, accepted composer behavior and verification limits.
 
-**[Planned]** The Grok-inspired Assistant accepts a task in chat, checks the current book and records
+The implemented mobile Assistant accepts a task in chat, checks the current book and records
 eligible income or expenses through the existing transaction use case. A clear request to record a
 transaction authorizes that write. The Assistant asks when material information is missing, the result
 could duplicate a transaction, or the requested date must change. Other requests stay read-only.
@@ -30,7 +32,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 1. **Build the chat and guidance.** Open a standalone Assistant page on the app's Light or Dark surface
    through a typed route. Use the Assistant artwork for the Profile's selected Standard or Pop style in
-   both the launcher and chat backdrop. Use the app typography and shared input and suggestion components.
+   both the launcher and chat avatars. Use the app typography and shared input and suggestion components.
    Support multi-turn text, mic dictation into an editable composer, and conversation screenshots
    from camera or gallery. Tapping an input suggestion fills a template for the user to edit and send.
    Reuse the launcher, chat page, suggestion rail, media composer and guide asset in `cc_micro_features`.
@@ -38,8 +40,8 @@ Smart Entry continues to support form autofill and its existing preview flows.
    narrow screens and at large text sizes. Use the same currency catalog and amount formatter as Smart Entry
    for the examples, with the selected book currency and a localized wallet name. The ⓘ action opens a solid bottom sheet with page indicators
    and circular paging in both directions. Closing it preserves the draft, attachments, chat scroll
-   position and active task. While a task runs, reuse the guide animation with a label for the actual
-   step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
+   position and active task. While a task runs, show a centered processing label and progress in the fixed composer
+   toolbar for the actual step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
 
 2. **Convert inputs to text and check evidence.** Use the editable transcript for voice/audio and extract
    text from camera captures and gallery images. Evidence shown in chat is a short text excerpt from
@@ -98,7 +100,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
    the existing mobile page. Capture and send requests from the foreground chat. Follow the
    [widget implementation plan](financial-assistant-platforms.md#android-and-ios-home-screen-widgets).
 
-### I05 review
+### Accepted composer baseline (I05)
 
 From first open, show the greeting as a chat bubble with the style-specific avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
@@ -138,7 +140,8 @@ without directing the user to the Info button.
 
 Verify I05 first with an empty conversation, then with a recorded entry and a new two-line draft. Check the floating buttons, theme artwork,
 progress and tag edits in Light/Dark × Standard/Pop. Open the confirmed entry in Reports by its ID.
-Review I05 before extending draft guidance to I01–I04.
+The I05 visual baseline and shared amount/category/wallet progression have been approved in development.
+Further page-specific redesigns require a separate review. Device appearance still needs manual verification.
 
 ### Conversation lifetime
 
@@ -148,6 +151,21 @@ whether the last task was finished or unfinished. A widget follows the mobile se
 transactions remain available in Reports. Records needed for deduplication follow the transaction lifecycle.
 
 ### Acceptance checks
+
+- On this development branch, verify the launcher and registered route against the current availability
+  notice. Do not apply the historical disabled-state expectation to the resumed implementation.
+- With no note or date, supply amount, a valid category and a valid wallet. Expect an eligible request
+  to use today and an empty note, without asking for either optional field.
+- Select a 100K chip. Expect exactly 100K in the existing input and the next single-line question
+  “Danh mục?”. Selecting category then wallet completes the same draft without sending it.
+- Verify the AA row stays hidden until all three required fields are recognized. Missing amount shows
+  quick-value chips in the reserved row; missing category or wallet shows the corresponding choices.
+- Toggle each wallet balance without selecting the wallet or shifting the composer. For an expense,
+  insufficient wallets are disabled, exact balance is allowed, and unknown balances do not cause autofill.
+  With exactly two wallets and only one known eligible choice, autofill that choice without sending.
+  Income wallet choices are unaffected by expense-balance filtering.
+- During processing, keep the label and indicator centered at the same left inset as the draft status.
+  Scroll messages under the transparent Back/Info area without a fixed header strip clipping them.
 
 - Switch Standard/Pop and Light/Dark independently in Profile. Verify the launcher and chat artwork,
   readable messages, and the shared input and suggestion layouts at larger text sizes.

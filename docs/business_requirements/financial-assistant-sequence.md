@@ -13,8 +13,10 @@ Mermaid sequence for mobile chat and planned website and widget entry, through r
 
 ## Sequence diagram
 
-The mobile Assistant is temporarily disabled as of 2026-12-15: its launcher is
-hidden and its app route is unregistered. The sequence below applies when re-enabled.
+The mobile route and Transaction-tab launcher are present on `feat/financial-assistant` at
+`840f426a` (2026-12-16). The 2026-12-15 disablement is historical. This sequence describes the
+current development implementation; the website and home-screen widget entry branches remain planned.
+See the [development memory](financial-assistant-memory.md) before continuing work.
 
 ```mermaid
 sequenceDiagram
@@ -42,12 +44,18 @@ sequenceDiagram
     end
     E->>C: Open the Assistant page
     opt New app session or browser page
-        C-->>U: Show greeting bubble and guided composer at 0/5
+        C-->>U: Show greeting bubble and fixed composer with three required fields
         C->>R: Load local wallets and categories for draft suggestions
         R-->>C: Update suggestions for the current account
     end
 
     Note over C,A: Require amount, wallet and category; note is optional and omitted date defaults to today
+    loop Complete the unsent draft
+        C-->>U: Ask only the next missing field on one line
+        U->>C: Type or select amount, category or wallet
+        C-->>U: Keep the selected abbreviation and update indicator in place
+    end
+    Note over U,C: Amount shows quick chips and read-only currency; AA edits appear only when complete
     opt Choosing an expense wallet
         C->>R: Read current wallet balances and convert for comparison
         R-->>C: Known balances or unavailable values

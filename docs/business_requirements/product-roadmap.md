@@ -8,7 +8,7 @@ App scope, delivery phases, release blockers and accepted limitations.
 
 - [Eligibility](access-levels.md)
 - [AI on the roadmap](smart-entry.md)
-- [Planned Assistant](financial-assistant.md)
+- [Assistant implementation and platform plan](financial-assistant.md)
 
 ## 1. Overview
 The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal finance management system designed with the philosophy: **"Smart, Effective, and Disciplined Spending"**. It helps users track income/expenses, manage multiple wallets, maintain a financial "survival" runway, and use AI for fast data entry and advice.
@@ -85,9 +85,10 @@ The Sổ Sách Xịn (Quản Lý Tài Chính) application is a modular personal 
 - [Planned] Community chat tab (when monthly active users reach 1000)
 
 ### Future feature (delivery phase to be decided)
-- [Planned] **Financial Assistant** (Grok-inspired Assistant/Bot) — accept tasks by text, voice or image,
-  check the book, record eligible income or expenses and open the verified transaction in Reports.
-  Validate the in-app flow first. Then extend it to the signed-in website and an **Open Assistant** action
+- [Partial] **Financial Assistant mobile** — the current development branch includes task input by text,
+  voice or image, book checks, eligible income/expense recording after explicit Send, and verified
+  Report navigation. Device acceptance is pending. Website and home-screen widget support remain
+  [Planned]. Validate the in-app flow before extending it to the signed-in website and an **Open Assistant** action
   in the Android/iOS home-screen widgets. [Shared plan](financial-assistant.md#implementation-plan) ·
   [Platform plan](financial-assistant-platforms.md)
 
