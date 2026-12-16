@@ -31,7 +31,7 @@ sequenceDiagram
     participant P as Report page
 
     alt Android or iOS app
-        U->>E: Tap the in-app Assistant button
+        U->>E: Tap Assistant at the bottom navigation edge (page launcher beside a rail)
     else Signed-in website (planned)
         U->>E: Open Assistant from the dashboard
     else Android or iOS home-screen widget (planned)

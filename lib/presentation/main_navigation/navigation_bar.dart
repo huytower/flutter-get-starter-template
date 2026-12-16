@@ -220,6 +220,7 @@ class _NavigationBarState extends State<NavigationBar>
         child: mainShell.watchTabs(
           () => CcAdaptiveNavigationScaffold(
             destinations: _destinations,
+            navigationBuilder: _buildNavigation,
             currentIndex: _currentIndex,
             onSelect: _setIndex,
             primaryIndex: _indexEntry,
@@ -242,10 +243,31 @@ class _NavigationBarState extends State<NavigationBar>
     );
   }
 
+  Widget _buildNavigation(Widget navigation) {
+    if (_currentIndex != _indexEntry ||
+        context.windowSizeClass.hasAtLeast(CcWindowSizeClass.expanded)) {
+      return navigation;
+    }
+    return ListenableBuilder(
+      listenable: _barController,
+      builder: (context, _) => CcAssistantLauncher(
+        hasNavigationOverlay: true,
+        hasVisible: !_barController.hasHidden,
+        label: el.tr(PrjLocaleKeys.assistant_title),
+        artwork: context.assistantArtwork,
+        onOpen: () => context.router.push(const FinancialAssistantRoute()),
+        child: navigation,
+      ),
+    );
+  }
+
   Widget _buildContent() {
     if (showSplash) return const Center(child: CcLoadingIconWidget());
     final page = mainShell.buildTab(MainTab.fromIndex(_currentIndex));
-    if (_currentIndex != _indexEntry) return page;
+    if (_currentIndex != _indexEntry ||
+        !context.windowSizeClass.hasAtLeast(CcWindowSizeClass.expanded)) {
+      return page;
+    }
     return ValueListenableBuilder<bool>(
       valueListenable: mainShell.hasBarHeldHidden,
       child: page,

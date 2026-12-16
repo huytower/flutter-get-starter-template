@@ -4,6 +4,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
@@ -11,6 +12,7 @@ import '../../../../core/domain/entities/wallet_entity.dart';
 import '../../../../core/presentation/helper/quick_amount_values.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../report/domain/report_range.dart';
+import '../../../wallet/presentation/helper/wallet_pop_icons.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../state/financial_assistant_draft.dart';
 
@@ -188,23 +190,51 @@ class FinancialAssistantDraftSuggestions {
       builder: (context) => CcPickerSheetFrame(
         title: el.tr(PrjLocaleKeys.assistant_wallet_label),
         icon: Icons.account_balance_wallet_outlined,
-        body: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final wallet in catalog.wallets)
-              ListTile(
-                title: Text(
-                  catalog.walletLabel(wallet),
-                  style: context.ccTextTheme.bodyMedium,
+        body: CcSymmetricPadding(
+          horizontal: CcPaddingParams.PAGE_MD,
+          vertical: CcPaddingParams.SPACE_SM,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final wallet in catalog.wallets)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: context.respPadding(CcPaddingParams.SPACE_SM),
+                  ),
+                  child: Semantics(
+                    enabled: !_hasInsufficient(wallet, draft),
+                    child: Opacity(
+                      opacity: _hasInsufficient(wallet, draft) ? 0.45 : 1,
+                      child: CcOptionTile(
+                        leading: PrjStyleIcon(
+                          popIcon: WalletPopIcons.of(wallet.type),
+                          popSize: context.respIconSize(baseSize: 24),
+                          child: CcIconToken(
+                            iconDataFromCode(wallet.iconCode),
+                            size: context.respIconSize(baseSize: 24),
+                          ),
+                        ),
+                        title: catalog.walletLabel(wallet),
+                        trailingText: catalog.balances[wallet.id] == null
+                            ? '—'
+                            : MoneyFormatter.formatWithSymbol(
+                                catalog.balances[wallet.id]!,
+                                currencyCode: wallet.currencyCode,
+                              ),
+                        trailingColor: (catalog.balances[wallet.id] ?? 0) < 0
+                            ? context.ccStatusColors.error
+                            : context.ccStatusColors.success,
+                        onTap: _hasInsufficient(wallet, draft)
+                            ? null
+                            : () => Navigator.of(
+                                context,
+                              ).pop(catalog.walletLabel(wallet)),
+                      ),
+                    ),
+                  ),
                 ),
-                enabled: !_hasInsufficient(wallet, draft),
-                onTap: _hasInsufficient(wallet, draft)
-                    ? null
-                    : () => Navigator.of(
-                        context,
-                      ).pop(catalog.walletLabel(wallet)),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

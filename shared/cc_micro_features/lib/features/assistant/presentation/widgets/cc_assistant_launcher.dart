@@ -11,12 +11,17 @@ class CcAssistantLauncher extends StatelessWidget {
     required this.onOpen,
     this.hasVisible = true,
     this.artwork,
+    this.hasNavigationOverlay = false,
   });
 
   final Widget child;
   final String label;
   final VoidCallback onOpen;
   final bool hasVisible;
+
+  /// Overlays the upper trailing edge of bottom navigation supplied as [child].
+  /// The strip reserves the protruding half, keeping page actions clear.
+  final bool hasNavigationOverlay;
 
   /// Optional branded icon supplied by the host, including its own colours.
   final ImageProvider<Object>? artwork;
@@ -31,16 +36,22 @@ class CcAssistantLauncher extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final image = artwork;
     return Stack(
-      fit: StackFit.expand,
+      fit: hasNavigationOverlay ? StackFit.loose : StackFit.expand,
       children: [
-        MediaQuery(
-          data: media.copyWith(
-            padding: padding.copyWith(
-              bottom: padding.bottom + (show ? diameter + gap : 0),
+        if (hasNavigationOverlay)
+          Padding(
+            padding: EdgeInsets.only(top: show ? diameter / 2 : 0),
+            child: child,
+          )
+        else
+          MediaQuery(
+            data: media.copyWith(
+              padding: padding.copyWith(
+                bottom: padding.bottom + (show ? diameter + gap : 0),
+              ),
             ),
+            child: child,
           ),
-          child: child,
-        ),
         if (show)
           PositionedDirectional(
             end:
@@ -48,35 +59,40 @@ class CcAssistantLauncher extends StatelessWidget {
                 (Directionality.of(context) == TextDirection.ltr
                     ? padding.right
                     : padding.left),
-            bottom: padding.bottom + gap,
-            child: SizedBox.square(
-              dimension: diameter,
-              child: FloatingActionButton(
-                heroTag: null,
-                shape: const CircleBorder(),
-                tooltip: label,
-                backgroundColor: image == null
-                    ? scheme.primary
-                    : Colors.transparent,
-                foregroundColor: image == null
-                    ? scheme.onPrimary
-                    : scheme.primary,
-                elevation: image == null ? null : 0,
-                focusElevation: image == null ? null : 0,
-                hoverElevation: image == null ? null : 0,
-                highlightElevation: image == null ? null : 0,
-                onPressed: onOpen,
-                child: image == null
-                    ? CcPackIcon(
-                        Icons.sms_rounded,
-                        color: scheme.onPrimary,
-                        size: context.respIconSize(baseSize: 22),
-                      )
-                    : Image(
-                        image: image,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
-                      ),
+            top: hasNavigationOverlay ? 0 : null,
+            bottom: hasNavigationOverlay ? null : padding.bottom + gap,
+            child: Align(
+              alignment: Alignment.center,
+              widthFactor: 1,
+              child: SizedBox.square(
+                dimension: diameter,
+                child: FloatingActionButton(
+                  heroTag: null,
+                  shape: const CircleBorder(),
+                  tooltip: label,
+                  backgroundColor: image == null
+                      ? scheme.primary
+                      : Colors.transparent,
+                  foregroundColor: image == null
+                      ? scheme.onPrimary
+                      : scheme.primary,
+                  elevation: image == null ? null : 0,
+                  focusElevation: image == null ? null : 0,
+                  hoverElevation: image == null ? null : 0,
+                  highlightElevation: image == null ? null : 0,
+                  onPressed: onOpen,
+                  child: image == null
+                      ? CcPackIcon(
+                          Icons.sms_rounded,
+                          color: scheme.onPrimary,
+                          size: context.respIconSize(baseSize: 22),
+                        )
+                      : Image(
+                          image: image,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
+                ),
               ),
             ),
           ),

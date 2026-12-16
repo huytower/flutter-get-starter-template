@@ -47,7 +47,9 @@ The statements in this section describe the earlier paused checkout, not the res
 
 ## Agreed behavior
 
-- Standalone chat page opened by a floating button above and clear of the bottom navigation bar.
+- Standalone chat page opened by a button over the upper trailing edge of the bottom navigation bar.
+  The navigation strip reserves its protruding half; transaction form actions remain clear of its touch
+  target. Hide it with the bar or keyboard. Rail windows keep the page launcher.
 - Text conversation, mic dictation into an editable input, camera capture and gallery input.
 - Evidence displayed in chat is a concise text excerpt for all input sources.
 - Choosing tags and autofilling a wallet update only the draft. Explicit Send submits the task.

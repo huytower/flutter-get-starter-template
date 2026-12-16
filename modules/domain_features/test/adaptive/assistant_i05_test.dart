@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'package:cc_micro_features/export_micro_features.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage, CcSpeechRecognizer;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
-    show CcReferenceWindows, CcPickerSheetFrame, CcQuickValueChips;
+    show
+        CcReferenceWindows,
+        CcPickerSheetFrame,
+        CcQuickValueChips,
+        CcOptionTile;
 import 'package:domain_features/core/constant/currency_constants.dart';
+import 'package:domain_features/core/currency/money_formatter.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
@@ -327,6 +332,31 @@ void main() {
         contains('VCB salary'),
       );
       expect(find.byTooltip(_confirm), findsOneWidget);
+      await tester.tap(find.text(el.tr(PrjLocaleKeys.assistant_edit_wallet)));
+      await tester.pumpAndSettle();
+      final options = tester
+          .widgetList<CcOptionTile>(find.byType(CcOptionTile))
+          .toList();
+      expect(options.length, 2);
+      expect(options.first.leading, isNotNull);
+      expect(options.first.title, el.tr(PrjLocaleKeys.wallet_cash));
+      expect(
+        options.first.trailingText,
+        MoneyFormatter.formatWithSymbol(
+          20000,
+          currencyCode: wallets.first.currencyCode,
+        ),
+      );
+      expect(options.first.onTap, isNull);
+      expect(options.last.title, 'VCB salary');
+      expect(options.last.onTap, isNotNull);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is CcOptionTile && widget.title == 'VCB salary',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CcPickerSheetFrame), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -339,7 +369,11 @@ void main() {
     await tester.tap(find.text(el.tr(PrjLocaleKeys.assistant_edit_wallet)));
     await tester.pumpAndSettle();
     expect(find.byType(CcPickerSheetFrame), findsOneWidget);
-    await tester.tap(find.text(el.tr(PrjLocaleKeys.wallet_cash)).last);
+    final tile = tester.widget<CcOptionTile>(find.byType(CcOptionTile).first);
+    expect(tile.leading, isNotNull);
+    expect(tile.title, el.tr(PrjLocaleKeys.wallet_cash));
+    expect(tile.trailingText, '—');
+    await tester.tap(find.byType(CcOptionTile).first);
     await tester.pumpAndSettle();
     expect(find.byType(CcPickerSheetFrame), findsNothing);
     expect(

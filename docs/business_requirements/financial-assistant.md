@@ -117,7 +117,10 @@ row only after all three required fields are complete. While asking for the amou
 reserved row for CcQuickValueChips, labelled by QuickAmountValues with the draft currency and the
 expense form age-based suggestions. Render the abbreviated amount without a currency symbol and
 insert exactly the chosen chip label (for example 100K) into the existing draft without sending. Hide it again if a required field is removed.
-Change wallet opens an adaptive bottom sheet with the shared picker frame.
+Change wallet opens an adaptive bottom sheet with the shared picker frame. Each wallet row uses
+CcOptionTile, matching currency selection: style-aware wallet icon in the leading circle, wallet
+name in the center and current balance in the wallet currency at the right. Insufficient expense
+wallets remain disabled and visually muted.
 Wallet tags have an independent expand/collapse control for the current balance in the wallet currency.
 Use GetWalletBookBalanceUseCase rather than the opening balance. For expenses, disable choices whose
 known balance, converted to the draft currency, is below the amount. Equality remains selectable.
@@ -167,6 +170,10 @@ transactions remain available in Reports. Records needed for deduplication follo
 - During processing, keep the label and indicator centered at the same left inset as the draft status.
   Scroll messages under the transparent Back/Info area without a fixed header strip clipping them.
 
+- On bottom-bar windows, dock the launcher over the upper trailing edge of the navigation bar.
+  Include its protruding half in the navigation inset so transaction forms can scroll clear of it.
+  Verify separate taps on Assistant, navigation destinations and the Borrow form's More details ticket.
+  Hide the launcher with the navigation bar or keyboard. Rail windows retain the page launcher.
 - Switch Standard/Pop and Light/Dark independently in Profile. Verify the launcher and chat artwork,
   readable messages, and the shared input and suggestion layouts at larger text sizes.
 - In Vietnamese, English, Korean, Japanese and Chinese, verify that the chat and guide are localized and
