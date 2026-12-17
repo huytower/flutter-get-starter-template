@@ -2,7 +2,9 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:message/export_message.dart';
 
 import 'assistant_amount.dart';
+import 'assistant_asset_fields.dart';
 import 'assistant_catalog.dart';
+import 'assistant_operation.dart';
 import 'assistant_request.dart';
 
 /// Preserves explicit labelled fields without guessing a wallet or category.
@@ -28,12 +30,17 @@ class AssistantExplicitFields {
       r'^\s*(?:ghi\s+(?:khoản\s+)?)?(chi|thu)(?:\s+(?:tiêu|nhập))?\s*(?:số tiền\s*)?(?:là\s*)?',
       caseSensitive: false,
     ).firstMatch(text);
-    final type = prefix == null
-        ? request.type
-        : prefix.group(1)!.toLowerCase() == 'chi'
-        ? 'expense'
-        : 'income';
-    final resolvedAmount = prefix == null
+    final operation = AssistantOperation.prefix(text);
+    final type =
+        operation?.type ??
+        (prefix == null
+            ? request.type
+            : prefix.group(1)!.toLowerCase() == 'chi'
+            ? 'expense'
+            : 'income');
+    final resolvedAmount = operation != null
+        ? AssistantAmount.parsePrefix(text.substring(operation.end))
+        : prefix == null
         ? null
         : AssistantAmount.parsePrefix(text.substring(prefix.end));
     final walletLabel = labelled(PrjLocaleKeys.assistant_wallet_label);
@@ -58,6 +65,7 @@ class AssistantExplicitFields {
     final hasValidDate =
         date != null && date.toIso8601String().substring(0, 10) == dateText;
     final note = labelled(PrjLocaleKeys.transaction_note);
+    final assets = AssistantAssetFields(text, catalog, type ?? '');
     return AssistantRequest(
       action: request.action,
       type: type,
@@ -66,6 +74,16 @@ class AssistantExplicitFields {
           : request.amount,
       currency: request.currency,
       walletId: wallets.length == 1 ? wallets.single.id : request.walletId,
+      investmentWalletId:
+          (assets.hasAmbiguousInvestment || assets.hasUnresolvedExplicitAsset)
+          ? null
+          : assets.investment?.id ?? request.investmentWalletId,
+      liabilityId:
+          (assets.hasAmbiguousLiability ||
+              assets.hasUnresolvedExplicitAsset ||
+              assets.hasConflictingLiability)
+          ? null
+          : assets.liability?.liability.id ?? request.liabilityId,
       categoryId: categories.length == 1
           ? categories.single.id
           : request.categoryId,
@@ -79,12 +97,19 @@ class AssistantExplicitFields {
   }
 
   List<String> missing(AssistantRequest request, AssistantCatalog catalog) => [
-    if (!const {'income', 'expense'}.contains(request.type))
+    if (!AssistantOperation.types.contains(request.type))
       el.tr(PrjLocaleKeys.assistant_expense),
     if (request.amount == null) el.tr(PrjLocaleKeys.assistant_edit_amount),
     if (catalog.wallet(request.walletId) == null)
       el.tr(PrjLocaleKeys.assistant_wallet_label),
-    if (catalog.category(request.categoryId, request.type) == null)
+    if (AssistantOperation.isInvestment(request.type) &&
+        catalog.investment(request.investmentWalletId) == null)
+      el.tr(AssistantOperation.assetLabelKey(request.type)),
+    if (AssistantOperation.isDebt(request.type) &&
+        catalog.liability(request.liabilityId, request.type) == null)
+      el.tr(AssistantOperation.assetLabelKey(request.type)),
+    if (!AssistantOperation.assets.contains(request.type) &&
+        catalog.category(request.categoryId, request.type) == null)
       el.tr(PrjLocaleKeys.transaction_category),
   ];
 }

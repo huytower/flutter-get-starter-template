@@ -10,50 +10,11 @@ import 'package:multiple_result/multiple_result.dart';
 
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../../wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
+import '../entities/create_investment_transaction_params.dart';
 import '../entities/investment_direction.dart';
 import '../repositories/transaction_repository.dart';
 
-/// Input for [CreateInvestmentTransactionUseCase].
-class CreateInvestmentTransactionParams {
-  final InvestmentDirection direction;
-
-  /// The real (cash/bank/ewallet/emergency fund) wallet involved. Required
-  /// for both directions: for [contribute] capital leaves this wallet; for
-  /// [returnProfit] the recorded profit is credited to this wallet (real
-  /// money should land somewhere spendable, not inside the abstract
-  /// investment position).
-  final String? liquidWalletId;
-
-  /// An existing investment position (`WalletType.investment`). Required
-  /// unless [newItemName] is given (contribute only).
-  final String? investmentWalletId;
-
-  /// Name for a brand-new investment position, created on first contribute.
-  final String? newItemName;
-
-  final String categoryId;
-  final String categoryLabel;
-  final int? categoryIconCode;
-  final String? categoryIconFamily;
-
-  final int amount;
-  final String? note;
-  final DateTime date;
-
-  const CreateInvestmentTransactionParams({
-    required this.direction,
-    this.liquidWalletId,
-    this.investmentWalletId,
-    this.newItemName,
-    required this.categoryId,
-    required this.categoryLabel,
-    this.categoryIconCode,
-    this.categoryIconFamily,
-    required this.amount,
-    this.note,
-    required this.date,
-  });
-}
+export '../entities/create_investment_transaction_params.dart';
 
 /// Records a Chi ra/Thu vào move against an investment position
 /// (`WalletType.investment`), creating the wallet on first contribute when
@@ -83,6 +44,10 @@ class CreateInvestmentTransactionUseCase {
       );
     }
 
+    if (params.canWrite?.call() == false)
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
     final walletResult = await _resolveInvestmentWallet(params);
     if (walletResult.isError()) {
       return Error(walletResult.tryGetError()!);
@@ -90,6 +55,10 @@ class CreateInvestmentTransactionUseCase {
     final investmentWallet = walletResult.tryGetSuccess()!;
 
     if (params.investmentWalletId != null) {
+      if (params.canWrite?.call() == false)
+        return const Error(
+          CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+        );
       await _walletRepository.updateWallet(
         investmentWallet.copyWith(updatedAt: DateTime.now()),
       );
@@ -123,9 +92,8 @@ class CreateInvestmentTransactionUseCase {
         fromCurrency: inputCurrency,
         toCurrency: liquidWallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalLiquidAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalLiquidAmount = convResult.tryGetSuccess()!;
     }
 
     final balanceResult = await _getWalletBookBalance(liquidWalletId);
@@ -148,14 +116,15 @@ class CreateInvestmentTransactionUseCase {
         fromCurrency: inputCurrency,
         toCurrency: investmentWallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalInvestmentAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalInvestmentAmount = convResult.tryGetSuccess()!;
     }
 
-    final linkId = DateTime.now().microsecondsSinceEpoch.toString();
+    final linkId =
+        params.transactionId ??
+        DateTime.now().microsecondsSinceEpoch.toString();
     final legOut = TransactionEntity(
-      id: '${linkId}_out',
+      id: params.transactionId ?? '${linkId}_out',
       type: TransactionType.investmentOut,
       amount: finalLiquidAmount,
       category: params.categoryLabel,
@@ -177,11 +146,21 @@ class CreateInvestmentTransactionUseCase {
       currencyCode: investmentWallet.currencyCode,
     );
 
+    if (params.canWrite?.call() == false)
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
     final outResult = await _transactionRepository.createTransaction(legOut);
     if (outResult.isError()) {
       return Error(outResult.tryGetError()!);
     }
 
+    if (params.canWrite?.call() == false) {
+      await _transactionRepository.deleteTransaction(legOut.id);
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
+    }
     final inResult = await _transactionRepository.createTransaction(legIn);
     if (inResult.isError()) {
       await _transactionRepository.deleteTransaction(legOut.id);
@@ -213,13 +192,14 @@ class CreateInvestmentTransactionUseCase {
         fromCurrency: inputCurrency,
         toCurrency: liquidWallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalLiquidAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalLiquidAmount = convResult.tryGetSuccess()!;
     }
 
     final txn = TransactionEntity(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          params.transactionId ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       type: TransactionType.investmentReturn,
       amount: finalLiquidAmount,
       category: params.categoryLabel,
@@ -233,6 +213,10 @@ class CreateInvestmentTransactionUseCase {
       currencyCode: liquidWallet.currencyCode,
     );
 
+    if (params.canWrite?.call() == false)
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
     final result = await _transactionRepository.createTransaction(txn);
     if (result.isError()) {
       return Error(result.tryGetError()!);

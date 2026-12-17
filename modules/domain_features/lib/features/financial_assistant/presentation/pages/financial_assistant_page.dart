@@ -22,9 +22,11 @@ import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
 import '../../../transaction/presentation/widgets/receipt_source_sheet.dart';
+import '../../domain/entities/assistant_operation.dart';
 import '../../domain/usecases/assistant_ledger.dart';
 import '../../domain/usecases/interpret_assistant_request_usecase.dart';
 import '../../domain/usecases/load_assistant_catalog_usecase.dart';
+import '../helper/assistant_operation_style.dart';
 import '../state/assistant_conversation.dart';
 import '../state/assistant_save_effects.dart';
 import '../widgets/assistant_verified_result.dart';
@@ -143,10 +145,18 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
   CcAssistantComposerOptions _composerOptions(BuildContext context) {
     final suggestions = FinancialAssistantDraftSuggestions(
       _chat.draftCatalog,
-      _localize(_templates),
+      [
+        ..._localize(_templates),
+        for (final type in _chat.draftCatalog.allowedAssetTypes)
+          (
+            label: AssistantOperation.label(type),
+            prompt: '${AssistantOperation.label(type)} ',
+          ),
+      ],
       birthYear: _amountProfile?.$1 == _session.currentUser?.id
           ? _amountProfile?.$2
           : null,
+      operationColor: context.assistantOperationColor,
     );
     final hasDark = Theme.of(context).brightness == Brightness.dark;
     return CcAssistantComposerOptions(
@@ -168,12 +178,17 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       stopLabel: el.tr(PrjLocaleKeys.assistant_stop_request),
       onStop: _chat.canStop ? _chat.stop : null,
       pickImageSource: ReceiptSourceSheet.show,
-      suggestionColor: (label) =>
-          label == el.tr(PrjLocaleKeys.assistant_expense)
-          ? PrjColors.expenseAccent
-          : label == el.tr(PrjLocaleKeys.assistant_income)
-          ? PrjColors.incomeAccent
-          : null,
+      suggestionColor: (label) {
+        for (final type in AssistantOperation.assets) {
+          if (label == AssistantOperation.label(type))
+            return context.assistantOperationColor(type);
+        }
+        return label == el.tr(PrjLocaleKeys.assistant_expense)
+            ? context.expenseAccent
+            : label == el.tr(PrjLocaleKeys.assistant_income)
+            ? context.incomeAccent
+            : null;
+      },
     );
   }
 
@@ -222,6 +237,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
                   AssistantVerifiedResult(
                     transaction: transaction,
                     walletName: walletName,
+                    assetName: message.verifiedAssetName,
                     onView: () => context.router.push(
                       ReportDailyDetailRoute(
                         focusTransactionId: transaction.id,

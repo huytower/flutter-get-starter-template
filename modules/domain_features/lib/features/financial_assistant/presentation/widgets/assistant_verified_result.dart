@@ -2,10 +2,11 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/domain/entities/transaction_entity.dart';
+import '../../domain/entities/assistant_operation.dart';
+import '../helper/assistant_operation_style.dart';
 
 /// Compact verified entry. Notes and other details remain in the transaction.
 class AssistantVerifiedResult extends StatelessWidget {
@@ -13,28 +14,26 @@ class AssistantVerifiedResult extends StatelessWidget {
     super.key,
     required this.transaction,
     required this.walletName,
+    this.assetName,
     required this.onView,
   });
 
   final TransactionEntity transaction;
   final String walletName;
+  final String? assetName;
   final VoidCallback onView;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     final secondary = scheme.onSurfaceVariant.withValues(alpha: 0.75);
-    final amountColor = switch (transaction.type) {
-      TransactionType.expense => context.expenseAccent,
-      TransactionType.income => context.incomeAccent,
-      _ => scheme.primary,
-    };
+    final amountColor = context.assistantOperationColor(transaction.type);
     final today = DateUtils.isSameDay(transaction.date, DateTime.now());
     final amount = MoneyFormatter.formatWithSymbol(
       transaction.amount,
       currencyCode: transaction.currencyCode,
     );
-    final sign = transaction.type == TransactionType.expense ? '−' : '+';
+    final sign = AssistantOperation.isOutflow(transaction.type) ? '−' : '+';
     return SizedBox(
       width: double.infinity,
       child: Column(
@@ -112,7 +111,7 @@ class AssistantVerifiedResult extends StatelessWidget {
                 _metadata(
                   context,
                   Icons.category_outlined,
-                  transaction.category,
+                  assetName ?? transaction.category,
                 ),
                 _metadata(
                   context,

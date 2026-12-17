@@ -25,6 +25,10 @@ class AssistantSaveEffects {
       );
       unawaited(_guideline.completeTask('first_transaction'));
     }
+    if (transaction.hasInvestmentActivity)
+      unawaited(_guideline.completeTask('investment'));
+    if (transaction.hasDebtActivity)
+      unawaited(_guideline.completeTask('liability'));
     await _refresh.refreshAllLoaded();
   }
 }

@@ -11,6 +11,8 @@ Chat inputs and guides, text evidence, duplicate and date checks, automatic reco
 - [Current entry flows](smart-entry.md)
 - [Existing transaction rules](transactions.md)
 - [Report ranges and record navigation](reporting.md)
+- [Investment and debt forms](wallets-investments-debt.md)
+- [Level and VIP access](access-levels.md)
 
 ## Mobile implementation status
 
@@ -23,7 +25,7 @@ widget extensions remain planned. See the [development memory](financial-assista
 for the checkpoint, accepted composer behavior and verification limits.
 
 The implemented mobile Assistant accepts a task in chat, checks the current book and records
-eligible income or expenses through the existing transaction use case. A clear request to record a
+eligible income, expenses, investment contributions/returns and borrow/repay/lend/collect entries through the existing form use cases. A clear request to record a
 transaction authorizes that write. The Assistant asks when material information is missing, the result
 could duplicate a transaction, or the requested date must change. Other requests stay read-only.
 Smart Entry continues to support form autofill and its existing preview flows.
@@ -77,7 +79,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
 5. **Record once and verify the stored result.** For a valid request with no match, record automatically.
    For a request that was blocked as a duplicate, proceed after the eligible revision and **Continue**.
    Recheck account scope, date, duplicate status, wallet, category, currency and balance before writing.
-   Use `CreateTransactionUseCase` and preserve the normal post-save refresh and budget effects. Generate
+   Use `CreateTransactionUseCase` for income/expense, `CreateInvestmentTransactionUseCase` for contributions/returns, and `RecordLiabilityPaymentUseCase` for borrow/repay/lend/collect. Preserve the normal post-save refresh, guideline and expense budget effects. Generate
    a stable, account-scoped request ID for the write and make a retry recover the same transaction.
    Read the result back by transaction ID and compare the stored fields against the expected persisted
    values, including any normal date or currency conversion. A retry must check for its own prior write
@@ -146,6 +148,18 @@ progress and tag edits in Light/Dark × Standard/Pop. Open the confirmed entry i
 The I05 visual baseline and shared amount/category/wallet progression have been approved in development.
 Further page-specific redesigns require a separate review. Device appearance still needs manual verification.
 
+### Investment and debt entry
+
+The composer adds six direction tags using the translated labels from InvestmentForm, BorrowForm and LendForm. Selecting a tag edits the draft without sending it. Guide amount, investment position or liability, and liquid wallet. Reuse the forms' investment/liability quick amounts and show the current balance or outstanding amount on the selection rail.
+
+Investment requires LV2 or VIP. Borrow and lend operations require LV3 or VIP. Hide unavailable direction tags, omit their selectable assets from the prompt, and recheck the live gate before writing. Income/expense retain their existing access.
+
+Select an existing investment position or liability, including the synthetic liability groups supplied by GetLiabilityBalancesUseCase. Creating a position or loan still uses its existing form. Ask for a selection when a name is missing or ambiguous. Borrow/repay use borrow-direction liabilities. Lend/collect use lend-direction liabilities. Settled liabilities cannot be repaid or collected again, but may receive another borrow/lend leg.
+
+Contribute records the linked liquid out-leg and position in-leg. Return uses the existing Thu vào type and ROI semantics, including its current principal-withdrawal limitation. Borrow and collect credit the liquid wallet. Repay and lend debit it. Preserve the forms' currency conversion and wallet-balance checks. Reload outstanding before a settlement and reject an amount above it. Abort on unavailable conversion instead of persisting an unconverted amount in another currency.
+
+Retries reuse the request transaction ID. Verify the contribution's companion leg, position link and converted amounts before reporting success. Never duplicate a surviving leg when verification is incomplete. Cancellation before a write leaves balances unchanged, and cancellation between contribution legs rolls back the first leg. Duplicate checks distinguish the selected position or loan. Lookup excludes the mirror investment leg.
+
 ### Conversation lifetime
 
 Keep messages, drafts, evidence and pending questions in memory in the current app or browser session.
@@ -154,6 +168,12 @@ whether the last task was finished or unfinished. A widget follows the mobile se
 transactions remain available in Reports. Records needed for deduplication follow the transaction lifecycle.
 
 ### Acceptance checks
+
+- Exercise all six asset directions through tags, typed requests and follow-up selections. Verify that the liquid wallet and selected position/loan IDs persist through date corrections.
+- Test LV1, LV2, LV3 and VIP. A request with valid model-supplied IDs must still fail if the operation is locked.
+- Verify contribution pairing, currency amounts on both legs, a failed mirror write, retry after a partial result, cancellation, and unambiguous selection.
+- Verify live outstanding for repay/collect, insufficient funds for contribute/repay/lend, and failure without a financial write when currency conversion is unavailable.
+
 
 - With an empty editor, verify one line. Type past its wrap point and verify a smooth expansion to two lines, then clear it and verify it shrinks. Repeat with reduced motion.
 - Verify one camera button, camera/gallery source selection, cancellation without losing the draft, and no separate gallery toolbar button.

@@ -17,6 +17,7 @@ import '../../../report/domain/report_range.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../../domain/entities/assistant_entry.dart';
 import '../../domain/entities/assistant_explicit_fields.dart';
+import '../../domain/entities/assistant_operation.dart';
 import '../../domain/entities/assistant_request.dart';
 import '../../domain/entities/assistant_write_intent.dart';
 import '../../domain/usecases/assistant_ledger.dart';

@@ -8,6 +8,8 @@ class AssistantRequest {
     this.currency,
     this.walletId,
     this.categoryId,
+    this.investmentWalletId,
+    this.liabilityId,
     this.date,
     this.hasTime = false,
     this.note,
@@ -22,6 +24,8 @@ class AssistantRequest {
   final String? currency;
   final String? walletId;
   final String? categoryId;
+  final String? investmentWalletId;
+  final String? liabilityId;
   final DateTime? date;
   final bool hasTime;
   final String? note;
@@ -36,6 +40,8 @@ class AssistantRequest {
     currency: currency,
     walletId: walletId,
     categoryId: categoryId,
+    investmentWalletId: investmentWalletId,
+    liabilityId: liabilityId,
     date: value,
     hasTime: hasTime,
     note: note,
@@ -48,6 +54,8 @@ class AssistantRequest {
     'currency': currency,
     'walletId': walletId,
     'categoryId': categoryId,
+    'investmentWalletId': investmentWalletId,
+    'liabilityId': liabilityId,
     'date': date?.toIso8601String(),
     'hasTime': hasTime,
     'note': note,

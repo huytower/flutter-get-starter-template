@@ -4,6 +4,10 @@ Updated on 2026-12-16 after the user pulled `qltc` into the feature branch and r
 documentation synchronization before further feature updates. The earlier pause is retained below
 as history. Read the live branch and code before using any checkpoint as a current state.
 
+## Asset integration on feature/chat-assistant
+
+The chat now exposes the forms' six investment/debt directions. It selects existing positions and liabilities, including synthetic liability groups, and uses the original form use cases. Contribution pairing, current outstanding, currency checks, stable request IDs and verification remain in the write path. Access follows UserLevelStatusEntity, and unavailable operations have no prompt assets or direction tags. Position/loan creation remains in its existing form. Investment returns preserve the existing Thu vào and ROI behavior.
+
 ## Chat presentation update on feature/chat-assistant
 
 The user approved the reviewed chat layout and requested implementation on `feature/chat-assistant`. The remote had no branch with that name, so this branch starts at `qltc` commit `b132caae`. SDK files and the parent SDK pointer are unchanged.

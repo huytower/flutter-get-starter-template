@@ -14,15 +14,19 @@ import '../../../../core/presentation/helper/transaction_form_helpers.dart';
 import '../../../report/domain/report_range.dart';
 import '../../../wallet/presentation/helper/wallet_pop_icons.dart';
 import '../../domain/entities/assistant_catalog.dart';
+import '../../domain/entities/assistant_operation.dart';
 import '../state/financial_assistant_draft.dart';
+import 'financial_assistant_asset_suggestions.dart';
 
 class FinancialAssistantDraftSuggestions {
   const FinancialAssistantDraftSuggestions(
     this.catalog,
     this.templates, {
     this.birthYear,
+    this.operationColor,
   });
 
+  final Color Function(String)? operationColor;
   final AssistantCatalog catalog;
   final int? birthYear;
   final List<({String label, String prompt})> templates;
@@ -30,6 +34,17 @@ class FinancialAssistantDraftSuggestions {
   CcAssistantDraft describe(String text) {
     final draft = FinancialAssistantDraft(text, catalog);
     const total = 3;
+    if (AssistantOperation.assets.contains(draft.transactionType)) {
+      return FinancialAssistantAssetSuggestions(
+        catalog,
+        birthYear,
+        operationColor?.call(draft.transactionType),
+      ).describe(
+        draft,
+        pickWallet: (context) => _pickWallet(context, draft),
+        pickDate: (context) => _pickDate(context, draft),
+      );
+    }
     if (!draft.hasRecordIntent) {
       return CcAssistantDraft(
         progress: text.trim().isEmpty
@@ -171,7 +186,7 @@ class FinancialAssistantDraftSuggestions {
 
   bool _hasInsufficient(WalletEntity wallet, FinancialAssistantDraft draft) {
     final available = catalog.spendable[wallet.id];
-    return draft.transactionType == 'expense' &&
+    return AssistantOperation.isOutflow(draft.transactionType) &&
         draft.amount != null &&
         catalog.balanceCurrency == draft.currencyCode &&
         available != null &&

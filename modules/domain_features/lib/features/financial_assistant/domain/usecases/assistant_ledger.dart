@@ -11,12 +11,20 @@ import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/domain/usecases/create_transaction_usecase.dart';
 import '../entities/assistant_catalog.dart';
 import '../entities/assistant_entry.dart';
+import '../entities/assistant_operation.dart';
 import '../entities/assistant_request.dart';
+import 'assistant_asset_ledger.dart';
 
 @injectable
 class AssistantLedger {
-  const AssistantLedger(this._repository, this._create, this._conversion);
+  const AssistantLedger(
+    this._repository,
+    this._create,
+    this._conversion,
+    this._assets,
+  );
 
+  final AssistantAssetLedger _assets;
   final TransactionRepository _repository;
   final CreateTransactionUseCase _create;
   final CurrencyConversionService _conversion;
@@ -25,6 +33,8 @@ class AssistantLedger {
     AssistantRequest request,
     AssistantCatalog catalog,
   ) async {
+    if (AssistantOperation.assets.contains(request.type))
+      return _assets.resolve(request, catalog);
     final wallet = catalog.wallet(request.walletId);
     final category = catalog.category(request.categoryId, request.type);
     final date = request.date ?? DateTime.now();
@@ -69,10 +79,20 @@ class AssistantLedger {
     if (records == null) return Error(result.tryGetError()!);
     return Success(
       records.where((record) {
-        if (record.type != entry.category.type ||
+        if (record.type != entry.transactionType ||
             record.walletId != entry.wallet.id ||
             record.currencyCode != entry.wallet.currencyCode)
           return false;
+        if (entry.investment != null &&
+            record.investmentWalletId != entry.investment!.id)
+          return false;
+        if (entry.liability != null) {
+          final debt = entry.liability!.liability;
+          if (record.liabilityId != null
+              ? record.liabilityId != debt.id
+              : _normalize(record.category) != _normalize(debt.categoryLabel))
+            return false;
+        }
         final recordedNote = _normalize(record.note);
         final hasSameNote = recordedNote == _normalize(entry.note);
         final hasSameCategory = record.categoryId == entry.category.id;
@@ -103,12 +123,23 @@ class AssistantLedger {
     final category = catalog.category(request.categoryId, request.type);
     final amount = request.amount;
     final note = _normalize(request.note);
+    final liability = catalog
+        .liability(request.liabilityId, request.type)
+        ?.liability;
     final matches = <TransactionEntity>[];
     for (final record in records) {
       if (record.hasDeleted ||
           record.hasTransfer ||
-          record.hasInvestmentActivity ||
-          record.hasDebtActivity)
+          record.type == TransactionType.investmentIn)
+        continue;
+      if (request.investmentWalletId != null &&
+              record.investmentWalletId != request.investmentWalletId ||
+          request.liabilityId != null &&
+              (liability == null ||
+                  (record.liabilityId != null
+                      ? record.liabilityId != liability.id
+                      : _normalize(record.category) !=
+                            _normalize(liability.categoryLabel))))
         continue;
       if (request.type != null && request.type != record.type ||
           wallet != null && wallet.id != record.walletId ||
@@ -138,22 +169,29 @@ class AssistantLedger {
     AssistantEntry entry, {
     required String id,
     required bool Function() canWrite,
-  }) => _create.create(
-    CreateTransactionParams(
-      type: entry.category.type,
-      amount: entry.bookAmount,
-      categoryId: entry.category.id,
-      categoryLabel: el.tr(entry.category.nameKey),
-      categoryIconCode: entry.category.iconCode,
-      categoryIconFamily: entry.category.iconFamily,
-      walletId: entry.wallet.id,
-      note: entry.note,
-      date: entry.date,
-    ),
-    transactionId: id,
-    expectedWalletAmount: entry.walletAmount,
-    canWrite: canWrite,
-  );
+  }) => AssistantOperation.assets.contains(entry.transactionType)
+      ? _assets.record(entry, id: id, canWrite: canWrite)
+      : _create.create(
+          CreateTransactionParams(
+            type: entry.transactionType,
+            amount: entry.bookAmount,
+            categoryId: entry.category.id,
+            categoryLabel: el.tr(entry.category.nameKey),
+            categoryIconCode: entry.category.iconCode,
+            categoryIconFamily: entry.category.iconFamily,
+            walletId: entry.wallet.id,
+            note: entry.note,
+            date: entry.date,
+          ),
+          transactionId: id,
+          expectedWalletAmount: entry.walletAmount,
+          canWrite: canWrite,
+        );
+
+  Future<bool> verify(AssistantEntry entry, TransactionEntity record) =>
+      AssistantOperation.assets.contains(entry.transactionType)
+      ? _assets.verify(entry, record)
+      : Future.value(true);
 
   Future<Result<TransactionEntity?, CcFailure>> find(String id) =>
       _repository.getTransactionById(id);

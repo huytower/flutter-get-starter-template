@@ -11,6 +11,10 @@ Mermaid sequence for mobile chat and planned website and widget entry, through r
 - [Report ranges](reporting.md)
 - [Transaction lifecycle](transactions.md)
 
+## Asset recording
+
+Use the same investment and liability commands as the manual forms. Immediately before an asset write, recheck level/VIP access and reload outstanding for a settlement. A contribution creates its linked pair, then verification reads both records. Retry reads the stable request ID and never repeats a completed financial write. A return or debt direction creates its single liquid-wallet leg and verifies its selected position/loan link.
+
 ## Chat presentation
 
 On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. Image entry first opens the existing camera/gallery source sheet. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Clarifications are lightweight text. A verified result is a compact card with the amount and transaction link on the same row, category/wallet metadata below, and a date only when it differs from today. The link still navigates by verified transaction ID and date.
@@ -31,7 +35,7 @@ sequenceDiagram
     participant A as Assistant
     participant G as Gemini
     participant R as Book repository
-    participant T as CreateTransactionUseCase
+    participant T as Transaction form use cases
     participant P as Report page
 
     alt Android or iOS app
@@ -49,14 +53,14 @@ sequenceDiagram
     E->>C: Open the Assistant page
     opt New app session or browser page
         C-->>U: Show greeting bubble and fixed composer with three required fields
-        C->>R: Load local wallets and categories for draft suggestions
+        C->>R: Load allowed wallets, categories, investment positions and liabilities
         R-->>C: Update suggestions for the current account
     end
 
-    Note over C,A: Require amount, wallet and category; note is optional and omitted date defaults to today
+    Note over C,A: Require amount, liquid wallet and category or selected position/loan; enforce form level/VIP gates
     loop Complete the unsent draft
         C-->>U: Ask only the next missing field on one line
-        U->>C: Type or select amount, category or wallet
+        U->>C: Type or select amount, category/asset/loan or liquid wallet
         C-->>U: Keep the selected abbreviation and update indicator in place
     end
     Note over U,C: Amount shows quick chips and read-only currency; AA edits appear only when complete

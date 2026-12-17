@@ -24,6 +24,16 @@ extension AssistantConversationRecording on AssistantConversation {
       if (_expected != null) return _retryNotice();
     }
 
+    if (AssistantOperation.assets.contains(request.type) &&
+        !catalog.allowedAssetTypes.contains(request.type)) {
+      _say(
+        AssistantOperation.isInvestment(request.type)
+            ? PrjLocaleKeys.level_lock_investment_desc
+            : PrjLocaleKeys.level_lock_liability_desc,
+      );
+      return;
+    }
+
     final missing = const AssistantExplicitFields().missing(request, catalog);
     if (missing.isNotEmpty) {
       _say(PrjLocaleKeys.assistant_missing, {'fields': missing.join(', ')});
@@ -129,11 +139,15 @@ extension AssistantConversationRecording on AssistantConversation {
       canRetry = true;
       _say(PrjLocaleKeys.assistant_verify_pending);
     } else {
-      _verify(record, catalog);
+      await _verify(record, catalog);
     }
   }
 
-  void _verify(TransactionEntity record, AssistantCatalog catalog) {
+  Future<void> _verify(
+    TransactionEntity record,
+    AssistantCatalog catalog,
+  ) async {
+    final current = _scope();
     final expected = _expected;
     final entry = _writtenEntry;
     final day = entry?.date;
@@ -143,22 +157,31 @@ extension AssistantConversationRecording on AssistantConversation {
               (DateUtils.isSameDay(day, DateTime.now())
                   ? DateUtils.isSameDay(record.date, day)
                   : record.date.isAtSameMomentAs(day));
+    final linksValid = entry != null && await _ledger.verify(entry, record);
+    if (!current()) return;
     if (record.hasDeleted ||
         entry == null ||
         record.id != _recordId ||
         !hasExpectedDate ||
         record.amount != entry.walletAmount ||
-        record.type != entry.category.type ||
+        record.type != entry.transactionType ||
         record.currencyCode != entry.wallet.currencyCode ||
         record.walletId != entry.wallet.id ||
         record.categoryId != entry.category.id ||
-        record.note != entry.note) {
+        record.note != entry.note ||
+        !linksValid) {
       canRetry = true;
       _say(PrjLocaleKeys.assistant_verify_pending);
       return;
     }
     lastSaved = record;
-    draftCatalog = AssistantCatalog(catalog.wallets, catalog.categories);
+    draftCatalog = AssistantCatalog(
+      catalog.wallets,
+      catalog.categories,
+      investments: catalog.investments,
+      liabilities: catalog.liabilities,
+      allowedAssetTypes: catalog.allowedAssetTypes,
+    );
     _showRecord(record, catalog, saved: true);
     _clearRequest();
     unawaited(_prepareDraft());
@@ -169,6 +192,7 @@ extension AssistantConversationRecording on AssistantConversation {
     AssistantCatalog catalog, {
     required bool saved,
   }) {
+    final asset = catalog.investment(record.investmentWalletId);
     final key = saved
         ? PrjLocaleKeys.assistant_saved
         : PrjLocaleKeys.assistant_existing;
@@ -187,6 +211,7 @@ extension AssistantConversationRecording on AssistantConversation {
           },
         ),
         transaction: record,
+        verifiedAssetName: asset == null ? null : catalog.walletLabel(asset),
         verifiedWalletName: saved
             ? _walletLabel(catalog, record.walletId)
             : null,

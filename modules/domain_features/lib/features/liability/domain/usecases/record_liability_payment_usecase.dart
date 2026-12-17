@@ -18,6 +18,8 @@ import 'get_liability_balances_usecase.dart';
 /// Input for [RecordLiabilityPaymentUseCase].
 class RecordLiabilityPaymentParams {
   final String liabilityId;
+  final String? transactionId;
+  final bool Function()? canWrite;
 
   /// Whether this leg increases (Borrow/Lend) or decreases (Repay/Collect)
   /// the outstanding balance. Defaults to `true` (decrease).
@@ -41,6 +43,8 @@ class RecordLiabilityPaymentParams {
 
   const RecordLiabilityPaymentParams({
     required this.liabilityId,
+    this.transactionId,
+    this.canWrite,
     this.hasSettlement = true,
     required this.walletId,
     required this.amount,
@@ -114,9 +118,15 @@ class RecordLiabilityPaymentUseCase {
     }
 
     final outstanding = params.outstandingBalance;
+    int? settlementAmount;
+    if (params.hasSettlement && outstanding != null) {
+      final converted = await _inCurrencyOf(liability, params.amount);
+      if (converted.isError()) return Error(converted.tryGetError()!);
+      settlementAmount = converted.tryGetSuccess()!;
+    }
     if (params.hasSettlement &&
         outstanding != null &&
-        await _inCurrencyOf(liability, params.amount) > outstanding) {
+        settlementAmount! > outstanding) {
       '[LIABILITY] ❌ Settlement ${params.amount} exceeds outstanding $outstanding | liabilityId=${liability.id}'
           .Log(runtimeType.toString());
       return const Error(
@@ -142,9 +152,8 @@ class RecordLiabilityPaymentUseCase {
         fromCurrency: inputCurrency,
         toCurrency: wallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalAmount = convResult.tryGetSuccess()!;
     }
 
     final String txnType;
@@ -179,7 +188,9 @@ class RecordLiabilityPaymentUseCase {
     }
 
     final txn = TransactionEntity(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          params.transactionId ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       type: txnType,
       amount: finalAmount,
       category: liability.categoryLabel,
@@ -197,6 +208,10 @@ class RecordLiabilityPaymentUseCase {
       currencyCode: finalCurrency,
     );
 
+    if (params.canWrite?.call() == false)
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
     final txnResult = await _transactionRepository.createTransaction(txn);
     if (txnResult.isError()) {
       return Error(txnResult.tryGetError()!);
@@ -234,18 +249,21 @@ class RecordLiabilityPaymentUseCase {
   }
 
   /// [amount], typed in the primary currency, in [liability]'s currency (the
-  /// currency its outstanding balance is kept in). Unchanged if conversion
-  /// fails.
-  Future<int> _inCurrencyOf(LiabilityEntity liability, int amount) async {
+  /// currency its outstanding balance is kept in). A failed conversion is
+  /// returned to the caller so no settlement is written with a wrong amount.
+  Future<Result<int, CcFailure>> _inCurrencyOf(
+    LiabilityEntity liability,
+    int amount,
+  ) async {
     final from = CurrencyConstants.currentPrimaryCurrency;
     if (from.toUpperCase() == liability.currencyCode.toUpperCase()) {
-      return amount;
+      return Success(amount);
     }
     final converted = await _conversionService.convertAmount(
       amount: amount,
       fromCurrency: from,
       toCurrency: liability.currencyCode,
     );
-    return converted.tryGetSuccess() ?? amount;
+    return converted;
   }
 }

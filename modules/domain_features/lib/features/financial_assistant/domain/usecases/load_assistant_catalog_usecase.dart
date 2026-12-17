@@ -10,6 +10,8 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../../wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
 import '../entities/assistant_catalog.dart';
+import '../entities/assistant_operation.dart';
+import 'assistant_asset_catalog.dart';
 
 @injectable
 class LoadAssistantCatalogUseCase {
@@ -18,8 +20,10 @@ class LoadAssistantCatalogUseCase {
     this._categories,
     this._balance,
     this._conversion,
+    this._assets,
   );
 
+  final AssistantAssetCatalog _assets;
   final GetWalletBookBalanceUseCase _balance;
   final CurrencyConversionService _conversion;
   final WalletRepository _wallets;
@@ -64,9 +68,21 @@ class LoadAssistantCatalogUseCase {
                   const {
                     CategoryType.income,
                     CategoryType.expense,
+                    CategoryType.investment,
+                    CategoryType.liability,
                   }.contains(category.type),
             )
             .toList(),
+        investments: wallets
+            .tryGetSuccess()!
+            .where(
+              (w) =>
+                  w.type == WalletType.investment &&
+                  _assets.allowedTypes.any(AssistantOperation.isInvestment),
+            )
+            .toList(),
+        liabilities: (await _assets.liabilities()).tryGetSuccess() ?? const [],
+        allowedAssetTypes: _assets.allowedTypes,
         balances: balances,
         spendable: spendable,
         balanceCurrency: currency,

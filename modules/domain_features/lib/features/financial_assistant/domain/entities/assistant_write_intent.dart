@@ -1,3 +1,5 @@
+import 'assistant_operation.dart';
+
 /// Classifies the user's own words as a possible authorization. The model
 /// still has to resolve an explicit record intent and a single transaction.
 abstract final class AssistantWriteIntent {
@@ -7,7 +9,9 @@ abstract final class AssistantWriteIntent {
 
   static bool authorizes(String text) =>
       !isReadOnly(text) &&
-      (_record.hasMatch(text) || _conditionalWrite.hasMatch(text));
+      (_record.hasMatch(text) ||
+          _conditionalWrite.hasMatch(text) ||
+          AssistantOperation.prefix(text) != null);
 
   static bool acceptsDate(String text) => _acceptDate.hasMatch(text.trim());
 

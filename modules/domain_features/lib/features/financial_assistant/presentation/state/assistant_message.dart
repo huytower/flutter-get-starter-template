@@ -6,10 +6,12 @@ class AssistantMessage {
     this.hasUser = false,
     this.transaction,
     this.verifiedWalletName,
+    this.verifiedAssetName,
   });
 
   final String text;
   final bool hasUser;
   final TransactionEntity? transaction;
   final String? verifiedWalletName;
+  final String? verifiedAssetName;
 }

@@ -120,6 +120,10 @@ import 'package:domain_features/features/examples/bloc_simple_page/cubit/simple/
     as _i402;
 import 'package:domain_features/features/examples/bloc_simple_page/origin/advance/advance_bloc.dart'
     as _i1004;
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_asset_catalog.dart'
+    as _i571;
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_asset_ledger.dart'
+    as _i385;
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_ledger.dart'
     as _i215;
 import 'package:domain_features/features/financial_assistant/domain/usecases/interpret_assistant_request_usecase.dart'
@@ -797,6 +801,10 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i105.GetWalletBookBalanceUseCase>(),
               gh<_i195.CurrencyConversionService>(),
             ));
+    gh.factory<_i571.AssistantAssetCatalog>(() => _i571.AssistantAssetCatalog(
+          gh<_i136.UserLevelProvider>(),
+          gh<_i663.GetLiabilityBalancesUseCase>(),
+        ));
     gh.lazySingleton<_i109.CreateTransactionBatchUseCase>(
         () => _i109.CreateTransactionBatchUseCase(
               gh<_i28.CreateTransactionUseCase>(),
@@ -808,13 +816,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i663.GetLiabilityBalancesUseCase>(),
               gh<_i610.DeleteLiabilityUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
-            ));
-    gh.factory<_i433.LoadAssistantCatalogUseCase>(
-        () => _i433.LoadAssistantCatalogUseCase(
-              gh<_i572.WalletRepository>(),
-              gh<_i1059.CategoryRepository>(),
-              gh<_i105.GetWalletBookBalanceUseCase>(),
-              gh<_i195.CurrencyConversionService>(),
             ));
     gh.lazySingleton<_i701.GetFinancialRunwayUseCase>(
         () => _i701.GetFinancialRunwayUseCase(
@@ -852,6 +853,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i569.GetProfileSettingsUseCase>(),
               gh<_i423.CategoryChangeProvider>(),
             ));
+    gh.factory<_i385.AssistantAssetLedger>(() => _i385.AssistantAssetLedger(
+          gh<_i240.CreateInvestmentTransactionUseCase>(),
+          gh<_i941.RecordLiabilityPaymentUseCase>(),
+          gh<_i1027.TransactionRepository>(),
+          gh<_i571.AssistantAssetCatalog>(),
+          gh<_i195.CurrencyConversionService>(),
+        ));
     gh.factory<_i799.AssistantSaveEffects>(() => _i799.AssistantSaveEffects(
           gh<_i953.FinancialRefreshProvider>(),
           gh<_i373.GuidelineProvider>(),
@@ -896,11 +904,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i206.GetBudgetInsightsUseCase>(),
               gh<_i953.FinancialRefreshProvider>(),
             ));
-    gh.factory<_i215.AssistantLedger>(() => _i215.AssistantLedger(
-          gh<_i1027.TransactionRepository>(),
-          gh<_i28.CreateTransactionUseCase>(),
-          gh<_i195.CurrencyConversionService>(),
-        ));
     gh.factory<_i1007.AddLiabilitySheetController>(
         () => _i1007.AddLiabilitySheetController(
               gh<_i613.GetLiabilityCategoriesUseCase>(),
@@ -919,6 +922,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i373.GuidelineProvider>(),
               gh<_i232.GuestLoginPromptService>(),
             ));
+    gh.factory<_i215.AssistantLedger>(() => _i215.AssistantLedger(
+          gh<_i1027.TransactionRepository>(),
+          gh<_i28.CreateTransactionUseCase>(),
+          gh<_i195.CurrencyConversionService>(),
+          gh<_i385.AssistantAssetLedger>(),
+        ));
     gh.factory<_i752.AddBudgetLimitSheetController>(
         () => _i752.AddBudgetLimitSheetController(
               gh<_i1041.GetCategoriesUseCase>(),
@@ -940,6 +949,14 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i305.QuickEntryAnalytics>(),
           gh<_i789.NavigationBarVisibilityProvider>(),
         ));
+    gh.factory<_i433.LoadAssistantCatalogUseCase>(
+        () => _i433.LoadAssistantCatalogUseCase(
+              gh<_i572.WalletRepository>(),
+              gh<_i1059.CategoryRepository>(),
+              gh<_i105.GetWalletBookBalanceUseCase>(),
+              gh<_i195.CurrencyConversionService>(),
+              gh<_i571.AssistantAssetCatalog>(),
+            ));
     gh.factory<_i797.AddInvestmentSheetController>(
         () => _i797.AddInvestmentSheetController(
               gh<_i231.WalletController>(),

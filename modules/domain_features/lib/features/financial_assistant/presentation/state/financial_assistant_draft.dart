@@ -5,7 +5,9 @@ import '../../../../core/constant/currency_catalog.dart';
 import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/domain/entities/transaction_entity.dart';
 import '../../domain/entities/assistant_amount.dart';
+import '../../domain/entities/assistant_asset_fields.dart';
 import '../../domain/entities/assistant_catalog.dart';
+import '../../domain/entities/assistant_operation.dart';
 import '../../domain/entities/assistant_write_intent.dart';
 
 /// Recognizes explicit details for the I05 composer. It only describes the
@@ -34,11 +36,15 @@ class FinancialAssistantDraft {
   RegExpMatch? get _incomePrefix => _income.firstMatch(text);
 
   bool get hasRecordIntent =>
+      AssistantOperation.prefix(text) != null ||
       (AssistantWriteIntent.authorizes(text) ||
-          _incomePrefix?.group(0)?.trim().toLowerCase() == 'nhận') &&
-      (_expensePrefix != null || _incomePrefix != null);
+              _incomePrefix?.group(0)?.trim().toLowerCase() == 'nhận') &&
+          (_expensePrefix != null || _incomePrefix != null);
 
   int? get amount {
+    final operation = AssistantOperation.prefix(text);
+    if (operation != null)
+      return AssistantAmount.parsePrefix(text.substring(operation.end));
     final prefix = _expensePrefix ?? _incomePrefix;
     return prefix == null
         ? null
@@ -56,6 +62,18 @@ class FinancialAssistantDraft {
 
   List<String> get missingFields {
     if (!hasRecordIntent) return [PrjLocaleKeys.assistant_expense];
+    final operation = AssistantOperation.prefix(text);
+    if (operation != null) {
+      final asset = AssistantAssetFields(text, catalog, operation.type);
+      return [
+        if (this.amount == null) PrjLocaleKeys.transaction_amount,
+        if (AssistantOperation.isInvestment(operation.type)
+            ? asset.investment == null
+            : asset.liability == null)
+          AssistantOperation.assetLabelKey(operation.type),
+        if (_walletMatch == null) PrjLocaleKeys.assistant_wallet_label,
+      ];
+    }
     final prefix = _expensePrefix ?? _incomePrefix!;
     final type = _expensePrefix == null
         ? TransactionType.income
@@ -123,7 +141,21 @@ class FinancialAssistantDraft {
   }
 
   String get transactionType =>
-      _expensePrefix == null ? TransactionType.income : TransactionType.expense;
+      AssistantOperation.prefix(text)?.type ??
+      (_expensePrefix == null
+          ? TransactionType.income
+          : TransactionType.expense);
+
+  String withAsset(String value) {
+    final key = el.tr(AssistantOperation.assetLabelKey(transactionType));
+    final match = RegExp(
+      r'[,;]\s*' + RegExp.escape(key) + r'\s*:[^,;]+',
+      caseSensitive: false,
+    ).firstMatch(text);
+    return match == null
+        ? _append('$key: $value')
+        : text.replaceRange(match.start, match.end, ', $key: $value');
+  }
 
   String withCategory(String label) =>
       _append('${el.tr(PrjLocaleKeys.transaction_category)}: $label');
@@ -142,8 +174,9 @@ class FinancialAssistantDraft {
 
   String withAmount(String label) {
     final prefix = _expensePrefix ?? _incomePrefix;
-    if (prefix == null) return text;
-    final fieldEnd = text.indexOf(RegExp('[,;]'), prefix.end);
+    final start = AssistantOperation.prefix(text)?.end ?? prefix?.end;
+    if (start == null) return text;
+    final fieldEnd = text.indexOf(RegExp('[,;]'), start);
     final boundary = fieldEnd < 0 ? text.length : fieldEnd;
     return '${text.substring(0, boundary).trimRight()} $label${text.substring(boundary)}';
   }
