@@ -11,6 +11,10 @@ Mermaid sequence for mobile chat and planned website and widget entry, through r
 - [Report ranges](reporting.md)
 - [Transaction lifecycle](transactions.md)
 
+## Chat presentation
+
+On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. Image entry first opens the existing camera/gallery source sheet. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Clarifications are lightweight text. A verified result is a compact card with the amount and transaction link on the same row, category/wallet metadata below, and a date only when it differs from today. The link still navigates by verified transaction ID and date.
+
 ## Sequence diagram
 
 The mobile route and Transaction-tab launcher are present on `feat/financial-assistant` at

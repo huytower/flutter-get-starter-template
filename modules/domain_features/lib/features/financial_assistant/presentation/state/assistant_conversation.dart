@@ -122,7 +122,7 @@ class AssistantConversation extends ChangeNotifier {
     final input = text.trim();
     messages.add(
       AssistantMessage(
-        input.isEmpty ? el.tr(CcMfLocaleKeys.assistant_photo_added) : input,
+        input.isEmpty ? el.tr(CcMfLocaleKeys.assistant_photo_added) : text,
         hasUser: true,
       ),
     );

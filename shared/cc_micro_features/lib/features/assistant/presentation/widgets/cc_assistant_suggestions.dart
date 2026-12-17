@@ -7,6 +7,7 @@ class CcAssistantSuggestions extends StatelessWidget {
   const CcAssistantSuggestions({
     super.key,
     required this.suggestions,
+    this.colorForLabel,
     required ValueChanged<String> onPick,
   }) : _onPick = onPick,
        _draftSuggestions = const [],
@@ -16,6 +17,7 @@ class CcAssistantSuggestions extends StatelessWidget {
   const CcAssistantSuggestions.outlined({
     super.key,
     required List<CcAssistantDraftSuggestion> suggestions,
+    this.colorForLabel,
     required ValueChanged<CcAssistantDraftSuggestion>? onPick,
   }) : suggestions = const [],
        _onPick = null,
@@ -23,6 +25,7 @@ class CcAssistantSuggestions extends StatelessWidget {
        _onDraftPick = onPick,
        _hasReservedSpace = true;
 
+  final Color? Function(String)? colorForLabel;
   final bool _hasReservedSpace;
   final List<({String label, String prompt})> suggestions;
   final ValueChanged<String>? _onPick;
@@ -68,9 +71,10 @@ class CcAssistantSuggestions extends StatelessWidget {
         separatorBuilder: (_, _) => const CcSpaceSM(),
         itemBuilder: (_, index) {
           final (:label, :icon, :onTap) = items[index];
+          final accent = colorForLabel?.call(label) ?? scheme.primary;
           return Center(
             child: ActionChip(
-              label: Text(label, style: style),
+              label: Text(label, style: style?.copyWith(color: accent)),
               avatar: icon == null
                   ? null
                   : CcPackIcon(
@@ -87,7 +91,7 @@ class CcAssistantSuggestions extends StatelessWidget {
               elevation: 0,
               surfaceTintColor: Colors.transparent,
               side: hasOutline
-                  ? BorderSide(color: scheme.onSurface.withValues(alpha: 0.10))
+                  ? BorderSide(width: 0.5, color: accent.withValues(alpha: 0.5))
                   : BorderSide.none,
               shape: const StadiumBorder(),
               labelPadding: EdgeInsets.symmetric(

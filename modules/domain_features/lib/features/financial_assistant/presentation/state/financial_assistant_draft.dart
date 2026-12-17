@@ -23,7 +23,7 @@ class FinancialAssistantDraft {
     caseSensitive: false,
   );
   static final _income = RegExp(
-    r'^\s*(?:ghi (?:khoản )?)?(?:thu nhập|thu)(?: số tiền)?(?=\s|$)'
+    r'^\s*(?:ghi (?:khoản )?)?(?:thu nhập|thu|nhận)(?: số tiền)?(?=\s|$)'
     r'|^\s*(?:(?:record|log|save|add|create)\s+)?income(?:\s+of)?(?=\s|$)'
     r'|^\s*(?:수입|収入|收入)',
     caseSensitive: false,
@@ -34,7 +34,8 @@ class FinancialAssistantDraft {
   RegExpMatch? get _incomePrefix => _income.firstMatch(text);
 
   bool get hasRecordIntent =>
-      AssistantWriteIntent.authorizes(text) &&
+      (AssistantWriteIntent.authorizes(text) ||
+          _incomePrefix?.group(0)?.trim().toLowerCase() == 'nhận') &&
       (_expensePrefix != null || _incomePrefix != null);
 
   int? get amount {
@@ -65,17 +66,27 @@ class FinancialAssistantDraft {
           .replaceFirst(RegExp(r'^\s*(?:là\s*)?', caseSensitive: false), ''),
     );
     final hasAmount = amount != null;
-    final category = _fieldMatch(
-      PrjLocaleKeys.transaction_category,
-      catalog.categories
-          .where((item) => item.type == type)
-          .map((item) => el.tr(item.nameKey)),
-    );
+    final labels = catalog.categories
+        .where((item) => item.type == type)
+        .map((item) => el.tr(item.nameKey));
+    final category =
+        _fieldMatch(PrjLocaleKeys.transaction_category, labels) ??
+        _naturalCategory(labels);
     return [
       if (!hasAmount) PrjLocaleKeys.transaction_amount,
       if (category == null) PrjLocaleKeys.transaction_category,
       if (_walletMatch == null) PrjLocaleKeys.assistant_wallet_label,
     ];
+  }
+
+  RegExpMatch? _naturalCategory(Iterable<String> labels) {
+    final matches = labels
+        .where((label) => label.isNotEmpty)
+        .map(_matchValue)
+        .whereType<RegExpMatch>()
+        .toList();
+    // Multiple category names in prose require the user to choose explicitly.
+    return matches.length == 1 ? matches.single : null;
   }
 
   RegExpMatch? get _walletMatch => _fieldMatch(

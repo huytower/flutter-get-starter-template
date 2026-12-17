@@ -11,6 +11,7 @@ class CcAssistantDraft {
     this.quickValues = const [],
     this.choices = const [],
     this.replacementText,
+    this.suggestionColor,
   });
 
   final ({int filled, int total, String label})? progress;
@@ -18,6 +19,7 @@ class CcAssistantDraft {
   final CcAssistantDraftSuggestion? statusAction;
   final String? statusLabel;
   final String? replacementText;
+  final Color? suggestionColor;
   final List<
     ({
       String id,

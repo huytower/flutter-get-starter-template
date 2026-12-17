@@ -34,7 +34,7 @@ class CcAssistantGuidedComposer extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: options.gradient,
-        borderRadius: context.brXl,
+        borderRadius: BorderRadius.vertical(top: context.brXl.topLeft),
         boxShadow: context.softShadow,
       ),
       child: Column(
@@ -60,11 +60,14 @@ class CcAssistantGuidedComposer extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: scheme.surface,
-              borderRadius: context.brXl,
+              borderRadius: BorderRadius.vertical(top: context.brXl.topLeft),
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
+              padding: EdgeInsets.fromLTRB(
+                context.respPadding(CcPaddingParams.SPACE_MD),
+                0,
+                context.respPadding(CcPaddingParams.SPACE_MD),
+                MediaQuery.paddingOf(context).bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,6 +79,9 @@ class CcAssistantGuidedComposer extends StatelessWidget {
                     children: [
                       CcAssistantSuggestions.outlined(
                         suggestions: draft.suggestions,
+                        colorForLabel: (label) =>
+                            options.suggestionColor?.call(label) ??
+                            draft.suggestionColor,
                         onPick: onPick,
                       ),
                       if (draft.choices.isNotEmpty)

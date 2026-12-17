@@ -2,6 +2,23 @@ import 'package:domain_features/features/financial_assistant/domain/entities/ass
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('natural income with an amount is a record request', () {
+    expect(
+      AssistantWriteIntent.authorizes(
+        'Nhận 200K tiền trợ cấp vào ví Ngân hàng.',
+      ),
+      isTrue,
+    );
+    for (final text in [
+      'Nhận thông báo',
+      'Nhận',
+      'Kiểm tra nhận 200K chưa',
+      'Không nhận 200K',
+    ]) {
+      expect(AssistantWriteIntent.authorizes(text), isFalse, reason: text);
+    }
+  });
+
   test('explicit expense requests can authorize recording', () {
     expect(
       AssistantWriteIntent.authorizes(

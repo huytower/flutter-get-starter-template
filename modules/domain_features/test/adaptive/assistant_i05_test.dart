@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_micro_features/export_micro_features.dart';
+import 'package:cc_micro_features/features/assistant/presentation/widgets/cc_assistant_guided_composer.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage, CcSpeechRecognizer;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
     show
@@ -18,10 +19,12 @@ import 'package:domain_features/features/financial_assistant/domain/entities/ass
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_request.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/assistant_verified_result.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/financial_assistant_draft_suggestions.dart';
+import 'package:domain_features/features/transaction/presentation/widgets/receipt_source_sheet.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
@@ -86,7 +89,156 @@ void main() {
     );
   });
 
-  testWidgets('Fresh chat shows a small avatar and guided input before saving', (
+  testWidgets(
+    'compact result aligns its action with amount and hides today and notes',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      var opened = false;
+      await tester.pumpWidget(
+        _chat(
+          theme: createLightTheme(),
+          transactionDate: DateTime.now(),
+          onView: () => opened = true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final result = find.byType(AssistantVerifiedResult);
+      final amount = find.descendant(
+        of: result,
+        matching: find.textContaining('−'),
+      );
+      final view = find.descendant(
+        of: result,
+        matching: find.text('Xem giao dịch'),
+      );
+      expect(find.text('Đã ghi và xác minh'), findsNothing);
+      expect(
+        find.descendant(of: result, matching: find.textContaining('Hôm nay')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: result, matching: find.textContaining('ăn trưa')),
+        findsNothing,
+      );
+      expect(
+        (tester.getCenter(amount).dy - tester.getCenter(view).dy).abs(),
+        lessThan(2),
+      );
+      expect(
+        tester.getCenter(view).dx,
+        greaterThan(tester.getCenter(amount).dx),
+      );
+      await tester.tap(view);
+      expect(opened, isTrue);
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      await tester.pumpWidget(
+        _chat(theme: createLightTheme(), transactionDate: yesterday),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(el.DateFormat.yMd().format(yesterday)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'camera opens the existing source sheet and choosing gallery preserves text',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      const channel = MethodChannel('plugins.flutter.io/image_picker');
+      int? pickedSource;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        pickedSource = (call.arguments as Map)['source'] as int;
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      await tester.pumpWidget(_chat(theme: createLightTheme()));
+      final field = find.byType(TextField);
+      await tester.enterText(field, _draft);
+      await tester.pumpAndSettle();
+      expect(
+        find.byTooltip(el.tr(CcMfLocaleKeys.assistant_gallery)),
+        findsNothing,
+      );
+      await tester.tap(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_camera)));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiptSourceSheet), findsOneWidget);
+      await tester.tap(
+        find.text(
+          el.tr(PrjLocaleKeys.quick_entry_choose_gallery),
+          findRichText: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(pickedSource, 1);
+      expect(find.byType(ReceiptSourceSheet), findsNothing);
+      expect(tester.widget<TextField>(field).controller!.text, _draft);
+      await tester.tap(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_camera)));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          el.tr(PrjLocaleKeys.quick_entry_take_photo),
+          findRichText: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(pickedSource, 0);
+      expect(tester.widget<TextField>(field).controller!.text, _draft);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'suggestion strokes reuse expense and income colors at half opacity',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      await tester.pumpWidget(_chat(theme: createLightTheme()));
+      await tester.pumpAndSettle();
+      for (final (label, color) in [
+        ('Ghi khoản chi', PrjColors.expenseAccent),
+        ('Ghi khoản thu', PrjColors.incomeAccent),
+      ]) {
+        final chip = tester.widget<ActionChip>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(ActionChip),
+          ),
+        );
+        expect(chip.side!.width, 0.5);
+        expect(chip.side!.color, color.withValues(alpha: 0.5));
+      }
+    },
+  );
+
+  testWidgets(
+    'composer reaches both edges and the bottom while respecting the keyboard',
+    (tester) async {
+      const window = CcReferenceWindows.phone;
+      setTestDevice(tester, window);
+      await tester.pumpWidget(_chat(theme: createLightTheme()));
+      await tester.pumpAndSettle();
+      final composer = find.byType(CcAssistantGuidedComposer);
+      expect(tester.getRect(composer).left, 0);
+      expect(tester.getRect(composer).right, window.size.width);
+      expect(tester.getRect(composer).bottom, window.size.height);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      tester.view.padding = FakeViewPadding(top: window.padding.top * 2);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(composer).bottom, window.size.height - 300);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Fresh chat has no avatar and starts with a single-line input', (
     tester,
   ) async {
     setTestDevice(tester, CcReferenceWindows.phone);
@@ -100,12 +252,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     final image = find.image(avatar);
-    expect(tester.getSize(image).width, lessThan(60));
-    expect(tester.getCenter(image).dy, lessThan(180));
+    expect(image, findsNothing);
     expect(find.byType(AssistantVerifiedResult), findsNothing);
     expect(find.text('Ghi khoản chi?'), findsOneWidget);
     final field = find.byType(TextField);
-    expect(tester.widget<TextField>(field).minLines, 2);
+    expect(tester.widget<TextField>(field).minLines, 1);
     await tester.tap(find.text('Ghi khoản chi'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(field).controller!.text, 'Ghi chi ');
@@ -126,7 +277,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AppBar), findsNothing);
-      expect(tester.widget<TextField>(field).minLines, 2);
+      expect(tester.widget<TextField>(field).minLines, 1);
       expect(find.byTooltip(_confirm), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -148,14 +299,14 @@ void main() {
         await tester.enterText(find.byType(TextField), _draft);
         await tester.pumpAndSettle();
 
-        expect(find.text('Đã ghi và xác minh'), findsOneWidget);
+        expect(find.text('Đã ghi và xác minh'), findsNothing);
+        expect(find.text('Xem giao dịch'), findsOneWidget);
         expect(find.text('Đủ thông tin'), findsOneWidget);
         final input = tester.getRect(find.byType(TextField));
         final action = tester.getRect(find.byTooltip(_confirm));
         expect(action.bottom, lessThanOrEqualTo(input.top));
         for (final key in [
           CcMfLocaleKeys.assistant_camera,
-          CcMfLocaleKeys.assistant_gallery,
           CcMfLocaleKeys.assistant_mic,
         ]) {
           final tool = tester.getRect(find.byTooltip(el.tr(key)));
@@ -167,68 +318,75 @@ void main() {
     }
   }
 
-  testWidgets('Composer stays fixed while questions and suggestions change', (
-    tester,
-  ) async {
-    setTestDevice(tester, CcReferenceWindows.phone);
-    await tester.pumpWidget(_chat(theme: createLightTheme()));
-    await tester.pumpAndSettle();
-    final field = find.byType(TextField);
-    final initialInput = tester.getRect(field);
-    final send = el.tr(CcMfLocaleKeys.assistant_send);
-    final initialSend = tester.getCenter(find.byTooltip(send));
-    for (final text in [
-      'Ghi khoản chi số tiền là',
-      'Ghi khoản chi số tiền là 85k',
-      'Ghi khoản chi số tiền là 85k, danh mục: Ăn uống',
-      _draft,
-      'Ghi khoản chi số tiền là',
-      '',
-    ]) {
-      await tester.enterText(field, text);
+  testWidgets(
+    'Composer grows only when text wraps and returns to one line when cleared',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      await tester.pumpWidget(_chat(theme: createLightTheme()));
       await tester.pumpAndSettle();
-      expect(tester.getRect(field), initialInput);
-      final action = find.byTooltip(text == _draft ? _confirm : send);
-      expect(tester.getCenter(action), initialSend);
-      expect(tester.takeException(), isNull);
-    }
-  });
+      final field = find.byType(TextField);
+      final initialInput = tester.getRect(field);
+      final send = el.tr(CcMfLocaleKeys.assistant_send);
+      final initialSend = tester.getCenter(find.byTooltip(send));
+      for (final text in [
+        'Ghi khoản chi số tiền là',
+        'Ghi khoản chi số tiền là 85k',
+        'Ghi khoản chi số tiền là 85k, danh mục: Ăn uống',
+        _draft,
+        'Ghi khoản chi số tiền là',
+        '',
+      ]) {
+        await tester.enterText(field, text);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(field).height,
+          inInclusiveRange(initialInput.height, initialInput.height + 60),
+        );
+        if (text.isEmpty)
+          expect(tester.getRect(field).height, initialInput.height);
+        final action = find.byTooltip(text == _draft ? _confirm : send);
+        expect(tester.getCenter(action).dx, initialSend.dx);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
-  testWidgets('Quick amount fills the draft without sending or resizing', (
-    tester,
-  ) async {
-    setTestDevice(tester, CcReferenceWindows.phone);
-    String? sent;
-    await tester.pumpWidget(
-      _chat(
-        theme: createLightTheme(),
-        onSend: (text, _) async {
-          sent = text;
-          return true;
-        },
-      ),
-    );
-    final field = find.byType(TextField);
-    await tester.enterText(field, 'Ghi khoản chi số tiền là');
-    await tester.pumpAndSettle();
-    final input = tester.getRect(field);
-    final finder = find.byType(CcQuickValueChips<CcAssistantDraftSuggestion>);
-    final chips = tester.widget<CcQuickValueChips<CcAssistantDraftSuggestion>>(
-      finder,
-    );
-    expect(chips.items, isNotEmpty);
-    await tester.tap(find.byKey(ValueKey('chip_${chips.items.first.value}')));
-    await tester.pumpAndSettle();
-    expect(sent, isNull);
-    expect(
-      tester.widget<TextField>(field).controller!.text,
-      'Ghi khoản chi số tiền là ${chips.items.first.label}',
-    );
-    expect(find.text('Danh mục?'), findsOneWidget);
-    expect(finder, findsNothing);
-    expect(tester.getRect(field), input);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Quick amount fills the draft without sending and keeps its bottom edge',
+    (tester) async {
+      setTestDevice(tester, CcReferenceWindows.phone);
+      String? sent;
+      await tester.pumpWidget(
+        _chat(
+          theme: createLightTheme(),
+          onSend: (text, _) async {
+            sent = text;
+            return true;
+          },
+        ),
+      );
+      final field = find.byType(TextField);
+      await tester.enterText(field, 'Ghi khoản chi số tiền là');
+      await tester.pumpAndSettle();
+      final input = tester.getRect(field);
+      final finder = find.byType(CcQuickValueChips<CcAssistantDraftSuggestion>);
+      final chips = tester
+          .widget<CcQuickValueChips<CcAssistantDraftSuggestion>>(finder);
+      expect(chips.items, isNotEmpty);
+      await tester.tap(find.byKey(ValueKey('chip_${chips.items.first.value}')));
+      await tester.pumpAndSettle();
+      expect(sent, isNull);
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Ghi khoản chi số tiền là ${chips.items.first.label}',
+      );
+      expect(find.text('Danh mục?'), findsOneWidget);
+      expect(finder, findsNothing);
+      expect(tester.getRect(field).bottom, input.bottom);
+      expect(tester.getRect(field).width, input.width);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Floating controls do not reserve a clipped header strip', (
     tester,
@@ -440,6 +598,8 @@ Widget _chat({
   VoidCallback? onStop,
   Future<bool> Function(String, CcAiImage?)? onSend,
   double textScale = 1,
+  DateTime? transactionDate,
+  VoidCallback? onView,
 }) {
   final now = DateTime(2026, 12, 16);
   final catalog =
@@ -495,13 +655,13 @@ Widget _chat({
                       id: 'lunch',
                       type: TransactionType.expense,
                       amount: 85000,
-                      date: now,
+                      date: transactionDate ?? now,
                       category: 'Ăn uống',
                       walletId: 'cash',
                       note: 'ăn trưa',
                     ),
                     walletName: 'Tiền mặt',
-                    onView: () {},
+                    onView: onView ?? () {},
                   ),
                 ),
               ],
@@ -518,8 +678,15 @@ Widget _chat({
         confirmLabel: _confirm,
         stopLabel: _stop,
         onStop: onStop,
+        pickImageSource: ReceiptSourceSheet.show,
+        suggestionColor: (label) => label == 'Ghi khoản chi'
+            ? PrjColors.expenseAccent
+            : label == 'Ghi khoản thu'
+            ? PrjColors.incomeAccent
+            : null,
         describeDraft: FinancialAssistantDraftSuggestions(catalog, const [
           (label: 'Ghi khoản chi', prompt: 'Ghi chi '),
+          (label: 'Ghi khoản thu', prompt: 'Nhận '),
         ]).describe,
       ),
     ),

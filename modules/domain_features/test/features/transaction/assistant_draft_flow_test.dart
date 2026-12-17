@@ -26,9 +26,49 @@ void main() {
       translations: Translations({
         ...(await const CodegenLoader().load('', locale))!,
         'test_food': 'Ăn uống',
+        'test_allowance': 'Tiền trợ cấp',
       }),
     );
   });
+  test(
+    'natural income keeps its original sentence and describes the fields',
+    () {
+      final now = DateTime.now();
+      final catalog = AssistantCatalog(
+        [
+          WalletEntity(
+            id: 'bank',
+            name: 'Ngân hàng',
+            balance: 0,
+            iconCode: 0,
+            type: WalletType.bank,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ],
+        const [
+          CategoryEntity(
+            id: 'allowance',
+            nameKey: 'test_allowance',
+            iconCode: 0,
+            groupId: 'income',
+            type: CategoryType.income,
+          ),
+        ],
+      );
+      final describe = FinancialAssistantDraftSuggestions(
+        catalog,
+        const [],
+      ).describe;
+      const text = 'Nhận 200K tiền trợ cấp vào ví Ngân hàng.';
+      final draft = describe(text);
+      expect(draft.progress!.filled, draft.progress!.total);
+      expect(draft.replacementText, isNull);
+      expect(describe('Nhận ').progress!.label, 'Số tiền bao nhiêu?');
+      expect(describe('Nhận 200K').progress!.label, 'Danh mục?');
+    },
+  );
+
   test('Questions follow amount, category and wallet in one draft', () {
     final now = DateTime.now();
     WalletEntity wallet(String id, String name, String type) => WalletEntity(

@@ -4,6 +4,12 @@ Updated on 2026-12-16 after the user pulled `qltc` into the feature branch and r
 documentation synchronization before further feature updates. The earlier pause is retained below
 as history. Read the live branch and code before using any checkpoint as a current state.
 
+## Chat presentation update on feature/chat-assistant
+
+The user approved the reviewed chat layout and requested implementation on `feature/chat-assistant`. The remote had no branch with that name, so this branch starts at `qltc` commit `b132caae`. SDK files and the parent SDK pointer are unchanged.
+
+The composer has one camera entry opening the existing source sheet, one-to-two-line animated input, internal safe-area padding and no outside side/bottom margins. Conversation messages have no avatar. Short clarifications are lightweight text. Result cards omit the verification heading and today, place the transaction action beside the amount, and retain non-today dates. Expense/income suggestion outlines reuse finance colors. Natural Vietnamese income drafts recognize “Nhận 200K…” and submitted bubbles preserve the original text.
+
 ## Current checkpoint (2026-12-16)
 
 - Inspected branch is `feat/financial-assistant`, commit `840f426a` (`refactor UI`).

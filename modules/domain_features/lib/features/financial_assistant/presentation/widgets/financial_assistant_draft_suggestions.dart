@@ -66,6 +66,9 @@ class FinancialAssistantDraftSuggestions {
           (wallet) => catalog.spendable.containsKey(wallet.id),
         );
     return CcAssistantDraft(
+      suggestionColor: draft.transactionType == 'expense'
+          ? PrjColors.expenseAccent
+          : PrjColors.incomeAccent,
       progress: (
         filled: filled,
         total: total,

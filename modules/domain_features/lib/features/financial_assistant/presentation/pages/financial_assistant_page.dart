@@ -21,6 +21,7 @@ import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
+import '../../../transaction/presentation/widgets/receipt_source_sheet.dart';
 import '../../domain/usecases/assistant_ledger.dart';
 import '../../domain/usecases/interpret_assistant_request_usecase.dart';
 import '../../domain/usecases/load_assistant_catalog_usecase.dart';
@@ -166,6 +167,13 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       confirmLabel: el.tr(PrjLocaleKeys.assistant_confirm_record),
       stopLabel: el.tr(PrjLocaleKeys.assistant_stop_request),
       onStop: _chat.canStop ? _chat.stop : null,
+      pickImageSource: ReceiptSourceSheet.show,
+      suggestionColor: (label) =>
+          label == el.tr(PrjLocaleKeys.assistant_expense)
+          ? PrjColors.expenseAccent
+          : label == el.tr(PrjLocaleKeys.assistant_income)
+          ? PrjColors.incomeAccent
+          : null,
     );
   }
 

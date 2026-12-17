@@ -10,20 +10,22 @@ class CcAssistantTextField extends StatelessWidget {
     required this.text,
     required this.focus,
     required this.hasEnabled,
-    required this.minLines,
+    this.minLines = 1,
     required this.maxLines,
+    this.hasAnimatedSize = false,
   });
   final TextEditingController text;
   final FocusNode focus;
   final bool hasEnabled;
   final int minLines;
   final int maxLines;
+  final bool hasAnimatedSize;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = context.ccTextTheme;
     final scheme = context.ccColorScheme;
-    return TextField(
+    final field = TextField(
       controller: text,
       focusNode: focus,
       enabled: hasEnabled,
@@ -48,6 +50,14 @@ class CcAssistantTextField extends StatelessWidget {
           color: scheme.onSurfaceVariant,
         ),
       ),
+    );
+    if (!hasAnimatedSize || MediaQuery.disableAnimationsOf(context))
+      return field;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOutCubic,
+      alignment: Alignment.bottomCenter,
+      child: field,
     );
   }
 }

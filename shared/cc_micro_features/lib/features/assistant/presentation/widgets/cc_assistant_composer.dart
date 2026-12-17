@@ -11,8 +11,10 @@ import '../../data/cc_assistant_image_picker.dart';
 import '../../domain/cc_assistant_speech_locale.dart';
 import '../pages/cc_assistant_composer_options.dart';
 import '../pages/cc_assistant_draft.dart';
+import 'cc_assistant_attachment_chip.dart';
 import 'cc_assistant_guided_composer.dart';
 import 'cc_assistant_icon_button.dart';
+import 'cc_assistant_image_source_sheet.dart';
 import 'cc_assistant_text_field.dart';
 
 class CcAssistantComposer extends StatefulWidget {
@@ -56,6 +58,22 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
     _hasCancelled = true;
     if (_hasListening) unawaited(widget.speech.stopListening());
     super.dispose();
+  }
+
+  Future<void> _chooseImage() async {
+    if (_hasLocked || _hasListening) return;
+    setState(() => _hasPicking = true);
+    bool? source;
+    try {
+      source =
+          await (widget.options?.pickImageSource ??
+              CcAssistantImageSourceSheet.show)(context);
+    } finally {
+      if (mounted) setState(() => _hasPicking = false);
+    }
+    if (mounted && source != null && !_hasLocked && !_hasListening) {
+      await _pick(source);
+    }
   }
 
   Future<void> _pick(bool hasCamera) async {
@@ -174,7 +192,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
           }
           return CcAssistantGuidedComposer(
             options: options,
-            editor: _buildTextField(context, minLines: 2),
+            editor: _buildTextField(context),
             tools: [
               ..._mediaButtons(
                 foreground: options.foreground,
@@ -184,7 +202,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
             ],
             draft: draft,
             stage: widget.stage,
-            attachment: _attachment == null ? null : _attachmentChip(context),
+            attachment: _attachment == null ? null : _attachmentChip,
             onPick: _hasLocked || _hasListening ? null : _applySuggestion,
           );
         },
@@ -194,10 +212,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_attachment != null) ...[
-          _attachmentChip(context),
-          const CcSpaceXS(),
-        ],
+        if (_attachment != null) ...[_attachmentChip, const CcSpaceXS()],
         DecoratedBox(
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLow,
@@ -220,10 +235,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
     );
   }
 
-  Widget _attachmentChip(BuildContext context) => InputChip(
-    label: Text(el.tr(CcMfLocaleKeys.assistant_photo_added)),
-    labelStyle: context.ccTextTheme.labelMedium,
-    deleteIcon: const CcPackIcon(Icons.close_rounded),
+  Widget get _attachmentChip => CcAssistantAttachmentChip(
     onDeleted: _hasLocked ? null : () => setState(() => _attachment = null),
   );
 
@@ -255,27 +267,20 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
     );
   }
 
-  Widget _buildTextField(BuildContext context, {int minLines = 1}) =>
-      CcAssistantTextField(
-        text: widget.text,
-        focus: widget.focus,
-        hasEnabled: !_hasLocked && !_hasListening,
-        minLines: minLines,
-        maxLines: widget.options == null ? 4 : minLines,
-      );
+  Widget _buildTextField(BuildContext context) => CcAssistantTextField(
+    text: widget.text,
+    focus: widget.focus,
+    hasEnabled: !_hasLocked && !_hasListening,
+    hasAnimatedSize: widget.options != null,
+    maxLines: widget.options == null ? 4 : 2,
+  );
 
   List<Widget> _mediaButtons({Color? foreground, bool hasToolbar = false}) => [
     CcAssistantIconButton(
       icon: Icons.camera_alt_outlined,
       foreground: foreground,
       label: el.tr(CcMfLocaleKeys.assistant_camera),
-      onPressed: _hasLocked || _hasListening ? null : () => _pick(true),
-    ),
-    CcAssistantIconButton(
-      icon: Icons.photo_library_outlined,
-      foreground: foreground,
-      label: el.tr(CcMfLocaleKeys.assistant_gallery),
-      onPressed: _hasLocked || _hasListening ? null : () => _pick(false),
+      onPressed: _hasLocked || _hasListening ? null : _chooseImage,
     ),
     CcAssistantIconButton(
       icon: _hasListening && !hasToolbar

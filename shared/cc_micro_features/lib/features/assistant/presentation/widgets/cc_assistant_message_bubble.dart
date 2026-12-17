@@ -71,6 +71,23 @@ class CcAssistantMessageBubble extends StatelessWidget {
     final onPrimary = hasConversationStyle
         ? scheme.onPrimary
         : scheme.onPrimaryContainer;
+    if (hasConversationStyle &&
+        !hasUser &&
+        message.content == null &&
+        message.action == null) {
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
+          vertical: context.respPadding(CcPaddingParams.SPACE_XS),
+        ),
+        child: Text(
+          message.text,
+          style: context.ccTextTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: hasUser

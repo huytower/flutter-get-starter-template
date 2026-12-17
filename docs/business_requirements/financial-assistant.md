@@ -32,7 +32,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 1. **Build the chat and guidance.** Open a standalone Assistant page on the app's Light or Dark surface
    through a typed route. Use the Assistant artwork for the Profile's selected Standard or Pop style in
-   both the launcher and chat avatars. Use the app typography and shared input and suggestion components.
+   the launcher. Conversation messages have no avatar. Use the app typography and shared input and suggestion components.
    Support multi-turn text, mic dictation into an editable composer, and conversation screenshots
    from camera or gallery. Tapping an input suggestion fills a template for the user to edit and send.
    Reuse the launcher, chat page, suggestion rail, media composer and guide asset in `cc_micro_features`.
@@ -102,10 +102,9 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 ### Accepted composer baseline (I05)
 
-From first open, show the greeting as a chat bubble with the style-specific avatar and the guided
+From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
-After an entry is read back and verified, show its details as an Assistant message with **View
-transaction**. Keep the conversation in view while the user drafts the next message. Floating Back
+After an entry is read back and verified, show a compact result card. Put **View transaction** at the right of the amount on the same row. Omit the “recorded and verified” heading. Group category and wallet metadata together. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
 and Info buttons float independently inside the safe area. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
@@ -131,15 +130,16 @@ Refresh balances after a verified save; final recording still rechecks the live 
 and “bằng tài khoản <name>”. The amount question displays the current currency code (VND, USD, etc.) read-only at the right
 edge of its two-row question/progress area, using the same book setting as currency selection.
 Note is optional. An omitted date defaults to today, while an explicit date still follows the date checks. The same strip reports
-the current processing step after sending, centered vertically and aligned with the draft label and indicator. Camera, gallery and dictation sit beside the shared
-Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
-keeps a fixed two-line height with internal scrolling, and suggestion tags update the visible draft before the user sends.
+the current processing step after sending, centered vertically and aligned with the draft label and indicator. One camera button opens the same camera/gallery source sheet as Quick Entry and the transaction header. Dictation sits beside the shared Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
+starts at one line and smoothly grows to two lines when its text wraps, then scrolls internally, and suggestion tags update the visible draft before the user sends.
 The toolbar stays in one row and the tools scale down to fit narrow widths. Reserve the suggestion
-rail height even when it is empty, so changing a selection does not shift the editor or Send/Stop.
-The editor has no input outline in any state. Suggestion pills have a subtle outline and tools use
+rail height even when it is empty. Selection changes keep the editor and Send/Stop stable unless the input itself wraps to another line.
+The editor has no input outline in any state. Expense and income suggestion pills reuse the existing blue and green accents with a 0.5 logical-pixel outline at 50% opacity. Tools use
 the same bouncing icon-button primitive as transaction forms. Explicit labelled wallet, date and note
 values are preserved before validation. Missing-field replies list only unresolved required values,
 without directing the user to the Info button.
+
+The guided composer has no outer left, right or bottom margin. Keep internal padding and safe-area protection, including when the keyboard is open. Short clarification replies use lightweight text rather than a transaction result card. Preserve the submitted natural-language sentence in the user's bubble. The draft and Assistant reply carry the interpreted fields. Vietnamese income drafts also recognize “Nhận 200K tiền trợ cấp vào ví Ngân hàng.”
 
 Verify I05 first with an empty conversation, then with a recorded entry and a new two-line draft. Check the floating buttons, theme artwork,
 progress and tag edits in Light/Dark × Standard/Pop. Open the confirmed entry in Reports by its ID.
@@ -154,6 +154,12 @@ whether the last task was finished or unfinished. A widget follows the mobile se
 transactions remain available in Reports. Records needed for deduplication follow the transaction lifecycle.
 
 ### Acceptance checks
+
+- With an empty editor, verify one line. Type past its wrap point and verify a smooth expansion to two lines, then clear it and verify it shrinks. Repeat with reduced motion.
+- Verify one camera button, camera/gallery source selection, cancellation without losing the draft, and no separate gallery toolbar button.
+- Send a natural sentence and verify its original text is preserved. A short missing-field question remains lightweight.
+- Verify the result has no verification heading, its action shares the amount row and opens the correct transaction, and only non-today dates are visible.
+- Verify expense/income tag outlines use the existing blue/green colors at 0.5 logical pixels and 50% opacity.
 
 - On this development branch, verify the launcher and registered route against the current availability
   notice. Do not apply the historical disabled-state expectation to the resumed implementation.

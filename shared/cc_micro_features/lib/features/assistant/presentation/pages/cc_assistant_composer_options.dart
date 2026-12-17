@@ -11,6 +11,8 @@ class CcAssistantComposerOptions {
     required this.confirmLabel,
     required this.stopLabel,
     this.onStop,
+    this.pickImageSource,
+    this.suggestionColor,
   });
 
   final Gradient gradient;
@@ -19,4 +21,9 @@ class CcAssistantComposerOptions {
   final String confirmLabel;
   final String stopLabel;
   final VoidCallback? onStop;
+
+  /// true selects the camera, false the gallery, and null cancels.
+  /// Omit to use the reusable image-source sheet.
+  final Future<bool?> Function(BuildContext)? pickImageSource;
+  final Color? Function(String)? suggestionColor;
 }

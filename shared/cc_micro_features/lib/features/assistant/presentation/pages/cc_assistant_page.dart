@@ -107,15 +107,14 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
               ),
         child: SafeArea(
           top: widget.hasFloatingNavigation,
+          bottom: widget.composerOptions == null,
           child: CcMaxWidth.content(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(
-                  widget.composerOptions == null
-                      ? CcPaddingParams.SPACE_LG
-                      : CcPaddingParams.SPACE_SM,
-                ),
-              ),
+              padding: widget.composerOptions != null
+                  ? EdgeInsets.zero
+                  : EdgeInsets.symmetric(
+                      horizontal: context.respPadding(CcPaddingParams.SPACE_LG),
+                    ),
               child: widget.hasFloatingNavigation
                   ? CcAssistantFloatingNavigation(
                       title: widget.title,
@@ -187,7 +186,6 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
               ),
             ),
           ),
-          if (options != null) const CcSpaceXS(),
         ],
       );
     },
@@ -257,11 +255,16 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
     Widget bubble(CcAssistantMessage message) => CcAssistantMessageBubble(
       message: message,
       hasConversationStyle: hasGuidedComposer,
-      avatar: hasGuidedComposer ? widget.artwork : null,
     );
 
     return ListView(
       padding: EdgeInsets.only(
+        left: hasGuidedComposer
+            ? context.respPadding(CcPaddingParams.SPACE_SM)
+            : 0,
+        right: hasGuidedComposer
+            ? context.respPadding(CcPaddingParams.SPACE_SM)
+            : 0,
         top:
             context.respPadding(CcPaddingParams.SPACE_SM) +
             (widget.hasFloatingNavigation

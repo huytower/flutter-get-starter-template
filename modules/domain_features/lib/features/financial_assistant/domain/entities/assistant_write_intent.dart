@@ -45,6 +45,7 @@ abstract final class AssistantWriteIntent {
   );
 
   static final _record = RegExp(
+    r'^\s*nhận\s+(?=\d)|'
     r'(?:^|[^\p{L}])(?:ghi|lưu|tạo|thêm|chi tiêu|chi|thu nhập|thu|record|log|save|add|create)(?=$|[^\p{L}])'
     r'|(?:기록|저장|등록)(?:해|하세|\s*[:：])'
     r'|(?:記録|記帳|登録)(?:して|してください|[:：])'

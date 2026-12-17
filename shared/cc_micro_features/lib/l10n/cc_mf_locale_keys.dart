@@ -6,6 +6,7 @@
 abstract final class CcMfLocaleKeys {
   static const assistant_input = 'mf.assistant.input';
   static const assistant_guide = 'mf.assistant.guide';
+  static const assistant_photo_source = 'mf.assistant.photo_source';
   static const assistant_camera = 'mf.assistant.camera';
   static const assistant_gallery = 'mf.assistant.gallery';
   static const assistant_mic = 'mf.assistant.mic';

@@ -27,7 +27,11 @@ class _CcAssistantChoiceRailState extends State<CcAssistantChoiceRail> {
               color: context.ccColorScheme.surface,
               borderRadius: context.brXl,
               border: Border.all(
-                color: context.ccColorScheme.onSurface.withValues(alpha: 0.10),
+                width: 0.5,
+                color:
+                    (widget.draft.suggestionColor ??
+                            context.ccColorScheme.primary)
+                        .withValues(alpha: 0.5),
               ),
             ),
             child: Row(
