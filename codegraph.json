@@ -1,0 +1,11 @@
+{
+  "exclude": [
+    ".artifacts/",
+    "output/",
+    "**/*.freezed.dart"
+  ],
+  "deprioritize": [
+    "scripts/",
+    "modules/domain_features/lib/features/examples/"
+  ]
+}

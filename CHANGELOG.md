@@ -8,6 +8,9 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **Agent tooling**: add project CodeGraph MCP configuration and lookup skill, index filters, and the upstream
+  Ponytail core skill with pinned provenance and setup instructions.
+
 - **Category settings** show the Pop colour icons on their chips.
 - **Transaction header on phones** grows to hold the "You are near..." suggestion, so the tab bar no longer covers it.
 - **Allocation tab**: the bottom bar's tab reads "Allocation" in English; the page title is unchanged.

@@ -450,8 +450,8 @@ Rules above are enforced by human/agent review and the analyzer:
 <!-- codegraph:start -->
 ## CodeGraph — Code Intelligence
 
-This project is indexed by CodeGraph (a `.codegraph/` directory exists at the repo root). Reach for it BEFORE
-grep/find or reading files when you need to understand or locate code.
+This project uses CodeGraph. Run the setup in [Agent tooling](docs/AGENT_TOOLING.md) once per checkout to create
+the local `.codegraph/` index. Reach for it BEFORE grep/find when you need to understand or locate code.
 
 - **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant
   symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow.
@@ -459,5 +459,14 @@ grep/find or reading files when you need to understand or locate code.
   it by name via tool search.
 - **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
 
-The index lags writes by ~1s through the file watcher; no manual re-index step is normally needed.
+The MCP server watches files while running; allow a few seconds after writes. Without a watcher, use
+`codegraph sync` when results are stale. If unavailable, continue with focused `rg` and source reads.
 <!-- codegraph:end -->
+
+## Project skills
+
+- [CodeGraph](.agents/skills/codegraph/SKILL.md): focused symbol lookup and call paths before broad searches.
+- [Ponytail](.agents/skills/ponytail/SKILL.md): apply to coding tasks; reuse existing components and make the
+  smallest complete change. This repository's architecture and required validation remain authoritative.
+
+Load only the relevant skill body when needed. Setup and pinned upstream sources: [Agent tooling](docs/AGENT_TOOLING.md).

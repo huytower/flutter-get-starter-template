@@ -4,6 +4,8 @@ This guide is for new developers joining the project and for anyone who needs a 
 For AI agents, or for the architecture rulebook itself, start at `/AGENTS.md` instead — this doc is the human
 fast-path and doesn't restate those rules.
 
+For CodeGraph indexing and the project's Ponytail skill, see [Agent tooling](AGENT_TOOLING.md).
+
 ## What this project is
 
 **Sổ Sách Xịn**, an offline-first personal finance app (see the [business requirements index](BUSINESS_REQUIREMENT.md)), built as a
