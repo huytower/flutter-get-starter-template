@@ -65,6 +65,8 @@ class CcAssistantMessageBubble extends StatelessWidget {
   Widget _buildBubble(BuildContext context) {
     final scheme = context.ccColorScheme;
     final hasUser = message.hasUser;
+    final hasCardContent =
+        hasConversationStyle && !hasUser && message.content != null;
     final primary = hasConversationStyle
         ? scheme.primary
         : scheme.primaryContainer;
@@ -101,7 +103,7 @@ class CcAssistantMessageBubble extends StatelessWidget {
         padding: EdgeInsets.symmetric(
           horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
           vertical: context.respPadding(
-            hasConversationStyle
+            hasConversationStyle && !hasCardContent
                 ? CcPaddingParams.SPACE_MD
                 : CcPaddingParams.SPACE_SM,
           ),

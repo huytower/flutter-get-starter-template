@@ -101,7 +101,7 @@ class AssistantVerifiedResult extends StatelessWidget {
               ),
             ],
           ),
-          const CcSpaceSM(),
+          const CcSpaceXS(),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Wrap(
@@ -123,7 +123,7 @@ class AssistantVerifiedResult extends StatelessWidget {
             ),
           ),
           if (!today) ...[
-            const CcSpaceSM(),
+            const CcSpaceXS(),
             _metadata(
               context,
               Icons.calendar_today_outlined,
