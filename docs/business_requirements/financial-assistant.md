@@ -104,7 +104,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
-After an entry is read back and verified, show a compact result card. Put **View transaction** at the right of the amount on the same row. Omit the “recorded and verified” heading. Group category and wallet metadata together. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
+After an entry is read back and verified, show a compact result card. Put **View transaction** at the right of the amount on the same row. Omit the “recorded and verified” heading. Right-align the category and wallet metadata together. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
 and Info buttons float independently inside the safe area. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 

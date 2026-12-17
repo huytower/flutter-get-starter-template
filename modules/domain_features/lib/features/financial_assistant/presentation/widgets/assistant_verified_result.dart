@@ -2,6 +2,7 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/domain/entities/transaction_entity.dart';
@@ -22,6 +23,12 @@ class AssistantVerifiedResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
+    final secondary = scheme.onSurfaceVariant.withValues(alpha: 0.75);
+    final amountColor = switch (transaction.type) {
+      TransactionType.expense => context.expenseAccent,
+      TransactionType.income => context.incomeAccent,
+      _ => scheme.primary,
+    };
     final today = DateUtils.isSameDay(transaction.date, DateTime.now());
     final amount = MoneyFormatter.formatWithSymbol(
       transaction.amount,
@@ -46,7 +53,7 @@ class AssistantVerifiedResult extends StatelessWidget {
                     child: Text(
                       '$sign$amount',
                       style: context.ccTextTheme.headlineMedium?.copyWith(
-                        color: scheme.primary,
+                        color: amountColor,
                         fontWeight: CcTypographyParams.semiBold,
                       ),
                     ),
@@ -61,6 +68,7 @@ class AssistantVerifiedResult extends StatelessWidget {
                   child: TextButton(
                     onPressed: onView,
                     style: TextButton.styleFrom(
+                      foregroundColor: secondary,
                       padding: EdgeInsets.symmetric(
                         horizontal: context.respPadding(
                           CcPaddingParams.SPACE_XS,
@@ -76,7 +84,7 @@ class AssistantVerifiedResult extends StatelessWidget {
                             maxLines: 2,
                             textAlign: TextAlign.end,
                             style: context.ccTextTheme.labelMedium?.copyWith(
-                              color: scheme.primary,
+                              color: secondary,
                             ),
                           ),
                         ),
@@ -84,7 +92,7 @@ class AssistantVerifiedResult extends StatelessWidget {
                         CcPackIcon(
                           Icons.chevron_right_rounded,
                           size: context.respIconSize(baseSize: 18),
-                          color: scheme.primary,
+                          color: secondary,
                         ),
                       ],
                     ),
@@ -94,17 +102,25 @@ class AssistantVerifiedResult extends StatelessWidget {
             ],
           ),
           const CcSpaceSM(),
-          Wrap(
-            spacing: context.respPadding(CcPaddingParams.SPACE_MD),
-            runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
-            children: [
-              _metadata(context, Icons.category_outlined, transaction.category),
-              _metadata(
-                context,
-                Icons.account_balance_wallet_outlined,
-                '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
-              ),
-            ],
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: context.respPadding(CcPaddingParams.SPACE_MD),
+              runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
+              children: [
+                _metadata(
+                  context,
+                  Icons.category_outlined,
+                  transaction.category,
+                ),
+                _metadata(
+                  context,
+                  Icons.account_balance_wallet_outlined,
+                  '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
+                ),
+              ],
+            ),
           ),
           if (!today) ...[
             const CcSpaceSM(),
@@ -131,7 +147,9 @@ class AssistantVerifiedResult extends StatelessWidget {
       CcPackIcon(
         icon,
         size: context.respIconSize(baseSize: 16),
-        color: context.ccColorScheme.primary,
+        color: hasEmphasis
+            ? context.ccColorScheme.primary
+            : context.ccColorScheme.onSurfaceVariant.withValues(alpha: 0.75),
       ),
       const CcSpaceSM(),
       Flexible(
@@ -139,7 +157,11 @@ class AssistantVerifiedResult extends StatelessWidget {
           text,
           style: context.ccTextTheme.bodySmall?.copyWith(
             fontWeight: hasEmphasis ? CcTypographyParams.semiBold : null,
-            color: hasEmphasis ? context.ccColorScheme.primary : null,
+            color: hasEmphasis
+                ? context.ccColorScheme.primary
+                : context.ccColorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.75,
+                  ),
           ),
         ),
       ),

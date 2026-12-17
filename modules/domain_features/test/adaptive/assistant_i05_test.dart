@@ -6,6 +6,7 @@ import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage, CcSpeechRecognizer;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
     show
         CcReferenceWindows,
+        CcContextExtension,
         CcPickerSheetFrame,
         CcQuickValueChips,
         CcOptionTile;
@@ -88,6 +89,67 @@ void main() {
       }),
     );
   });
+
+  for (final brightness in Brightness.values) {
+    for (final type in [TransactionType.expense, TransactionType.income]) {
+      testWidgets(
+        'result metadata is right aligned and uses semantic colors for $type / $brightness',
+        (tester) async {
+          setTestDevice(tester, CcReferenceWindows.phone);
+          await tester.pumpWidget(
+            _chat(
+              theme: brightness == Brightness.dark
+                  ? createDarkTheme()
+                  : createLightTheme(),
+              transactionType: type,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final result = find.byType(AssistantVerifiedResult);
+          final context = tester.element(result);
+          final secondary = context.ccColorScheme.onSurfaceVariant.withValues(
+            alpha: 0.75,
+          );
+          final amount = find.descendant(
+            of: result,
+            matching: find.textContaining(
+              type == TransactionType.expense ? '−' : '+',
+            ),
+          );
+          expect(
+            tester.widget<Text>(amount).style!.color,
+            type == TransactionType.expense
+                ? context.expenseAccent
+                : context.incomeAccent,
+          );
+          final view = find.descendant(
+            of: result,
+            matching: find.text('Xem giao dịch'),
+          );
+          final wallet = find.descendant(
+            of: result,
+            matching: find.text('Ví Tiền mặt'),
+          );
+          final category = find.descendant(
+            of: result,
+            matching: find.text('Ăn uống'),
+          );
+          expect(tester.widget<Text>(view).style!.color, secondary);
+          expect(tester.widget<Text>(wallet).style!.color, secondary);
+          expect(tester.widget<Text>(category).style!.color, secondary);
+          expect(
+            tester.getRect(wallet).right,
+            closeTo(tester.getRect(result).right, 1),
+          );
+          expect(
+            tester.getRect(wallet).top,
+            greaterThan(tester.getRect(amount).bottom),
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   testWidgets(
     'compact result aligns its action with amount and hides today and notes',
@@ -599,6 +661,7 @@ Widget _chat({
   Future<bool> Function(String, CcAiImage?)? onSend,
   double textScale = 1,
   DateTime? transactionDate,
+  String transactionType = TransactionType.expense,
   VoidCallback? onView,
 }) {
   final now = DateTime(2026, 12, 16);
@@ -653,7 +716,7 @@ Widget _chat({
                   content: AssistantVerifiedResult(
                     transaction: TransactionEntity(
                       id: 'lunch',
-                      type: TransactionType.expense,
+                      type: transactionType,
                       amount: 85000,
                       date: transactionDate ?? now,
                       category: 'Ăn uống',
