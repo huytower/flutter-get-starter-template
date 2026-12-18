@@ -104,16 +104,18 @@ Smart Entry continues to support form autofill and its existing preview flows.
 
 ### Accepted composer baseline (I05)
 
+Use the previous rounded card style without chat tails. Preserve the existing page and card colors, without adding avatars. During every active request stage, show a transient three-dot Assistant card in the conversation alongside the composer stage label. Remove it when the request completes, stops or fails.
+
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
-After an entry is read back and verified, show a compact result card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Put **View transaction** at the right of the amount on the same row. Omit the “recorded and verified” heading. Right-align the category and wallet metadata together. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
+After an entry is read back and verified, show a compact result card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use the full available chat width for the result card. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. Right-align the non-today date, category and wallet together in one metadata rail, wrapping only when available width requires it. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
 and Info buttons float independently inside the safe area. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
 The composer shows a compact status strip above the editor. It counts only the three required
 fields: amount, category and wallet. The label asks one question on one line, in amount → category → wallet order.
 Amount accepts the Vietnamese “số tiền là” prefix and k notation. Category and wallet tags append
-the selection to the same draft without sending. Show the Change wallet, Change date and Add note
+the selection to the same draft without sending. Selecting any suggestion or quick-value tag fills the editor without focusing it and dismisses the soft keyboard. Only a deliberate tap on the editor opens the keyboard for typing. Show the Change wallet, Change date and Add note
 row only after all three required fields are complete. While asking for the amount, use the same
 reserved row for CcQuickValueChips, labelled by QuickAmountValues with the draft currency and the
 expense form age-based suggestions. Render the abbreviated amount without a currency symbol and
@@ -132,7 +134,7 @@ Refresh balances after a verified save; final recording still rechecks the live 
 and “bằng tài khoản <name>”. The amount question displays the current currency code (VND, USD, etc.) read-only at the right
 edge of its two-row question/progress area, using the same book setting as currency selection.
 Note is optional. An omitted date defaults to today, while an explicit date still follows the date checks. The same strip reports
-the current processing step after sending, centered vertically and aligned with the draft label and indicator. One camera button opens the same camera/gallery source sheet as Quick Entry and the transaction header. Dictation sits beside the shared Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
+the current processing step after sending, centered vertically and aligned with the draft label and indicator. The mobile finance chat has no Camera/Gallery action or photo guide; it accepts typed text and microphone dictation. Quick Entry and transaction forms retain their image inputs. The reusable chat component still supports images for other hosts. This replaces the earlier mobile photo-entry baseline. Dictation sits beside the shared Send/Stop position. Stop can end dictation or cancel a request before recording begins. The editor
 starts at one line and smoothly grows to two lines when its text wraps, then scrolls internally, and suggestion tags update the visible draft before the user sends.
 The toolbar stays in one row and the tools scale down to fit narrow widths. Reserve the suggestion
 rail height even when it is empty. Selection changes keep the editor and Send/Stop stable unless the input itself wraps to another line.

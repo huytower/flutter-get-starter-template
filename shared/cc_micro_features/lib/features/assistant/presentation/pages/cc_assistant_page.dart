@@ -90,7 +90,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
-    _focus.requestFocus();
+    _focus.unfocus();
   }
 
   @override
@@ -301,8 +301,8 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
               child: Text(action.label),
             ),
           ),
-        if (!hasGuidedComposer && state.progress != null)
-          CcAssistantProcessingMessage(stage: state.progress!),
+        if (state.progress case final stage?)
+          CcAssistantProcessingMessage(stage: stage),
         const CcSpaceSM(),
       ],
     );

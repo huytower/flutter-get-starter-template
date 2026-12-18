@@ -6,7 +6,9 @@ import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage, CcSpeechRecognizer;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart'
     show
         CcReferenceWindows,
+        CcPaddingParams,
         CcContextExtension,
+        ResponsiveExtension,
         CcPickerSheetFrame,
         CcQuickValueChips,
         CcOptionTile;
@@ -20,12 +22,10 @@ import 'package:domain_features/features/financial_assistant/domain/entities/ass
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_request.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/assistant_verified_result.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/financial_assistant_draft_suggestions.dart';
-import 'package:domain_features/features/transaction/presentation/widgets/receipt_source_sheet.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
@@ -124,7 +124,7 @@ void main() {
           );
           final view = find.descendant(
             of: result,
-            matching: find.text('Xem giao dịch'),
+            matching: find.byTooltip('Xem giao dịch'),
           );
           final wallet = find.descendant(
             of: result,
@@ -134,7 +134,8 @@ void main() {
             of: result,
             matching: find.text('Ăn uống'),
           );
-          expect(tester.widget<Text>(view).style!.color, secondary);
+          expect(view, findsOneWidget);
+          expect(find.text('Xem giao dịch'), findsNothing);
           expect(tester.widget<Text>(wallet).style!.color, secondary);
           expect(tester.widget<Text>(category).style!.color, secondary);
           expect(
@@ -171,7 +172,7 @@ void main() {
       );
       final view = find.descendant(
         of: result,
-        matching: find.text('Xem giao dịch'),
+        matching: find.byTooltip('Xem giao dịch'),
       );
       expect(find.text('Đã ghi và xác minh'), findsNothing);
       expect(
@@ -197,67 +198,47 @@ void main() {
         _chat(theme: createLightTheme(), transactionDate: yesterday),
       );
       await tester.pumpAndSettle();
+      final date = find.text(el.DateFormat.yMd().format(yesterday));
+      expect(date, findsOneWidget);
+      final category = find.descendant(
+        of: result,
+        matching: find.text('Ăn uống'),
+      );
       expect(
-        find.textContaining(el.DateFormat.yMd().format(yesterday)),
-        findsOneWidget,
+        tester.getCenter(date).dy,
+        closeTo(tester.getCenter(category).dy, 2),
+      );
+      final context = tester.element(result);
+      final list = find.ancestor(of: result, matching: find.byType(ListView));
+      expect(
+        tester.getSize(result).width,
+        closeTo(
+          tester.getSize(list).width -
+              context.respPadding(CcPaddingParams.SPACE_SM) * 2 -
+              context.respPadding(CcPaddingParams.SPACE_MD) * 2,
+          1,
+        ),
       );
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets(
-    'camera opens the existing source sheet and choosing gallery preserves text',
-    (tester) async {
-      setTestDevice(tester, CcReferenceWindows.phone);
-      const channel = MethodChannel('plugins.flutter.io/image_picker');
-      int? pickedSource;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-        call,
-      ) async {
-        pickedSource = (call.arguments as Map)['source'] as int;
-        return null;
-      });
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          channel,
-          null,
-        ),
-      );
-      await tester.pumpWidget(_chat(theme: createLightTheme()));
-      final field = find.byType(TextField);
-      await tester.enterText(field, _draft);
-      await tester.pumpAndSettle();
-      expect(
-        find.byTooltip(el.tr(CcMfLocaleKeys.assistant_gallery)),
-        findsNothing,
-      );
-      await tester.tap(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_camera)));
-      await tester.pumpAndSettle();
-      expect(find.byType(ReceiptSourceSheet), findsOneWidget);
-      await tester.tap(
-        find.text(
-          el.tr(PrjLocaleKeys.quick_entry_choose_gallery),
-          findRichText: true,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(pickedSource, 1);
-      expect(find.byType(ReceiptSourceSheet), findsNothing);
-      expect(tester.widget<TextField>(field).controller!.text, _draft);
-      await tester.tap(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_camera)));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.text(
-          el.tr(PrjLocaleKeys.quick_entry_take_photo),
-          findRichText: true,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(pickedSource, 0);
-      expect(tester.widget<TextField>(field).controller!.text, _draft);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('finance chat has no camera or gallery and keeps dictation', (
+    tester,
+  ) async {
+    setTestDevice(tester, CcReferenceWindows.phone);
+    await tester.pumpWidget(_chat(theme: createLightTheme()));
+    await tester.pumpAndSettle();
+    expect(
+      find.byTooltip(el.tr(CcMfLocaleKeys.assistant_camera)),
+      findsNothing,
+    );
+    expect(
+      find.byTooltip(el.tr(CcMfLocaleKeys.assistant_gallery)),
+      findsNothing,
+    );
+    expect(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_mic)), findsOneWidget);
+  });
 
   testWidgets(
     'suggestion strokes reuse expense and income colors at half opacity',
@@ -322,6 +303,10 @@ void main() {
     await tester.tap(find.text('Ghi khoản chi'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(field).controller!.text, 'Ghi chi ');
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
     await tester.enterText(field, _draft);
     await tester.pumpAndSettle();
     expect(find.byTooltip(_confirm), findsOneWidget);
@@ -362,15 +347,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Đã ghi và xác minh'), findsNothing);
-        expect(find.text('Xem giao dịch'), findsOneWidget);
+        expect(find.text('Xem giao dịch'), findsNothing);
+        expect(find.byTooltip('Xem giao dịch'), findsOneWidget);
         expect(find.text('Đủ thông tin'), findsOneWidget);
         final input = tester.getRect(find.byType(TextField));
         final action = tester.getRect(find.byTooltip(_confirm));
         expect(action.bottom, lessThanOrEqualTo(input.top));
-        for (final key in [
-          CcMfLocaleKeys.assistant_camera,
-          CcMfLocaleKeys.assistant_mic,
-        ]) {
+        for (final key in [CcMfLocaleKeys.assistant_mic]) {
           final tool = tester.getRect(find.byTooltip(el.tr(key)));
           expect(tool.center.dy, action.center.dy);
           expect(tool.right, lessThanOrEqualTo(action.left));
@@ -438,6 +421,7 @@ void main() {
       await tester.tap(find.byKey(ValueKey('chip_${chips.items.first.value}')));
       await tester.pumpAndSettle();
       expect(sent, isNull);
+      expect(tester.testTextInput.isVisible, isFalse);
       expect(
         tester.widget<TextField>(field).controller!.text,
         'Ghi khoản chi số tiền là ${chips.items.first.label}',
@@ -741,7 +725,7 @@ Widget _chat({
         confirmLabel: _confirm,
         stopLabel: _stop,
         onStop: onStop,
-        pickImageSource: ReceiptSourceSheet.show,
+        hasImageInput: false,
         suggestionColor: (label) => label == 'Ghi khoản chi'
             ? PrjColors.expenseAccent
             : label == 'Ghi khoản thu'

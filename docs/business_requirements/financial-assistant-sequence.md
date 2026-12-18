@@ -17,7 +17,7 @@ Use the same investment and liability commands as the manual forms. Immediately 
 
 ## Chat presentation
 
-On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. Image entry first opens the existing camera/gallery source sheet. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Clarifications are lightweight text. A verified result is a compact card with the amount and transaction link on the same row, category/wallet metadata below, and a date only when it differs from today. The link still navigates by verified transaction ID and date.
+On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient three-dot bot card and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. A verified result uses the available chat width, with the amount and icon-only transaction action on the same row. The non-today date, category and wallet share the metadata rail below, wrapping on narrow layouts. The link still navigates by verified transaction ID and date.
 
 ## Sequence diagram
 

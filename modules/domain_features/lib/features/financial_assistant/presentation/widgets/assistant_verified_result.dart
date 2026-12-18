@@ -43,7 +43,6 @@ class AssistantVerifiedResult extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                flex: 3,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FittedBox(
@@ -60,42 +59,16 @@ class AssistantVerifiedResult extends StatelessWidget {
                 ),
               ),
               const CcSpaceSM(),
-              Flexible(
-                flex: 2,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: onView,
-                    style: TextButton.styleFrom(
-                      foregroundColor: secondary,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.respPadding(
-                          CcPaddingParams.SPACE_XS,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            el.tr(PrjLocaleKeys.assistant_view),
-                            maxLines: 2,
-                            textAlign: TextAlign.end,
-                            style: context.ccTextTheme.labelMedium?.copyWith(
-                              color: secondary,
-                            ),
-                          ),
-                        ),
-                        const CcSpaceSM(),
-                        CcPackIcon(
-                          Icons.chevron_right_rounded,
-                          size: context.respIconSize(baseSize: 18),
-                          color: secondary,
-                        ),
-                      ],
-                    ),
-                  ),
+              CcIconButton.bouncing(
+                tooltip: el.tr(PrjLocaleKeys.assistant_view),
+                onTap: onView,
+                useDebounce: false,
+                width: kMinInteractiveDimension,
+                height: kMinInteractiveDimension,
+                icon: CcPackIcon(
+                  Icons.chevron_right_rounded,
+                  size: context.respIconSize(baseSize: 18),
+                  color: secondary,
                 ),
               ),
             ],
@@ -108,6 +81,13 @@ class AssistantVerifiedResult extends StatelessWidget {
               spacing: context.respPadding(CcPaddingParams.SPACE_MD),
               runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
               children: [
+                if (!today)
+                  _metadata(
+                    context,
+                    Icons.calendar_today_outlined,
+                    el.DateFormat.yMd().format(transaction.date),
+                    hasEmphasis: true,
+                  ),
                 _metadata(
                   context,
                   Icons.category_outlined,
@@ -121,15 +101,6 @@ class AssistantVerifiedResult extends StatelessWidget {
               ],
             ),
           ),
-          if (!today) ...[
-            const CcSpaceXS(),
-            _metadata(
-              context,
-              Icons.calendar_today_outlined,
-              '${el.tr(PrjLocaleKeys.assistant_date_label)}: ${el.DateFormat.yMd().format(transaction.date)}',
-              hasEmphasis: true,
-            ),
-          ],
         ],
       ),
     );

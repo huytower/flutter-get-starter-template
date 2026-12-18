@@ -44,6 +44,64 @@ void main() {
     expect(field.controller!.text, isEmpty);
   });
 
+  for (final hasGuidedComposer in [false, true]) {
+    testWidgets(
+      'typing bubble follows request state, guided: $hasGuidedComposer',
+      (tester) async {
+        Widget page(String? progress) => MaterialApp(
+          home: CcAssistantPage(
+            title: 'Assistant',
+            intro: 'Welcome',
+            speech: _UnusedSpeechRecognizer(),
+            state: CcAssistantViewState(
+              progress: progress,
+              messages: [
+                const CcAssistantMessage('My request', hasUser: true),
+                if (progress == null) const CcAssistantMessage('Reply'),
+              ],
+            ),
+            composerOptions: hasGuidedComposer
+                ? CcAssistantComposerOptions(
+                    gradient: const LinearGradient(
+                      colors: [Colors.blue, Colors.green],
+                    ),
+                    foreground: Colors.white,
+                    describeDraft: (_) => const CcAssistantDraft(),
+                    confirmLabel: 'Confirm',
+                    stopLabel: 'Stop',
+                  )
+                : null,
+            onSend: (_, _) async => true,
+          ),
+        );
+        for (final stage in ['Reading request', 'Checking records']) {
+          await tester.pumpWidget(page(stage));
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is Semantics && widget.properties.label == stage,
+            ),
+            findsOneWidget,
+          );
+          expect(find.text('Reply'), findsNothing);
+          final pending = find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.label == stage,
+          );
+          expect(
+            find.descendant(of: pending, matching: find.byType(DecoratedBox)),
+            findsWidgets,
+          );
+          expect(tester.takeException(), isNull);
+        }
+        await tester.pumpWidget(page(null));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('Checking records'), findsNothing);
+        expect(find.text('Reply'), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('the launcher reserves an area above the host bottom inset', (
     tester,
   ) async {

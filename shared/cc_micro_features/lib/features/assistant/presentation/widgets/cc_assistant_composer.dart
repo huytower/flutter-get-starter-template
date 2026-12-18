@@ -159,6 +159,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
 
   Future<void> _applySuggestion(CcAssistantDraftSuggestion suggestion) async {
     final original = widget.text.text;
+    widget.focus.unfocus();
     final updated = await suggestion.apply(context);
     if (!mounted ||
         updated == null ||
@@ -169,7 +170,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
       text: updated,
       selection: TextSelection.collapsed(offset: updated.length),
     );
-    widget.focus.requestFocus();
+    widget.focus.unfocus();
   }
 
   @override
@@ -276,12 +277,13 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
   );
 
   List<Widget> _mediaButtons({Color? foreground, bool hasToolbar = false}) => [
-    CcAssistantIconButton(
-      icon: Icons.camera_alt_outlined,
-      foreground: foreground,
-      label: el.tr(CcMfLocaleKeys.assistant_camera),
-      onPressed: _hasLocked || _hasListening ? null : _chooseImage,
-    ),
+    if (widget.options?.hasImageInput ?? true)
+      CcAssistantIconButton(
+        icon: Icons.camera_alt_outlined,
+        foreground: foreground,
+        label: el.tr(CcMfLocaleKeys.assistant_camera),
+        onPressed: _hasLocked || _hasListening ? null : _chooseImage,
+      ),
     CcAssistantIconButton(
       icon: _hasListening && !hasToolbar
           ? Icons.close_rounded

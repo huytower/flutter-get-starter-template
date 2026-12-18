@@ -12,6 +12,7 @@ class CcAssistantComposerOptions {
     required this.stopLabel,
     this.onStop,
     this.pickImageSource,
+    this.hasImageInput = true,
     this.suggestionColor,
   });
 
@@ -21,6 +22,7 @@ class CcAssistantComposerOptions {
   final String confirmLabel;
   final String stopLabel;
   final VoidCallback? onStop;
+  final bool hasImageInput;
 
   /// true selects the camera, false the gallery, and null cancels.
   /// Omit to use the reusable image-source sheet.

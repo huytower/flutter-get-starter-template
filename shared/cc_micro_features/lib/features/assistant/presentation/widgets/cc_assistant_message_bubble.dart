@@ -34,7 +34,11 @@ class CcAssistantMessageBubble extends StatelessWidget {
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: constraints.maxWidth * (hasConversationStyle ? 0.9 : 1),
+              maxWidth:
+                  constraints.maxWidth *
+                  (hasConversationStyle && (isUser || message.content == null)
+                      ? 0.9
+                      : 1),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

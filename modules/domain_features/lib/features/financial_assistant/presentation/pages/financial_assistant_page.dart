@@ -21,7 +21,6 @@ import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
-import '../../../transaction/presentation/widgets/receipt_source_sheet.dart';
 import '../../domain/entities/assistant_operation.dart';
 import '../../domain/usecases/assistant_ledger.dart';
 import '../../domain/usecases/interpret_assistant_request_usecase.dart';
@@ -177,7 +176,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       confirmLabel: el.tr(PrjLocaleKeys.assistant_confirm_record),
       stopLabel: el.tr(PrjLocaleKeys.assistant_stop_request),
       onStop: _chat.canStop ? _chat.stop : null,
-      pickImageSource: ReceiptSourceSheet.show,
+      hasImageInput: false,
       suggestionColor: (label) {
         for (final type in AssistantOperation.assets) {
           if (label == AssistantOperation.label(type))
@@ -216,11 +215,6 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
           title: el.tr(CcMfLocaleKeys.assistant_mic),
           example: _guideExample(PrjLocaleKeys.assistant_example_income),
           icon: Icons.mic_none_rounded,
-        ),
-        (
-          title: el.tr(CcMfLocaleKeys.assistant_gallery),
-          example: el.tr(PrjLocaleKeys.assistant_example_photo),
-          icon: Icons.photo_library_outlined,
         ),
       ],
       state: CcAssistantViewState(

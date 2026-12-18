@@ -33,6 +33,40 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
   });
 
+  testWidgets('suggestions fill without opening the keyboard', (tester) async {
+    final text = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      _composer(
+        text,
+        focus,
+        draft: CcAssistantDraft(
+          suggestions: [
+            (
+              label: 'Fill draft',
+              icon: null,
+              apply: (_) async => 'Selected text',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Fill draft'));
+    await tester.pumpAndSettle();
+    expect(text.text, 'Selected text');
+    expect(focus.hasFocus, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('Fill draft'));
+    await tester.pumpAndSettle();
+    expect(focus.hasFocus, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   for (final reducedMotion in [false, true]) {
     testWidgets('input grows and shrinks with reduced motion $reducedMotion', (
       tester,
@@ -82,52 +116,53 @@ void main() {
     });
   }
 
-  testWidgets(
-    'clarifications are light while transaction actions remain available',
-    (tester) async {
-      var opened = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                const CcAssistantMessageBubble(
-                  hasConversationStyle: true,
-                  message: CcAssistantMessage('Which wallet?'),
-                ),
-                CcAssistantMessageBubble(
-                  hasConversationStyle: true,
-                  message: CcAssistantMessage(
-                    'Existing transaction',
-                    action: (
-                      label: 'Open transaction',
-                      onPressed: () => opened = true,
-                    ),
+  testWidgets('clarifications stay light and transaction cards have no tail', (
+    tester,
+  ) async {
+    var opened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              const CcAssistantMessageBubble(
+                hasConversationStyle: true,
+                message: CcAssistantMessage('Which wallet?'),
+              ),
+              CcAssistantMessageBubble(
+                hasConversationStyle: true,
+                message: CcAssistantMessage(
+                  'Existing transaction',
+                  action: (
+                    label: 'Open transaction',
+                    onPressed: () => opened = true,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      );
-      final question = find.ancestor(
-        of: find.text('Which wallet?'),
-        matching: find.byType(CcAssistantMessageBubble),
-      );
-      expect(
-        find.descendant(of: question, matching: find.byType(DecoratedBox)),
-        findsNothing,
-      );
-      await tester.tap(find.text('Open transaction'));
-      expect(opened, isTrue);
-    },
-  );
+      ),
+    );
+    final question = find.ancestor(
+      of: find.text('Which wallet?'),
+      matching: find.byType(CcAssistantMessageBubble),
+    );
+    expect(
+      find.descendant(of: question, matching: find.byType(DecoratedBox)),
+      findsNothing,
+    );
+    expect(find.byType(ClipPath), findsNothing);
+    await tester.tap(find.text('Open transaction'));
+    expect(opened, isTrue);
+  });
 }
 
 Widget _composer(
   TextEditingController text,
   FocusNode focus, {
   bool reducedMotion = false,
+  CcAssistantDraft draft = const CcAssistantDraft(),
 }) => MaterialApp(
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
@@ -145,7 +180,7 @@ Widget _composer(
         options: CcAssistantComposerOptions(
           gradient: const LinearGradient(colors: [Colors.blue, Colors.green]),
           foreground: Colors.white,
-          describeDraft: (_) => const CcAssistantDraft(),
+          describeDraft: (_) => draft,
           confirmLabel: 'Confirm',
           stopLabel: 'Stop',
         ),
