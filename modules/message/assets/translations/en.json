@@ -1,5 +1,7 @@
 {
   "assistant": {
+    "draft_wallet_in": "into wallet {wallet}",
+    "draft_wallet_out": "from wallet {wallet}",
     "ask_amount": "How much?",
     "ask_category": "Category?",
     "ask_wallet": "Which wallet?",

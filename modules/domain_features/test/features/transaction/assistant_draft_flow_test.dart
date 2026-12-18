@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:message/export_message.dart';
 
+class FakeBuildContext extends Fake implements BuildContext {}
+
 void main() {
   test('Chip abbreviations keep their value', () {
     expect(AssistantAmount.parsePrefix('100K'), 100000);
@@ -32,7 +34,7 @@ void main() {
   });
   test(
     'natural income keeps its original sentence and describes the fields',
-    () {
+    () async {
       final now = DateTime.now();
       final catalog = AssistantCatalog(
         [
@@ -60,6 +62,22 @@ void main() {
         catalog,
         const [],
       ).describe;
+      final context = FakeBuildContext();
+      final categoryStep = describe('Nhận 200K');
+      final withCategory = await categoryStep.suggestions.single.apply(context);
+      expect(withCategory, 'Nhận 200K Tiền trợ cấp');
+      final walletStep = describe(withCategory!);
+      final withWallet = await walletStep.choices.single.selection.apply(
+        context,
+      );
+      expect(withWallet, 'Nhận 200K Tiền trợ cấp vào ví Ngân hàng');
+      expect(describe(withWallet!).progress!.filled, 3);
+      expect(
+        describe(
+          'Nhận 200K, Danh mục: Tiền trợ cấp, Ví: Ngân hàng',
+        ).progress!.filled,
+        3,
+      );
       const text = 'Nhận 200K tiền trợ cấp vào ví Ngân hàng.';
       final draft = describe(text);
       expect(draft.progress!.filled, draft.progress!.total);

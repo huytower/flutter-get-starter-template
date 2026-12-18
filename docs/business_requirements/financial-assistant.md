@@ -107,7 +107,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
 After an entry is read back and verified, show a compact result card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Put **View transaction** at the right of the amount on the same row. Omit the “recorded and verified” heading. Right-align the category and wallet metadata together. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
-and Info buttons float independently inside the safe area. Reserve initial message spacing with
+and Info buttons float independently inside the safe area. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
 The composer shows a compact status strip above the editor. It counts only the three required

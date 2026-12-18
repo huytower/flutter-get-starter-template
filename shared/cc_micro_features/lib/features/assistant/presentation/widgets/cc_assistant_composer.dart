@@ -258,7 +258,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
           ? options.confirmLabel
           : el.tr(CcMfLocaleKeys.assistant_send),
       foreground: options.foreground,
-      background: options.foreground.withValues(alpha: 0.20),
+      hasShadow: true,
       onPressed: hasStop
           ? (_hasListening ? _dictate : options.onStop)
           : _hasLocked || (text.trim().isEmpty && _attachment == null)

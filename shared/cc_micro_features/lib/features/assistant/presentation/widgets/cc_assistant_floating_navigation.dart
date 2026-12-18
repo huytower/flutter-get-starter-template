@@ -45,8 +45,12 @@ class CcAssistantFloatingNavigation extends StatelessWidget {
   Widget _button(BuildContext context, Widget button) => DecoratedBox(
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: context.ccColorScheme.surface,
-      boxShadow: context.softShadow,
+      boxShadow: [
+        for (final shadow in context.softShadow)
+          shadow.copyWith(
+            color: shadow.color.withValues(alpha: shadow.color.a * 0.30),
+          ),
+      ],
     ),
     child: Material(type: MaterialType.transparency, child: button),
   );

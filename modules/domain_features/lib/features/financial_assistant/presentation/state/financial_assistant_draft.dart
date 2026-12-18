@@ -157,8 +157,7 @@ class FinancialAssistantDraft {
         : text.replaceRange(match.start, match.end, ', $key: $value');
   }
 
-  String withCategory(String label) =>
-      _append('${el.tr(PrjLocaleKeys.transaction_category)}: $label');
+  String withCategory(String label) => _append(label, separator: ' ');
 
   String get currencyCode {
     for (final currency in CurrencyCatalog.definitions) {
@@ -184,7 +183,17 @@ class FinancialAssistantDraft {
   String withWallet(String label) {
     final match = _walletMatch;
     if (match == null) {
-      return _append('${el.tr(PrjLocaleKeys.assistant_wallet_label)}: $label');
+      return _append(
+        el.tr(
+          AssistantOperation.isOutflow(transactionType)
+              ? PrjLocaleKeys.assistant_draft_wallet_out
+              : PrjLocaleKeys.assistant_draft_wallet_in,
+          namedArgs: {'wallet': label},
+        ),
+        separator: AssistantOperation.assets.contains(transactionType)
+            ? ', '
+            : ' ',
+      );
     }
     return text.replaceRange(
       match.end - match.group(1)!.length,
@@ -208,6 +217,6 @@ class FinancialAssistantDraft {
         : _append('$label: ');
   }
 
-  String _append(String field) =>
-      '${text.trimRight().replaceFirst(RegExp(r"[.,;]+$"), "")}, $field';
+  String _append(String field, {String separator = ', '}) =>
+      '${text.trimRight().replaceFirst(RegExp(r"[.,;]+$"), "")}$separator$field';
 }

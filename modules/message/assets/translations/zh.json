@@ -1,5 +1,7 @@
 {
   "assistant": {
+    "draft_wallet_in": "存入钱包 {wallet}",
+    "draft_wallet_out": "使用钱包 {wallet}",
     "title": "记账助手",
     "intro": "你想在账本中记录或查询哪笔账？",
     "thinking": "正在读取你的请求…",

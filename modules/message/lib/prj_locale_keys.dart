@@ -16,6 +16,8 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _en = {
     "assistant": {
+      "draft_wallet_in": "into wallet {wallet}",
+      "draft_wallet_out": "from wallet {wallet}",
       "ask_amount": "How much?",
       "ask_category": "Category?",
       "ask_wallet": "Which wallet?",
@@ -1096,6 +1098,8 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _vi = {
     "assistant": {
+      "draft_wallet_in": "vào ví {wallet}",
+      "draft_wallet_out": "bằng ví {wallet}",
       "ask_amount": "Số tiền bao nhiêu?",
       "ask_category": "Danh mục?",
       "ask_wallet": "Ví tiền nào?",
@@ -2171,6 +2175,8 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _ko = {
     "assistant": {
+      "draft_wallet_in": "지갑 {wallet} 입금",
+      "draft_wallet_out": "지갑 {wallet} 사용",
       "ask_amount": "금액은 얼마인가요?",
       "ask_category": "카테고리?",
       "ask_wallet": "어느 지갑인가요?",
@@ -3137,6 +3143,8 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ja = {
     "assistant": {
+      "draft_wallet_in": "ウォレット {wallet} に入金",
+      "draft_wallet_out": "ウォレット {wallet} から支出",
       "ask_amount": "金額は？",
       "ask_category": "カテゴリ？",
       "ask_wallet": "どのウォレット？",
@@ -4091,6 +4099,8 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _zh = {
     "assistant": {
+      "draft_wallet_in": "存入钱包 {wallet}",
+      "draft_wallet_out": "使用钱包 {wallet}",
       "ask_amount": "金额多少？",
       "ask_category": "分类？",
       "ask_wallet": "哪个钱包？",
@@ -5083,6 +5093,8 @@ class PrjLocaleKeys {
   static const assistant_lookup = 'assistant.lookup';
   static const assistant_expense_template = 'assistant.expense_template';
   static const assistant_income_template = 'assistant.income_template';
+  static const assistant_draft_wallet_in = 'assistant.draft_wallet_in';
+  static const assistant_draft_wallet_out = 'assistant.draft_wallet_out';
   static const assistant_lookup_template = 'assistant.lookup_template';
   static const assistant_edit_amount = 'assistant.edit_amount';
   static const assistant_edit_wallet = 'assistant.edit_wallet';

@@ -1,5 +1,7 @@
 {
   "assistant": {
+    "draft_wallet_in": "지갑 {wallet} 입금",
+    "draft_wallet_out": "지갑 {wallet} 사용",
     "title": "가계부 도우미",
     "intro": "가계부에 무엇을 기록하거나 확인할까요?",
     "thinking": "요청을 읽는 중…",

@@ -1,5 +1,7 @@
 {
   "assistant": {
+    "draft_wallet_in": "vào ví {wallet}",
+    "draft_wallet_out": "bằng ví {wallet}",
     "ask_amount": "Số tiền bao nhiêu?",
     "ask_category": "Danh mục?",
     "ask_wallet": "Ví tiền nào?",

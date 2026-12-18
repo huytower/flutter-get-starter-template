@@ -1,5 +1,7 @@
 {
   "assistant": {
+    "draft_wallet_in": "ウォレット {wallet} に入金",
+    "draft_wallet_out": "ウォレット {wallet} から支出",
     "title": "家計簿アシスタント",
     "intro": "家計簿に記録したいことや確認したいことを教えてください。",
     "thinking": "リクエストを読み取っています…",

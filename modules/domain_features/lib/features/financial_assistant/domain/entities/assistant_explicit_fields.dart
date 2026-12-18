@@ -43,7 +43,9 @@ class AssistantExplicitFields {
         : prefix == null
         ? null
         : AssistantAmount.parsePrefix(text.substring(prefix.end));
-    final walletLabel = labelled(PrjLocaleKeys.assistant_wallet_label);
+    final walletLabel =
+        labelled(PrjLocaleKeys.assistant_wallet_label) ??
+        _naturalWallet(text, catalog, type);
     final categoryLabel = labelled(PrjLocaleKeys.transaction_category);
     final wallets = catalog.wallets
         .where(
@@ -94,6 +96,23 @@ class AssistantExplicitFields {
       reply: request.reply,
       hasUnclearEvidence: request.hasUnclearEvidence,
     );
+  }
+
+  String? _naturalWallet(String text, AssistantCatalog catalog, String? type) {
+    final key = AssistantOperation.isOutflow(type ?? '')
+        ? PrjLocaleKeys.assistant_draft_wallet_out
+        : PrjLocaleKeys.assistant_draft_wallet_in;
+    final matches = catalog.wallets.where((wallet) {
+      final phrase = el.tr(
+        key,
+        namedArgs: {'wallet': catalog.walletLabel(wallet)},
+      );
+      return RegExp(
+        RegExp.escape(phrase) + r'(?=$|[\s,.;])',
+        caseSensitive: false,
+      ).hasMatch(text);
+    }).toList();
+    return matches.length == 1 ? catalog.walletLabel(matches.single) : null;
   }
 
   List<String> missing(AssistantRequest request, AssistantCatalog catalog) => [
