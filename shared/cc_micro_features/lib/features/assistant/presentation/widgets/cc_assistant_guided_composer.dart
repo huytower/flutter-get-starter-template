@@ -17,6 +17,7 @@ class CcAssistantGuidedComposer extends StatelessWidget {
     required this.draft,
     required this.onPick,
     this.stage,
+    this.hasListening = false,
     this.attachment,
   });
 
@@ -26,6 +27,7 @@ class CcAssistantGuidedComposer extends StatelessWidget {
   final CcAssistantDraft draft;
   final ValueChanged<CcAssistantDraftSuggestion>? onPick;
   final String? stage;
+  final bool hasListening;
   final Widget? attachment;
 
   @override
@@ -44,6 +46,7 @@ class CcAssistantGuidedComposer extends StatelessWidget {
             foreground: options.foreground,
             tools: tools,
             stage: stage,
+            hasListening: hasListening,
             draft: draft,
             statusLabel: draft.statusLabel,
             statusAction: draft.statusAction == null

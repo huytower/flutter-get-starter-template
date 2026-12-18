@@ -59,6 +59,17 @@ void main() {
       expect(chat.messages.last.transaction?.id, chat.lastSaved?.id);
       expect(chat.canRetry, isFalse);
       expect(chat.hasBusy, isFalse);
+      expect(chat.messages.last.verifiedWalletName, isNotNull);
+      final writes = fixture.transactions.writes;
+      await chat.submitDraft(sentence, 'vi');
+      expect(chat.hasDuplicateBlock, isTrue);
+      expect(chat.canContinue, isFalse);
+      expect(fixture.transactions.writes, writes);
+      expect(chat.messages.last.transaction?.id, chat.lastSaved?.id);
+      expect(
+        chat.messages.last.verifiedWalletName,
+        fixture.catalog.walletLabel(fixture.liquid),
+      );
     });
   }
 

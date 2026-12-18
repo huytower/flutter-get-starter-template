@@ -17,7 +17,7 @@ Use the same investment and liability commands as the manual forms. Immediately 
 
 ## Chat presentation
 
-On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient three-dot bot card and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. A verified result uses the available chat width, with the amount and icon-only transaction action on the same row. The non-today date, category and wallet share the metadata rail below, wrapping on narrow layouts. The link still navigates by verified transaction ID and date.
+On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient bot card with three staggered pulsing dots (static for reduced motion) and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. Saved results, duplicate matches and read-only lookup matches share the same detailed transaction card; duplicate warnings stay separate and never imply a new write. The card uses the available chat width, with the amount and icon-only transaction action on the same row. The non-today date, category and wallet share the metadata rail below, wrapping on narrow layouts. The link still navigates by verified transaction ID and date.
 
 ## Sequence diagram
 
@@ -76,7 +76,9 @@ sequenceDiagram
         U->>C: Type the task
     else Voice or audio
         U->>C: Speak into the composer
-        C-->>U: Show editable transcript
+        C-->>U: Show Listening with pulsing dots
+        C-->>U: Fill editable transcript and update required-field steps
+        Note over U,C: Stopping or finishing dictation never submits; wait for explicit Send
     else Conversation image
         U->>C: Attach a capture or select an image and add instruction
     end

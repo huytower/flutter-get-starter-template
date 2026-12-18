@@ -212,9 +212,7 @@ extension AssistantConversationRecording on AssistantConversation {
         ),
         transaction: record,
         verifiedAssetName: asset == null ? null : catalog.walletLabel(asset),
-        verifiedWalletName: saved
-            ? _walletLabel(catalog, record.walletId)
-            : null,
+        verifiedWalletName: _walletLabel(catalog, record.walletId),
       ),
     );
   }

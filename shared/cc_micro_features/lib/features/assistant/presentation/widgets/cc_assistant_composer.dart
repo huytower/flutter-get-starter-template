@@ -49,7 +49,6 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
   bool _hasStarting = false;
   bool _hasListening = false;
   bool _hasCancelled = false;
-
   bool get _hasLocked =>
       widget.hasBusy || _hasPicking || _hasSending || _hasStarting;
 
@@ -203,6 +202,7 @@ class _CcAssistantComposerState extends State<CcAssistantComposer> {
             ],
             draft: draft,
             stage: widget.stage,
+            hasListening: _hasListening,
             attachment: _attachment == null ? null : _attachmentChip,
             onPick: _hasLocked || _hasListening ? null : _applySuggestion,
           );

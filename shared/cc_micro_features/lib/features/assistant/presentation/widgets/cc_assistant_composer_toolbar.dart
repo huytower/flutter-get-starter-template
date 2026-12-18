@@ -1,7 +1,10 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/cc_mf_locale_keys.dart';
 import '../pages/cc_assistant_draft.dart';
+import 'cc_assistant_pulse_dots.dart';
 
 class CcAssistantComposerToolbar extends StatelessWidget {
   const CcAssistantComposerToolbar({
@@ -9,6 +12,7 @@ class CcAssistantComposerToolbar extends StatelessWidget {
     required this.foreground,
     required this.tools,
     this.stage,
+    this.hasListening = false,
     this.draft,
     this.statusAction,
     this.statusLabel,
@@ -19,6 +23,7 @@ class CcAssistantComposerToolbar extends StatelessWidget {
   final Color foreground;
   final List<Widget> tools;
   final String? stage;
+  final bool hasListening;
   final CcAssistantDraft? draft;
 
   @override
@@ -59,7 +64,9 @@ class CcAssistantComposerToolbar extends StatelessWidget {
   }
 
   Widget? _buildStatus(BuildContext context) {
-    final progress = draft?.progress;
+    final progress =
+        draft?.progress ??
+        (hasListening ? (filled: 0, total: 0, label: '') : null);
     final textStyle = context.ccTextTheme.labelMedium?.copyWith(
       color: foreground,
     );
@@ -102,13 +109,16 @@ class CcAssistantComposerToolbar extends StatelessWidget {
       );
     }
     if (progress == null) return null;
+    final label = hasListening
+        ? el.tr(CcMfLocaleKeys.assistant_listening)
+        : progress.label;
     return Semantics(
-      label: progress.label,
+      label: label,
       excludeSemantics: true,
       child: Row(
         children: [
           CcPackIcon(
-            progress.filled == progress.total
+            progress.total > 0 && progress.filled == progress.total
                 ? Icons.check_circle_outline_rounded
                 : Icons.radio_button_unchecked_rounded,
             color: foreground,
@@ -121,12 +131,30 @@ class CcAssistantComposerToolbar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Tooltip(
-                  message: progress.label,
-                  child: Text(
-                    progress.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textStyle,
+                  message: label,
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle,
+                        ),
+                      ),
+                      if (hasListening) ...[
+                        const CcSpaceSM(),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: CcAssistantPulseDots(
+                              colors: [foreground],
+                              dotSize: 6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 const CcSpaceXS(),

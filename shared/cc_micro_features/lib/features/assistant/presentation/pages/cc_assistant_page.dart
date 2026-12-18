@@ -302,7 +302,10 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
             ),
           ),
         if (state.progress case final stage?)
-          CcAssistantProcessingMessage(stage: stage),
+          CcAssistantProcessingMessage(
+            stage: stage,
+            colors: widget.composerOptions?.gradient.colors,
+          ),
         const CcSpaceSM(),
       ],
     );
