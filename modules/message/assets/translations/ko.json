@@ -50,6 +50,7 @@
     "edit_note_input": "추가할 메모: ",
     "example_expense": "오늘 아침 1군에서 쌀국수로 {amount} 쓴 걸 {wallet} 지갑에 기록해 줘.",
     "example_income": "1군 스타벅스에서 번 아르바이트 수입 {amount}을 {wallet} 지갑에 기록해 줘.",
+    "example_lookup": "오늘 {wallet} 지갑에서 {amount} 거래를 이미 기록했는지 확인해 주세요.",
     "example_photo": "대화 화면을 첨부하고 어떤 거래가 이미 기록됐는지 물어보세요.",
     "report_missing": "선택한 보고서에서 이 거래를 볼 수 없어요."
   },
@@ -225,6 +226,8 @@
     }
   },
   "wallet": {
+    "card_debit": "Debit",
+    "card_credit": "Credit",
     "my_account": "내 계좌",
     "spending_account": "지출 계좌",
     "total_assets": "총 자산",

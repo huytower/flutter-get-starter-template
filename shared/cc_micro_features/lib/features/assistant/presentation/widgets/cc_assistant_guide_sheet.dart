@@ -48,7 +48,7 @@ class _CcAssistantGuideSheetState extends State<CcAssistantGuideSheet> {
     return SafeArea(
       top: false,
       child: FractionallySizedBox(
-        heightFactor: 0.64,
+        heightFactor: 0.8,
         child: Column(
           children: [
             Text(

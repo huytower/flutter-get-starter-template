@@ -61,6 +61,7 @@
     "edit_note_input": "Add this note: ",
     "example_expense": "Record {amount} for beef noodle soup this morning in District 1 from {wallet}.",
     "example_income": "Record {amount} in freelance income from Starbucks in District 1 into {wallet}.",
+    "example_lookup": "Check whether I already recorded {amount} from {wallet} today.",
     "example_photo": "Attach a screenshot and ask which payments are already in the book.",
     "report_missing": "This transaction isn't available in the selected report."
   },
@@ -236,6 +237,8 @@
     }
   },
   "wallet": {
+    "card_debit": "Debit",
+    "card_credit": "Credit",
     "my_account": "My Account",
     "spending_account": "Spending Account",
     "total_assets": "Total Assets",

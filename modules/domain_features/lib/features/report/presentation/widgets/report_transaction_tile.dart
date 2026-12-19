@@ -25,10 +25,12 @@ class ReportTransactionTile extends StatelessWidget {
     required this.hasEditMode,
     this.reconciledUntil,
     this.sourceName,
+    this.hasHighlighted = false,
   });
 
   final TransactionEntity transaction;
   final bool hasEditMode;
+  final bool hasHighlighted;
 
   /// Name shown in a chip beside the title (the investment position of an
   /// investment entry). Null hides the chip.
@@ -67,129 +69,160 @@ class ReportTransactionTile extends StatelessWidget {
       );
     }
 
-    return CcBouncing(
-      onTap: null,
-      child: CcSymmetricPadding(
-        horizontal: CcPaddingParams.SPACE_SM,
-        vertical: CcPaddingParams.SPACE_SM,
-        child: Row(
-          children: [
-            Container(
-              width: context.respDim(30),
-              height: context.respDim(30),
-              decoration: BoxDecoration(
-                color: amountColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: getIcon()),
-            ),
-            const CcSpaceSM(),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // A long chip moves below the title instead of squeezing it.
-                  Wrap(
-                    spacing: context.respDim(CcPaddingParams.SPACE_XS),
-                    crossAxisAlignment: WrapCrossAlignment.center,
+    return Semantics(
+      selected: hasHighlighted,
+      child: DecoratedBox(
+        decoration: hasHighlighted
+            ? BoxDecoration(
+                color: context.ccColorScheme.surface,
+                borderRadius: context.brMd,
+                boxShadow: context.themedShadow(
+                  CcSurfaceTheme.of(context).softShadow.copyWith(opacity: 0.3),
+                  color: context.ccColorScheme.shadow,
+                ),
+              )
+            : const BoxDecoration(),
+        child: CcBouncing(
+          onTap: null,
+          child: CcSymmetricPadding(
+            horizontal: CcPaddingParams.SPACE_SM,
+            vertical: CcPaddingParams.SPACE_SM,
+            child: Row(
+              children: [
+                Container(
+                  width: context.respDim(30),
+                  height: context.respDim(30),
+                  decoration: BoxDecoration(
+                    color: amountColor.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: getIcon()),
+                ),
+                const CcSpaceSM(),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IntrinsicWidth(
-                        child: CcText(
-                          BudgetNameHelper.getDisplayName(
-                            name: transaction.category,
-                            categoryNameKey: CategorySeed.categories
-                                .firstWhereOrNull(
-                                  (c) => c.id == transaction.categoryId,
-                                )
-                                ?.nameKey,
+                      // A long chip moves below the title instead of squeezing it.
+                      Wrap(
+                        spacing: context.respDim(CcPaddingParams.SPACE_XS),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          IntrinsicWidth(
+                            child: CcText(
+                              BudgetNameHelper.getDisplayName(
+                                name: transaction.category,
+                                categoryNameKey: CategorySeed.categories
+                                    .firstWhereOrNull(
+                                      (c) => c.id == transaction.categoryId,
+                                    )
+                                    ?.nameKey,
+                              ),
+                              textStyle: context.ccTextTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontWeight: hasHighlighted
+                                        ? CcTypographyParams.semiBold
+                                        : FontWeight.w500,
+                                  ),
+                            ),
                           ),
-                          textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                          if (sourceName != null)
+                            ReportSourceChip(
+                              label: sourceName!,
+                              color: amountColor,
+                              hasHighlighted: hasHighlighted,
+                            ),
+                        ],
                       ),
-                      if (sourceName != null)
-                        ReportSourceChip(
-                          label: sourceName!,
-                          color: amountColor,
+                      if (transaction.note != null)
+                        CcText(
+                          transaction.note!,
+                          maxLines: 2,
+                          textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                            fontWeight: hasHighlighted
+                                ? CcTypographyParams.semiBold
+                                : null,
+                          ),
+                          color: context.ccColorScheme.onSurfaceVariant,
                         ),
                     ],
                   ),
-                  if (transaction.note != null)
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     CcText(
-                      transaction.note!,
-                      maxLines: 2,
-                      textStyle: context.ccTextTheme.bodySmall,
-                      color: context.ccColorScheme.onSurfaceVariant,
+                      amountText,
+                      textStyle: context.ccTextTheme.bodyMedium?.copyWith(
+                        fontWeight: hasHighlighted
+                            ? CcTypographyParams.semiBold
+                            : FontWeight.bold,
+                        color: amountColor,
+                      ),
                     ),
+                    CcText(
+                      el.DateFormat('dd/MM').format(transaction.date),
+                      textStyle: context.ccTextTheme.labelSmall?.copyWith(
+                        fontWeight: hasHighlighted
+                            ? CcTypographyParams.semiBold
+                            : null,
+                        color: context.ccColorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                if (hasEditMode &&
+                    hasReconciledTransaction(transaction, reconciledUntil)) ...[
+                  // Reconciled: no edit/delete; the info button explains why and
+                  // how to correct it with an offsetting transaction.
+                  const CcSpaceXS(),
+                  CcIconButton.bouncing(
+                    tooltip: el.tr(PrjLocaleKeys.transaction_reconciled_title),
+                    icon: CcPackIcon(
+                      Icons.info_outline_rounded,
+                      size: context.respIconSize(baseSize: 16),
+                      color: context.ccColorScheme.primary,
+                    ),
+                    onTap: () => ReconciledTransactionSheet.show(context),
+                  ),
+                ] else if (hasEditMode &&
+                    hasEditableTransaction(
+                      transaction,
+                      reconciledUntil: reconciledUntil,
+                    )) ...[
+                  const CcSpaceXS(),
+                  CcIconButton.bouncing(
+                    icon: CcPackIcon(
+                      Icons.delete_outline_rounded,
+                      size: context.respIconSize(baseSize: 16),
+                      color: context.ccColorScheme.error,
+                    ),
+                    onTap: () => DeleteTransactionSheet.confirmAndDelete(
+                      context,
+                      transaction,
+                    ),
+                  ),
+                  CcIconButton.bouncing(
+                    icon: CcPackIcon(
+                      Icons.edit_rounded,
+                      size: context.respIconSize(baseSize: 16),
+                      color: context.ccColorScheme.primary,
+                    ),
+                    onTap: () async {
+                      await QuickEditTransactionSheet.show(
+                        context,
+                        transaction,
+                      );
+                      final refresh = getIt<FinancialRefreshProvider>();
+                      await refresh.refreshWallets();
+                      await refresh.refreshReport(showLoading: false);
+                    },
+                  ),
                 ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CcText(
-                  amountText,
-                  textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: amountColor,
-                  ),
-                ),
-                CcText(
-                  el.DateFormat('dd/MM').format(transaction.date),
-                  textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                    color: context.ccColorScheme.onSurfaceVariant,
-                  ),
-                ),
               ],
             ),
-            if (hasEditMode &&
-                hasReconciledTransaction(transaction, reconciledUntil)) ...[
-              // Reconciled: no edit/delete; the info button explains why and
-              // how to correct it with an offsetting transaction.
-              const CcSpaceXS(),
-              CcIconButton.bouncing(
-                tooltip: el.tr(PrjLocaleKeys.transaction_reconciled_title),
-                icon: CcPackIcon(
-                  Icons.info_outline_rounded,
-                  size: context.respIconSize(baseSize: 16),
-                  color: context.ccColorScheme.primary,
-                ),
-                onTap: () => ReconciledTransactionSheet.show(context),
-              ),
-            ] else if (hasEditMode &&
-                hasEditableTransaction(
-                  transaction,
-                  reconciledUntil: reconciledUntil,
-                )) ...[
-              const CcSpaceXS(),
-              CcIconButton.bouncing(
-                icon: CcPackIcon(
-                  Icons.delete_outline_rounded,
-                  size: context.respIconSize(baseSize: 16),
-                  color: context.ccColorScheme.error,
-                ),
-                onTap: () => DeleteTransactionSheet.confirmAndDelete(
-                  context,
-                  transaction,
-                ),
-              ),
-              CcIconButton.bouncing(
-                icon: CcPackIcon(
-                  Icons.edit_rounded,
-                  size: context.respIconSize(baseSize: 16),
-                  color: context.ccColorScheme.primary,
-                ),
-                onTap: () async {
-                  await QuickEditTransactionSheet.show(context, transaction);
-                  final refresh = getIt<FinancialRefreshProvider>();
-                  await refresh.refreshWallets();
-                  await refresh.refreshReport(showLoading: false);
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

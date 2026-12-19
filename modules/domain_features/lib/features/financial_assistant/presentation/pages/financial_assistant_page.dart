@@ -195,14 +195,14 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       ),
       guides: [
         (
-          title: el.tr(PrjLocaleKeys.assistant_expense),
-          example: _guideExample(PrjLocaleKeys.assistant_example_expense),
-          icon: Icons.edit_rounded,
-        ),
-        (
           title: el.tr(CcMfLocaleKeys.assistant_mic),
           example: _guideExample(PrjLocaleKeys.assistant_example_income),
           icon: Icons.mic_none_rounded,
+        ),
+        (
+          title: el.tr(PrjLocaleKeys.assistant_lookup),
+          example: _guideExample(PrjLocaleKeys.assistant_example_lookup),
+          icon: Icons.receipt_long_outlined,
         ),
       ],
       state: CcAssistantViewState(

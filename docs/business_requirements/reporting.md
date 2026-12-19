@@ -25,3 +25,16 @@ audit cycle ([§4.C](reconciliation.md#c-reconciliation--audit-weekly)). [Planne
 cycle.
 
 **Other report content**: category spending breakdown, daily transaction list with filters and quick edit/delete (unreconciled transactions only, see [§4.B](transactions.md#b-daily-transaction-management)), Financial Runway card, investment trend, loan and liability trends, AI financial advice (VIP **and** AI data-sharing consent; locked under `CcLockOverlay` without consent, [§6](smart-entry.md#ai-integration)).
+
+### Focus a transaction from Assistant
+
+The typed daily-detail route receives the transaction ID and date. Retain the current report window when
+it contains that date; otherwise select a window that includes it and clear wallet/type filters. Once the
+transaction is loaded, expand its day group, collapse every other day and scroll its row into view.
+Use w600 for that row's text and the themed shadow recipe with black at 30% opacity. A later target ID
+updates both the open day and scroll position; a missing target preserves normal recent-day expansion.
+This is a read-only visual focus: reconciliation and edit/delete locks remain enforced.
+
+Acceptance: focus an older day below the fold; verify only that day opens and the row is visible.
+Change focus to another day without replacing the list, then test a missing ID. Repeat on phone and
+landscape tablet. Opening Reports normally still expands recent days.

@@ -7,19 +7,22 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
-import 'package:theme/export_theme.dart';
 
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/presentation/helper/name_suggestions.dart';
 import '../../../../core/presentation/helper/wallet_icon_helper.dart';
+import '../../../../core/presentation/widgets/category/prj_category_item.dart';
 import '../../../../core/presentation/widgets/prj_suggested_name_field.dart';
 import '../../../guideline/export_guideline.dart';
 import '../get_x/add_liquid_sheet_controller.dart';
 import '../helper/wallet_name_suggestions.dart';
 import '../helper/wallet_pop_icons.dart';
 import 'emergency_fund_locked_hint.dart';
+import 'wallet_card_type_selector.dart';
+
+part 'liquid_wallet_type_options.dart';
 
 class AddLiquidSheet extends GetView<AddLiquidSheetController> {
   const AddLiquidSheet({super.key, this.wallet});
@@ -137,6 +140,12 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
         controller: controller.nameController,
         labelText: el.tr(PrjLocaleKeys.wallet_name),
         maxLength: 20,
+        trailing: controller.newType.value == WalletType.bank
+            ? WalletCardTypeSelector(
+                value: controller.cardType.value,
+                onChanged: (value) => controller.cardType.value = value,
+              )
+            : null,
         suggestions: controller.hasNameLocked
             ? const []
             : NameSuggestions.fromKey(
@@ -265,86 +274,6 @@ class AddLiquidSheet extends GetView<AddLiquidSheetController> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildTypeSelector(
-    BuildContext context,
-    AddLiquidSheetController controller,
-  ) {
-    // Explicitly read newType here so the parent GetX/Obx builder tracks it as a
-    // dependency. Without this, the read inside the lazy ListView.builder's
-    // itemBuilder would be missed during the initial build phase.
-    controller.newType.value;
-
-    final hasEmergencyFundVisible = controller.hasEmergencyFundOffered;
-
-    final options = [
-      (WalletType.bank, el.tr(PrjLocaleKeys.wallet_bank)),
-      (WalletType.ewallet, el.tr(PrjLocaleKeys.wallet_ewallet)),
-      if (hasEmergencyFundVisible)
-        (WalletType.emergencyFund, el.tr(PrjLocaleKeys.wallet_emergency_fund)),
-    ];
-    return CcHorizontalFadeScrollView(
-      height: context.respDim(44),
-      builder: (scrollController) => ListView.builder(
-        scrollDirection: Axis.horizontal,
-        controller: scrollController,
-        padding: EdgeInsets.symmetric(vertical: context.respDim(4)),
-        itemCount: options.length,
-        itemBuilder: (context, index) {
-          final (type, label) = options[index];
-          final hasSelected = controller.newType.value == type;
-          return Padding(
-            padding: EdgeInsets.only(right: context.respDim(8)),
-            child: CcBouncing(
-              onTap: () => controller.selectType(type),
-              borderRadius: BorderRadius.circular(20),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.respDim(14),
-                  vertical: context.respDim(10),
-                ),
-                decoration: BoxDecoration(
-                  color: hasSelected
-                      ? context.ccColorScheme.primary
-                      : context.ccColorScheme.surfaceVariant,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PrjStyleIcon(
-                      popIcon: WalletPopIcons.of(type),
-                      popSize: context.respIconSize(baseSize: 19),
-                      child: CcPackIcon(
-                        walletIconFor(type),
-                        size: context.respIconSize(baseSize: 16),
-                        color: hasSelected
-                            ? context.ccColorScheme.onPrimary
-                            : context.ccColorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const CcSpaceSM(),
-                    CcText(
-                      label,
-                      textStyle: context.ccTextTheme.labelMedium?.copyWith(
-                        color: hasSelected
-                            ? context.ccColorScheme.onPrimary
-                            : context.ccColorScheme.onSurfaceVariant,
-                        fontWeight: hasSelected
-                            ? CcTypographyParams.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 }

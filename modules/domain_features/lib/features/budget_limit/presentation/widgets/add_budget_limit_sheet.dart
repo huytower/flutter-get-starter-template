@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../../core/di/di.dart';
 import '../../../guideline/export_guideline.dart';
@@ -80,7 +81,7 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
                     onSuggestion: (value) =>
                         controller.limitStr.value = value.toString(),
                     onDone: controller.hideKeypad,
-                    activeColor: context.ccColorScheme.primary,
+                    activeColor: context.expenseAccent,
                   ),
               ],
             ),
@@ -134,6 +135,7 @@ class AddBudgetLimitSheet extends GetView<AddBudgetLimitSheetController> {
           Obx(
             () => PrjAmountInputSection(
               label: el.tr(PrjLocaleKeys.budget_limit),
+              activeColor: context.expenseAccent,
               amountStr: controller.limitStr.value,
               quickAmounts: controller.quickAmounts,
               currencyCode: controller.currencyCode.value,

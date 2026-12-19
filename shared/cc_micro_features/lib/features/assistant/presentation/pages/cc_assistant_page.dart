@@ -14,12 +14,12 @@ import '../widgets/cc_assistant_icon_button.dart';
 import '../widgets/cc_assistant_message_bubble.dart';
 import '../widgets/cc_assistant_processing_message.dart';
 import '../widgets/cc_assistant_suggestions.dart';
+import '../widgets/cc_assistant_welcome.dart';
 import 'cc_assistant_composer_options.dart';
 import 'cc_assistant_message.dart';
 import 'cc_assistant_view_state.dart';
 
-/// A host-agnostic chat page. The host provides messages and actions and
-/// decides how submitted input is interpreted. The composer owns its draft.
+/// Host-agnostic chat. The host handles messages and actions; the page owns the draft.
 class CcAssistantPage extends StatefulWidget {
   const CcAssistantPage({
     super.key,
@@ -121,9 +121,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
                   ? CcAssistantFloatingNavigation(
                       title: widget.title,
                       back: _buildBack(context),
-                      info: widget.guides.isEmpty && widget.guideIntro == null
-                          ? null
-                          : _buildInfo(context),
+                      info: _hasGuide ? _buildInfo(context) : null,
                       child: _buildBody(context),
                     )
                   : _buildBody(context),
@@ -145,10 +143,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       overflow: TextOverflow.ellipsis,
       style: context.ccTextTheme.titleMedium,
     ),
-    actions: [
-      if (widget.guides.isNotEmpty || widget.guideIntro != null)
-        _buildInfo(context),
-    ],
+    actions: [if (_hasGuide) _buildInfo(context)],
   );
 
   Widget _buildBack(BuildContext context) => CcAssistantIconButton(
@@ -157,6 +152,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
     onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
   );
 
+  bool get _hasGuide => widget.guides.isNotEmpty || widget.guideIntro != null;
   Widget _buildInfo(BuildContext context) => CcAssistantIconButton(
     icon: Icons.info_outline,
     label: el.tr(CcMfLocaleKeys.assistant_guide),
@@ -217,30 +213,11 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
           state.revisionSuggestions.isEmpty &&
           state.retryAction == null &&
           state.continueAction == null) {
-        return CustomScrollView(
+        return CcAssistantWelcome(
           controller: _scroll,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CcAssistantArtwork(image: artwork, extent: extent),
-                    const CcSpaceMD(),
-                    Text(
-                      widget.intro,
-                      textAlign: TextAlign.center,
-                      style: context.ccTextTheme.bodyMedium?.copyWith(
-                        color: context.ccColorScheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          image: artwork,
+          extent: extent,
+          intro: widget.intro,
         );
       }
       return Stack(
@@ -269,20 +246,19 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
     );
 
     return ListView(
-      padding: EdgeInsets.only(
-        left: hasGuidedComposer
-            ? context.respPadding(CcPaddingParams.SPACE_SM)
-            : 0,
-        right: hasGuidedComposer
-            ? context.respPadding(CcPaddingParams.SPACE_SM)
-            : 0,
-        top:
-            context.respPadding(CcPaddingParams.SPACE_SM) +
-            (widget.hasFloatingNavigation
-                ? kMinInteractiveDimension +
-                      context.respPadding(CcPaddingParams.SPACE_SM) * 2
-                : 0),
-      ),
+      padding:
+          EdgeInsets.symmetric(
+            horizontal: hasGuidedComposer
+                ? context.respPadding(CcPaddingParams.SPACE_SM)
+                : 0,
+          ).copyWith(
+            top:
+                context.respPadding(CcPaddingParams.SPACE_SM) +
+                (widget.hasFloatingNavigation
+                    ? kMinInteractiveDimension +
+                          context.respPadding(CcPaddingParams.SPACE_SM) * 2
+                    : 0),
+          ),
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [

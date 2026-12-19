@@ -72,6 +72,41 @@ If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
 - **Investment**: investment positions, see [§6](#investment-tracking-lv2-or-vip)
 - Bank, e-Wallet and Emergency Fund count as liquid money in Expense/Income pickers; only Investment is excluded.
 
+### Bank card classification
+
+- **[Done] Debit / Credit** is a separate `cardType` attribute on Bank wallets.
+  Add/edit shows two vertically stacked, mutually exclusive radio-and-label rows beside Wallet Name,
+  without pill backgrounds or borders. The pair matches the name input height; name suggestions
+  remain full-width below. New and legacy Bank wallets default to Debit.
+- Add-wallet type selection reuses the Investment category cards, with faint backgrounds that
+  blend into the sheet and 30%-opacity themed shadows on the icons and labels.
+- Bank cards in the horizontal wallet strip show a compact blue Debit/Credit badge under
+  their existing icon. Cash, e-wallet, Emergency Fund and Investment have no card badge.
+- The attribute persists in Hive (new optional field 13) and Firestore, including edits,
+  currency annotation and sync metadata updates. Missing/unknown values read as Debit.
+  This is classification only: opening balances, ledger calculations and wallet gates are unchanged.
+
+Acceptance checks: select Credit, save, reopen/edit and reload the wallet; verify Credit
+survives local restart and Firestore round-trip. Read legacy records without field 13.
+Check both selected states, full-width suggestions and touch targets across
+`CcReferenceWindows`, Standard/Pop and large text.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Sheet as Add/edit wallet
+    participant Controller as WalletController
+    participant Hive
+    participant Sync as Existing background sync
+    User->>Sheet: Select Bank, Debit or Credit
+    User->>Sheet: Save
+    Sheet->>Controller: Wallet with cardType
+    Controller->>Hive: Save locally
+    Controller-->>Sheet: Refresh wallet badge
+    Hive-->>Sync: Existing wallet sync flow
+    Sync->>Sync: Serialize cardType to Firestore
+```
+
 ### Functions
 - **Add / edit / delete wallet** with custom name and icon
 - **Deleting a wallet follows the closed-period rule ([§4.B](transactions.md#b-daily-transaction-management)):** a reconciled period is immutable, so no delete

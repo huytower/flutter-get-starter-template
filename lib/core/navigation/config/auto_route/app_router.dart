@@ -39,7 +39,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LiquidWalletListRoute.page, path: AppRoute.walletList.path),
     AutoRoute(page: WalletDetailRoute.page, path: AppRoute.walletDetail.path),
     AutoRoute(page: TransactionRoute.page, path: AppRoute.transaction.path),
-    AutoRoute(
+    CupertinoRoute(
       page: FinancialAssistantRoute.page,
       path: AppRoute.financialAssistant.path,
     ),

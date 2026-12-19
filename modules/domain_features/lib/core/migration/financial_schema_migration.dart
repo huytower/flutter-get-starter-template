@@ -60,6 +60,7 @@ abstract final class FinancialSchemaMigration {
                 balance: wallet.balance,
                 iconCode: wallet.iconCode,
                 type: wallet.type,
+                cardType: wallet.cardType,
                 createdAt: wallet.createdAt,
                 remoteId: wallet.remoteId,
                 syncStatus: wallet.syncStatus,

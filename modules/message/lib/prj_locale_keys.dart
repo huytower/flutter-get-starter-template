@@ -86,6 +86,8 @@ class CodegenLoader extends AssetLoader {
           "Record {amount} for beef noodle soup this morning in District 1 from {wallet}.",
       "example_income":
           "Record {amount} in freelance income from Starbucks in District 1 into {wallet}.",
+      "example_lookup":
+          "Check whether I already recorded {amount} from {wallet} today.",
       "example_photo":
           "Attach a screenshot and ask which payments are already in the book.",
       "report_missing":
@@ -268,6 +270,8 @@ class CodegenLoader extends AssetLoader {
       },
     },
     "wallet": {
+      "card_debit": "Debit",
+      "card_credit": "Credit",
       "my_account": "My Account",
       "spending_account": "Spending Account",
       "total_assets": "Total Assets",
@@ -1172,6 +1176,8 @@ class CodegenLoader extends AssetLoader {
           "Chi {amount} ăn sáng bún bò ở quận 1 bằng ví {wallet}.",
       "example_income":
           "Thu {amount} tiền làm thêm ở Starbucks quận 1 vào ví {wallet}, danh mục Làm thêm.",
+      "example_lookup":
+          "Kiểm tra hôm nay tôi đã ghi khoản {amount} từ ví {wallet} chưa.",
       "example_photo":
           "Đính kèm ảnh hội thoại rồi yêu cầu kiểm tra khoản đã ghi trong sổ.",
       "report_missing": "Giao dịch này không có trong Báo cáo đang xem.",
@@ -1357,6 +1363,8 @@ class CodegenLoader extends AssetLoader {
       },
     },
     "wallet": {
+      "card_debit": "Debit",
+      "card_credit": "Credit",
       "my_account": "Tài khoản của tôi",
       "spending_account": "Tài khoản chi tiêu",
       "total_assets": "Tổng tài sản",
@@ -2247,6 +2255,7 @@ class CodegenLoader extends AssetLoader {
       "edit_note_input": "추가할 메모: ",
       "example_expense": "오늘 아침 1군에서 쌀국수로 {amount} 쓴 걸 {wallet} 지갑에 기록해 줘.",
       "example_income": "1군 스타벅스에서 번 아르바이트 수입 {amount}을 {wallet} 지갑에 기록해 줘.",
+      "example_lookup": "오늘 {wallet} 지갑에서 {amount} 거래를 이미 기록했는지 확인해 주세요.",
       "example_photo": "대화 화면을 첨부하고 어떤 거래가 이미 기록됐는지 물어보세요.",
       "report_missing": "선택한 보고서에서 이 거래를 볼 수 없어요.",
     },
@@ -2418,6 +2427,8 @@ class CodegenLoader extends AssetLoader {
       },
     },
     "wallet": {
+      "card_debit": "Debit",
+      "card_credit": "Credit",
       "my_account": "내 계좌",
       "spending_account": "지출 계좌",
       "total_assets": "총 자산",
@@ -3219,6 +3230,7 @@ class CodegenLoader extends AssetLoader {
       "edit_note_input": "追加するメモ：",
       "example_expense": "今朝1区で食べたフォー代{amount}を{wallet}の支出に記録して。",
       "example_income": "1区のスターバックスでのアルバイト代{amount}を{wallet}の収入に記録して。",
+      "example_lookup": "今日、ウォレット{wallet}からの{amount}の取引を記録済みか確認して。",
       "example_photo": "会話の画像を添付し、どの取引が記録済みか聞いてください。",
       "report_missing": "選択中のレポートでは、この取引を表示できません。",
     },
@@ -3390,6 +3402,8 @@ class CodegenLoader extends AssetLoader {
       },
     },
     "wallet": {
+      "card_debit": "Debit",
+      "card_credit": "Credit",
       "my_account": "マイアカウント",
       "spending_account": "支出アカウント",
       "total_assets": "総資産",
@@ -4178,6 +4192,7 @@ class CodegenLoader extends AssetLoader {
       "edit_note_input": "添加备注：",
       "example_expense": "记录一笔支出：今天早上在第一区吃牛肉粉花了{amount}，用的是{wallet}。",
       "example_income": "记录一笔收入：在第一区星巴克兼职赚了{amount}，存入{wallet}。",
+      "example_lookup": "检查今天是否已记录来自{wallet}钱包的{amount}交易。",
       "example_photo": "附上聊天截图，再问哪些交易已经记入账本。",
       "report_missing": "当前报表中无法查看这笔交易。",
     },
@@ -4349,6 +4364,8 @@ class CodegenLoader extends AssetLoader {
       },
     },
     "wallet": {
+      "card_debit": "Debit",
+      "card_credit": "Credit",
       "my_account": "我的账户",
       "spending_account": "支出账户",
       "total_assets": "总资产",
@@ -5132,6 +5149,7 @@ class PrjLocaleKeys {
   static const assistant_edit_note_input = 'assistant.edit_note_input';
   static const assistant_example_expense = 'assistant.example_expense';
   static const assistant_example_income = 'assistant.example_income';
+  static const assistant_example_lookup = 'assistant.example_lookup';
   static const assistant_example_photo = 'assistant.example_photo';
   static const assistant_report_missing = 'assistant.report_missing';
   PrjLocaleKeys._();
@@ -5342,6 +5360,8 @@ class PrjLocaleKeys {
   static const wallet_balance_hidden = 'wallet.balance_hidden';
   static const wallet_save_info = 'wallet.save_info';
   static const wallet_bank = 'wallet.bank';
+  static const wallet_card_debit = 'wallet.card_debit';
+  static const wallet_card_credit = 'wallet.card_credit';
   static const wallet_cash = 'wallet.cash';
   static const wallet_ewallet = 'wallet.ewallet';
   static const wallet_emergency_fund = 'wallet.emergency_fund';

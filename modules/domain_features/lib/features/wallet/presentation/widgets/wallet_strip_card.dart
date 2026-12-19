@@ -67,9 +67,22 @@ class WalletStripCard extends StatelessWidget {
     }
 
     final itemCount = wallets.length + (onAddNew != null ? 1 : 0);
+    final labelStyle = context.ccTextTheme.labelSmall;
+    final badgeHeight =
+        MediaQuery.textScalerOf(
+              context,
+            ).scale(labelStyle?.fontSize ?? context.respFontSize(12)) *
+            (labelStyle?.height ?? 1.4) +
+        context.respPadding(CcPaddingParams.SPACE_SM);
+    final height = wallets.any((wallet) => wallet.type == WalletType.bank)
+        ? (context.respDim(45) + badgeHeight).clamp(
+            context.respDim(60),
+            double.infinity,
+          )
+        : context.respDim(60);
 
     return CcHorizontalFadeScrollView(
-      height: context.respDim(60),
+      height: height,
       builder: (scrollController) => ListView.separated(
         scrollDirection: Axis.horizontal,
         controller: scrollController,
@@ -107,6 +120,13 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         popIcon: WalletPopIcons.of(wallet.type),
+        cardBadge: wallet.type == WalletType.bank
+            ? el.tr(
+                wallet.cardType == WalletCardType.debit
+                    ? PrjLocaleKeys.wallet_card_debit
+                    : PrjLocaleKeys.wallet_card_credit,
+              )
+            : null,
         hasSelected: hasSelected,
         activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,
@@ -131,6 +151,13 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         popIcon: WalletPopIcons.of(wallet.type),
+        cardBadge: wallet.type == WalletType.bank
+            ? el.tr(
+                wallet.cardType == WalletCardType.debit
+                    ? PrjLocaleKeys.wallet_card_debit
+                    : PrjLocaleKeys.wallet_card_credit,
+              )
+            : null,
         hasSelected: hasSelected,
         activeColor: _activeColorOf(context),
         defaultBackgroundColor: defaultBackgroundColor,

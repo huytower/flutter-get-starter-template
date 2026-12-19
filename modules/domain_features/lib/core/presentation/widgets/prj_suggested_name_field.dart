@@ -19,6 +19,7 @@ class PrjSuggestedNameField extends StatelessWidget {
     this.suggestions = const [],
     this.errorText,
     this.onClear,
+    this.trailing,
   });
 
   final TextEditingController controller;
@@ -27,6 +28,7 @@ class PrjSuggestedNameField extends StatelessWidget {
   final List<CcQuickValue<String>> suggestions;
   final String? errorText;
   final VoidCallback? onClear;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -35,22 +37,36 @@ class PrjSuggestedNameField extends StatelessWidget {
         if (suggestion.value.length <= maxLength) suggestion,
     ];
 
+    final input = CcNameInputField(
+      controller: controller,
+      labelText: labelText,
+      hintText: el.tr(PrjLocaleKeys.common_name_suggestion_hint),
+      errorText: errorText,
+      maxLength: maxLength,
+      maxLengthWarningText: el.tr(
+        PrjLocaleKeys.validation_max_length_reached,
+        namedArgs: {'count': '$maxLength'},
+      ),
+      onClear: onClear,
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CcNameInputField(
-          controller: controller,
-          labelText: labelText,
-          hintText: el.tr(PrjLocaleKeys.common_name_suggestion_hint),
-          errorText: errorText,
-          maxLength: maxLength,
-          maxLengthWarningText: el.tr(
-            PrjLocaleKeys.validation_max_length_reached,
-            namedArgs: {'count': '$maxLength'},
+        if (trailing == null)
+          input
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: input),
+                const CcSpaceSM(),
+                trailing!,
+              ],
+            ),
           ),
-          onClear: onClear,
-        ),
         if (fitting.isNotEmpty) ...[
           const CcSpaceSM(),
           CcQuickValueChips<String>(

@@ -61,6 +61,7 @@
     "edit_note_input": "Bổ sung ghi chú: ",
     "example_expense": "Chi {amount} ăn sáng bún bò ở quận 1 bằng ví {wallet}.",
     "example_income": "Thu {amount} tiền làm thêm ở Starbucks quận 1 vào ví {wallet}, danh mục Làm thêm.",
+    "example_lookup": "Kiểm tra hôm nay tôi đã ghi khoản {amount} từ ví {wallet} chưa.",
     "example_photo": "Đính kèm ảnh hội thoại rồi yêu cầu kiểm tra khoản đã ghi trong sổ.",
     "report_missing": "Giao dịch này không có trong Báo cáo đang xem."
   },
@@ -236,6 +237,8 @@
     }
   },
   "wallet": {
+    "card_debit": "Debit",
+    "card_credit": "Credit",
     "my_account": "Tài khoản của tôi",
     "spending_account": "Tài khoản chi tiêu",
     "total_assets": "Tổng tài sản",

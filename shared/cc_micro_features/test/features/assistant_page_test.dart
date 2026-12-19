@@ -102,6 +102,85 @@ void main() {
     );
   }
 
+  testWidgets(
+    'Info opens the intro first and keeps a circular guide and draft',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: CcAssistantPage(
+              title: 'Assistant',
+              intro: 'Welcome',
+              speech: _UnusedSpeechRecognizer(),
+              state: const CcAssistantViewState(),
+              guideIntro: const Center(child: Text('Guide animation')),
+              guides: const [
+                (
+                  title: 'Voice guide',
+                  example: 'Voice example',
+                  icon: Icons.mic,
+                ),
+                (
+                  title: 'Lookup guide',
+                  example: 'Lookup example',
+                  icon: Icons.manage_search,
+                ),
+              ],
+              onSend: (_, _) async => true,
+            ),
+          ),
+        ),
+      );
+      tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.enterText(find.byType(TextField), 'Keep my draft');
+      await tester.tap(find.byTooltip(el.tr(CcMfLocaleKeys.assistant_guide)));
+      await tester.pumpAndSettle();
+      expect(find.text('Guide animation').hitTestable(), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is FractionallySizedBox && widget.heightFactor == 0.8,
+        ),
+        findsOneWidget,
+      );
+      final pager = find.byType(PageView);
+      for (final title in ['Voice guide', 'Lookup guide', 'Guide animation']) {
+        await tester.timedDrag(
+          pager,
+          Offset(-tester.getSize(pager).width * 0.6, 0),
+          const Duration(milliseconds: 600),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(title, findRichText: true).hitTestable(),
+          findsOneWidget,
+        );
+      }
+      await tester.timedDrag(
+        pager,
+        Offset(tester.getSize(pager).width * 0.6, 0),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Lookup guide', findRichText: true).hitTestable(),
+        findsOneWidget,
+      );
+      Navigator.of(tester.element(pager)).pop();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Keep my draft',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('the launcher reserves an area above the host bottom inset', (
     tester,
   ) async {

@@ -6,7 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 Finder _text(String value) => find.text(value, findRichText: true);
 
-Future<void> _pump(WidgetTester tester, {required String sourceName}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  required String sourceName,
+  bool hasHighlighted = false,
+}) async {
   tester.view.physicalSize = const Size(360, 800) * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -26,6 +30,7 @@ Future<void> _pump(WidgetTester tester, {required String sourceName}) async {
             investmentWalletId: 'vcb',
           ),
           hasEditMode: false,
+          hasHighlighted: hasHighlighted,
           sourceName: sourceName,
         ),
       ),
@@ -34,6 +39,42 @@ Future<void> _pump(WidgetTester tester, {required String sourceName}) async {
 }
 
 void main() {
+  testWidgets('focused row has semibold text and a thirty-percent shadow', (
+    tester,
+  ) async {
+    await _pump(tester, sourceName: 'VCB', hasHighlighted: true);
+    for (final finder in [
+      _text('Shares'),
+      _text('Contribute'),
+      _text('VCB'),
+      _text('27/11'),
+      find.textContaining('-', findRichText: true),
+    ]) {
+      expect(
+        tester.widget<RichText>(finder).text.style!.fontWeight,
+        FontWeight.w600,
+      );
+    }
+    final decorations = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(ReportTransactionTile),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((container) => container.decoration)
+        .whereType<BoxDecoration>();
+    final shadow = decorations
+        .firstWhere((decoration) => decoration.boxShadow != null)
+        .boxShadow!
+        .single;
+    expect(shadow.color.a, closeTo(0.3, 0.01));
+    expect(shadow.color.r, 0);
+    expect(shadow.color.g, 0);
+    expect(shadow.color.b, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the source chip hugs its label, right of the title', (
     tester,
   ) async {

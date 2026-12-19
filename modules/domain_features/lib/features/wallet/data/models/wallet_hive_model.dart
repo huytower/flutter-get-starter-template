@@ -48,6 +48,9 @@ class WalletHiveModel extends HiveObject {
   @HiveField(12)
   final String? currencyCode;
 
+  @HiveField(13)
+  final String? cardType;
+
   WalletHiveModel({
     required this.id,
     required this.name,
@@ -62,6 +65,7 @@ class WalletHiveModel extends HiveObject {
     this.categoryId,
     this.displayOrder = 0,
     this.currencyCode,
+    this.cardType,
   });
 
   factory WalletHiveModel.fromEntity(WalletEntity entity) => WalletHiveModel(
@@ -70,6 +74,7 @@ class WalletHiveModel extends HiveObject {
     balance: entity.balance,
     iconCode: entity.iconCode,
     type: entity.type,
+    cardType: entity.cardType.name,
     createdAt: entity.createdAt,
     lastModifiedAt: entity.updatedAt,
     categoryId: entity.categoryId,
@@ -83,6 +88,10 @@ class WalletHiveModel extends HiveObject {
     balance: balance,
     iconCode: iconCode,
     type: type,
+    cardType: WalletCardType.values.firstWhere(
+      (value) => value.name == cardType,
+      orElse: () => WalletCardType.debit,
+    ),
     createdAt: createdAt,
     updatedAt: lastModifiedAt ?? createdAt,
     categoryId: categoryId,
@@ -110,6 +119,7 @@ class WalletHiveModel extends HiveObject {
       balance: balance,
       iconCode: iconCode,
       type: type,
+      cardType: cardType,
       createdAt: createdAt,
       categoryId: categoryId,
       displayOrder: displayOrder,
@@ -127,6 +137,7 @@ class WalletHiveModel extends HiveObject {
       'balance': balance,
       'iconCode': iconCode,
       'type': type,
+      'cardType': cardType,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt':
           lastModifiedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
@@ -151,6 +162,7 @@ class WalletHiveModel extends HiveObject {
       balance: data['balance'] as int,
       iconCode: data['iconCode'] as int,
       type: data['type'] as String,
+      cardType: data['cardType'] as String?,
       createdAt:
           DateTime.tryParse(data['createdAt'] as String? ?? '') ??
           DateTime.now(),

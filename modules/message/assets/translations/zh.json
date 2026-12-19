@@ -50,6 +50,7 @@
     "edit_note_input": "添加备注：",
     "example_expense": "记录一笔支出：今天早上在第一区吃牛肉粉花了{amount}，用的是{wallet}。",
     "example_income": "记录一笔收入：在第一区星巴克兼职赚了{amount}，存入{wallet}。",
+    "example_lookup": "检查今天是否已记录来自{wallet}钱包的{amount}交易。",
     "example_photo": "附上聊天截图，再问哪些交易已经记入账本。",
     "report_missing": "当前报表中无法查看这笔交易。"
   },
@@ -225,6 +226,8 @@
     }
   },
   "wallet": {
+    "card_debit": "Debit",
+    "card_credit": "Credit",
     "my_account": "我的账户",
     "spending_account": "支出账户",
     "total_assets": "总资产",

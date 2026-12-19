@@ -267,6 +267,38 @@ void main() {
     },
   );
 
+  test(
+    'Bank classification survives add, edit and reload without changing balances',
+    () async {
+      await controller.loadWallets();
+      await controller.addWallet(
+        name: 'Credit',
+        initialBalance: 400,
+        iconCode: 0,
+        type: WalletType.bank,
+        cardType: WalletCardType.credit,
+      );
+      final bank = controller.wallets.firstWhere(
+        (wallet) => wallet.name == 'Credit',
+      );
+      expect(wallets.store[bank.id]!.cardType, WalletCardType.credit);
+      await controller.updateWallet(bank.copyWith(name: 'Renamed'));
+      await controller.loadWallets();
+      expect(
+        controller.wallets
+            .firstWhere((wallet) => wallet.id == bank.id)
+            .cardType,
+        WalletCardType.credit,
+      );
+      expect(controller.bookBalanceOf(bank.id), 400);
+      await controller.updateWallet(
+        bank.copyWith(cardType: WalletCardType.debit),
+      );
+      expect(wallets.store[bank.id]!.cardType, WalletCardType.debit);
+      expect(controller.totalBalance.value, 500);
+    },
+  );
+
   test('emergency fund stays locked until level 3 and the ebook', () async {
     await controller.loadWallets();
     userLevel.level = 3;

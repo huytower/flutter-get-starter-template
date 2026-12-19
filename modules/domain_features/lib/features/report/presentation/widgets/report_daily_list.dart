@@ -38,9 +38,12 @@ class ReportDailyList extends StatelessWidget {
       );
     }
 
+    final activeFocusId = filtered.any((tx) => tx.id == focusTransactionId)
+        ? focusTransactionId
+        : null;
     final groups = <DateTime, List<TransactionEntity>>{};
     for (final tx in filtered) {
-      final date = DateTime(tx.date.year, tx.date.month, tx.date.day);
+      final date = DateUtils.dateOnly(tx.date.toLocal());
       groups.putIfAbsent(date, () => []).add(tx);
     }
 
@@ -56,7 +59,7 @@ class ReportDailyList extends StatelessWidget {
             transactions: groups[date]!,
             includeInvestmentAndLiability: includeInvestmentAndLiability,
             hasEditMode: hasEditMode,
-            focusTransactionId: focusTransactionId,
+            focusTransactionId: activeFocusId,
             reconciledUntil: reconciledUntil,
           ),
         ),

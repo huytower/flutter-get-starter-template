@@ -4,10 +4,16 @@ import 'package:flutter/material.dart';
 /// Small tag next to a report transaction's title naming where the money
 /// belongs, e.g. the investment position "VCB" behind a "Stock" entry.
 class ReportSourceChip extends StatelessWidget {
-  const ReportSourceChip({super.key, required this.label, required this.color});
+  const ReportSourceChip({
+    super.key,
+    required this.label,
+    required this.color,
+    this.hasHighlighted = false,
+  });
 
   final String label;
   final Color color;
+  final bool hasHighlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,9 @@ class ReportSourceChip extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           textStyle: context.ccTextTheme.labelSmall?.copyWith(
             color: color,
-            fontWeight: CcTypographyParams.bold,
+            fontWeight: hasHighlighted
+                ? CcTypographyParams.semiBold
+                : CcTypographyParams.bold,
           ),
         ),
       ),

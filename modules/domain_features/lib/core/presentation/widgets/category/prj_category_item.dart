@@ -16,6 +16,7 @@ class PrjCategoryItem extends StatelessWidget {
     this.activeColor,
     this.width,
     this.popIcon,
+    this.contentShadows,
   });
 
   final int iconCode;
@@ -25,6 +26,7 @@ class PrjCategoryItem extends StatelessWidget {
   final VoidCallback onTap;
   final Color? activeColor;
   final double? width;
+  final List<BoxShadow>? contentShadows;
 
   /// Colour icon shown under the Pop style (see `CategoryPopIcons`).
   final String? popIcon;
@@ -80,6 +82,7 @@ class PrjCategoryItem extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textStyle: context.ccTextTheme.labelSmall?.copyWith(
+                      shadows: contentShadows,
                       fontWeight: hasSelected
                           ? CcTypographyParams.bold
                           : context.popWeight(FontWeight.w600) ??
@@ -117,6 +120,7 @@ class PrjCategoryItem extends StatelessWidget {
             ? activeColor.withValues(alpha: 0.04)
             : scheme.onSurface.withValues(alpha: 0.02),
         borderRadius: context.brMd,
+        boxShadow: contentShadows,
       ),
       child: Stack(
         alignment: Alignment.center,

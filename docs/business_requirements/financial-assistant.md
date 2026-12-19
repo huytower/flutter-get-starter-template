@@ -41,7 +41,10 @@ Smart Entry continues to support form autofill and its existing preview flows.
    The finance adapter supplies wording, suggestions, evidence and actions for the current book. Show localized examples as wrapping Flutter text so the full sentence stays visible on
    narrow screens and at large text sizes. Use the same currency catalog and amount formatter as Smart Entry
    for the examples, with the selected book currency and a localized wallet name. The ⓘ action opens a solid bottom sheet with page indicators
-   and circular paging in both directions. Closing it preserves the draft, attachments, chat scroll
+   and circular paging in both directions, using 80% of the available screen height. Exactly three pages
+   appear: text entry with the Assistant income walkthrough (`assets/lottie/assistant_income_guide.json`),
+   Voice, and transaction lookup. Voice and lookup retain text guidance until their Lottie assets are supplied. Fit the full animation
+   inside its page, honor reduced motion and pause it offscreen. Closing it preserves the draft, attachments, chat scroll
    position and active task. While a task runs, show a centered processing label and progress in the fixed composer
    toolbar for the actual step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
 
@@ -92,7 +95,9 @@ Smart Entry continues to support form autofill and its existing preview flows.
    before treating a matching record as a duplicate. Confirm success in chat only after verification.
    When verification is unavailable, report that state and retry verification with the same ID.
 
-6. **Open the verified transaction in Reports.** Make **Xem giao dịch** pass the verified transaction ID to
+6. **Open the verified transaction in Reports.** Scroll to the matching row, set its text to w600 and
+   give it a theme-aware black shadow at 30% opacity. Expand only its day group and initially collapse
+   every other day. A missing transaction ID keeps the normal recent-day expansion.  Make **Xem giao dịch** pass the verified transaction ID to
    the typed Report route. Keep the selected range and period if they include that transaction. Otherwise
    load the smallest eligible range among **28 days**, **3 months** and **Year**, using the Report range
    calculations. Ensure the relevant wallet and type filters allow the target to be shown for this
@@ -115,7 +120,9 @@ Use the previous rounded card style without chat tails. Preserve the existing pa
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
 After an entry is read back and verified, show a compact result card. Existing transactions returned by duplicate checks or read-only lookup use the same amount/category/wallet card and icon-only navigation action. A suspected match has a red badge at the card's upper right, with its confirmation question and compact actions below the card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use 92.4% of the available chat width for transaction cards, aligned to the start edge. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. In the second row, align the category or selected asset to the left, and the wallet followed by date/time to the right. Keep all metadata on one row, scaling down together only when the available width is insufficient. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide the calendar icon and date/time for transactions on today's local calendar day; show localized date and time for other days. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
-and Info buttons float independently inside the safe area. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
+and Info buttons float independently inside the safe area. The Assistant route supports a left-edge
+swipe to go back, using the route's interactive Cupertino transition without taking gestures from
+horizontal suggestions or the Info pager. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
 The composer shows a compact status strip above the editor. It counts only the three required

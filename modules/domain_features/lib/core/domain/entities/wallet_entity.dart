@@ -1,6 +1,9 @@
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:equatable/equatable.dart';
 
+import 'wallet_card_type.dart';
+
+export 'wallet_card_type.dart';
 export 'wallet_type.dart';
 
 class WalletEntity extends Equatable {
@@ -9,6 +12,7 @@ class WalletEntity extends Equatable {
   final int balance;
   final int iconCode;
   final String type;
+  final WalletCardType cardType;
   final DateTime createdAt;
   final DateTime updatedAt;
   final int displayOrder;
@@ -30,6 +34,7 @@ class WalletEntity extends Equatable {
     required this.type,
     required this.createdAt,
     required this.updatedAt,
+    this.cardType = WalletCardType.debit,
     this.displayOrder = 0,
     this.currencyCode = CurrencyConstants.defaultCurrencyCode,
     this.categoryId,
@@ -42,6 +47,7 @@ class WalletEntity extends Equatable {
     int? balance,
     int? iconCode,
     String? type,
+    WalletCardType? cardType,
     DateTime? createdAt,
     DateTime? updatedAt,
     int? displayOrder,
@@ -55,6 +61,7 @@ class WalletEntity extends Equatable {
       balance: balance ?? this.balance,
       iconCode: iconCode ?? this.iconCode,
       type: type ?? this.type,
+      cardType: cardType ?? this.cardType,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       displayOrder: displayOrder ?? this.displayOrder,
@@ -71,6 +78,7 @@ class WalletEntity extends Equatable {
     balance,
     iconCode,
     type,
+    cardType,
     createdAt,
     updatedAt,
     displayOrder,

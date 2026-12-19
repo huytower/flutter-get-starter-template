@@ -60,7 +60,29 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
     final differenceInDays = today.difference(groupDate).inDays;
 
     // Recent 15 days: default expanded, otherwise collapsed
-    _hasExpanded = _hasFocus || differenceInDays <= 15;
+    _hasExpanded = widget.focusTransactionId != null
+        ? _hasFocus
+        : differenceInDays <= 15;
+  }
+
+  @override
+  void didUpdateWidget(ReportDailyGroup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final hadFocus =
+        oldWidget.focusTransactionId != null &&
+        oldWidget.transactions.any(
+          (tx) => tx.id == oldWidget.focusTransactionId,
+        );
+    if (oldWidget.focusTransactionId != widget.focusTransactionId ||
+        hadFocus != _hasFocus) {
+      _hasScrolled = false;
+      _hasExpanded = widget.focusTransactionId != null
+          ? _hasFocus
+          : DateUtils.dateOnly(
+                  DateTime.now(),
+                ).difference(DateUtils.dateOnly(widget.date)).inDays <=
+                15;
+    }
   }
 
   void _toggleExpand() {
@@ -120,61 +142,63 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
                     ),
                   ),
                   const CcSpaceMD(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Builder(
-                            builder: (context) {
-                              final weekdayNames = el
-                                  .tr(PrjLocaleKeys.common_weekday_names)
-                                  .split('|');
-                              final weekdayIndex = widget.date.weekday - 1;
-                              final weekdayText =
-                                  (weekdayIndex >= 0 &&
-                                      weekdayIndex < weekdayNames.length)
-                                  ? weekdayNames[weekdayIndex]
-                                  : el.DateFormat(
-                                      'EEEE',
-                                      context.locale.languageCode,
-                                    ).format(widget.date);
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Builder(
+                              builder: (context) {
+                                final weekdayNames = el
+                                    .tr(PrjLocaleKeys.common_weekday_names)
+                                    .split('|');
+                                final weekdayIndex = widget.date.weekday - 1;
+                                final weekdayText =
+                                    (weekdayIndex >= 0 &&
+                                        weekdayIndex < weekdayNames.length)
+                                    ? weekdayNames[weekdayIndex]
+                                    : el.DateFormat(
+                                        'EEEE',
+                                        context.locale.languageCode,
+                                      ).format(widget.date);
 
-                              return CcText(
-                                weekdayText,
-                                textStyle: context.ccTextTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.bold),
-                              );
-                            },
-                          ),
-                          const CcSpaceXS(),
-                          CcIconButton.bouncing(
-                            icon: CcPackIcon(
-                              _hasExpanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
-                              size: context.respIconSize(baseSize: 18),
-                              color: context.ccColorScheme.primary,
+                                return CcText(
+                                  weekdayText,
+                                  textStyle: context.ccTextTheme.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                );
+                              },
                             ),
-                            onTap: _toggleExpand,
-                            width: context.respDim(24),
-                            height: context.respDim(24),
-                          ),
-                        ],
-                      ),
-                      CcText(
-                        el.DateFormat(
-                          'MMMM, yyyy',
-                          context.locale.languageCode,
-                        ).format(widget.date),
-                        textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                          color: context.ccColorScheme.onSurfaceVariant,
+                            const CcSpaceXS(),
+                            CcIconButton.bouncing(
+                              icon: CcPackIcon(
+                                _hasExpanded
+                                    ? Icons.keyboard_arrow_up_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
+                                size: context.respIconSize(baseSize: 18),
+                                color: context.ccColorScheme.primary,
+                              ),
+                              onTap: _toggleExpand,
+                              width: context.respDim(24),
+                              height: context.respDim(24),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        CcText(
+                          el.DateFormat(
+                            'MMMM, yyyy',
+                            context.locale.languageCode,
+                          ).format(widget.date),
+                          textStyle: context.ccTextTheme.labelSmall?.copyWith(
+                            color: context.ccColorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
+                  const CcSpaceSM(),
                   CcText(
                     amountText,
                     textStyle: context.ccTextTheme.titleMedium?.copyWith(
@@ -199,6 +223,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
                       ? _focusedRow
                       : ValueKey(tx.id),
                   transaction: tx,
+                  hasHighlighted: tx.id == widget.focusTransactionId,
                   sourceName: walletController.wallets
                       .firstWhereOrNull((w) => w.id == tx.investmentWalletId)
                       ?.displayName(context),

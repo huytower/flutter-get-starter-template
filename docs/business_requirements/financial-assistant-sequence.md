@@ -19,6 +19,13 @@ Use the same investment and liability commands as the manual forms. Immediately 
 
 On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient bot card with three staggered pulsing dots (static for reduced motion) and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. Saved results, duplicate matches and read-only lookup matches share the same detailed transaction card; duplicate warnings stay separate and never imply a new write. The card uses 92.4% of the available chat width, with the amount and icon-only transaction action on the same row. The metadata rail places category/asset at the left and wallet then date/time at the right, keeping the metadata on one row and scaling it down together when necessary. Hide the calendar icon and date/time for today's local calendar day; display them for other dates. Notes remain in the details page. The link still navigates by verified transaction ID and date.
 
+The Info sheet uses 80% of the available screen height and exactly three pages: Text (the Assistant
+income Lottie walkthrough), Voice, and transaction lookup. Voice and lookup use text guidance until their
+Lottie files are supplied. Opening a verified transaction scrolls Reports to its row, marks that row with
+w600 text and a 30% black theme shadow, and expands only the matching day group.
+Paging wraps in either direction. The animation fits within the page, respects reduced motion and pauses
+when its page is inactive. Dismissing the sheet preserves the composer draft and current request.
+
 ## Sequence diagram
 
 The mobile route and Transaction-tab launcher are present on `feat/financial-assistant` at

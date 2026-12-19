@@ -70,6 +70,7 @@ class WalletLocalDataSource {
             balance: m.balance,
             iconCode: Icons.account_balance.codePoint,
             type: WalletType.bank,
+            cardType: m.cardType,
             createdAt: m.createdAt,
             currencyCode:
                 m.currencyCode ?? CurrencyConstants.defaultCurrencyCode,
@@ -84,6 +85,7 @@ class WalletLocalDataSource {
           balance: m.balance,
           iconCode: m.iconCode,
           type: m.type,
+          cardType: m.cardType,
           createdAt: m.createdAt,
           currencyCode: m.currencyCode ?? CurrencyConstants.defaultCurrencyCode,
         );
@@ -95,6 +97,7 @@ class WalletLocalDataSource {
           balance: m.balance,
           iconCode: m.iconCode,
           type: m.type,
+          cardType: m.cardType,
           createdAt: m.createdAt,
           currencyCode: m.currencyCode ?? CurrencyConstants.defaultCurrencyCode,
         );
