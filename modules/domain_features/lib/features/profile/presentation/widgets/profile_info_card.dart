@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../../firestore/financial_data_sync_service.dart';
 
@@ -229,7 +230,9 @@ class ProfileInfoCard extends StatelessWidget {
       final pending = service.pendingCount.value;
 
       final iconColor = context.ccColorScheme.onPrimary.withOpacity(0.8);
-      final iconSize = context.respIconSize(baseSize: 20);
+      final iconSize = context.respIconSize(
+        baseSize: context.hasPopStyle ? 16 : 20,
+      );
 
       late final Widget indicator;
       late final String tooltip;
@@ -436,7 +439,7 @@ class ProfileInfoCard extends StatelessWidget {
           onTap: onEdit,
           child: CcPackIcon(
             Icons.edit_rounded,
-            size: context.respIconSize(baseSize: 20),
+            size: context.respIconSize(baseSize: context.hasPopStyle ? 16 : 20),
             color: context.ccColorScheme.onPrimary.withOpacity(0.85),
           ),
         ),
@@ -475,7 +478,9 @@ class ProfileInfoCard extends StatelessWidget {
             const CcSpaceSM(),
             CcPackIcon(
               Icons.link_rounded,
-              size: context.respIconSize(baseSize: 20),
+              size: context.respIconSize(
+                baseSize: context.hasPopStyle ? 16 : 20,
+              ),
               color: context.ccColorScheme.onPrimary.withOpacity(0.85),
             ),
           ],
@@ -511,7 +516,9 @@ class ProfileInfoCard extends StatelessWidget {
             const CcSpaceSM(),
             CcPackIcon(
               Icons.link_rounded,
-              size: context.respIconSize(baseSize: 20),
+              size: context.respIconSize(
+                baseSize: context.hasPopStyle ? 16 : 20,
+              ),
               color: context.ccColorScheme.onPrimary.withOpacity(0.85),
             ),
           ],
