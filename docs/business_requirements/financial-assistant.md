@@ -114,7 +114,7 @@ Use the previous rounded card style without chat tails. Preserve the existing pa
 
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
-After an entry is read back and verified, show a compact result card. Existing transactions returned by duplicate checks or read-only lookup use the same amount/category/wallet card and icon-only navigation action. A suspected match has a red badge at the card's upper right, with its confirmation question and compact actions below the card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use 80% of the available chat width for transaction cards, aligned to the start edge. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. In the second row, align the category or selected asset to the left, and the wallet followed by date/time to the right. Wrap the right metadata group on narrow windows. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Show localized date and time for every transaction, including today. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
+After an entry is read back and verified, show a compact result card. Existing transactions returned by duplicate checks or read-only lookup use the same amount/category/wallet card and icon-only navigation action. A suspected match has a red badge at the card's upper right, with its confirmation question and compact actions below the card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use 92.4% of the available chat width for transaction cards, aligned to the start edge. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. In the second row, align the category or selected asset to the left, and the wallet followed by date/time to the right. Keep all metadata on one row, scaling down together only when the available width is insufficient. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide the calendar icon and date/time for transactions on today's local calendar day; show localized date and time for other days. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
 and Info buttons float independently inside the safe area. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
@@ -168,6 +168,37 @@ Contribute records the linked liquid out-leg and position in-leg. Return uses th
 
 Retries reuse the request transaction ID. Verify the contribution's companion leg, position link and converted amounts before reporting success. Never duplicate a surviving leg when verification is incomplete. Cancellation before a write leaves balances unchanged, and cancellation between contribution legs rolls back the first leg. Duplicate checks distinguish the selected position or loan. Lookup excludes the mirror investment leg.
 
+### Reuse in other Flutter projects
+
+**[Done] Shared chat UI.** The public `cc_micro_features` export provides `CcAssistantPage`,
+`CcAssistantViewState`, `CcAssistantMessage`, `CcAssistantComposerOptions` and
+`CcAssistantLauncher`. The shared page owns the editable draft, focus and scrolling. It
+renders messages and actions supplied by the host and forwards explicit Send through `onSend`.
+Hosts choose their supported inputs. The finance route currently enables text and dictation.
+Image input is available to hosts that enable it.
+
+`FinancialAssistantPage` adapts `AssistantConversation` to this API. The conversation belongs to
+`domain_features` because it manages the current book and account, interprets financial requests
+and coordinates validation, duplicate checks, recording and read-back. Finance also provides
+its own record cards, labels and Report navigation. The
+[execution sequence](financial-assistant-sequence.md#sequence-diagram) describes that host's workflow.
+
+**[Planned] Verify integration in a second project.**
+
+1. Include `cc_micro_features` and its shared workspace dependencies in the consuming Flutter
+   project. Import `package:cc_micro_features/export_micro_features.dart` and initialize the
+   host's localization with `CcMfTranslations`.
+2. Wire the host's speech capability and `onSend`, and map its in-memory conversation and actions
+   to `CcAssistantViewState`. Supply domain-specific prompts, error actions and navigation in that
+   host. Use the existing parcel-tracking widget test as the smallest example.
+3. In the consuming project, verify draft editing, explicit Send, progress and reply rendering,
+   retry as supplied by the host, and a fresh conversation after closing and reopening the route.
+   Verify that the dependency graph excludes the finance app modules. For changes to the shared
+   API, rerun the shared Assistant tests and the finance conversation and page regressions.
+
+Extract additional conversation logic only when a second implementation identifies behavior
+common to both hosts and expressible through the shared package's project-blind types.
+
 ### Conversation lifetime
 
 Keep messages, drafts, evidence and pending questions in memory in the current app or browser session.
@@ -218,7 +249,7 @@ transactions remain available in Reports. Records needed for deduplication follo
 - With the book date fixed at **13/12/2026**, submit `Chi 85.000 đ lúc 12:15 ngày 12/12/2020, ví Tiền mặt,
   ghi chú đi ăn trưa`. Expect a local proposal for **12:15 on 01/01/2026**. Declining leaves the book unchanged.
   Accepting checks the revised date for duplicates and records it if eligible, with no second model call.
-- Test duplicate candidates from typed text and voice dictation. Verify the 80%-width result card,
+- Test duplicate candidates from typed text and voice dictation. Verify the 92.4%-width result card,
   red suspected-duplicate badge, category at the left and wallet/date-time at the right, without a note.
   **Record anyway** must recheck the current candidates, show the existing progress/Stop state and write
   once after confirmation. A new or changed candidate requires confirmation again. **Cancel** removes

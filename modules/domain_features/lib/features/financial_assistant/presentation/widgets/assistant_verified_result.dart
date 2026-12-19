@@ -27,6 +27,10 @@ class AssistantVerifiedResult extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasToday = DateUtils.isSameDay(
+      transaction.date.toLocal(),
+      DateTime.now(),
+    );
     final scheme = context.ccColorScheme;
     final secondary = scheme.onSurfaceVariant.withValues(alpha: 0.75);
     final amountColor = context.assistantOperationColor(transaction.type);
@@ -113,42 +117,46 @@ class AssistantVerifiedResult extends StatelessWidget {
             ],
           ),
           const CcSpaceXS(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 2,
-                child: _metadata(
-                  context,
-                  Icons.category_outlined,
-                  assetName ?? transaction.category,
+          LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _metadata(
+                      context,
+                      Icons.category_outlined,
+                      assetName ?? transaction.category,
+                    ),
+                    const CcSpaceSM(),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _metadata(
+                          context,
+                          Icons.account_balance_wallet_outlined,
+                          '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
+                        ),
+                        if (!hasToday) ...[
+                          const CcSpaceMD(),
+                          _metadata(
+                            context,
+                            Icons.calendar_today_outlined,
+                            el.DateFormat.yMd().add_Hm().format(
+                              transaction.date.toLocal(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const CcSpaceSM(),
-              Expanded(
-                flex: 3,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: context.respPadding(CcPaddingParams.SPACE_MD),
-                    runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
-                    children: [
-                      _metadata(
-                        context,
-                        Icons.account_balance_wallet_outlined,
-                        '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
-                      ),
-                      _metadata(
-                        context,
-                        Icons.calendar_today_outlined,
-                        el.DateFormat.yMd().add_Hm().format(transaction.date),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

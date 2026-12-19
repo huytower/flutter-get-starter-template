@@ -141,7 +141,11 @@ void main() {
           expect(tester.widget<Text>(category).style!.color, secondary);
           expect(
             tester.getRect(wallet).right,
-            closeTo(tester.getRect(result).right, 1),
+            lessThanOrEqualTo(tester.getRect(result).right + 1),
+          );
+          expect(
+            tester.getCenter(wallet).dy,
+            closeTo(tester.getCenter(category).dy, 1),
           );
           expect(
             tester.getRect(wallet).top,
@@ -176,6 +180,10 @@ void main() {
         matching: find.byTooltip('Xem giao dịch'),
       );
       expect(find.text('Đã ghi và xác minh'), findsNothing);
+      expect(
+        find.textContaining(el.DateFormat.yMd().format(DateTime.now())),
+        findsNothing,
+      );
       expect(
         find.descendant(of: result, matching: find.textContaining('Hôm nay')),
         findsNothing,
@@ -213,6 +221,10 @@ void main() {
         tester.getRect(date).right,
         closeTo(tester.getRect(result).right, 1),
       );
+      expect(
+        tester.getCenter(date).dy,
+        closeTo(tester.getCenter(category).dy, 1),
+      );
       final context = tester.element(result);
       final list = find.ancestor(of: result, matching: find.byType(ListView));
       expect(
@@ -220,7 +232,7 @@ void main() {
         closeTo(
           (tester.getSize(list).width -
                       context.respPadding(CcPaddingParams.SPACE_SM) * 2) *
-                  0.8 -
+                  0.924 -
               context.respPadding(CcPaddingParams.SPACE_MD) * 2,
           1,
         ),
@@ -391,6 +403,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Đã ghi và xác minh'), findsNothing);
+
         expect(find.text('Xem giao dịch'), findsNothing);
         expect(find.byTooltip('Xem giao dịch'), findsOneWidget);
         expect(find.text('Đủ thông tin'), findsOneWidget);
@@ -744,7 +757,7 @@ Widget _chat({
                 ),
                 CcAssistantMessage(
                   'Đã ghi 85.000 đ',
-                  widthFactor: 0.8,
+                  widthFactor: 0.924,
                   footer: hasDuplicate
                       ? AssistantDuplicateActions(
                           onRecord: onRecord ?? () {},

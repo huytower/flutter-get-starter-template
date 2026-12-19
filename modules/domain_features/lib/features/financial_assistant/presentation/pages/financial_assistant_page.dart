@@ -205,7 +205,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
             CcAssistantMessage(
               message.text,
               hasUser: message.hasUser,
-              widthFactor: message.transaction == null ? 1 : 0.8,
+              widthFactor: message.transaction == null ? 1 : 0.924,
               footer: message.hasDuplicate
                   ? AssistantDuplicateActions(
                       onRecord: _chat.hasBusy ? null : _chat.continueRecording,
