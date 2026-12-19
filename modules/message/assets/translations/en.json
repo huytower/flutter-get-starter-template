@@ -1,5 +1,9 @@
 {
   "assistant": {
+    "duplicate_badge": "Suspected duplicate",
+    "duplicate_question": "This transaction may already be recorded. Record it again?",
+    "record_anyway": "Record anyway",
+    "cancel_duplicate": "Cancel",
     "draft_wallet_in": "into wallet {wallet}",
     "draft_wallet_out": "from wallet {wallet}",
     "ask_amount": "How much?",

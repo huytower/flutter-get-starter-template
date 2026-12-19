@@ -79,9 +79,17 @@ class AssistantLedger {
     if (records == null) return Error(result.tryGetError()!);
     return Success(
       records.where((record) {
-        if (record.type != entry.transactionType ||
+        if (record.hasDeleted ||
+            record.hasTransfer ||
+            record.type != entry.transactionType ||
             record.walletId != entry.wallet.id ||
-            record.currencyCode != entry.wallet.currencyCode)
+            record.currencyCode != entry.wallet.currencyCode ||
+            record.amount != entry.walletAmount ||
+            record.categoryId != entry.category.id)
+          return false;
+        if (entry.hasTime &&
+            (record.date.toLocal().hour != entry.date.toLocal().hour ||
+                record.date.toLocal().minute != entry.date.toLocal().minute))
           return false;
         if (entry.investment != null &&
             record.investmentWalletId != entry.investment!.id)
@@ -93,17 +101,7 @@ class AssistantLedger {
               : _normalize(record.category) != _normalize(debt.categoryLabel))
             return false;
         }
-        final recordedNote = _normalize(record.note);
-        final hasSameNote = recordedNote == _normalize(entry.note);
-        final hasSameCategory = record.categoryId == entry.category.id;
-        final hasSameAmount = record.amount == entry.walletAmount;
-        if (!entry.hasTime) {
-          return hasSameAmount &&
-              (hasSameCategory || hasSameNote || recordedNote.isEmpty);
-        }
-        final minutesApart = record.date.difference(entry.date).abs().inMinutes;
-        return (hasSameAmount && minutesApart <= 15) ||
-            (hasSameNote && minutesApart <= 5);
+        return _normalize(record.note) == _normalize(entry.note);
       }).toList(),
     );
   }

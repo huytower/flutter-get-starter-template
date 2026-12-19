@@ -66,18 +66,24 @@ Smart Entry continues to support form autofill and its existing preview flows.
    transaction. Reject a future date and ask for a valid date. For today's entries, use the existing
    `EntryDate.recordedAt` policy when comparing the expected persisted timestamp with the saved record.
 
-4. **Check for duplicates and resolve them in chat.** Query non-deleted transactions in the current book.
-   Compare the transaction type, amount, currency, wallet ID and date at the precision supplied.
-   Compare category, normalized note and location where available. Cosmetic edits and missing optional
-   values leave a possible duplicate unresolved. For a match, show the warning and the existing record
-   once in chat. Under them, show **Đổi số tiền**, **Đổi ví**, **Đổi giờ** and **Bổ sung ghi chú** in
-   `CcHorizontalFadeScrollView`. Selecting a chip fills a localized composer prefix and hides that row.
-   Recheck after the user sends a revision. Enable **Continue** once the updated proposal is valid and
-   the lookup finds no plausible duplicate. Failed lookups offer a retry and block the write. A read-only
-   request can show the matching record without entering this correction flow.
+4. **Check for suspected duplicates and ask for a decision.** Query non-deleted transactions
+   in the same local calendar day. Require the same operation, amount in the wallet currency,
+   wallet, currency, category and selected investment/loan. When an explicit time is supplied,
+   require the same hour and minute; do not use the former 5/15-minute heuristics.
+   Locally normalized equal notes (including two omitted notes) can flag a suspected duplicate;
+   a missing note does not match an unrelated nonempty note. Semantic comparison of different
+   notes is pending explicit authorization to share historical note contents with Gemini;
+   it is not enabled by this change.
+   Show the existing record with a red **Nghi trùng** badge. Keep notes in the details page.
+   Below the card ask whether to record an additional entry, with content-sized **Vẫn ghi**
+   and **Hủy bỏ** actions. Confirm re-loads catalog, dates, balances and matching records, then
+   uses the existing recording/progress/Stop/read-back flow. Approval covers only unchanged
+   records shown in that decision: a new or modified match requires a new confirmation.
+   Cancel removes the suspect card, question and actions without changing stored transactions.
+   Errors block writes and offer retry. Read-only lookup uses the same card without a duplicate decision.
 
 5. **Record once and verify the stored result.** For a valid request with no match, record automatically.
-   For a request that was blocked as a duplicate, proceed after the eligible revision and **Continue**.
+   For a suspected duplicate, proceed only after explicit **Vẫn ghi** confirmation and the final checks.
    Recheck account scope, date, duplicate status, wallet, category, currency and balance before writing.
    Use `CreateTransactionUseCase` for income/expense, `CreateInvestmentTransactionUseCase` for contributions/returns, and `RecordLiabilityPaymentUseCase` for borrow/repay/lend/collect. Preserve the normal post-save refresh, guideline and expense budget effects. Generate
    a stable, account-scoped request ID for the write and make a retry recover the same transaction.
@@ -108,7 +114,7 @@ Use the previous rounded card style without chat tails. Preserve the existing pa
 
 From first open, show the greeting as lightweight Assistant text without an avatar and the guided
 composer with three unfilled required fields. Load the local wallet and category suggestions independently of any save.
-After an entry is read back and verified, show a compact result card. Existing transactions returned by duplicate checks or read-only lookup use the same amount/category/wallet card and icon-only navigation action. A duplicate warning remains separate above the card, and the duplicate correction and Continue rules still apply. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use the full available chat width for the result card. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. Right-align the non-today date, category and wallet together in one metadata rail, wrapping only when available width requires it. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Hide today, and show an explicit date for every non-today transaction. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
+After an entry is read back and verified, show a compact result card. Existing transactions returned by duplicate checks or read-only lookup use the same amount/category/wallet card and icon-only navigation action. A suspected match has a red badge at the card's upper right, with its confirmation question and compact actions below the card. Use the existing SM vertical padding token and XS gaps between its rows, while preserving the transaction action touch target. Use 80% of the available chat width for transaction cards, aligned to the start edge. Put an icon-only chevron action at the right of the amount on the same row, retaining the localized View transaction tooltip and accessibility label. Omit the “recorded and verified” heading. In the second row, align the category or selected asset to the left, and the wallet followed by date/time to the right. Wrap the right metadata group on narrow windows. Use the existing muted gray at 75% opacity for this row and the transaction link. Use the theme-aware expense/income accent for the amount. Show localized date and time for every transaction, including today. Keep notes and secondary details in the transaction detail view. Keep the conversation in view while the user drafts the next message. Floating Back
 and Info buttons float independently inside the safe area. Back, Info and the composer Send/Stop action have transparent backgrounds and retain 30% of the theme's soft shadow. Category and wallet chips build natural draft sentences, such as “Nhận 200K Tiền trợ cấp vào ví Tiền mặt” or “Chi 50K Ăn uống bằng ví Tiền mặt”, while retaining the original typed text and accepting older labelled drafts. Reserve initial message spacing with
 scroll padding, so scrolled messages pass beneath the transparent controls area without a fixed header strip.
 
@@ -138,7 +144,7 @@ the current processing step after sending, centered vertically and aligned with 
 starts at one line and smoothly grows to two lines when its text wraps, then scrolls internally, and suggestion tags update the visible draft before the user sends.
 The toolbar stays in one row and the tools scale down to fit narrow widths. Reserve the suggestion
 rail height even when it is empty. Selection changes keep the editor and Send/Stop stable unless the input itself wraps to another line.
-The editor has no input outline in any state. Expense and income suggestion pills reuse the existing blue and green accents with a 0.5 logical-pixel outline at 50% opacity. Tools use
+The editor has no input outline in any state. When text is present, show Clear then Copy controls inside the input using existing design-system buttons. Clear resets the draft and its required-field progress; Copy writes the complete text to the clipboard. Both stay disabled while input is locked, listening or processing. Expense and income suggestion pills reuse the existing blue and green accents with a 0.5 logical-pixel outline at 50% opacity. Tools use
 the same bouncing icon-button primitive as transaction forms. Explicit labelled wallet, date and note
 values are preserved before validation. Missing-field replies list only unresolved required values,
 without directing the user to the Info button.
@@ -212,9 +218,14 @@ transactions remain available in Reports. Records needed for deduplication follo
 - With the book date fixed at **13/12/2026**, submit `Chi 85.000 đ lúc 12:15 ngày 12/12/2020, ví Tiền mặt,
   ghi chú đi ăn trưa`. Expect a local proposal for **12:15 on 01/01/2026**. Declining leaves the book unchanged.
   Accepting checks the revised date for duplicates and records it if eligible, with no second model call.
-- Test matching, possibly matching and unclear evidence from voice/audio, camera and gallery. Verify that
-  each source appears as text in the conversation. An edit that is still a plausible
-  duplicate must keep **Continue** disabled. A resolved edit enables it and writes once when tapped.
+- Test duplicate candidates from typed text and voice dictation. Verify the 80%-width result card,
+  red suspected-duplicate badge, category at the left and wallet/date-time at the right, without a note.
+  **Record anyway** must recheck the current candidates, show the existing progress/Stop state and write
+  once after confirmation. A new or changed candidate requires confirmation again. **Cancel** removes
+  the pending card, question and both actions without writing. Stopping during recheck must not write.
+- With draft text present, verify Clear resets the text and required-field progress, and Copy places the
+  complete text on the clipboard. Neither action requests keyboard focus. Both are unavailable while
+  the editor is locked for listening or processing.
 - Test rapid retries, a session change during the task and interruption after the write but before read-back.
   Verify that no retry creates an extra record and that the chat status matches what has been verified.
 - Open a saved transaction in each Report range, including a previously selected reporting period that

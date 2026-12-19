@@ -20,6 +20,7 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_catalog.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_explicit_fields.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_request.dart';
+import 'package:domain_features/features/financial_assistant/presentation/widgets/assistant_duplicate_actions.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/assistant_verified_result.dart';
 import 'package:domain_features/features/financial_assistant/presentation/widgets/financial_assistant_draft_suggestions.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
@@ -153,7 +154,7 @@ void main() {
   }
 
   testWidgets(
-    'compact result aligns its action with amount and hides today and notes',
+    'compact result keeps action, datetime and left/right metadata without notes',
     (tester) async {
       setTestDevice(tester, CcReferenceWindows.phone);
       var opened = false;
@@ -198,23 +199,28 @@ void main() {
         _chat(theme: createLightTheme(), transactionDate: yesterday),
       );
       await tester.pumpAndSettle();
-      final date = find.text(el.DateFormat.yMd().format(yesterday));
+      final date = find.text(el.DateFormat.yMd().add_Hm().format(yesterday));
       expect(date, findsOneWidget);
       final category = find.descendant(
         of: result,
         matching: find.text('Ăn uống'),
       );
       expect(
-        tester.getCenter(date).dy,
-        closeTo(tester.getCenter(category).dy, 2),
+        tester.getRect(category).left,
+        closeTo(tester.getRect(result).left + 24, 24),
+      );
+      expect(
+        tester.getRect(date).right,
+        closeTo(tester.getRect(result).right, 1),
       );
       final context = tester.element(result);
       final list = find.ancestor(of: result, matching: find.byType(ListView));
       expect(
         tester.getSize(result).width,
         closeTo(
-          tester.getSize(list).width -
-              context.respPadding(CcPaddingParams.SPACE_SM) * 2 -
+          (tester.getSize(list).width -
+                      context.respPadding(CcPaddingParams.SPACE_SM) * 2) *
+                  0.8 -
               context.respPadding(CcPaddingParams.SPACE_MD) * 2,
           1,
         ),
@@ -222,6 +228,40 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('suspect card has compact actions and hides its note', (
+    tester,
+  ) async {
+    setTestDevice(tester, CcReferenceWindows.phone);
+    var recorded = 0;
+    var cancelled = 0;
+    await tester.pumpWidget(
+      _chat(
+        theme: createLightTheme(),
+        hasDuplicate: true,
+        onRecord: () => recorded++,
+        onCancel: () => cancelled++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nghi trùng'), findsOneWidget);
+    final result = find.byType(AssistantVerifiedResult);
+    expect(
+      find.descendant(of: result, matching: find.textContaining('ăn trưa')),
+      findsNothing,
+    );
+    final resultWidth = tester.getSize(result).width;
+    final record = find.widgetWithText(FilledButton, 'Vẫn ghi');
+    final cancel = find.widgetWithText(OutlinedButton, 'Hủy bỏ');
+    expect(tester.getSize(record).width, lessThan(resultWidth));
+    expect(tester.getSize(cancel).width, lessThan(resultWidth));
+    await tester.tap(record);
+    await tester.pumpAndSettle();
+    await tester.tap(cancel);
+    expect(recorded, 1);
+    expect(cancelled, 1);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('finance chat has no camera or gallery and keeps dictation', (
     tester,
@@ -317,7 +357,11 @@ void main() {
     testWidgets('I05 fits ${window.name} at large text size', (tester) async {
       setTestDevice(tester, window);
       await tester.pumpWidget(
-        _chat(theme: createDarkTheme(AppStyle.pop), textScale: 1.6),
+        _chat(
+          theme: createDarkTheme(AppStyle.pop),
+          textScale: 1.6,
+          hasDuplicate: true,
+        ),
       );
       final field = find.byType(TextField);
       await tester.enterText(field, _draft);
@@ -647,6 +691,9 @@ Widget _chat({
   DateTime? transactionDate,
   String transactionType = TransactionType.expense,
   VoidCallback? onView,
+  bool hasDuplicate = false,
+  VoidCallback? onRecord,
+  VoidCallback? onCancel,
 }) {
   final now = DateTime(2026, 12, 16);
   final catalog =
@@ -697,6 +744,13 @@ Widget _chat({
                 ),
                 CcAssistantMessage(
                   'Đã ghi 85.000 đ',
+                  widthFactor: 0.8,
+                  footer: hasDuplicate
+                      ? AssistantDuplicateActions(
+                          onRecord: onRecord ?? () {},
+                          onCancel: onCancel ?? () {},
+                        )
+                      : null,
                   content: AssistantVerifiedResult(
                     transaction: TransactionEntity(
                       id: 'lunch',
@@ -708,6 +762,7 @@ Widget _chat({
                       note: 'ăn trưa',
                     ),
                     walletName: 'Tiền mặt',
+                    hasDuplicate: hasDuplicate,
                     onView: onView ?? () {},
                   ),
                 ),

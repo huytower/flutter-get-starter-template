@@ -3,7 +3,7 @@ part of 'assistant_conversation.dart';
 extension AssistantConversationRecording on AssistantConversation {
   Future<void> _check(
     bool Function() current, {
-    bool hasContinued = false,
+    List<TransactionEntity> approvedDuplicates = const [],
   }) async {
     final request = _request;
     if (request == null || request.action != 'record' || !_hasWriteIntent)
@@ -97,25 +97,13 @@ extension AssistantConversationRecording on AssistantConversation {
     if (!current()) return;
     final matches = duplicates.tryGetSuccess();
     if (matches == null) return _retryNotice();
-    if (matches.isNotEmpty) {
+    if (matches.any((record) => !approvedDuplicates.contains(record))) {
       _hasDuplicate = true;
-      showSuggestions = true;
-      _say(PrjLocaleKeys.assistant_duplicate);
-      _showRecord(matches.first, catalog, saved: false);
-      return;
-    }
-
-    if (_hasDuplicate && !hasContinued) {
+      _duplicateMatches = matches;
       canContinue = true;
-      _say(PrjLocaleKeys.assistant_revision_ready, {
-        'amount': MoneyFormatter.formatWithSymbol(
-          entry.walletAmount,
-          currencyCode: entry.wallet.currencyCode,
-        ),
-        'date': el.DateFormat.yMd().add_Hm().format(entry.date),
-        'wallet': _walletLabel(catalog, entry.wallet.id),
-        'note': entry.note,
-      });
+      showSuggestions = false;
+      messages.removeWhere((message) => message.hasDuplicate);
+      _showRecord(matches.first, catalog, saved: false, hasDuplicate: true);
       return;
     }
 
@@ -191,6 +179,7 @@ extension AssistantConversationRecording on AssistantConversation {
     TransactionEntity record,
     AssistantCatalog catalog, {
     required bool saved,
+    bool hasDuplicate = false,
   }) {
     final asset = catalog.investment(record.investmentWalletId);
     final key = saved
@@ -211,6 +200,7 @@ extension AssistantConversationRecording on AssistantConversation {
           },
         ),
         transaction: record,
+        hasDuplicate: hasDuplicate,
         verifiedAssetName: asset == null ? null : catalog.walletLabel(asset),
         verifiedWalletName: _walletLabel(catalog, record.walletId),
       ),

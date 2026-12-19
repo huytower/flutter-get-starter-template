@@ -13,6 +13,8 @@ abstract final class CcMfTranslations {
   static const Map<String, dynamic> _en = {
     "mf": {
       "assistant": {
+        "clear": "Clear text",
+        "copy": "Copy text",
         "listening": "Listening",
         "photo_source": "Choose photo source",
         "input": "Type a message",
@@ -105,6 +107,8 @@ abstract final class CcMfTranslations {
   static const Map<String, dynamic> _vi = {
     "mf": {
       "assistant": {
+        "clear": "Xóa nội dung",
+        "copy": "Sao chép",
         "listening": "Listening",
         "photo_source": "Chọn nguồn ảnh",
         "input": "Nhập tin nhắn",
@@ -197,6 +201,8 @@ abstract final class CcMfTranslations {
   static const Map<String, dynamic> _ko = {
     "mf": {
       "assistant": {
+        "clear": "내용 지우기",
+        "copy": "복사",
         "listening": "듣는 중",
         "photo_source": "사진 선택",
         "input": "메시지 입력",
@@ -285,6 +291,8 @@ abstract final class CcMfTranslations {
   static const Map<String, dynamic> _ja = {
     "mf": {
       "assistant": {
+        "clear": "入力を消去",
+        "copy": "コピー",
         "listening": "聞き取り中",
         "photo_source": "写真の選択",
         "input": "メッセージを入力",
@@ -373,6 +381,8 @@ abstract final class CcMfTranslations {
   static const Map<String, dynamic> _zh = {
     "mf": {
       "assistant": {
+        "clear": "清空内容",
+        "copy": "复制",
         "listening": "正在聆听",
         "photo_source": "选择照片来源",
         "input": "输入消息",

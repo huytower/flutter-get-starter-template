@@ -16,6 +16,11 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _en = {
     "assistant": {
+      "duplicate_badge": "Suspected duplicate",
+      "duplicate_question":
+          "This transaction may already be recorded. Record it again?",
+      "record_anyway": "Record anyway",
+      "cancel_duplicate": "Cancel",
       "draft_wallet_in": "into wallet {wallet}",
       "draft_wallet_out": "from wallet {wallet}",
       "ask_amount": "How much?",
@@ -1098,6 +1103,11 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _vi = {
     "assistant": {
+      "duplicate_badge": "Nghi trùng",
+      "duplicate_question":
+          "Giao dịch này có thể đã được ghi. Bạn vẫn muốn ghi thêm?",
+      "record_anyway": "Vẫn ghi",
+      "cancel_duplicate": "Hủy bỏ",
       "draft_wallet_in": "vào ví {wallet}",
       "draft_wallet_out": "bằng ví {wallet}",
       "ask_amount": "Số tiền bao nhiêu?",
@@ -2175,6 +2185,10 @@ class CodegenLoader extends AssetLoader {
 
   static const Map<String, dynamic> _ko = {
     "assistant": {
+      "duplicate_badge": "중복 의심",
+      "duplicate_question": "이미 기록된 거래일 수 있어요. 그래도 추가할까요?",
+      "record_anyway": "그래도 기록",
+      "cancel_duplicate": "취소",
       "draft_wallet_in": "지갑 {wallet} 입금",
       "draft_wallet_out": "지갑 {wallet} 사용",
       "ask_amount": "금액은 얼마인가요?",
@@ -3143,6 +3157,10 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ja = {
     "assistant": {
+      "duplicate_badge": "重複の可能性",
+      "duplicate_question": "すでに記録済みの可能性があります。追加しますか？",
+      "record_anyway": "追加する",
+      "cancel_duplicate": "キャンセル",
       "draft_wallet_in": "ウォレット {wallet} に入金",
       "draft_wallet_out": "ウォレット {wallet} から支出",
       "ask_amount": "金額は？",
@@ -4099,6 +4117,10 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _zh = {
     "assistant": {
+      "duplicate_badge": "疑似重复",
+      "duplicate_question": "此交易可能已记录，是否仍要新增？",
+      "record_anyway": "仍然记录",
+      "cancel_duplicate": "取消",
       "draft_wallet_in": "存入钱包 {wallet}",
       "draft_wallet_out": "使用钱包 {wallet}",
       "ask_amount": "金额多少？",
@@ -5073,6 +5095,10 @@ class PrjLocaleKeys {
   static const assistant_duplicate = 'assistant.duplicate';
   static const assistant_existing = 'assistant.existing';
   static const assistant_revision_ready = 'assistant.revision_ready';
+  static const assistant_duplicate_badge = 'assistant.duplicate_badge';
+  static const assistant_duplicate_question = 'assistant.duplicate_question';
+  static const assistant_record_anyway = 'assistant.record_anyway';
+  static const assistant_cancel_duplicate = 'assistant.cancel_duplicate';
   static const assistant_saved = 'assistant.saved';
   static const assistant_verified_title = 'assistant.verified_title';
   static const assistant_draft_ready = 'assistant.draft_ready';

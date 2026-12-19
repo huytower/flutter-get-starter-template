@@ -6,6 +6,7 @@ import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -32,6 +33,44 @@ void main() {
     expect(text.text, 'Keep my sentence.');
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
   });
+
+  testWidgets(
+    'Copy keeps the whole draft and Clear resets it without opening keyboard',
+    (tester) async {
+      final text = TextEditingController(text: 'Receive 100 into Cash');
+      final focus = FocusNode();
+      addTearDown(text.dispose);
+      addTearDown(focus.dispose);
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData')
+            copied = (call.arguments as Map)['text'] as String;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.pumpWidget(_composer(text, focus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Copy text'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      expect(copied, 'Receive 100 into Cash');
+      expect(text.text, copied);
+      expect(focus.hasFocus, isFalse);
+      await tester.tap(find.byTooltip('Clear text'));
+      await tester.pumpAndSettle();
+      expect(text.text, isEmpty);
+      expect(find.byTooltip('Copy text'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+    },
+  );
 
   testWidgets('suggestions fill without opening the keyboard', (tester) async {
     final text = TextEditingController();

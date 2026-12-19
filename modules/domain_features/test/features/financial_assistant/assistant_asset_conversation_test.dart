@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_bridge/export_cc_bridge.dart' show SessionContract;
 import 'package:cc_sdk/export_cc_sdk.dart' show CcAiImage;
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
@@ -63,15 +65,96 @@ void main() {
       final writes = fixture.transactions.writes;
       await chat.submitDraft(sentence, 'vi');
       expect(chat.hasDuplicateBlock, isTrue);
-      expect(chat.canContinue, isFalse);
+      expect(chat.canContinue, isTrue);
       expect(fixture.transactions.writes, writes);
       expect(chat.messages.last.transaction?.id, chat.lastSaved?.id);
       expect(
         chat.messages.last.verifiedWalletName,
         fixture.catalog.walletLabel(fixture.liquid),
       );
+      expect(chat.messages.last.hasDuplicate, isTrue);
+      final firstId = chat.lastSaved!.id;
+      chat.cancelDuplicate();
+      expect(chat.hasDuplicateBlock, isFalse);
+      expect(chat.messages.any((message) => message.hasDuplicate), isFalse);
+      expect(fixture.transactions.writes, writes);
+      await chat.submitDraft(sentence, 'vi');
+      await chat.continueRecording();
+      expect(chat.lastSaved!.id, isNot(firstId));
+      expect(chat.hasDuplicateBlock, isFalse);
+      expect(chat.messages.any((message) => message.hasDuplicate), isFalse);
+      final confirmedWrites = fixture.transactions.writes;
+      await chat.continueRecording();
+      expect(fixture.transactions.writes, confirmedWrites);
     });
   }
+
+  test('Stop during confirmed recheck prevents another write', () async {
+    final fixture = AssetLedgerFixture();
+    final catalog = _Catalog(fixture.catalog);
+    final chat = AssistantConversation(
+      _Interpret(
+        AssistantRequest(
+          action: 'record',
+          type: 'investment_return',
+          amount: 100,
+          date: assetDate,
+          walletId: 'cash',
+          investmentWalletId: 'fund',
+        ),
+      ),
+      catalog,
+      fixture.ledger,
+      _Session(),
+    );
+    addTearDown(chat.dispose);
+    await chat.submitDraft('Thu lãi 100 từ Quỹ A', 'vi');
+    await chat.submitDraft('Thu lãi 100 từ Quỹ A', 'vi');
+    final writes = fixture.transactions.writes;
+    final gate = Completer<void>();
+    catalog.beforeLoad = gate.future;
+    final pending = chat.continueRecording();
+    expect(chat.canStop, isTrue);
+    chat.stop();
+    gate.complete();
+    await pending;
+    expect(fixture.transactions.writes, writes);
+    expect(chat.hasBusy, isFalse);
+    expect(chat.messages.any((message) => message.hasDuplicate), isFalse);
+  });
+
+  test('a new matching record requires a fresh confirmation', () async {
+    final fixture = AssetLedgerFixture();
+    final chat = AssistantConversation(
+      _Interpret(
+        AssistantRequest(
+          action: 'record',
+          type: 'investment_return',
+          amount: 100,
+          date: assetDate,
+          walletId: 'cash',
+          investmentWalletId: 'fund',
+        ),
+      ),
+      _Catalog(fixture.catalog),
+      fixture.ledger,
+      _Session(),
+    );
+    addTearDown(chat.dispose);
+    await chat.submitDraft('Thu lãi 100 từ Quỹ A', 'vi');
+    await chat.submitDraft('Thu lãi 100 từ Quỹ A', 'vi');
+    final writes = fixture.transactions.writes;
+    fixture.transactions.items['another'] = chat.lastSaved!.copyWith(
+      id: 'another',
+    );
+    await chat.continueRecording();
+    expect(chat.hasDuplicateBlock, isTrue);
+    expect(chat.messages.where((message) => message.hasDuplicate).length, 1);
+    expect(fixture.transactions.writes, writes);
+    await chat.continueRecording();
+    expect(chat.hasDuplicateBlock, isFalse);
+    expect(fixture.transactions.writes, writes + 1);
+  });
 
   test(
     'retry verifies its committed asset even after access is revoked without another write',
@@ -146,8 +229,12 @@ class _Session extends Fake implements SessionContract {
 class _Catalog extends Fake implements LoadAssistantCatalogUseCase {
   _Catalog(this.catalog);
   AssistantCatalog catalog;
+  Future<void>? beforeLoad;
   @override
-  Future<Result<AssistantCatalog, CcFailure>> call() async => Success(catalog);
+  Future<Result<AssistantCatalog, CcFailure>> call() async {
+    if (beforeLoad case final wait?) await wait;
+    return Success(catalog);
+  }
 }
 
 class _Interpret extends Fake implements InterpretAssistantRequestUseCase {

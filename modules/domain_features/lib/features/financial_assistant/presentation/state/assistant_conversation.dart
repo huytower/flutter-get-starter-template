@@ -25,6 +25,7 @@ import '../../domain/usecases/interpret_assistant_request_usecase.dart';
 import '../../domain/usecases/load_assistant_catalog_usecase.dart';
 import 'assistant_message.dart';
 
+part 'assistant_conversation_duplicates.dart';
 part 'assistant_conversation_recording.dart';
 part 'assistant_conversation_submission.dart';
 
@@ -70,6 +71,7 @@ class AssistantConversation extends ChangeNotifier {
   DateTime? _suggestedDate;
   bool _hasWriteIntent = false;
   bool _hasDuplicate = false;
+  List<TransactionEntity> _duplicateMatches = [];
   bool get hasDuplicateBlock => _hasDuplicate;
   bool showSuggestions = false;
   bool canContinue = false;
@@ -121,6 +123,9 @@ class AssistantConversation extends ChangeNotifier {
   Future<void> send(String text, String language, {CcAiImage? image}) async {
     if (hasBusy || (text.trim().isEmpty && image == null)) return;
     final input = text.trim();
+    messages.removeWhere((message) => message.hasDuplicate);
+    _duplicateMatches = [];
+    _hasDuplicate = false;
     messages.add(
       AssistantMessage(
         input.isEmpty ? el.tr(CcMfLocaleKeys.assistant_photo_added) : text,
@@ -235,15 +240,6 @@ class AssistantConversation extends ChangeNotifier {
     },
   );
 
-  Future<void> continueRecording() async {
-    if (!canContinue || hasBusy) return;
-    canContinue = false;
-    await _run(
-      PrjLocaleKeys.assistant_checking,
-      (current) => this._check(current, hasContinued: true),
-    );
-  }
-
   Future<void> retry() async {
     if (!canRetry || hasBusy) return;
     canRetry = false;
@@ -271,6 +267,8 @@ class AssistantConversation extends ChangeNotifier {
   }
 
   void _clearRequest() {
+    _duplicateMatches = [];
+    messages.removeWhere((message) => message.hasDuplicate);
     _request = null;
     _recordId = null;
     _expected = null;

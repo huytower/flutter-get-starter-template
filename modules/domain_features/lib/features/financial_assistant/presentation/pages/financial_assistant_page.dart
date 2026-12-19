@@ -28,6 +28,7 @@ import '../../domain/usecases/load_assistant_catalog_usecase.dart';
 import '../helper/assistant_operation_style.dart';
 import '../state/assistant_conversation.dart';
 import '../state/assistant_save_effects.dart';
+import '../widgets/assistant_duplicate_actions.dart';
 import '../widgets/assistant_verified_result.dart';
 import '../widgets/financial_assistant_draft_suggestions.dart';
 
@@ -59,25 +60,6 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
     (PrjLocaleKeys.assistant_income, PrjLocaleKeys.assistant_income_template),
     (PrjLocaleKeys.assistant_lookup, PrjLocaleKeys.assistant_lookup_template),
   ];
-  static const _revisions = [
-    (
-      PrjLocaleKeys.assistant_edit_amount,
-      PrjLocaleKeys.assistant_edit_amount_input,
-    ),
-    (
-      PrjLocaleKeys.assistant_edit_wallet,
-      PrjLocaleKeys.assistant_edit_wallet_input,
-    ),
-    (
-      PrjLocaleKeys.assistant_edit_time,
-      PrjLocaleKeys.assistant_edit_time_input,
-    ),
-    (
-      PrjLocaleKeys.assistant_edit_note,
-      PrjLocaleKeys.assistant_edit_note_input,
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -223,6 +205,13 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
             CcAssistantMessage(
               message.text,
               hasUser: message.hasUser,
+              widthFactor: message.transaction == null ? 1 : 0.8,
+              footer: message.hasDuplicate
+                  ? AssistantDuplicateActions(
+                      onRecord: _chat.hasBusy ? null : _chat.continueRecording,
+                      onCancel: _chat.hasBusy ? null : _chat.cancelDuplicate,
+                    )
+                  : null,
               content: switch ((
                 message.transaction,
                 message.verifiedWalletName,
@@ -232,6 +221,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
                     transaction: transaction,
                     walletName: walletName,
                     assetName: message.verifiedAssetName,
+                    hasDuplicate: message.hasDuplicate,
                     onView: () => context.router.push(
                       ReportDailyDetailRoute(
                         focusTransactionId: transaction.id,
@@ -259,18 +249,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
             ),
         ],
         suggestions: _localize(_templates),
-        revisionSuggestions: _chat.showSuggestions
-            ? _localize(_revisions)
-            : const [],
         progress: _chat.progress == null ? null : el.tr(_chat.progress!),
-        continueAction: _chat.hasDuplicateBlock
-            ? (
-                label: el.tr(PrjLocaleKeys.assistant_next),
-                onPressed: _chat.hasBusy || !_chat.canContinue
-                    ? null
-                    : _chat.continueRecording,
-              )
-            : null,
         retryAction: _chat.canRetry
             ? (
                 label: el.tr(PrjLocaleKeys.assistant_retry),

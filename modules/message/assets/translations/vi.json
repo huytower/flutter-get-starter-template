@@ -1,5 +1,9 @@
 {
   "assistant": {
+    "duplicate_badge": "Nghi trùng",
+    "duplicate_question": "Giao dịch này có thể đã được ghi. Bạn vẫn muốn ghi thêm?",
+    "record_anyway": "Vẫn ghi",
+    "cancel_duplicate": "Hủy bỏ",
     "draft_wallet_in": "vào ví {wallet}",
     "draft_wallet_out": "bằng ví {wallet}",
     "ask_amount": "Số tiền bao nhiêu?",

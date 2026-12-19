@@ -15,12 +15,14 @@ class AssistantVerifiedResult extends StatelessWidget {
     required this.transaction,
     required this.walletName,
     this.assetName,
+    this.hasDuplicate = false,
     required this.onView,
   });
 
   final TransactionEntity transaction;
   final String walletName;
   final String? assetName;
+  final bool hasDuplicate;
   final VoidCallback onView;
 
   @override
@@ -28,7 +30,6 @@ class AssistantVerifiedResult extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final secondary = scheme.onSurfaceVariant.withValues(alpha: 0.75);
     final amountColor = context.assistantOperationColor(transaction.type);
-    final today = DateUtils.isSameDay(transaction.date, DateTime.now());
     final amount = MoneyFormatter.formatWithSymbol(
       transaction.amount,
       currencyCode: transaction.currencyCode,
@@ -40,6 +41,44 @@ class AssistantVerifiedResult extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (hasDuplicate) ...[
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+                  vertical: context.respPadding(CcPaddingParams.SPACE_XS),
+                ),
+                decoration: BoxDecoration(
+                  color: context.ccStatusColors.error.withValues(alpha: 0.08),
+                  borderRadius: context.brPill,
+                  border: Border.all(
+                    color: context.ccStatusColors.error.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CcPackIcon(
+                      Icons.warning_amber_rounded,
+                      size: context.respIconSize(baseSize: 16),
+                      color: context.ccStatusColors.error,
+                    ),
+                    const CcSpaceSM(),
+                    Flexible(
+                      child: Text(
+                        el.tr(PrjLocaleKeys.assistant_duplicate_badge),
+                        style: context.ccTextTheme.labelSmall?.copyWith(
+                          color: context.ccStatusColors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const CcSpaceXS(),
+          ],
           Row(
             children: [
               Expanded(
@@ -74,32 +113,42 @@ class AssistantVerifiedResult extends StatelessWidget {
             ],
           ),
           const CcSpaceXS(),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: context.respPadding(CcPaddingParams.SPACE_MD),
-              runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
-              children: [
-                if (!today)
-                  _metadata(
-                    context,
-                    Icons.calendar_today_outlined,
-                    el.DateFormat.yMd().format(transaction.date),
-                    hasEmphasis: true,
-                  ),
-                _metadata(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: _metadata(
                   context,
                   Icons.category_outlined,
                   assetName ?? transaction.category,
                 ),
-                _metadata(
-                  context,
-                  Icons.account_balance_wallet_outlined,
-                  '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
+              ),
+              const CcSpaceSM(),
+              Expanded(
+                flex: 3,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: context.respPadding(CcPaddingParams.SPACE_MD),
+                    runSpacing: context.respPadding(CcPaddingParams.SPACE_XS),
+                    children: [
+                      _metadata(
+                        context,
+                        Icons.account_balance_wallet_outlined,
+                        '${el.tr(PrjLocaleKeys.assistant_wallet_label)} $walletName',
+                      ),
+                      _metadata(
+                        context,
+                        Icons.calendar_today_outlined,
+                        el.DateFormat.yMd().add_Hm().format(transaction.date),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),

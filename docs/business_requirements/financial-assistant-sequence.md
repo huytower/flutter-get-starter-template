@@ -17,7 +17,7 @@ Use the same investment and liability commands as the manual forms. Immediately 
 
 ## Chat presentation
 
-On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient bot card with three staggered pulsing dots (static for reduced motion) and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. Saved results, duplicate matches and read-only lookup matches share the same detailed transaction card; duplicate warnings stay separate and never imply a new write. The card uses the available chat width, with the amount and icon-only transaction action on the same row. The non-today date, category and wallet share the metadata rail below, wrapping on narrow layouts. The link still navigates by verified transaction ID and date.
+On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient bot card with three staggered pulsing dots (static for reduced motion) and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. Saved results, duplicate matches and read-only lookup matches share the same detailed transaction card; duplicate warnings stay separate and never imply a new write. The card uses 80% of the available chat width, with the amount and icon-only transaction action on the same row. The metadata rail places category/asset at the left and wallet then date/time at the right, wrapping the right group on narrow layouts. Notes remain in the details page. The link still navigates by verified transaction ID and date.
 
 ## Sequence diagram
 
@@ -127,17 +127,19 @@ sequenceDiagram
         break Read-only request
             A-->>C: Show the result and matching record if found
         end
-        opt Existing or possible duplicate
-            A-->>C: Show the existing record and horizontal edit suggestions
-            loop User sends revisions while the match is unresolved
-                U->>C: Choose a suggestion and complete the text
-                C->>A: Submit the revision
-                A->>R: Validate and repeat the lookup
-                R-->>A: Return current match status
-                A-->>C: Keep Continue disabled or enable it when eligible
+        opt Suspected duplicate with matching structured fields and notes
+            A-->>C: Show 80%-width card with red badge, question and compact actions
+            alt User taps Cancel
+                U->>C: Cancel
+                C->>C: Remove suspect card, question and actions
+                C->>A: Discard pending request without a write
+            else User taps Record anyway
+                U->>C: Confirm additional record
+                C->>A: Resume using existing progress and Stop flow
+                A->>R: Reload and validate the proposal and matching record snapshots
+                R-->>A: Current matches
+                Note over A,C: A new or modified match needs a new user confirmation
             end
-            U->>C: Tap Continue when enabled
-            C->>A: Resume the revised write request
         end
         break User cancels or the proposal remains blocked
             A-->>C: Leave the transaction unsaved

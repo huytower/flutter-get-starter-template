@@ -38,7 +38,7 @@ class CcAssistantMessageBubble extends StatelessWidget {
                   constraints.maxWidth *
                   (hasConversationStyle && (isUser || message.content == null)
                       ? 0.9
-                      : 1),
+                      : message.widthFactor),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -57,7 +57,19 @@ class CcAssistantMessageBubble extends StatelessWidget {
                   ),
                   const CcSpaceSM(),
                 ],
-                Flexible(child: _buildBubble(context)),
+                Flexible(
+                  child: message.footer == null
+                      ? _buildBubble(context)
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildBubble(context),
+                            const CcSpaceSM(),
+                            message.footer!,
+                          ],
+                        ),
+                ),
               ],
             ),
           ),

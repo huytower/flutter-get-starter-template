@@ -1,5 +1,9 @@
 {
   "assistant": {
+    "duplicate_badge": "중복 의심",
+    "duplicate_question": "이미 기록된 거래일 수 있어요. 그래도 추가할까요?",
+    "record_anyway": "그래도 기록",
+    "cancel_duplicate": "취소",
     "draft_wallet_in": "지갑 {wallet} 입금",
     "draft_wallet_out": "지갑 {wallet} 사용",
     "title": "가계부 도우미",

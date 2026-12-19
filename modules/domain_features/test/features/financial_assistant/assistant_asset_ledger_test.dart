@@ -1,4 +1,5 @@
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
+import 'package:domain_features/features/financial_assistant/domain/entities/assistant_entry.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_operation.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_request.dart';
 import 'package:domain_features/features/liability/domain/entities/liability_balance_entity.dart';
@@ -33,6 +34,84 @@ void main() {
       }),
     ),
   );
+  test(
+    'suspected duplicates require matching fields and explicit minute, without time windows',
+    () async {
+      final fixture = AssetLedgerFixture();
+      final base = (await fixture.ledger.resolve(
+        request('investment_return'),
+        fixture.catalog,
+      )).tryGetSuccess()!;
+      final date = assetDate.add(const Duration(hours: 9, minutes: 30));
+      AssistantEntry proposal({bool hasTime = false, String note = ''}) =>
+          AssistantEntry(
+            type: base.type,
+            investment: base.investment,
+            investmentAmount: base.investmentAmount,
+            liability: base.liability,
+            wallet: base.wallet,
+            category: base.category,
+            date: date,
+            bookAmount: base.bookAmount,
+            walletAmount: base.walletAmount,
+            hasTime: hasTime,
+            note: note,
+          );
+      final record = TransactionEntity(
+        id: 'candidate',
+        type: base.transactionType,
+        amount: base.walletAmount,
+        category: 'Quỹ',
+        categoryId: base.category.id,
+        walletId: base.wallet.id,
+        currencyCode: base.wallet.currencyCode,
+        investmentWalletId: base.investment!.id,
+        date: date,
+      );
+      Future<bool> matches(
+        TransactionEntity candidate,
+        AssistantEntry entry,
+      ) async {
+        fixture.transactions.items['candidate'] = candidate;
+        return (await fixture.ledger.duplicates(
+          entry,
+        )).tryGetSuccess()!.isNotEmpty;
+      }
+
+      expect(await matches(record, proposal()), isTrue);
+      expect(await matches(record.copyWith(amount: 101), proposal()), isFalse);
+      expect(
+        await matches(record.copyWith(categoryId: 'different'), proposal()),
+        isFalse,
+      );
+      expect(
+        await matches(record.copyWith(note: 'A different event'), proposal()),
+        isFalse,
+      );
+      expect(
+        await matches(
+          record.copyWith(date: date.add(const Duration(minutes: 1))),
+          proposal(hasTime: true),
+        ),
+        isFalse,
+      );
+      expect(
+        await matches(
+          record.copyWith(date: date.add(const Duration(hours: 2))),
+          proposal(),
+        ),
+        isTrue,
+      );
+      expect(
+        await matches(
+          record.copyWith(note: ' Rent, apartment! '),
+          proposal(note: 'rent apartment'),
+        ),
+        isTrue,
+      );
+    },
+  );
+
   for (final type in AssistantOperation.assets) {
     test(
       '$type uses the form command, verifies linked records and retries without duplicates',
@@ -343,6 +422,84 @@ void main() {
       );
       expect(fixture.transactions.items['entry']!.amount, 200);
       expect(fixture.transactions.items['entry_in']!.amount, 300);
+    },
+  );
+
+  test(
+    'suspected duplicates require matching fields and explicit minute, without time windows',
+    () async {
+      final fixture = AssetLedgerFixture();
+      final base = (await fixture.ledger.resolve(
+        request('investment_return'),
+        fixture.catalog,
+      )).tryGetSuccess()!;
+      final date = assetDate.add(const Duration(hours: 9, minutes: 30));
+      AssistantEntry proposal({bool hasTime = false, String note = ''}) =>
+          AssistantEntry(
+            type: base.type,
+            investment: base.investment,
+            investmentAmount: base.investmentAmount,
+            liability: base.liability,
+            wallet: base.wallet,
+            category: base.category,
+            date: date,
+            bookAmount: base.bookAmount,
+            walletAmount: base.walletAmount,
+            hasTime: hasTime,
+            note: note,
+          );
+      final record = TransactionEntity(
+        id: 'candidate',
+        type: base.transactionType,
+        amount: base.walletAmount,
+        category: 'Quỹ',
+        categoryId: base.category.id,
+        walletId: base.wallet.id,
+        currencyCode: base.wallet.currencyCode,
+        investmentWalletId: base.investment!.id,
+        date: date,
+      );
+      Future<bool> matches(
+        TransactionEntity candidate,
+        AssistantEntry entry,
+      ) async {
+        fixture.transactions.items['candidate'] = candidate;
+        return (await fixture.ledger.duplicates(
+          entry,
+        )).tryGetSuccess()!.isNotEmpty;
+      }
+
+      expect(await matches(record, proposal()), isTrue);
+      expect(await matches(record.copyWith(amount: 101), proposal()), isFalse);
+      expect(
+        await matches(record.copyWith(categoryId: 'different'), proposal()),
+        isFalse,
+      );
+      expect(
+        await matches(record.copyWith(note: 'A different event'), proposal()),
+        isFalse,
+      );
+      expect(
+        await matches(
+          record.copyWith(date: date.add(const Duration(minutes: 1))),
+          proposal(hasTime: true),
+        ),
+        isFalse,
+      );
+      expect(
+        await matches(
+          record.copyWith(date: date.add(const Duration(hours: 2))),
+          proposal(),
+        ),
+        isTrue,
+      );
+      expect(
+        await matches(
+          record.copyWith(note: ' Rent, apartment! '),
+          proposal(note: 'rent apartment'),
+        ),
+        isTrue,
+      );
     },
   );
 

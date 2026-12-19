@@ -4,6 +4,7 @@ class AssistantMessage {
   const AssistantMessage(
     this.text, {
     this.hasUser = false,
+    this.hasDuplicate = false,
     this.transaction,
     this.verifiedWalletName,
     this.verifiedAssetName,
@@ -11,6 +12,7 @@ class AssistantMessage {
 
   final String text;
   final bool hasUser;
+  final bool hasDuplicate;
   final TransactionEntity? transaction;
   final String? verifiedWalletName;
   final String? verifiedAssetName;

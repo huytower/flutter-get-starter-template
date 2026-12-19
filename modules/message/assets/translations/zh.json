@@ -1,5 +1,9 @@
 {
   "assistant": {
+    "duplicate_badge": "疑似重复",
+    "duplicate_question": "此交易可能已记录，是否仍要新增？",
+    "record_anyway": "仍然记录",
+    "cancel_duplicate": "取消",
     "draft_wallet_in": "存入钱包 {wallet}",
     "draft_wallet_out": "使用钱包 {wallet}",
     "title": "记账助手",
