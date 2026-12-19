@@ -15,6 +15,9 @@ class CodegenLoader extends AssetLoader {
   }
 
   static const Map<String, dynamic> _en = {
+    "lookup_ask_date": "Which date?",
+    "lookup_ask_type": "Which transaction type?",
+    "lookup_all_categories": "All categories",
     "assistant": {
       "duplicate_badge": "Suspected duplicate",
       "duplicate_question":
@@ -1106,6 +1109,9 @@ class CodegenLoader extends AssetLoader {
   };
 
   static const Map<String, dynamic> _vi = {
+    "lookup_ask_date": "Tìm kiếm ngày nào?",
+    "lookup_ask_type": "Loại giao dịch nào?",
+    "lookup_all_categories": "Tất cả danh mục",
     "assistant": {
       "duplicate_badge": "Nghi trùng",
       "duplicate_question":
@@ -2192,6 +2198,9 @@ class CodegenLoader extends AssetLoader {
   };
 
   static const Map<String, dynamic> _ko = {
+    "lookup_ask_date": "어느 날짜를 찾을까요?",
+    "lookup_ask_type": "거래 유형은 무엇인가요?",
+    "lookup_all_categories": "모든 카테고리",
     "assistant": {
       "duplicate_badge": "중복 의심",
       "duplicate_question": "이미 기록된 거래일 수 있어요. 그래도 추가할까요?",
@@ -3167,6 +3176,9 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _ja = {
+    "lookup_ask_date": "いつの取引ですか？",
+    "lookup_ask_type": "取引の種類は？",
+    "lookup_all_categories": "すべてのカテゴリ",
     "assistant": {
       "duplicate_badge": "重複の可能性",
       "duplicate_question": "すでに記録済みの可能性があります。追加しますか？",
@@ -4130,6 +4142,9 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _zh = {
+    "lookup_ask_date": "查找哪一天？",
+    "lookup_ask_type": "哪种交易类型？",
+    "lookup_all_categories": "所有类别",
     "assistant": {
       "duplicate_badge": "疑似重复",
       "duplicate_question": "此交易可能已记录，是否仍要新增？",
@@ -5088,6 +5103,9 @@ class CodegenLoader extends AssetLoader {
 }
 
 class PrjLocaleKeys {
+  static const lookup_ask_date = 'lookup_ask_date';
+  static const lookup_ask_type = 'lookup_ask_type';
+  static const lookup_all_categories = 'lookup_all_categories';
   static const assistant_title = 'assistant.title';
   static const assistant_intro = 'assistant.intro';
   static const assistant_thinking = 'assistant.thinking';

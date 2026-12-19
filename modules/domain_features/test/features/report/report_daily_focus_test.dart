@@ -37,7 +37,7 @@ void main() {
   List<TransactionEntity> records() {
     final today = DateUtils.dateOnly(DateTime.now());
     return [
-      for (var day = 0; day < 20; day++)
+      for (var day = 0; day < 40; day++)
         TransactionEntity(
           id: 'day-$day',
           type: TransactionType.income,
@@ -97,13 +97,13 @@ void main() {
           greaterThan(1),
         );
 
-        await tester.pumpWidget(page(transactions, 'day-18', scroll));
+        await tester.pumpWidget(page(transactions, 'day-38', scroll));
         await tester.pumpAndSettle();
         expect(find.byType(ReportTransactionTile), findsOneWidget);
         final target = find.byType(ReportTransactionTile);
         expect(
           tester.widget<ReportTransactionTile>(target).transaction.id,
-          'day-18',
+          'day-38',
         );
         expect(
           tester.widget<ReportTransactionTile>(target).hasHighlighted,

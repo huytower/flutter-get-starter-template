@@ -6,6 +6,7 @@ import 'assistant_asset_fields.dart';
 import 'assistant_catalog.dart';
 import 'assistant_operation.dart';
 import 'assistant_request.dart';
+import 'assistant_write_intent.dart';
 
 /// Preserves explicit labelled fields without guessing a wallet or category.
 class AssistantExplicitFields {
@@ -16,6 +17,9 @@ class AssistantExplicitFields {
     AssistantRequest request,
     AssistantCatalog catalog,
   ) {
+    if (request.action == 'lookup' || AssistantWriteIntent.isReadOnly(text)) {
+      return _lookup(text, request, catalog);
+    }
     if (request.action != 'record') return request;
     String? labelled(String key) {
       final label = RegExp.escape(el.tr(key));
@@ -92,6 +96,41 @@ class AssistantExplicitFields {
       date: hasValidDate ? date : request.date,
       hasTime: hasValidDate ? false : request.hasTime,
       note: note ?? request.note,
+      evidence: request.evidence,
+      reply: request.reply,
+      hasUnclearEvidence: request.hasUnclearEvidence,
+    );
+  }
+
+  AssistantRequest _lookup(
+    String text,
+    AssistantRequest request,
+    AssistantCatalog catalog,
+  ) {
+    final allDates = text.contains(el.tr(PrjLocaleKeys.assistant_whole_book));
+    final allCategories = text.contains(
+      el.tr(PrjLocaleKeys.lookup_all_categories),
+    );
+    final category = catalog.categories
+        .where(
+          (item) =>
+              text.contains(
+                '${el.tr(PrjLocaleKeys.transaction_category)}: ${el.tr(item.nameKey)}',
+              ) &&
+              (request.type == null || item.type == request.type),
+        )
+        .firstOrNull;
+    return AssistantRequest(
+      action: 'lookup',
+      type: request.type,
+      amount: request.amount,
+      currency: request.currency,
+      walletId: request.walletId,
+      investmentWalletId: request.investmentWalletId,
+      liabilityId: request.liabilityId,
+      categoryId: allCategories ? null : category?.id ?? request.categoryId,
+      date: allDates ? null : request.date,
+      hasTime: false,
       evidence: request.evidence,
       reply: request.reply,
       hasUnclearEvidence: request.hasUnclearEvidence,

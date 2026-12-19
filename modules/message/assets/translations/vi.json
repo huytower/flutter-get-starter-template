@@ -1,4 +1,7 @@
 {
+  "lookup_ask_date": "Tìm kiếm ngày nào?",
+  "lookup_ask_type": "Loại giao dịch nào?",
+  "lookup_all_categories": "Tất cả danh mục",
   "assistant": {
     "duplicate_badge": "Nghi trùng",
     "duplicate_question": "Giao dịch này có thể đã được ghi. Bạn vẫn muốn ghi thêm?",

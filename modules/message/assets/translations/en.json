@@ -1,4 +1,7 @@
 {
+  "lookup_ask_date": "Which date?",
+  "lookup_ask_type": "Which transaction type?",
+  "lookup_all_categories": "All categories",
   "assistant": {
     "duplicate_badge": "Suspected duplicate",
     "duplicate_question": "This transaction may already be recorded. Record it again?",

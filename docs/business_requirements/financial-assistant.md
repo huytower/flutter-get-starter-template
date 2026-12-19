@@ -43,7 +43,7 @@ Smart Entry continues to support form autofill and its existing preview flows.
    for the examples, with the selected book currency and a localized wallet name. The ⓘ action opens a solid bottom sheet with page indicators
    and circular paging in both directions, using 80% of the available screen height. Exactly three pages
    appear: text entry with the Assistant income walkthrough (`assets/lottie/assistant_income_guide.json`),
-   Voice, and transaction lookup. Voice and lookup retain text guidance until their Lottie assets are supplied. Fit the full animation
+   Voice, and transaction lookup with `assets/lottie/assistant_lookup_guide.json`. Voice retains text guidance until its Lottie asset is supplied. Fit the full animation
    inside its page, honor reduced motion and pause it offscreen. Closing it preserves the draft, attachments, chat scroll
    position and active task. While a task runs, show a centered processing label and progress in the fixed composer
    toolbar for the actual step, such as reading an image, checking history or recording. Swap in the result as soon as it is ready.
@@ -278,3 +278,5 @@ transactions remain available in Reports. Records needed for deduplication follo
 
 This milestone covers user-initiated tasks in the foreground Assistant. Routine scheduling, long-term memory,
 external-app actions and real payments are outside this milestone.
+
+Lookup uses the existing guided composer for Date → Transaction type → Category. Date choices include Today, Yesterday, a date picker and Whole book. Category includes an explicit All categories option. Suggestions never submit automatically. Explicit amount and wallet constraints remain optional to support the two requested examples. Lookup ignores note semantics and time-window filtering. The chat retains at most five transaction result cards. The Info lookup page plays `assets/lottie/assistant_lookup_guide.json`, showing both Today/Expense/85,000/Cash and Whole-book/Income/200/VCB salary examples.

@@ -17,6 +17,7 @@ import '../../domain/entities/assistant_catalog.dart';
 import '../../domain/entities/assistant_operation.dart';
 import '../state/financial_assistant_draft.dart';
 import 'financial_assistant_asset_suggestions.dart';
+import 'financial_assistant_lookup_suggestions.dart';
 
 class FinancialAssistantDraftSuggestions {
   const FinancialAssistantDraftSuggestions(
@@ -32,6 +33,9 @@ class FinancialAssistantDraftSuggestions {
   final List<({String label, String prompt})> templates;
 
   CcAssistantDraft describe(String text) {
+    final lookup = FinancialAssistantLookupSuggestions(catalog);
+    if (text.trim().isNotEmpty && lookup.accepts(text))
+      return lookup.describe(text);
     final draft = FinancialAssistantDraft(text, catalog);
     const total = 3;
     if (AssistantOperation.assets.contains(draft.transactionType)) {

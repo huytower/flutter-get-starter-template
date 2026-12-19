@@ -19,7 +19,6 @@ import 'cc_assistant_composer_options.dart';
 import 'cc_assistant_message.dart';
 import 'cc_assistant_view_state.dart';
 
-/// Host-agnostic chat. The host handles messages and actions; the page owns the draft.
 class CcAssistantPage extends StatefulWidget {
   const CcAssistantPage({
     super.key,
@@ -31,6 +30,7 @@ class CcAssistantPage extends StatefulWidget {
     this.onRevisionPicked,
     this.guides = const [],
     this.guideIntro,
+    this.guidePages = const {},
     this.onBack,
     this.artwork,
     this.hasFloatingNavigation = false,
@@ -45,13 +45,12 @@ class CcAssistantPage extends StatefulWidget {
   final VoidCallback? onRevisionPicked;
   final List<({String title, String example, IconData icon})> guides;
   final Widget? guideIntro;
+  final Map<int, Widget> guidePages;
   final VoidCallback? onBack;
   final bool hasFloatingNavigation;
   final CcAssistantComposerOptions? composerOptions;
 
-  /// Optional artwork supplied by the host for the welcome screen and chat.
   final ImageProvider<Object>? artwork;
-
   @override
   State<CcAssistantPage> createState() => _CcAssistantPageState();
 }
@@ -160,6 +159,7 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       context,
       widget.guides,
       intro: widget.guideIntro,
+      customPages: widget.guidePages,
     ),
   );
 

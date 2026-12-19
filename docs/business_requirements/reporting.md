@@ -38,3 +38,5 @@ This is a read-only visual focus: reconciliation and edit/delete locks remain en
 Acceptance: focus an older day below the fold; verify only that day opens and the row is visible.
 Change focus to another day without replacing the list, then test a missing ID. Repeat on phone and
 landscape tablet. Opening Reports normally still expands recent days.
+
+Assistant focus waits for route transition completion, then scrolls for 500 ms (zero with reduced motion). Daily groups are presented in batches of 20, starting with the focused day's batch. Each expanded day pages 20 transactions, opening the page containing the focused ID. Adjacent batches/pages remain accessible using the existing directional controls.

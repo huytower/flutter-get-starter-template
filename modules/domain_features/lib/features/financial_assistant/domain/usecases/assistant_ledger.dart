@@ -120,7 +120,8 @@ class AssistantLedger {
     final wallet = catalog.wallet(request.walletId);
     final category = catalog.category(request.categoryId, request.type);
     final amount = request.amount;
-    final note = _normalize(request.note);
+    // Lookup uses date, transaction type and category. Amount and wallet remain
+    // optional explicit filters supplied by the user's query.
     final liability = catalog
         .liability(request.liabilityId, request.type)
         ?.liability;
@@ -141,11 +142,7 @@ class AssistantLedger {
         continue;
       if (request.type != null && request.type != record.type ||
           wallet != null && wallet.id != record.walletId ||
-          category != null && category.id != record.categoryId ||
-          request.hasTime &&
-              date != null &&
-              record.date.difference(date).abs().inMinutes > 15 ||
-          note.isNotEmpty && !_normalize(record.note).contains(note))
+          category != null && category.id != record.categoryId)
         continue;
       if (amount != null) {
         final expected = await _convert(

@@ -1,4 +1,7 @@
 {
+  "lookup_ask_date": "어느 날짜를 찾을까요?",
+  "lookup_ask_type": "거래 유형은 무엇인가요?",
+  "lookup_all_categories": "모든 카테고리",
   "assistant": {
     "duplicate_badge": "중복 의심",
     "duplicate_question": "이미 기록된 거래일 수 있어요. 그래도 추가할까요?",

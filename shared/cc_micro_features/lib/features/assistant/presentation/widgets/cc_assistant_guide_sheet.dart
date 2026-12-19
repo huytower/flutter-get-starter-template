@@ -6,11 +6,16 @@ import 'package:lottie/lottie.dart';
 import '../../../../l10n/cc_mf_locale_keys.dart';
 
 class CcAssistantGuideSheet extends StatefulWidget {
-  const CcAssistantGuideSheet({super.key, required this.pages, this.intro})
-    : assert(pages.length > 0 || intro != null);
+  const CcAssistantGuideSheet({
+    super.key,
+    required this.pages,
+    this.intro,
+    this.customPages = const {},
+  }) : assert(pages.length > 0 || intro != null);
 
   final List<({String title, String example, IconData icon})> pages;
   final Widget? intro;
+  final Map<int, Widget> customPages;
   static const package = 'cc_micro_features';
   static const asset = 'assets/lottie/assistant_input_guide.json';
 
@@ -18,13 +23,18 @@ class CcAssistantGuideSheet extends StatefulWidget {
     BuildContext context,
     List<({String title, String example, IconData icon})> pages, {
     Widget? intro,
+    Map<int, Widget> customPages = const {},
   }) => showModalBottomSheet<void>(
     context: context,
     backgroundColor: context.ccColorScheme.surface,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => CcAssistantGuideSheet(pages: pages, intro: intro),
+    builder: (_) => CcAssistantGuideSheet(
+      pages: pages,
+      intro: intro,
+      customPages: customPages,
+    ),
   );
 
   @override
@@ -63,6 +73,9 @@ class _CcAssistantGuideSheetState extends State<CcAssistantGuideSheet> {
                     setState(() => _index = page % _pageCount),
                 itemBuilder: (context, index) {
                   final page = index % _pageCount;
+                  final custom = widget.customPages[page];
+                  if (custom != null)
+                    return TickerMode(enabled: _index == page, child: custom);
                   if (widget.intro != null && page == 0) {
                     return Padding(
                       padding: EdgeInsets.all(

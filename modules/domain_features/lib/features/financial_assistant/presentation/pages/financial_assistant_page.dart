@@ -32,6 +32,7 @@ import '../state/assistant_save_effects.dart';
 import '../widgets/assistant_duplicate_actions.dart';
 import '../widgets/assistant_verified_result.dart';
 import '../widgets/financial_assistant_draft_suggestions.dart';
+import '../widgets/financial_assistant_lookup_suggestions.dart';
 
 /// Binds the reusable chat page to the current book and Report navigation.
 @RoutePage()
@@ -91,6 +92,10 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
   }
 
   Future<bool> _send(String text, CcAiImage? image) async {
+    final lookup = FinancialAssistantLookupSuggestions(_chat.draftCatalog);
+    if (lookup.accepts(text) &&
+        (lookup.describe(text).progress?.filled ?? 0) < 3)
+      return false;
     final userId = _session.currentUser?.id;
     if (!await AiConsentSheet.ensure(context, _interpret.preferences) ||
         !mounted ||
@@ -193,6 +198,13 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
         fit: BoxFit.contain,
         animate: !MediaQuery.disableAnimationsOf(context),
       ),
+      guidePages: {
+        2: Lottie.asset(
+          'assets/lottie/assistant_lookup_guide.json',
+          fit: BoxFit.contain,
+          animate: !MediaQuery.disableAnimationsOf(context),
+        ),
+      },
       guides: [
         (
           title: el.tr(CcMfLocaleKeys.assistant_mic),

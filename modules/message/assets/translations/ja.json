@@ -1,4 +1,7 @@
 {
+  "lookup_ask_date": "いつの取引ですか？",
+  "lookup_ask_type": "取引の種類は？",
+  "lookup_all_categories": "すべてのカテゴリ",
   "assistant": {
     "duplicate_badge": "重複の可能性",
     "duplicate_question": "すでに記録済みの可能性があります。追加しますか？",

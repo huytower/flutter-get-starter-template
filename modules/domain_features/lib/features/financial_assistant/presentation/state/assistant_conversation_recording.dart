@@ -181,6 +181,12 @@ extension AssistantConversationRecording on AssistantConversation {
     required bool saved,
     bool hasDuplicate = false,
   }) {
+    while (messages.where((message) => message.transaction != null).length >=
+        5) {
+      messages.removeAt(
+        messages.indexWhere((message) => message.transaction != null),
+      );
+    }
     final asset = catalog.investment(record.investmentWalletId);
     final key = saved
         ? PrjLocaleKeys.assistant_saved

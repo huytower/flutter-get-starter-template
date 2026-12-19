@@ -20,8 +20,8 @@ Use the same investment and liability commands as the manual forms. Immediately 
 On `feature/chat-assistant`, the user submits a natural-language sentence unchanged. The mobile finance composer accepts text and microphone dictation, with no Camera/Gallery action or photo guide; image branches below describe future or other-host capability. Draft parsing can describe the recognized fields without replacing the user's conversation bubble. Results use rounded cards without tails; greetings and clarifications stay lightweight text. While a request is active, show a transient bot card with three staggered pulsing dots (static for reduced motion) and remove it when the request completes, stops or fails. Suggestion selections update the draft without opening the soft keyboard; tapping the editor opens it. Saved results, duplicate matches and read-only lookup matches share the same detailed transaction card; duplicate warnings stay separate and never imply a new write. The card uses 92.4% of the available chat width, with the amount and icon-only transaction action on the same row. The metadata rail places category/asset at the left and wallet then date/time at the right, keeping the metadata on one row and scaling it down together when necessary. Hide the calendar icon and date/time for today's local calendar day; display them for other dates. Notes remain in the details page. The link still navigates by verified transaction ID and date.
 
 The Info sheet uses 80% of the available screen height and exactly three pages: Text (the Assistant
-income Lottie walkthrough), Voice, and transaction lookup. Voice and lookup use text guidance until their
-Lottie files are supplied. Opening a verified transaction scrolls Reports to its row, marks that row with
+income Lottie walkthrough), Voice, and transaction lookup (the Assistant lookup Lottie walkthrough).
+Voice uses text guidance until its Lottie file is supplied. Opening a verified transaction scrolls Reports to its row, marks that row with
 w600 text and a 30% black theme shadow, and expands only the matching day group.
 Paging wraps in either direction. The animation fits within the page, respects reduced motion and pauses
 when its page is inactive. Dismissing the sheet preserves the composer draft and current request.
@@ -183,3 +183,5 @@ sequenceDiagram
 
     Note over U,R: On app exit or browser page reload or close, discard chat state. Saved transactions remain in the book.
 ```
+
+Lookup uses the existing guided composer for Date → Transaction type → Category. Date choices include Today, Yesterday, a date picker and Whole book. Category includes an explicit All categories option. Suggestions never submit automatically. Explicit amount and wallet constraints remain optional to support the two requested examples. Lookup ignores note semantics and time-window filtering. The chat retains at most five transaction result cards. The Info lookup page plays `assets/lottie/assistant_lookup_guide.json`, showing both Today/Expense/85,000/Cash and Whole-book/Income/200/VCB salary examples.

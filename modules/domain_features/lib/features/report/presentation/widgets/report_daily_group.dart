@@ -40,6 +40,8 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
   late bool _hasExpanded;
   final _focusedRow = GlobalKey();
   bool _hasScrolled = false;
+  int _page = 0;
+  static const _pageSize = 20;
 
   bool get _hasFocus =>
       widget.focusTransactionId != null &&
@@ -60,6 +62,10 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
     final differenceInDays = today.difference(groupDate).inDays;
 
     // Recent 15 days: default expanded, otherwise collapsed
+    final focusIndex = widget.transactions.indexWhere(
+      (tx) => tx.id == widget.focusTransactionId,
+    );
+    if (focusIndex >= 0) _page = focusIndex ~/ _pageSize;
     _hasExpanded = widget.focusTransactionId != null
         ? _hasFocus
         : differenceInDays <= 15;
@@ -76,6 +82,10 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
     if (oldWidget.focusTransactionId != widget.focusTransactionId ||
         hadFocus != _hasFocus) {
       _hasScrolled = false;
+      final index = widget.transactions.indexWhere(
+        (tx) => tx.id == widget.focusTransactionId,
+      );
+      _page = index < 0 ? 0 : index ~/ _pageSize;
       _hasExpanded = widget.focusTransactionId != null
           ? _hasFocus
           : DateUtils.dateOnly(
@@ -99,7 +109,32 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
         final target = _focusedRow.currentContext;
         if (target == null) return;
         _hasScrolled = true;
-        Scrollable.ensureVisible(target, alignment: 0.16);
+        Future<void> reveal() async {
+          if (!mounted) return;
+          await Scrollable.ensureVisible(
+            target,
+            alignment: 0.16,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 500),
+            curve: Curves.easeInOutCubic,
+          );
+        }
+
+        final animation = ModalRoute.of(context)?.animation;
+        if (animation != null &&
+            animation.status != AnimationStatus.completed) {
+          void onStatus(AnimationStatus status) {
+            if (status == AnimationStatus.completed) {
+              animation.removeStatusListener(onStatus);
+              if (mounted) reveal();
+            }
+          }
+
+          animation.addStatusListener(onStatus);
+        } else {
+          reveal();
+        }
       });
     }
     final walletController = Get.isRegistered<WalletController>()
@@ -217,7 +252,15 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
                   alpha: 0.1,
                 ),
               ),
-              for (final tx in widget.transactions)
+              if (_page > 0)
+                TextButton(
+                  onPressed: () => setState(() => _page--),
+                  child: const CcPackIcon(Icons.keyboard_arrow_up_rounded),
+                ),
+              for (final tx
+                  in widget.transactions
+                      .skip(_page * _pageSize)
+                      .take(_pageSize))
                 ReportTransactionTile(
                   key: tx.id == widget.focusTransactionId
                       ? _focusedRow
@@ -229,6 +272,11 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
                       ?.displayName(context),
                   hasEditMode: widget.hasEditMode,
                   reconciledUntil: widget.reconciledUntil,
+                ),
+              if ((_page + 1) * _pageSize < widget.transactions.length)
+                TextButton(
+                  onPressed: () => setState(() => _page++),
+                  child: const CcPackIcon(Icons.keyboard_arrow_down_rounded),
                 ),
             ],
           ],
