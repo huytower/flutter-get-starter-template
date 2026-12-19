@@ -30,6 +30,7 @@ class CcAssistantPage extends StatefulWidget {
     required this.onSend,
     this.onRevisionPicked,
     this.guides = const [],
+    this.guideIntro,
     this.onBack,
     this.artwork,
     this.hasFloatingNavigation = false,
@@ -43,6 +44,7 @@ class CcAssistantPage extends StatefulWidget {
   final Future<bool> Function(String, CcAiImage?) onSend;
   final VoidCallback? onRevisionPicked;
   final List<({String title, String example, IconData icon})> guides;
+  final Widget? guideIntro;
   final VoidCallback? onBack;
   final bool hasFloatingNavigation;
   final CcAssistantComposerOptions? composerOptions;
@@ -119,7 +121,9 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
                   ? CcAssistantFloatingNavigation(
                       title: widget.title,
                       back: _buildBack(context),
-                      info: widget.guides.isEmpty ? null : _buildInfo(context),
+                      info: widget.guides.isEmpty && widget.guideIntro == null
+                          ? null
+                          : _buildInfo(context),
                       child: _buildBody(context),
                     )
                   : _buildBody(context),
@@ -141,7 +145,10 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
       overflow: TextOverflow.ellipsis,
       style: context.ccTextTheme.titleMedium,
     ),
-    actions: [if (widget.guides.isNotEmpty) _buildInfo(context)],
+    actions: [
+      if (widget.guides.isNotEmpty || widget.guideIntro != null)
+        _buildInfo(context),
+    ],
   );
 
   Widget _buildBack(BuildContext context) => CcAssistantIconButton(
@@ -153,7 +160,11 @@ class _CcAssistantPageState extends State<CcAssistantPage> {
   Widget _buildInfo(BuildContext context) => CcAssistantIconButton(
     icon: Icons.info_outline,
     label: el.tr(CcMfLocaleKeys.assistant_guide),
-    onPressed: () => CcAssistantGuideSheet.show(context, widget.guides),
+    onPressed: () => CcAssistantGuideSheet.show(
+      context,
+      widget.guides,
+      intro: widget.guideIntro,
+    ),
   );
 
   Widget _buildBody(BuildContext context) => LayoutBuilder(

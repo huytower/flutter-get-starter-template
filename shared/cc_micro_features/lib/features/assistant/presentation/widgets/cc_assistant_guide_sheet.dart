@@ -6,22 +6,25 @@ import 'package:lottie/lottie.dart';
 import '../../../../l10n/cc_mf_locale_keys.dart';
 
 class CcAssistantGuideSheet extends StatefulWidget {
-  const CcAssistantGuideSheet({super.key, required this.pages});
+  const CcAssistantGuideSheet({super.key, required this.pages, this.intro})
+    : assert(pages.length > 0 || intro != null);
 
   final List<({String title, String example, IconData icon})> pages;
+  final Widget? intro;
   static const package = 'cc_micro_features';
   static const asset = 'assets/lottie/assistant_input_guide.json';
 
   static Future<void> show(
     BuildContext context,
-    List<({String title, String example, IconData icon})> pages,
-  ) => showModalBottomSheet<void>(
+    List<({String title, String example, IconData icon})> pages, {
+    Widget? intro,
+  }) => showModalBottomSheet<void>(
     context: context,
     backgroundColor: context.ccColorScheme.surface,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => CcAssistantGuideSheet(pages: pages),
+    builder: (_) => CcAssistantGuideSheet(pages: pages, intro: intro),
   );
 
   @override
@@ -29,7 +32,8 @@ class CcAssistantGuideSheet extends StatefulWidget {
 }
 
 class _CcAssistantGuideSheetState extends State<CcAssistantGuideSheet> {
-  late final _pager = PageController(initialPage: widget.pages.length * 1000);
+  int get _pageCount => widget.pages.length + (widget.intro == null ? 0 : 1);
+  late final _pager = PageController(initialPage: _pageCount * 1000);
   int _index = 0;
 
   @override
@@ -56,10 +60,22 @@ class _CcAssistantGuideSheetState extends State<CcAssistantGuideSheet> {
               child: PageView.builder(
                 controller: _pager,
                 onPageChanged: (page) =>
-                    setState(() => _index = page % widget.pages.length),
+                    setState(() => _index = page % _pageCount),
                 itemBuilder: (context, index) {
+                  final page = index % _pageCount;
+                  if (widget.intro != null && page == 0) {
+                    return Padding(
+                      padding: EdgeInsets.all(
+                        context.respPadding(CcPaddingParams.SPACE_MD),
+                      ),
+                      child: TickerMode(
+                        enabled: _index == 0,
+                        child: widget.intro!,
+                      ),
+                    );
+                  }
                   final (:title, :example, :icon) =
-                      widget.pages[index % widget.pages.length];
+                      widget.pages[page - (widget.intro == null ? 0 : 1)];
                   return SingleChildScrollView(
                     padding: EdgeInsets.all(context.respDim(16)),
                     child: Column(
@@ -105,7 +121,7 @@ class _CcAssistantGuideSheetState extends State<CcAssistantGuideSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                for (var index = 0; index < widget.pages.length; index++)
+                for (var index = 0; index < _pageCount; index++)
                   Container(
                     width: context.respDim(8),
                     height: context.respDim(8),

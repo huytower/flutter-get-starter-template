@@ -95,7 +95,7 @@ class CcAssistantTextField extends StatelessWidget {
               message: el.tr(CcMfLocaleKeys.assistant_copy),
               child: CcCopyButton(
                 onTap: () => Clipboard.setData(ClipboardData(text: value)),
-                width: kMinInteractiveDimension - 15,
+                width: kMinInteractiveDimension - 15     ,
                 height: kMinInteractiveDimension,
                 baseIconSize: 18,
                 iconColor: context.ccColorScheme.onSurfaceVariant,

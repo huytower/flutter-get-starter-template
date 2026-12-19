@@ -12,6 +12,7 @@ import 'package:cc_micro_features/export_micro_features.dart'
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
@@ -187,6 +188,11 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       onSend: _send,
       onBack: () => context.router.maybePop(),
       onRevisionPicked: _chat.dismissSuggestions,
+      guideIntro: Lottie.asset(
+        'assets/lottie/assistant_income_guide.json',
+        fit: BoxFit.contain,
+        animate: !MediaQuery.disableAnimationsOf(context),
+      ),
       guides: [
         (
           title: el.tr(PrjLocaleKeys.assistant_expense),
