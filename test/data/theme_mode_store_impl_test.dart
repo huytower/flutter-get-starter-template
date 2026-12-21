@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
+import 'package:app_config/data/datasources/local/box/hive_encryption_migration.dart';
+import 'package:app_config/data/datasources/local/box/hive_key_store.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,11 @@ void main() {
   setUpAll(() async {
     directory = await Directory.systemTemp.createTemp('theme_mode_store_');
     Hive.init(directory.path);
+    PrjAppStorage.registerAdapterOnly();
+    await HiveEncryptionMigration.ensureMigrated(
+      directory: directory,
+      keyStore: InMemoryHiveKeyStore(),
+    );
     await PrjAppStorage.register();
   });
 

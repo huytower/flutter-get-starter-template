@@ -1,4 +1,14 @@
 {
+  "account_cleanup": {
+    "waiting": "잠시 기다려 주세요…",
+    "retry": "다시 시도",
+    "failed": "계정 데이터 정리를 완료하지 못했습니다.",
+    "preparing": "로그아웃 준비 중…",
+    "local": "로컬 데이터 삭제 중…",
+    "stopping": "동기화 중지 중…",
+    "cache": "캐시 삭제 중…",
+    "signing_out": "로그아웃 중…"
+  },
   "lookup_ask_date": "어느 날짜를 찾을까요?",
   "lookup_ask_type": "거래 유형은 무엇인가요?",
   "lookup_all_categories": "모든 카테고리",
@@ -808,6 +818,8 @@
     "reminder_subtitle": "조정 기록 알림 수신",
     "language_subtitle": "선호하는 언어 선택",
     "currency": "통화 단위",
+
+    "currency_rate_provider": "Frankfurter 제공 환율",
     "currency_subtitle": "기본 통화 단위 변경",
     "currency_convert_title": "{to}(으)로 전환할까요?",
     "currency_convert_converted": "모든 **잔액, 거래, 예산, 부채**가 현재 환율로 **{from}에서 {to}**(으)로 환산됩니다.",

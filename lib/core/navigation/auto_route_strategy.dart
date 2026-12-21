@@ -1,3 +1,4 @@
+import 'package:bridge/export_bridge.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,11 +15,13 @@ import 'routing_strategy.dart';
 class AutoRouteStrategy extends RoutingStrategy {
   final AppRouter _appRouter;
   final CcAnalytics _analytics;
+  final AccountCleanupProvider _cleanup;
 
   AutoRouteStrategy(
     ThemeProvider themeProvider,
     this._appRouter,
     this._analytics,
+    this._cleanup,
   ) : super(themeProvider);
 
   @override
@@ -38,7 +41,7 @@ class AutoRouteStrategy extends RoutingStrategy {
         builder: (context, child) {
           return CcOrientationPolicyScope(
             child: CcKeyboardHelper.dismissOnTap(
-              child: PrjPageBackground(child: child ?? const SizedBox.shrink()),
+              child: PrjPageBackground(child: _cleanup.wrap(child ?? const SizedBox.shrink())),
               context: context,
             ),
           );

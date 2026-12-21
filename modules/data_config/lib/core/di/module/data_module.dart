@@ -1,5 +1,4 @@
 import 'package:app_config/core/config/http/http_client/http_client_config.dart';
-import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:curl_logger_dio_interceptor/curl_logger_dio_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
@@ -73,7 +72,7 @@ abstract class DataModule {
   Interceptor get talkerDioLogger => TalkerDioLogger(
     settings: const TalkerDioLoggerSettings(
       printResponseData: false,
-      printRequestData: true,
+      printRequestData: false,
     ),
   );
 
@@ -95,15 +94,10 @@ abstract class DataModule {
     final httpConfig = HttpClientConfig.httpConfig;
     return RetryInterceptor(
       dio: dio,
-      logPrint: (message) => message.Log("RetryInterceptor"),
       retries: httpConfig.maxRetries,
       retryEvaluator: (e, attempt) {
         if (e.type == DioExceptionType.connectionError ||
             e.type == DioExceptionType.connectionTimeout) {
-          return true;
-        }
-        if (e.type == DioExceptionType.badResponse &&
-            e.response?.statusCode == 403) {
           return true;
         }
         return false;

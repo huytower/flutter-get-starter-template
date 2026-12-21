@@ -106,7 +106,7 @@ class HttpProd extends HttpBase {
 
     if (kReleaseMode) {
       // Additional production-specific validations
-      if (baseUrl.startsWith('http://') && !baseUrl.contains('localhost')) {
+      if (Uri.tryParse(baseUrl)?.scheme != 'https') {
         throw const CcSecurityConfigFailure(
           'Insecure HTTP protocol detected in production environment',
           key: 'baseUrl',

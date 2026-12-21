@@ -20,9 +20,36 @@ import 'quick_entry_session.dart';
 import 'transaction_controller.dart';
 import 'wallet_selection_mixin.dart';
 
+part 'transaction_form_keyboard.dart';
+
 abstract class TransactionFormController extends PrjGetController
     with WalletSelectionMixin, FollowedWorkersMixin
     implements QuickEntryHost {
+  int _accountRevision = 0;
+  int get accountRevision => _accountRevision;
+
+  /// Drops the previous account's draft without reading or saving its defaults.
+  void clearForAccount() {
+    _accountRevision++;
+    editingTransaction = null;
+    onEditSaved = null;
+    amountStr.value = '0';
+    noteController.clear();
+    _hasChosenDate = false;
+    date.value = DateTime.now();
+    hasSubmitting.value = false;
+    showKeypad.value = false;
+    hasNoteText.value = false;
+    wallets.clear();
+    selectedWalletId.value = null;
+    quickEntry.resetQuickEntry();
+    unawaited(quickEntry.cancelVoiceQuickEntry());
+    currencyCode.value = CurrencyConstants.defaultCurrencyCode;
+    clearFeatureStateForAccount();
+  }
+
+  void clearFeatureStateForAccount() {}
+
   final RxString amountStr = '0'.obs;
   final TextEditingController noteController = TextEditingController();
   final ScrollController scrollController = ScrollController();
@@ -91,16 +118,6 @@ abstract class TransactionFormController extends PrjGetController
     noteController.text = transaction.note ?? '';
   }
 
-  void handleKeyPress(String key) {
-    if (amountStr.value == '0') {
-      if (key != '0' && key != '000') {
-        amountStr.value = key;
-      }
-    } else {
-      amountStr.value += key;
-    }
-  }
-
   /// Quick-amount chips shown above the keypad and in the amount field.
   RxList<int> get quickAmounts;
 
@@ -110,31 +127,6 @@ abstract class TransactionFormController extends PrjGetController
 
   /// Applies a tapped quick amount (borrow and lend route it to a draft).
   void handleSuggestion(int value) => amountStr.value = value.toString();
-
-  void handleDelete() {
-    if (amountStr.value.length > 1) {
-      amountStr.value = amountStr.value.substring(
-        0,
-        amountStr.value.length - 1,
-      );
-    } else {
-      amountStr.value = '0';
-    }
-  }
-
-  Future<void> pickDate(BuildContext context) async {
-    final picked = await TransactionFormHelpers.pickDate(
-      context,
-      date.value,
-      hasFutureDates: true,
-    );
-    if (picked == null) return;
-    _hasChosenDate = true;
-    date.value = TransactionFormHelpers.updateDatePreserveTime(
-      date.value,
-      picked,
-    );
-  }
 
   String? composeNote() {
     return TransactionFormHelpers.composeNote(noteController);
@@ -302,4 +294,7 @@ abstract class TransactionFormController extends PrjGetController
 
   /// Applies a category resolved synchronously from the cache.
   void applyResolvedCategory(CategoryEntity category) {}
+  void handleKeyPress(String key) => _performHandleKeyPress(key);
+  void handleDelete() => _performHandleDelete();
+  Future<void> pickDate(BuildContext context) => _performPickDate(context);
 }

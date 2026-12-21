@@ -1,5 +1,7 @@
+import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:injectable/injectable.dart';
+import 'package:multiple_result/multiple_result.dart';
 
 import '../../../reconciliation/domain/repositories/reconciliation_repository.dart';
 
@@ -15,6 +17,14 @@ class ReconciledPeriodLock {
   ReconciledPeriodLock(this._reconciliations);
 
   final ReconciliationRepository _reconciliations;
+
+  Future<Result<DateTime?, CcFailure>> readLock() async {
+    final result = await _reconciliations.getLatest();
+    return result.when(
+      (record) => Success(record?.date),
+      (failure) => Error(failure),
+    );
+  }
 
   /// The moment the books are closed up to, or null when nothing has been
   /// reconciled yet (or it could not be read).

@@ -1,4 +1,14 @@
 {
+  "account_cleanup": {
+    "waiting": "Please wait…",
+    "retry": "Try again",
+    "failed": "Account cleanup could not finish.",
+    "preparing": "Preparing to sign out…",
+    "local": "Clearing local data…",
+    "stopping": "Stopping sync…",
+    "cache": "Clearing the cache…",
+    "signing_out": "Signing out…"
+  },
   "lookup_ask_date": "Which date?",
   "lookup_ask_type": "Which transaction type?",
   "lookup_all_categories": "All categories",
@@ -831,6 +841,8 @@
     "reminder_subtitle": "Get notified to record your reconcile",
     "language_subtitle": "Select your preferred language",
     "currency": "Currency unit",
+
+    "currency_rate_provider": "Exchange rates provided by Frankfurter",
     "currency_subtitle": "Change your primary currency unit",
     "currency_convert_title": "Switch to {to}?",
     "currency_convert_converted": "All **balances, transactions, budgets and debts** are converted from **{from} to {to}** at the current rate.",

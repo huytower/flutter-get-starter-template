@@ -24,6 +24,7 @@ and [reporting ranges](business_requirements/reporting.md).
 
 | Topic | Summary | Original sections |
 |---|---|---|
+| [Application security](business_requirements/application-security.md) | OWASP-based Android/iOS controls and verification, with Flutter Web requirements planned for later. | Security integration |
 | [Product overview and roadmap](business_requirements/product-roadmap.md) | App scope, delivery phases, release blockers and accepted limitations. | §§1–2 |
 | [Access and level progression](business_requirements/access-levels.md) | Feature gates, VIP and guest access, onboarding requirements and LV1–LV3 progression. | §§3, 8 |
 | [Onboarding and transactions](business_requirements/transactions.md) | Initial setup, transaction types, entry, edits, soft deletion and closed-period rules. | §4.A–B |

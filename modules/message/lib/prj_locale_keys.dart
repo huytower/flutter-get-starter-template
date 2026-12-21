@@ -1,20 +1,24 @@
-// DO NOT EDIT. This is code generated via package:easy_localization/generate.dart
-
-// ignore_for_file: prefer_single_quotes, avoid_renaming_method_parameters, constant_identifier_names, avoid_escaping_inner_quotes
-
+// Generated from assets/translations. Keep keys and runtime maps in sync.
+// ignore_for_file: avoid_escaping_inner_quotes
 import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart' show AssetLoader;
 
 class CodegenLoader extends AssetLoader {
   const CodegenLoader();
-
   @override
-  Future<Map<String, dynamic>?> load(String path, Locale locale) {
-    return Future.value(mapLocales[locale.toString()]);
-  }
-
+  Future<Map<String, dynamic>?> load(String path, Locale locale) async =>
+      mapLocales[locale.toString()];
   static const Map<String, dynamic> _en = {
+    "account_cleanup": {
+      "waiting": "Please wait…",
+      "retry": "Try again",
+      "failed": "Account cleanup could not finish.",
+      "preparing": "Preparing to sign out…",
+      "local": "Clearing local data…",
+      "stopping": "Stopping sync…",
+      "cache": "Clearing the cache…",
+      "signing_out": "Signing out…",
+    },
     "lookup_ask_date": "Which date?",
     "lookup_ask_type": "Which transaction type?",
     "lookup_all_categories": "All categories",
@@ -136,6 +140,8 @@ class CodegenLoader extends AssetLoader {
       "date_outside_picker_range": "Choose a date within the allowed range.",
       "date_out_of_range":
           "That date is outside the allowed range.\nPlease pick a date within the last 3 months",
+      "date_exceeds_3_months": "Exceeds the last 3 months limit",
+      "date_future_not_allowed": "Cannot select a future date",
       "date_invalid": "This date does not exist",
       "cancel": "Cancel",
       "save": "Save",
@@ -213,8 +219,8 @@ class CodegenLoader extends AssetLoader {
       "email": "Please enter a valid email",
       "password_length": "Password must be at least {length} characters",
       "password_match": "Passwords do not match",
-      "max_length_reached": "Maximum {count} characters reached",
       "phone": "Invalid phone number format",
+      "max_length_reached": "Maximum {count} characters reached",
     },
     "home": {
       "title": "Home",
@@ -256,7 +262,7 @@ class CodegenLoader extends AssetLoader {
       "profile": "Profile",
       "profile_info": "Personal Information",
       "nav_reconcile": "Reconcile",
-      "reconciliation.title": "Reconcile",
+      "reconciliation_title": "Reconcile",
     },
     "dashboard": {
       "item_count": "Item Count",
@@ -367,6 +373,18 @@ class CodegenLoader extends AssetLoader {
       "time": "Time",
       "history": "History",
       "record_expense": "Record Expense",
+      "transfer_money": "Transfer money",
+      "reconciled_title": "Already reconciled",
+      "reconciled_info_closed":
+          "This transaction **is reconciled**, so it **cannot be edited or deleted**.",
+      "reconciled_info_balances":
+          "A change would **break confirmed balances**: cash, bank, ROI.",
+      "reconciled_info_offset":
+          "To correct it, **add a new offsetting transaction**.",
+      "transfer_from": "From wallet",
+      "transfer_to": "To wallet",
+      "transfer_swap": "Swap wallets",
+      "transfer_saved": "Transfer saved successfully",
       "expense_saved": "Expense of {amount} saved successfully!",
       "income_saved": "Income of {amount} saved successfully!",
       "expense_updated": "Expense of {amount} updated!",
@@ -519,6 +537,9 @@ class CodegenLoader extends AssetLoader {
         "category_required": "Please select a category",
         "future_date": "Cannot record a future transaction",
         "insufficient_balance": "Insufficient wallet balance",
+        "transfer_wallets_different": "Choose two different wallets",
+        "transfer_liquid_wallets":
+            "Transfers are only available between liquid wallets",
         "counterparty_required": "Please enter who the loan is with",
         "schedule_required": "Please enter the repayment schedule",
         "amount_exceeds_outstanding": "Amount exceeds remaining balance",
@@ -528,18 +549,6 @@ class CodegenLoader extends AssetLoader {
             "This transaction is in a reconciled period. Add a new transaction to offset it instead.",
         "edit_window": "You can only edit transactions from the last 30 days",
       },
-      "transfer_money": "Transfer money",
-      "reconciled_title": "Already reconciled",
-      "reconciled_info_closed":
-          "This transaction **is reconciled**, so it **cannot be edited or deleted**.",
-      "reconciled_info_balances":
-          "A change would **break confirmed balances**: cash, bank, ROI.",
-      "reconciled_info_offset":
-          "To correct it, **add a new offsetting transaction**.",
-      "transfer_from": "From wallet",
-      "transfer_to": "To wallet",
-      "transfer_swap": "Swap wallets",
-      "transfer_saved": "Transfer saved successfully",
     },
     "liability": {
       "title": "Liabilities",
@@ -703,6 +712,7 @@ class CodegenLoader extends AssetLoader {
       "adjustment_shortfall": "Reconciliation - shortfall adjustment",
       "lech": "Off by {amount}",
       "review_transactions": "Find mismatched transactions",
+      "audit_shortcut": "Audit",
       "locked_title": "Already reconciled this cycle",
       "locked_done": "You reconciled on **{date}**.",
       "locked_next": "Next reconciliation: from **{opens}** to **{due}**.",
@@ -903,6 +913,8 @@ class CodegenLoader extends AssetLoader {
     },
     "profile": {
       "guest": "Guest",
+      "not_logged_in": "Not logged in",
+      "register_login": "Register / Login",
       "guest_login_title": "Your data is stored on this device only",
       "guest_login_bullet1": "You have recorded 8 transactions — great start!",
       "guest_login_bullet2":
@@ -916,8 +928,6 @@ class CodegenLoader extends AssetLoader {
           "Data on this guest device will not be kept when you log in.",
       "guest_login_final_bullet3":
           "Create an account now so your records are saved, synced, and uninterrupted from now on.",
-      "not_logged_in": "Not logged in",
-      "register_login": "Register / Login",
       "display_name_title": "Edit name",
       "display_name_hint": "Enter your display name",
       "display_name_save": "Save",
@@ -934,13 +944,13 @@ class CodegenLoader extends AssetLoader {
       "link_account_verify_code": "Verify",
       "birth_year": "Birth year",
       "birth_year_subtitle": "Used to suggest appropriate categories",
-      "birth_year_hint":
-          "Choose your actual birth year, it affects your daily income and expense calculations",
       "sign_in_reminder_title": "Sign in to protect your data",
       "sign_in_reminder_body":
           "You can use the app without signing in, but your data will be lost if you change or reset your device.",
       "sign_in_reminder_commitment":
           "Sign in when you start managing your finances seriously and thoughtfully.",
+      "birth_year_hint":
+          "Choose your actual birth year, it affects your daily income and expense calculations",
       "birth_year_task_desc": "Task: set up your birth year",
       "weekly_audit": "Weekly audit",
       "days_left": "{count} days left",
@@ -960,11 +970,11 @@ class CodegenLoader extends AssetLoader {
       "weekly_audit_day_subtitle": "The day you review your weekly balance",
       "weekly_audit_day_hint":
           "Select your weekly audit day, usually at the end of your spending cycle",
-      "audit_shortcut": "Audit",
       "reminder": "Reminders",
       "reminder_subtitle": "Get notified to record your reconcile",
       "language_subtitle": "Select your preferred language",
       "currency": "Currency unit",
+      "currency_rate_provider": "Exchange rates provided by Frankfurter",
       "currency_subtitle": "Change your primary currency unit",
       "currency_convert_title": "Switch to {to}?",
       "currency_convert_converted":
@@ -1005,8 +1015,6 @@ class CodegenLoader extends AssetLoader {
           "Sends data to Google Gemini for quick entry, receipt scan and advice",
       "delete_account": "Delete account",
       "delete_success": "Your account has been deleted.",
-      "delete_confirm_desc":
-          "This will permanently delete your account and all associated data. This action cannot be undone.",
       "young_children_message":
           "Do you have young children? If yes, we'll automatically enable kid-related categories (milk, diapers, toys).",
       "experience_level_progress": "Experience Level Progress",
@@ -1027,26 +1035,26 @@ class CodegenLoader extends AssetLoader {
       "view_more": "View more",
       "view_more_subtitle": "Tutorial, terms, privacy and rating",
       "customer_reviews": "Customer reviews",
-      "feedback_praise_fast": "Lightning-fast entry",
-      "feedback_praise_offline": "Works great offline",
-      "feedback_praise_runway": "Real Runway calculation",
-      "feedback_praise_reconciliation": "Accurate reconciliation",
-      "feedback_praise_lending": "Clear lending/borrowing",
-      "feedback_praise_suggestions": "Precise money suggestions",
-      "feedback_praise_interface": "Minimalist interface",
+      "feedback_praise_fast": "Lightning-fast entry ✓",
+      "feedback_praise_offline": "Works great offline ✓",
+      "feedback_praise_runway": "Real Runway calculation +",
+      "feedback_praise_reconciliation": "Accurate reconciliation ✓",
+      "feedback_praise_lending": "Clear lending/borrowing ✓",
+      "feedback_praise_suggestions": "Precise money suggestions ✓",
+      "feedback_praise_interface": "Minimalist interface ✓",
       "feedback_praise_scanning": "Sensitive bill scanning ✨",
-      "feedback_praise_alerts": "Accurate alerts",
-      "feedback_praise_leveling": "Fun leveling up",
-      "feedback_criticism_sync": "Sync error",
-      "feedback_criticism_balance": "Balance mismatch",
-      "feedback_criticism_unlock": "Unlock takes too long",
-      "feedback_criticism_scanning": "Scanned bill is incorrect",
-      "feedback_criticism_amount": "Hard to enter amount",
-      "feedback_criticism_categories": "Missing categories",
-      "feedback_criticism_limits": "Hard to edit limit",
-      "feedback_criticism_notifications": "No notifications",
-      "feedback_criticism_charts": "Charts are hard to view",
-      "feedback_criticism_speed": "App is slow",
+      "feedback_praise_alerts": "Accurate alerts +",
+      "feedback_praise_leveling": "Fun leveling up +",
+      "feedback_criticism_sync": "Sync error ✕",
+      "feedback_criticism_balance": "Balance mismatch ✕",
+      "feedback_criticism_unlock": "Unlock takes too long ✕",
+      "feedback_criticism_scanning": "Scanned bill is incorrect ✕",
+      "feedback_criticism_amount": "Hard to enter amount ✕",
+      "feedback_criticism_categories": "Missing categories ✕",
+      "feedback_criticism_limits": "Hard to edit limit ✕",
+      "feedback_criticism_notifications": "No notifications ✕",
+      "feedback_criticism_charts": "Charts are hard to view +",
+      "feedback_criticism_speed": "App is slow +",
     },
     "guideline": {
       "tasks_title": "Tasks",
@@ -1107,8 +1115,17 @@ class CodegenLoader extends AssetLoader {
       "progress_archived": "{percent}% XP achieved",
     },
   };
-
   static const Map<String, dynamic> _vi = {
+    "account_cleanup": {
+      "waiting": "Vui lòng chờ…",
+      "retry": "Thử lại",
+      "failed": "Chưa thể hoàn tất dọn dữ liệu tài khoản.",
+      "preparing": "Đang chuẩn bị đăng xuất…",
+      "local": "Đang xóa dữ liệu trên máy…",
+      "stopping": "Đang dừng đồng bộ…",
+      "cache": "Đang xóa bộ nhớ đệm…",
+      "signing_out": "Đang đăng xuất…",
+    },
     "lookup_ask_date": "Tìm kiếm ngày nào?",
     "lookup_ask_type": "Loại giao dịch nào?",
     "lookup_all_categories": "Tất cả danh mục",
@@ -1229,6 +1246,8 @@ class CodegenLoader extends AssetLoader {
       "date_outside_picker_range": "Hãy chọn ngày trong khoảng cho phép.",
       "date_out_of_range":
           "Ngày này nằm ngoài khoảng được chọn,\nhãy chọn ngày trong 3 tháng gần nhất",
+      "date_exceeds_3_months": "Vượt quá mốc 3 tháng gần nhất",
+      "date_future_not_allowed": "Không thể chọn ngày trong tương lai",
       "date_invalid": "Ngày này không tồn tại",
       "cancel": "Hủy",
       "save": "Lưu",
@@ -1309,8 +1328,8 @@ class CodegenLoader extends AssetLoader {
       "email": "Vui lòng nhập địa chỉ email hợp lệ",
       "password_length": "Mật khẩu phải có ít nhất {length} ký tự",
       "password_match": "Mật khẩu không khớp",
-      "max_length_reached": "Đã đạt tối đa {count} ký tự",
       "phone": "Số điện thoại không hợp lệ",
+      "max_length_reached": "Đã đạt tối đa {count} ký tự",
     },
     "home": {
       "title": "Trang chủ",
@@ -1323,10 +1342,10 @@ class CodegenLoader extends AssetLoader {
       "title": "Cài đặt",
       "language": "Ngôn ngữ",
       "language_vietnamese": "Tiếng Việt",
-      "language_english": "Anh",
-      "language_korean": "Hàn",
-      "language_japanese": "Nhật",
-      "language_chinese": "Trung",
+      "language_english": "Tiếng Anh",
+      "language_korean": "Tiếng Hàn",
+      "language_japanese": "Tiếng Nhật",
+      "language_chinese": "Tiếng Trung",
       "theme": "Giao diện",
       "theme_static": "Tĩnh",
       "theme_light": "Chế độ sáng",
@@ -1352,7 +1371,7 @@ class CodegenLoader extends AssetLoader {
       "profile": "Hồ sơ",
       "profile_info": "Thông tin cá nhân",
       "nav_reconcile": "Kiểm toán",
-      "reconciliation.title": "Kiểm toán",
+      "reconciliation_title": "Kiểm toán",
     },
     "dashboard": {
       "item_count": "Số lượng mục",
@@ -1463,6 +1482,18 @@ class CodegenLoader extends AssetLoader {
       "time": "Thời gian",
       "history": "Lịch sử",
       "record_expense": "Ghi chép chi tiêu",
+      "transfer_money": "Chuyển tiền",
+      "reconciled_title": "Đã kiểm toán",
+      "reconciled_info_closed":
+          "Giao dịch này **đã được kiểm toán** nên **không thể sửa hoặc xoá**.",
+      "reconciled_info_balances":
+          "Thay đổi sẽ làm **sai số dư đã chốt**: tiền mặt, ngân hàng, ROI.",
+      "reconciled_info_offset":
+          "Cần điều chỉnh, hãy **thêm giao dịch mới để bù trừ**.",
+      "transfer_from": "Ví nguồn",
+      "transfer_to": "Ví nhận",
+      "transfer_swap": "Đổi ví",
+      "transfer_saved": "Đã lưu chuyển tiền thành công",
       "expense_saved": "Đã lưu chi tiêu {amount} thành công!",
       "income_saved": "Đã lưu thu nhập {amount} thành công!",
       "expense_updated": "Đã cập nhật chi tiêu {amount}!",
@@ -1612,6 +1643,9 @@ class CodegenLoader extends AssetLoader {
         "category_required": "Vui lòng chọn hạng mục!",
         "future_date": "Không thể ghi giao dịch ở tương lai!",
         "insufficient_balance": "Số dư ví không đủ!",
+        "transfer_wallets_different": "Vui lòng chọn hai ví khác nhau!",
+        "transfer_liquid_wallets":
+            "Chỉ có thể chuyển tiền giữa các ví thanh khoản!",
         "counterparty_required": "Vui lòng nhập đối tượng vay/cho mượn!",
         "schedule_required": "Vui lòng nhập lịch trả nợ!",
         "amount_exceeds_outstanding": "Số tiền vượt quá số dư còn lại!",
@@ -1621,18 +1655,6 @@ class CodegenLoader extends AssetLoader {
             "Giao dịch thuộc kỳ đã kiểm toán. Hãy thêm giao dịch mới để bù trừ.",
         "edit_window": "Chỉ có thể sửa giao dịch trong 30 ngày gần nhất!",
       },
-      "transfer_money": "Chuyển tiền",
-      "reconciled_title": "Đã kiểm toán",
-      "reconciled_info_closed":
-          "Giao dịch này **đã được kiểm toán** nên **không thể sửa hoặc xoá**.",
-      "reconciled_info_balances":
-          "Thay đổi sẽ làm **sai số dư đã chốt**: tiền mặt, ngân hàng, ROI.",
-      "reconciled_info_offset":
-          "Cần điều chỉnh, hãy **thêm giao dịch mới để bù trừ**.",
-      "transfer_from": "Ví nguồn",
-      "transfer_to": "Ví nhận",
-      "transfer_swap": "Đổi ví",
-      "transfer_saved": "Đã lưu chuyển tiền thành công",
     },
     "budget": {
       "title": "Ngân sách",
@@ -1722,17 +1744,6 @@ class CodegenLoader extends AssetLoader {
       "adjustment_shortfall": "Khớp sổ - Điều chỉnh hao hụt",
       "lech": "Lệch {amount}",
       "review_transactions": "Tìm kiếm giao dịch bị lệch",
-      "locked_title": "Chu kỳ này đã kiểm toán xong",
-      "locked_done": "Bạn đã kiểm toán vào **{date}**.",
-      "locked_next": "Lần kiểm toán tiếp theo: từ **{opens}** đến **{due}**.",
-      "locked_reason":
-          "Mỗi **chu kỳ 7 ngày chỉ chốt sổ một lần**, để số liệu từng tuần tách bạch và chuỗi kiểm toán được tính đúng.",
-      "locked_sooner":
-          "Muốn kiểm toán sớm hơn, hãy đổi **ngày kiểm tra hàng tuần** trong **Hồ sơ**.",
-      "locked_got_it": "Đã hiểu",
-      "locked_view_history": "Xem lịch sử",
-      "locked_message":
-          "Chu kỳ này bạn đã kiểm toán. Lần tiếp theo mở sau ngày kiểm tra hàng tuần.",
       "empty": "Không có ví nào để đối soát.",
       "instruction": "Nhập số dư thực tế kiểm đếm cho mỗi ví:",
       "book_total": "Tổng sổ sách",
@@ -1750,6 +1761,18 @@ class CodegenLoader extends AssetLoader {
       "undo_title": "Hoàn tác đối soát",
       "undo_confirm":
           "Hoàn tác đối soát mới nhất và xóa các bút toán điều chỉnh?",
+      "audit_shortcut": "Kiểm toán",
+      "locked_title": "Chu kỳ này đã kiểm toán xong",
+      "locked_done": "Bạn đã kiểm toán vào **{date}**.",
+      "locked_next": "Lần kiểm toán tiếp theo: từ **{opens}** đến **{due}**.",
+      "locked_reason":
+          "Mỗi **chu kỳ 7 ngày chỉ chốt sổ một lần**, để số liệu từng tuần tách bạch và chuỗi kiểm toán được tính đúng.",
+      "locked_sooner":
+          "Muốn kiểm toán sớm hơn, hãy đổi **ngày kiểm tra hàng tuần** trong **Hồ sơ**.",
+      "locked_got_it": "Đã hiểu",
+      "locked_view_history": "Xem lịch sử",
+      "locked_message":
+          "Chu kỳ này bạn đã kiểm toán. Lần tiếp theo mở sau ngày kiểm tra hàng tuần.",
     },
     "report": {
       "title": "Báo cáo",
@@ -1790,7 +1813,7 @@ class CodegenLoader extends AssetLoader {
       "liability_title": "Vay nợ",
       "liability_in": "Đi vay từ",
       "liability_out": "Cho mượn",
-      "daily_detail": "Báo cáo ngày",
+      "daily_detail": "B�o c�o ng�y",
       "daily_detail_by_range": "Báo cáo ngày theo {range}",
       "income_short": "Thu",
       "expense_short": "Chi",
@@ -1844,6 +1867,8 @@ class CodegenLoader extends AssetLoader {
     },
     "profile": {
       "guest": "Khách",
+      "not_logged_in": "Chưa đăng nhập",
+      "register_login": "Đăng ký / Đăng nhập",
       "guest_login_title": "Dữ liệu của bạn đang chỉ lưu trên máy này",
       "guest_login_bullet1": "Bạn đã ghi 8 giao dịch — khởi đầu tốt!",
       "guest_login_bullet2":
@@ -1857,8 +1882,6 @@ class CodegenLoader extends AssetLoader {
           "Dữ liệu trên máy khách sẽ không được giữ lại khi bạn đăng nhập.",
       "guest_login_final_bullet3":
           "Tạo tài khoản ngay để việc ghi chép của bạn được lưu trữ, đồng bộ và không bị gián đoạn từ bây giờ.",
-      "not_logged_in": "Chưa đăng nhập",
-      "register_login": "Đăng ký / Đăng nhập",
       "display_name_title": "Sửa tên",
       "display_name_hint": "Nhập tên hiển thị của bạn",
       "display_name_save": "Lưu",
@@ -1875,13 +1898,13 @@ class CodegenLoader extends AssetLoader {
       "link_account_verify_code": "Xác minh",
       "birth_year": "Năm sinh",
       "birth_year_subtitle": "Dùng để gợi ý danh mục phù hợp",
-      "birth_year_hint":
-          "Chọn năm sinh thực tế của bạn, nó ảnh hưởng đến tính toán thu nhập và chi tiêu hàng ngày",
       "sign_in_reminder_title": "Đăng nhập để bảo vệ dữ liệu",
       "sign_in_reminder_body":
           "Bạn vẫn dùng được ứng dụng khi chưa đăng nhập, nhưng dữ liệu sẽ mất nếu bạn đổi hoặc đặt lại thiết bị.",
       "sign_in_reminder_commitment":
           "Hãy đăng nhập khi bạn bắt đầu nghiêm túc quản lý tài chính có tư duy.",
+      "birth_year_hint":
+          "Chọn năm sinh thực tế của bạn, nó ảnh hưởng đến tính toán thu nhập và chi tiêu hàng ngày",
       "birth_year_task_desc": "Nhiệm vụ: thiết lập năm sinh",
       "weekly_audit": "Kiểm tra hàng tuần",
       "days_left": "Còn {count} ngày",
@@ -1901,11 +1924,11 @@ class CodegenLoader extends AssetLoader {
       "weekly_audit_day_subtitle": "Ngày bạn xem xét số dư hàng tuần",
       "weekly_audit_day_hint":
           "Chọn ngày kiểm tra hàng tuần, thường là vào cuối chu kỳ chi tiêu của bạn",
-      "audit_shortcut": "Kiểm toán",
       "reminder": "Nhắc nhở",
       "reminder_subtitle": "Nhận thông báo để ghi nhận đối soát",
       "language_subtitle": "Chọn ngôn ngữ ưa thích của bạn",
       "currency": "Đơn vị tiền tệ",
+      "currency_rate_provider": "Tỷ giá được cung cấp bởi Frankfurter",
       "currency_subtitle": "Thay đổi đơn vị tiền tệ chính",
       "currency_convert_title": "Chuyển sang {to}?",
       "currency_convert_converted":
@@ -1946,8 +1969,6 @@ class CodegenLoader extends AssetLoader {
           "Gửi dữ liệu tới Google Gemini cho nhập nhanh, quét hóa đơn, gợi ý",
       "delete_account": "Xóa tài khoản",
       "delete_success": "Tài khoản của bạn đã được xóa.",
-      "delete_confirm_desc":
-          "Điều này sẽ xóa vĩnh viễn tài khoản và tất cả dữ liệu liên quan của bạn. Hành động này không thể hoàn tác.",
       "young_children_message":
           "Bạn có con nhỏ không? Nếu có, chúng tôi sẽ tự động bật các danh mục liên quan đến trẻ em (sữa, tã, đồ chơi).",
       "experience_level_progress": "Tiến độ Cấp độ Kinh nghiệm",
@@ -1968,26 +1989,26 @@ class CodegenLoader extends AssetLoader {
       "view_more": "Xem thêm",
       "view_more_subtitle": "Hướng dẫn, điều khoản, quyền riêng tư, đánh giá",
       "customer_reviews": "Khách hàng đánh giá",
-      "feedback_praise_fast": "Nhập liệu rất nhanh",
-      "feedback_praise_offline": "Hoạt động tốt khi ngoại tuyến",
-      "feedback_praise_runway": "Tính Runway thực tế",
-      "feedback_praise_reconciliation": "Đối soát chính xác",
-      "feedback_praise_lending": "Quản lý vay/cho mượn rõ ràng",
-      "feedback_praise_suggestions": "Gợi ý tiền chính xác",
-      "feedback_praise_interface": "Giao diện tối giản",
+      "feedback_praise_fast": "Nhập liệu rất nhanh ✓",
+      "feedback_praise_offline": "Hoạt động tốt khi ngoại tuyến ✓",
+      "feedback_praise_runway": "Tính Runway thực tế +",
+      "feedback_praise_reconciliation": "Đối soát chính xác ✓",
+      "feedback_praise_lending": "Quản lý vay/cho mượn rõ ràng ✓",
+      "feedback_praise_suggestions": "Gợi ý tiền chính xác ✓",
+      "feedback_praise_interface": "Giao diện tối giản ✓",
       "feedback_praise_scanning": "Quét hóa đơn nhạy ✨",
-      "feedback_praise_alerts": "Thông báo chính xác",
-      "feedback_praise_leveling": "Tăng cấp thú vị",
-      "feedback_criticism_sync": "Lỗi đồng bộ",
-      "feedback_criticism_balance": "Số dư không khớp",
-      "feedback_criticism_unlock": "Mở khóa quá lâu",
-      "feedback_criticism_scanning": "Quét hóa đơn sai",
-      "feedback_criticism_amount": "Khó nhập số tiền",
-      "feedback_criticism_categories": "Thiếu danh mục",
-      "feedback_criticism_limits": "Khó sửa hạn mức",
-      "feedback_criticism_notifications": "Không có thông báo",
-      "feedback_criticism_charts": "Biểu đồ khó xem",
-      "feedback_criticism_speed": "Ứng dụng chậm",
+      "feedback_praise_alerts": "Thông báo chính xác +",
+      "feedback_praise_leveling": "Tăng cấp thú vị +",
+      "feedback_criticism_sync": "Lỗi đồng bộ ✕",
+      "feedback_criticism_balance": "Số dư không khớp ✕",
+      "feedback_criticism_unlock": "Mở khóa quá lâu ✕",
+      "feedback_criticism_scanning": "Quét hóa đơn sai ✕",
+      "feedback_criticism_amount": "Khó nhập số tiền ✕",
+      "feedback_criticism_categories": "Thiếu danh mục ✕",
+      "feedback_criticism_limits": "Khó sửa hạn mức ✕",
+      "feedback_criticism_notifications": "Không có thông báo ✕",
+      "feedback_criticism_charts": "Biểu đồ khó xem +",
+      "feedback_criticism_speed": "Ứng dụng chậm +",
     },
     "guideline": {
       "tasks_title": "Nhiệm vụ",
@@ -2196,8 +2217,17 @@ class CodegenLoader extends AssetLoader {
       "discard_done": "Đã xoá dữ liệu chưa đồng bộ",
     },
   };
-
   static const Map<String, dynamic> _ko = {
+    "account_cleanup": {
+      "waiting": "잠시 기다려 주세요…",
+      "retry": "다시 시도",
+      "failed": "계정 데이터 정리를 완료하지 못했습니다.",
+      "preparing": "로그아웃 준비 중…",
+      "local": "로컬 데이터 삭제 중…",
+      "stopping": "동기화 중지 중…",
+      "cache": "캐시 삭제 중…",
+      "signing_out": "로그아웃 중…",
+    },
     "lookup_ask_date": "어느 날짜를 찾을까요?",
     "lookup_ask_type": "거래 유형은 무엇인가요?",
     "lookup_all_categories": "모든 카테고리",
@@ -2208,17 +2238,6 @@ class CodegenLoader extends AssetLoader {
       "cancel_duplicate": "취소",
       "draft_wallet_in": "지갑 {wallet} 입금",
       "draft_wallet_out": "지갑 {wallet} 사용",
-      "ask_amount": "금액은 얼마인가요?",
-      "ask_category": "카테고리?",
-      "ask_wallet": "어느 지갑인가요?",
-      "wallet_label": "지갑",
-      "verified_title": "기록 및 확인 완료",
-      "draft_ready": "준비 완료",
-      "draft_fields": "{filled}/{total}개 항목",
-      "edit_date": "날짜 변경",
-      "confirm_record": "기록 확인",
-      "stop_request": "요청 중지",
-      "date_label": "날짜",
       "title": "가계부 도우미",
       "intro": "가계부에 무엇을 기록하거나 확인할까요?",
       "thinking": "요청을 읽는 중…",
@@ -2229,7 +2248,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "이 요청을 중단했어요.",
       "evidence": "발췌: “{text}”",
       "unclear": "지출이나 수입이 실제로 발생했는지 확인하려면 정보가 더 필요해요. ⓘ에서 예시를 확인해 주세요.",
-      "missing": "다음 항목을 추가해 주세요. {fields}",
+      "missing": "금액, 날짜, 지갑, 거래 내용을 알려 주세요. ⓘ에서 예시를 확인할 수 있어요.",
       "ask_intent": "가계부에서 확인할까요, 아니면 이 거래를 기록할까요?",
       "no_match": "{range}에서 일치하는 거래를 찾지 못했어요.",
       "whole_book": "현재 가계부",
@@ -2303,6 +2322,8 @@ class CodegenLoader extends AssetLoader {
       "date_long": "{year}년 {month}월 {day}일",
       "date_outside_picker_range": "선택할 수 있는 기간 내의 날짜를 선택해 주세요.",
       "date_out_of_range": "선택할 수 있는 기간을 벗어난 날짜예요.\n최근 3개월 이내의 날짜를 선택해 주세요",
+      "date_exceeds_3_months": "최근 3개월 범위를 초과했어요",
+      "date_future_not_allowed": "미래 날짜는 선택할 수 없어요",
       "date_invalid": "존재하지 않는 날짜예요",
       "cancel": "취소",
       "save": "저장",
@@ -2420,6 +2441,8 @@ class CodegenLoader extends AssetLoader {
       "notification": "알림",
       "profile": "프로필",
       "profile_info": "개인 정보",
+      "nav_reconcile": "대조",
+      "reconciliation_title": "대조",
     },
     "dashboard": {
       "item_count": "항목 수",
@@ -2444,7 +2467,6 @@ class CodegenLoader extends AssetLoader {
       "your_wallets": "유동 자산 지갑",
       "see_all": "모두 보기",
       "empty": "지갑이 없습니다.\n+를 탭하여 추가하세요.",
-      "not_found": "이 지갑은 더 이상 존재하지 않습니다. 다른 지갑을 선택하세요.",
       "investment_empty": "투자 지갑이 없습니다\n+를 탭하여 추가",
       "investment_name": "투자 이름",
       "investment_name_hint": "예: BTC, Apple 주식...",
@@ -2516,6 +2538,15 @@ class CodegenLoader extends AssetLoader {
       "time": "시간",
       "history": "기록",
       "record_expense": "지출 기록",
+      "transfer_money": "송금",
+      "reconciled_title": "대사 완료",
+      "reconciled_info_closed": "이 거래는 **대사가 완료**되어 **수정하거나 삭제할 수 없습니다**.",
+      "reconciled_info_balances": "변경하면 **확정된 잔액**(현금, 은행, ROI)이 **틀어집니다**.",
+      "reconciled_info_offset": "바로잡으려면 **상쇄하는 새 거래를 추가**하세요.",
+      "transfer_from": "출금 지갑",
+      "transfer_to": "입금 지갑",
+      "transfer_swap": "지갑 바꾸기",
+      "transfer_saved": "송금이 저장되었습니다",
       "expense_saved": "{amount} 지출이 성공적으로 저장되었습니다!",
       "income_saved": "{amount} 수입이 성공적으로 저장되었습니다!",
       "expense_updated": "{amount} 지출이 업데이트되었습니다!",
@@ -2638,6 +2669,8 @@ class CodegenLoader extends AssetLoader {
         "category_required": "카테고리를 선택하세요",
         "future_date": "미래 거래를 기록할 수 없습니다",
         "insufficient_balance": "지갑 잔액이 부족합니다",
+        "transfer_wallets_different": "서로 다른 지갑을 두 개 선택하세요",
+        "transfer_liquid_wallets": "유동 지갑 간에만 송금할 수 있습니다",
         "counterparty_required": "대출 상대를 입력하세요",
         "schedule_required": "상환 일정을 입력하세요",
         "amount_exceeds_outstanding": "금액이 남은 잔액을 초과합니다",
@@ -2646,15 +2679,6 @@ class CodegenLoader extends AssetLoader {
         "reconciled": "이 거래는 대사가 완료된 기간에 속합니다. 상쇄할 새 거래를 추가하세요.",
         "edit_window": "최근 30일 이내의 거래만 편집할 수 있습니다",
       },
-      "transfer_money": "송금",
-      "reconciled_title": "대사 완료",
-      "reconciled_info_closed": "이 거래는 **대사가 완료**되어 **수정하거나 삭제할 수 없습니다**.",
-      "reconciled_info_balances": "변경하면 **확정된 잔액**(현금, 은행, ROI)이 **틀어집니다**.",
-      "reconciled_info_offset": "바로잡으려면 **상쇄하는 새 거래를 추가**하세요.",
-      "transfer_from": "출금 지갑",
-      "transfer_to": "입금 지갑",
-      "transfer_swap": "지갑 바꾸기",
-      "transfer_saved": "송금이 저장되었습니다",
     },
     "liability": {
       "title": "부채",
@@ -2671,7 +2695,7 @@ class CodegenLoader extends AssetLoader {
       "delete_confirm_msg":
           "삭제하면 관련된 모든 거래도 함께 삭제되어 관련 지갑의 잔액이 변경됩니다. 이 작업은 취소할 수 없습니다.",
       "delete_entries": "이 항목의 **차입**, **상환**, **대출**, **회수** 기록도 삭제됩니다.",
-      "delete_balances": "**삭제된 기록에 따라 관련 지갑 잔액이 변경됩니다**.",
+      "delete_balances": "삭제된 기록에 따라 **관련 지갑 잔액이 변경됩니다**.",
       "delete_totals": "**총 부채에 더 이상 포함되지 않습니다**.",
       "delete_reconciled": "대사 완료된 기록은 **삭제되지 않습니다**.",
       "borrow": "차용",
@@ -2804,6 +2828,7 @@ class CodegenLoader extends AssetLoader {
       "adjustment_shortfall": "대사 - 부족분 조정",
       "lech": "{amount} 차이",
       "review_transactions": "불일치 거래 찾기",
+      "audit_shortcut": "감사",
       "locked_title": "이번 주기는 이미 대조했어요",
       "locked_done": "**{date}**에 대조했어요.",
       "locked_next": "다음 대조: **{opens}**부터 **{due}**까지",
@@ -3021,11 +3046,11 @@ class CodegenLoader extends AssetLoader {
       "link_account_verify_code": "확인",
       "birth_year": "출생 연도",
       "birth_year_subtitle": "적절한 카테고리를 제안하는 데 사용",
-      "birth_year_hint": "실제 출생 연도를 선택하세요. 일일 수입 및 지출 계산에 영향을 미칩니다",
       "sign_in_reminder_title": "로그인하여 데이터를 보호하세요",
       "sign_in_reminder_body":
           "로그인하지 않아도 앱을 사용할 수 있지만, 기기를 교체하거나 초기화하면 데이터가 사라집니다.",
       "sign_in_reminder_commitment": "재무 관리를 진지하고 신중하게 시작할 때 로그인하세요.",
+      "birth_year_hint": "실제 출생 연도를 선택하세요. 일일 수입 및 지출 계산에 영향을 미칩니다",
       "birth_year_task_desc": "작업: 출생 연도 설정",
       "weekly_audit": "주간 감사",
       "days_left": "{count}일 남음",
@@ -3042,11 +3067,11 @@ class CodegenLoader extends AssetLoader {
       "weekly_audit_day": "주간 감사일",
       "weekly_audit_day_subtitle": "주간 잔액을 검토하는 날",
       "weekly_audit_day_hint": "주간 감사일을 선택하세요. 일반적으로 지출 주기의 끝",
-      "audit_shortcut": "감사",
       "reminder": "알림",
       "reminder_subtitle": "조정 기록 알림 수신",
       "language_subtitle": "선호하는 언어 선택",
       "currency": "통화 단위",
+      "currency_rate_provider": "Frankfurter 제공 환율",
       "currency_subtitle": "기본 통화 단위 변경",
       "currency_convert_title": "{to}(으)로 전환할까요?",
       "currency_convert_converted":
@@ -3103,26 +3128,26 @@ class CodegenLoader extends AssetLoader {
       "view_more": "더 보기",
       "view_more_subtitle": "튜토리얼, 약관, 개인정보, 평가",
       "customer_reviews": "고객 리뷰",
-      "feedback_praise_fast": "빠른 입력",
-      "feedback_praise_offline": "오프라인에서도 잘 작동",
-      "feedback_praise_runway": "정확한 런웨이 계산",
-      "feedback_praise_reconciliation": "정확한 조정",
-      "feedback_praise_lending": "명확한 대여/차용 관리",
-      "feedback_praise_suggestions": "정확한 금액 제안",
-      "feedback_praise_interface": "미니멀한 인터페이스",
+      "feedback_praise_fast": "빠른 입력 ✓",
+      "feedback_praise_offline": "오프라인에서도 잘 작동 ✓",
+      "feedback_praise_runway": "정확한 런웨이 계산 +",
+      "feedback_praise_reconciliation": "정확한 조정 ✓",
+      "feedback_praise_lending": "명확한 대여/차용 관리 ✓",
+      "feedback_praise_suggestions": "정확한 금액 제안 ✓",
+      "feedback_praise_interface": "미니멀한 인터페이스 ✓",
       "feedback_praise_scanning": "똑똑한 영수증 스캔 ✨",
-      "feedback_praise_alerts": "정확한 알림",
-      "feedback_praise_leveling": "재미있는 레벨업",
-      "feedback_criticism_sync": "동기화 오류",
-      "feedback_criticism_balance": "잔액 불일치",
-      "feedback_criticism_unlock": "잠금 해제가 너무 느림",
-      "feedback_criticism_scanning": "영수증 스캔 오류",
-      "feedback_criticism_amount": "금액 입력이 어려움",
-      "feedback_criticism_categories": "카테고리 부족",
-      "feedback_criticism_limits": "한도 수정이 어려움",
-      "feedback_criticism_notifications": "알림 없음",
-      "feedback_criticism_charts": "차트를 보기 어려움",
-      "feedback_criticism_speed": "앱이 느림",
+      "feedback_praise_alerts": "정확한 알림 +",
+      "feedback_praise_leveling": "재미있는 레벨업 +",
+      "feedback_criticism_sync": "동기화 오류 ✕",
+      "feedback_criticism_balance": "잔액 불일치 ✕",
+      "feedback_criticism_unlock": "잠금 해제가 너무 느림 ✕",
+      "feedback_criticism_scanning": "영수증 스캔 오류 ✕",
+      "feedback_criticism_amount": "금액 입력이 어려움 ✕",
+      "feedback_criticism_categories": "카테고리 부족 ✕",
+      "feedback_criticism_limits": "한도 수정이 어려움 ✕",
+      "feedback_criticism_notifications": "알림 없음 ✕",
+      "feedback_criticism_charts": "차트를 보기 어려움 +",
+      "feedback_criticism_speed": "앱이 느림 +",
     },
     "guideline": {
       "tasks_title": "할 일",
@@ -3176,6 +3201,16 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _ja = {
+    "account_cleanup": {
+      "waiting": "しばらくお待ちください…",
+      "retry": "再試行",
+      "failed": "アカウントデータの消去を完了できませんでした。",
+      "preparing": "ログアウトを準備中…",
+      "local": "端末のデータを消去中…",
+      "stopping": "同期を停止中…",
+      "cache": "キャッシュを消去中…",
+      "signing_out": "ログアウト中…",
+    },
     "lookup_ask_date": "いつの取引ですか？",
     "lookup_ask_type": "取引の種類は？",
     "lookup_all_categories": "すべてのカテゴリ",
@@ -3186,17 +3221,6 @@ class CodegenLoader extends AssetLoader {
       "cancel_duplicate": "キャンセル",
       "draft_wallet_in": "ウォレット {wallet} に入金",
       "draft_wallet_out": "ウォレット {wallet} から支出",
-      "ask_amount": "金額は？",
-      "ask_category": "カテゴリ？",
-      "ask_wallet": "どのウォレット？",
-      "wallet_label": "財布",
-      "verified_title": "記録・確認済み",
-      "draft_ready": "入力完了",
-      "draft_fields": "{filled}/{total} 件入力済み",
-      "edit_date": "日付を変更",
-      "confirm_record": "記録を確定",
-      "stop_request": "リクエストを停止",
-      "date_label": "日付",
       "title": "家計簿アシスタント",
       "intro": "家計簿に記録したいことや確認したいことを教えてください。",
       "thinking": "リクエストを読み取っています…",
@@ -3207,7 +3231,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "このリクエストを中止しました。",
       "evidence": "抜粋：「{text}」",
       "unclear": "支払いや入金があったかを確認するため、もう少し詳しく教えてください。ⓘから例を確認できます。",
-      "missing": "次の項目を追加してください。{fields}",
+      "missing": "金額、日付、財布、取引内容を教えてください。ⓘから例を確認できます。",
       "ask_intent": "家計簿で確認しますか？ それともこの取引を記録しますか？",
       "no_match": "{range}に一致する取引はありませんでした。",
       "whole_book": "現在の家計簿",
@@ -3281,6 +3305,8 @@ class CodegenLoader extends AssetLoader {
       "date_long": "{year}年{month}月{day}日",
       "date_outside_picker_range": "選択できる範囲内の日付を選んでください。",
       "date_out_of_range": "選択できる期間外の日付です。\n直近3か月以内の日付を選んでください",
+      "date_exceeds_3_months": "直近3か月の範囲を超えています",
+      "date_future_not_allowed": "未来の日付は選択できません",
       "date_invalid": "存在しない日付です",
       "cancel": "キャンセル",
       "save": "保存",
@@ -3398,6 +3424,8 @@ class CodegenLoader extends AssetLoader {
       "notification": "通知",
       "profile": "プロフィール",
       "profile_info": "個人情報",
+      "nav_reconcile": "照合",
+      "reconciliation_title": "照合",
     },
     "dashboard": {
       "item_count": "アイテム数",
@@ -3422,7 +3450,6 @@ class CodegenLoader extends AssetLoader {
       "your_wallets": "流動性ウォレット",
       "see_all": "すべて表示",
       "empty": "ウォレットがまだありません。\n+をタップして追加してください。",
-      "not_found": "このウォレットは存在しません。別のウォレットを選択してください。",
       "investment_empty": "投資ウォレットがまだありません\n+をタップして追加",
       "investment_name": "投資名",
       "investment_name_hint": "例: BTC、Apple株...",
@@ -3493,6 +3520,15 @@ class CodegenLoader extends AssetLoader {
       "time": "時間",
       "history": "履歴",
       "record_expense": "支出を記録",
+      "transfer_money": "送金",
+      "reconciled_title": "照合済み",
+      "reconciled_info_closed": "この取引は**照合済み**のため、**編集・削除できません**。",
+      "reconciled_info_balances": "変更すると**確定済みの残高**（現金・銀行・ROI）が**ずれます**。",
+      "reconciled_info_offset": "修正するには、**相殺する新しい取引を追加**してください。",
+      "transfer_from": "送金元ウォレット",
+      "transfer_to": "送金先ウォレット",
+      "transfer_swap": "ウォレットを入れ替え",
+      "transfer_saved": "送金を保存しました",
       "expense_saved": "{amount}の支出が正常に保存されました！",
       "income_saved": "{amount}の収入が正常に保存されました！",
       "expense_updated": "{amount}の支出が更新されました！",
@@ -3614,6 +3650,8 @@ class CodegenLoader extends AssetLoader {
         "category_required": "カテゴリを選択してください",
         "future_date": "将来の取引を記録できません",
         "insufficient_balance": "ウォレット残高が不足しています",
+        "transfer_wallets_different": "異なるウォレットを2つ選択してください",
+        "transfer_liquid_wallets": "流動性ウォレット間でのみ送金できます",
         "counterparty_required": "ローン相手を入力してください",
         "schedule_required": "返済スケジュールを入力してください",
         "amount_exceeds_outstanding": "金額が残りの残高を超えています",
@@ -3622,15 +3660,6 @@ class CodegenLoader extends AssetLoader {
         "reconciled": "この取引は照合済みの期間に含まれます。相殺する新しい取引を追加してください。",
         "edit_window": "過去30日以内の取引のみ編集できます",
       },
-      "transfer_money": "送金",
-      "reconciled_title": "照合済み",
-      "reconciled_info_closed": "この取引は**照合済み**のため、**編集・削除できません**。",
-      "reconciled_info_balances": "変更すると**確定済みの残高**（現金・銀行・ROI）が**ずれます**。",
-      "reconciled_info_offset": "修正するには、**相殺する新しい取引を追加**してください。",
-      "transfer_from": "送金元ウォレット",
-      "transfer_to": "送金先ウォレット",
-      "transfer_swap": "ウォレットを入れ替え",
-      "transfer_saved": "送金を保存しました",
     },
     "liability": {
       "title": "負債",
@@ -3776,6 +3805,7 @@ class CodegenLoader extends AssetLoader {
       "adjustment_shortfall": "照合 - 不足分の調整",
       "lech": "{amount}の差",
       "review_transactions": "ズレのある取引を探す",
+      "audit_shortcut": "監査",
       "locked_title": "この期間の照合は完了しています",
       "locked_done": "**{date}**に照合しました。",
       "locked_next": "次回の照合：**{opens}**〜**{due}**",
@@ -3990,10 +4020,10 @@ class CodegenLoader extends AssetLoader {
       "link_account_verify_code": "確認",
       "birth_year": "生年",
       "birth_year_subtitle": "適切なカテゴリを提案するために使用",
-      "birth_year_hint": "実際の生年を選択してください。日次収入および支出計算に影響します",
       "sign_in_reminder_title": "ログインしてデータを守りましょう",
       "sign_in_reminder_body": "ログインしなくてもアプリは使えますが、端末を変更または初期化するとデータは失われます。",
       "sign_in_reminder_commitment": "お金の管理を真剣に、考えて始めるときはログインしましょう。",
+      "birth_year_hint": "実際の生年を選択してください。日次収入および支出計算に影響します",
       "birth_year_task_desc": "タスク: 生年を設定",
       "weekly_audit": "週次監査",
       "days_left": "{count}日残り",
@@ -4010,11 +4040,11 @@ class CodegenLoader extends AssetLoader {
       "weekly_audit_day": "週次監査日",
       "weekly_audit_day_subtitle": "週次残高を確認する日",
       "weekly_audit_day_hint": "週次監査日を選択してください。通常、支出サイクルの終わり",
-      "audit_shortcut": "監査",
       "reminder": "通知",
       "reminder_subtitle": "調整記録の通知を受信",
       "language_subtitle": "希望する言語を選択",
       "currency": "通貨単位",
+      "currency_rate_provider": "為替レート提供元 Frankfurter",
       "currency_subtitle": "主な通貨単位を変更",
       "currency_convert_title": "{to}に切り替えますか？",
       "currency_convert_converted":
@@ -4070,26 +4100,26 @@ class CodegenLoader extends AssetLoader {
       "view_more": "もっと見る",
       "view_more_subtitle": "ガイド、利用規約、プライバシー、評価",
       "customer_reviews": "カスタマーレビュー",
-      "feedback_praise_fast": "入力が速い",
-      "feedback_praise_offline": "オフラインでも快適",
-      "feedback_praise_runway": "正確なランウェイ計算",
-      "feedback_praise_reconciliation": "正確な調整",
-      "feedback_praise_lending": "貸し借りが明確",
-      "feedback_praise_suggestions": "正確な金額提案",
-      "feedback_praise_interface": "ミニマルな画面",
+      "feedback_praise_fast": "入力が速い ✓",
+      "feedback_praise_offline": "オフラインでも快適 ✓",
+      "feedback_praise_runway": "正確なランウェイ計算 +",
+      "feedback_praise_reconciliation": "正確な調整 ✓",
+      "feedback_praise_lending": "貸し借りが明確 ✓",
+      "feedback_praise_suggestions": "正確な金額提案 ✓",
+      "feedback_praise_interface": "ミニマルな画面 ✓",
       "feedback_praise_scanning": "高精度なレシートスキャン ✨",
-      "feedback_praise_alerts": "正確な通知",
-      "feedback_praise_leveling": "楽しいレベルアップ",
-      "feedback_criticism_sync": "同期エラー",
-      "feedback_criticism_balance": "残高が一致しない",
-      "feedback_criticism_unlock": "解除に時間がかかる",
-      "feedback_criticism_scanning": "レシートの読み取りが不正確",
-      "feedback_criticism_amount": "金額入力が難しい",
-      "feedback_criticism_categories": "カテゴリが足りない",
-      "feedback_criticism_limits": "上限の編集が難しい",
-      "feedback_criticism_notifications": "通知がない",
-      "feedback_criticism_charts": "グラフが見づらい",
-      "feedback_criticism_speed": "アプリが遅い",
+      "feedback_praise_alerts": "正確な通知 +",
+      "feedback_praise_leveling": "楽しいレベルアップ +",
+      "feedback_criticism_sync": "同期エラー ✕",
+      "feedback_criticism_balance": "残高が一致しない ✕",
+      "feedback_criticism_unlock": "解除に時間がかかる ✕",
+      "feedback_criticism_scanning": "レシートの読み取りが不正確 ✕",
+      "feedback_criticism_amount": "金額入力が難しい ✕",
+      "feedback_criticism_categories": "カテゴリが足りない ✕",
+      "feedback_criticism_limits": "上限の編集が難しい ✕",
+      "feedback_criticism_notifications": "通知がない ✕",
+      "feedback_criticism_charts": "グラフが見づらい +",
+      "feedback_criticism_speed": "アプリが遅い +",
     },
     "guideline": {
       "tasks_title": "タスク",
@@ -4142,6 +4172,16 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _zh = {
+    "account_cleanup": {
+      "waiting": "请稍候…",
+      "retry": "重试",
+      "failed": "未能完成账户数据清理。",
+      "preparing": "正在准备退出…",
+      "local": "正在清除本地数据…",
+      "stopping": "正在停止同步…",
+      "cache": "正在清除缓存…",
+      "signing_out": "正在退出…",
+    },
     "lookup_ask_date": "查找哪一天？",
     "lookup_ask_type": "哪种交易类型？",
     "lookup_all_categories": "所有类别",
@@ -4152,17 +4192,6 @@ class CodegenLoader extends AssetLoader {
       "cancel_duplicate": "取消",
       "draft_wallet_in": "存入钱包 {wallet}",
       "draft_wallet_out": "使用钱包 {wallet}",
-      "ask_amount": "金额多少？",
-      "ask_category": "分类？",
-      "ask_wallet": "哪个钱包？",
-      "wallet_label": "钱包",
-      "verified_title": "已记录并核验",
-      "draft_ready": "信息齐全",
-      "draft_fields": "已填 {filled}/{total} 项",
-      "edit_date": "更改日期",
-      "confirm_record": "确认记录",
-      "stop_request": "停止请求",
-      "date_label": "日期",
       "title": "记账助手",
       "intro": "你想在账本中记录或查询哪笔账？",
       "thinking": "正在读取你的请求…",
@@ -4173,7 +4202,7 @@ class CodegenLoader extends AssetLoader {
       "cancelled": "已停止处理这项请求。",
       "evidence": "摘录：“{text}”",
       "unclear": "还需要更多信息才能判断这笔款项是否已支付或收到。点击 ⓘ 查看示例。",
-      "missing": "请补充以下信息。{fields}",
+      "missing": "请补充金额、日期、钱包和交易用途。点击 ⓘ 查看示例。",
       "ask_intent": "你想查询账本，还是记录这笔交易？",
       "no_match": "在{range}中未找到匹配的交易。",
       "whole_book": "当前账本",
@@ -4246,6 +4275,8 @@ class CodegenLoader extends AssetLoader {
       "date_long": "{year}年{month}月{day}日",
       "date_outside_picker_range": "请选择允许范围内的日期。",
       "date_out_of_range": "该日期超出可选范围，\n请选择最近3个月内的日期",
+      "date_exceeds_3_months": "已超过最近3个月的限制",
+      "date_future_not_allowed": "不能选择未来的日期",
       "date_invalid": "该日期不存在",
       "cancel": "取消",
       "save": "保存",
@@ -4363,6 +4394,8 @@ class CodegenLoader extends AssetLoader {
       "notification": "通知",
       "profile": "个人资料",
       "profile_info": "个人信息",
+      "nav_reconcile": "对账",
+      "reconciliation_title": "对账",
     },
     "dashboard": {
       "item_count": "项目数量",
@@ -4387,7 +4420,6 @@ class CodegenLoader extends AssetLoader {
       "your_wallets": "流动钱包",
       "see_all": "查看全部",
       "empty": "还没有钱包。\n点击 + 添加一个。",
-      "not_found": "该钱包已不存在，请选择其他钱包。",
       "investment_empty": "还没有投资钱包\n点击 + 添加",
       "investment_name": "投资名称",
       "investment_name_hint": "例如: BTC、Apple 股票...",
@@ -4457,6 +4489,15 @@ class CodegenLoader extends AssetLoader {
       "time": "时间",
       "history": "历史",
       "record_expense": "记录支出",
+      "transfer_money": "转账",
+      "reconciled_title": "已对账",
+      "reconciled_info_closed": "此交易**已对账**，**无法编辑或删除**。",
+      "reconciled_info_balances": "更改会使**已确认的余额**（现金、银行、ROI）**出错**。",
+      "reconciled_info_offset": "如需更正，请**添加一笔新交易进行冲抵**。",
+      "transfer_from": "转出钱包",
+      "transfer_to": "转入钱包",
+      "transfer_swap": "交换钱包",
+      "transfer_saved": "转账已成功保存",
       "expense_saved": "{amount} 支出已成功保存！",
       "income_saved": "{amount} 收入已成功保存！",
       "expense_updated": "{amount} 支出已更新！",
@@ -4575,6 +4616,8 @@ class CodegenLoader extends AssetLoader {
         "category_required": "请选择类别",
         "future_date": "无法记录未来的交易",
         "insufficient_balance": "钱包余额不足",
+        "transfer_wallets_different": "请选择两个不同的钱包",
+        "transfer_liquid_wallets": "只能在流动钱包之间转账",
         "counterparty_required": "请输入贷款对象",
         "schedule_required": "请输入还款计划",
         "amount_exceeds_outstanding": "金额超过剩余余额",
@@ -4583,15 +4626,6 @@ class CodegenLoader extends AssetLoader {
         "reconciled": "此交易属于已对账期间。请添加一笔新交易进行冲抵。",
         "edit_window": "您只能编辑过去 30 天内的交易",
       },
-      "transfer_money": "转账",
-      "reconciled_title": "已对账",
-      "reconciled_info_closed": "此交易**已对账**，**无法编辑或删除**。",
-      "reconciled_info_balances": "更改会使**已确认的余额**（现金、银行、ROI）**出错**。",
-      "reconciled_info_offset": "如需更正，请**添加一笔新交易进行冲抵**。",
-      "transfer_from": "转出钱包",
-      "transfer_to": "转入钱包",
-      "transfer_swap": "交换钱包",
-      "transfer_saved": "转账已成功保存",
     },
     "liability": {
       "title": "负债",
@@ -4730,6 +4764,7 @@ class CodegenLoader extends AssetLoader {
       "adjustment_shortfall": "对账 - 短缺调整",
       "lech": "差额 {amount}",
       "review_transactions": "查找有差异的交易",
+      "audit_shortcut": "审计",
       "locked_title": "本周期已对账",
       "locked_done": "你已于**{date}**完成对账。",
       "locked_next": "下次对账：**{opens}** 至 **{due}**",
@@ -4942,10 +4977,10 @@ class CodegenLoader extends AssetLoader {
       "link_account_verify_code": "验证",
       "birth_year": "出生年份",
       "birth_year_subtitle": "用于建议适当的类别",
-      "birth_year_hint": "选择您的实际出生年份，它会影响您的每日收入和支出计算",
       "sign_in_reminder_title": "登录以保护您的数据",
       "sign_in_reminder_body": "不登录也可以使用应用，但更换或重置设备后数据会丢失。",
       "sign_in_reminder_commitment": "当你开始认真、有思考地管理财务时，请登录。",
+      "birth_year_hint": "选择您的实际出生年份，它会影响您的每日收入和支出计算",
       "birth_year_task_desc": "任务: 设置出生年份",
       "weekly_audit": "每周对账",
       "days_left": "剩余 {count} 天",
@@ -4962,11 +4997,11 @@ class CodegenLoader extends AssetLoader {
       "weekly_audit_day": "每周对账日",
       "weekly_audit_day_subtitle": "您查看每周余额的日期",
       "weekly_audit_day_hint": "选择您的每周对账日，通常在支出周期的末尾",
-      "audit_shortcut": "审计",
       "reminder": "提醒",
       "reminder_subtitle": "收到记录对账的通知",
       "language_subtitle": "选择您的首选语言",
       "currency": "货币单位",
+      "currency_rate_provider": "汇率由 Frankfurter 提供",
       "currency_subtitle": "更改您的主要货币单位",
       "currency_convert_title": "切换到{to}？",
       "currency_convert_converted":
@@ -5021,26 +5056,26 @@ class CodegenLoader extends AssetLoader {
       "view_more": "查看更多",
       "view_more_subtitle": "教程、条款、隐私和评分",
       "customer_reviews": "客户评价",
-      "feedback_praise_fast": "输入快速",
-      "feedback_praise_offline": "离线也能正常使用",
-      "feedback_praise_runway": "真实 Runway 计算",
-      "feedback_praise_reconciliation": "对账准确",
-      "feedback_praise_lending": "借贷管理清晰",
-      "feedback_praise_suggestions": "资金建议精确",
-      "feedback_praise_interface": "界面极简",
-      "feedback_praise_scanning": "账单扫描敏锐 ✨",
-      "feedback_praise_alerts": "通知准确",
-      "feedback_praise_leveling": "升级有趣",
-      "feedback_criticism_sync": "同步错误",
-      "feedback_criticism_balance": "余额不符",
-      "feedback_criticism_unlock": "解锁太慢",
-      "feedback_criticism_scanning": "扫描账单不准确",
-      "feedback_criticism_amount": "金额输入困难",
-      "feedback_criticism_categories": "类别缺失",
-      "feedback_criticism_limits": "限额编辑困难",
-      "feedback_criticism_notifications": "没有通知",
-      "feedback_criticism_charts": "图表难以查看",
-      "feedback_criticism_speed": "应用程序缓慢",
+      "feedback_praise_fast": "录入速度快 ✓",
+      "feedback_praise_offline": "离线运行良好 ✓",
+      "feedback_praise_runway": "真实的安全指数计算 +",
+      "feedback_praise_reconciliation": "对账准确 ✓",
+      "feedback_praise_lending": "借贷清晰 ✓",
+      "feedback_praise_suggestions": "金额建议精准 ✓",
+      "feedback_praise_interface": "界面简洁 ✓",
+      "feedback_praise_scanning": "账单扫描灵敏 ✨",
+      "feedback_praise_alerts": "提醒准确 +",
+      "feedback_praise_leveling": "升级有趣 +",
+      "feedback_criticism_sync": "同步错误 ✕",
+      "feedback_criticism_balance": "余额不一致 ✕",
+      "feedback_criticism_unlock": "解锁时间太长 ✕",
+      "feedback_criticism_scanning": "账单扫描不正确 ✕",
+      "feedback_criticism_amount": "金额难以输入 ✕",
+      "feedback_criticism_categories": "缺少类别 ✕",
+      "feedback_criticism_limits": "限额难以编辑 ✕",
+      "feedback_criticism_notifications": "没有通知 ✕",
+      "feedback_criticism_charts": "图表难以查看 +",
+      "feedback_criticism_speed": "应用运行缓慢 +",
     },
     "guideline": {
       "tasks_title": "任务",
@@ -5092,1250 +5127,1244 @@ class CodegenLoader extends AssetLoader {
       "progress_archived": "已达成 {percent}% 经验",
     },
   };
-
   static final Map<String, Map<String, dynamic>> mapLocales = {
-    'en': _en,
-    'vi': _vi,
-    'ko': _ko,
-    'ja': _ja,
-    'zh': _zh,
+    "en": _en,
+    "vi": _vi,
+    "ko": _ko,
+    "ja": _ja,
+    "zh": _zh,
   };
 }
 
 class PrjLocaleKeys {
-  static const lookup_ask_date = 'lookup_ask_date';
-  static const lookup_ask_type = 'lookup_ask_type';
-  static const lookup_all_categories = 'lookup_all_categories';
-  static const assistant_title = 'assistant.title';
-  static const assistant_intro = 'assistant.intro';
-  static const assistant_thinking = 'assistant.thinking';
-  static const assistant_reading = 'assistant.reading';
-  static const assistant_checking = 'assistant.checking';
-  static const assistant_saving = 'assistant.saving';
-  static const assistant_unavailable = 'assistant.unavailable';
-  static const assistant_cancelled = 'assistant.cancelled';
-  static const assistant_evidence = 'assistant.evidence';
-  static const assistant_unclear = 'assistant.unclear';
-  static const assistant_ask_amount = 'assistant.ask_amount';
-  static const assistant_ask_category = 'assistant.ask_category';
-  static const assistant_ask_wallet = 'assistant.ask_wallet';
-  static const assistant_missing = 'assistant.missing';
-  static const assistant_ask_intent = 'assistant.ask_intent';
-  static const assistant_no_match = 'assistant.no_match';
-  static const assistant_whole_book = 'assistant.whole_book';
-  static const assistant_old_date = 'assistant.old_date';
-  static const assistant_date_proposal = 'assistant.date_proposal';
-  static const assistant_date_question = 'assistant.date_question';
-  static const assistant_future_date = 'assistant.future_date';
-  static const assistant_duplicate = 'assistant.duplicate';
-  static const assistant_existing = 'assistant.existing';
-  static const assistant_revision_ready = 'assistant.revision_ready';
-  static const assistant_duplicate_badge = 'assistant.duplicate_badge';
-  static const assistant_duplicate_question = 'assistant.duplicate_question';
-  static const assistant_record_anyway = 'assistant.record_anyway';
-  static const assistant_cancel_duplicate = 'assistant.cancel_duplicate';
-  static const assistant_saved = 'assistant.saved';
-  static const assistant_verified_title = 'assistant.verified_title';
-  static const assistant_draft_ready = 'assistant.draft_ready';
-  static const assistant_draft_fields = 'assistant.draft_fields';
-  static const assistant_edit_date = 'assistant.edit_date';
-  static const assistant_confirm_record = 'assistant.confirm_record';
-  static const assistant_stop_request = 'assistant.stop_request';
-  static const assistant_wallet_label = 'assistant.wallet_label';
-  static const assistant_date_label = 'assistant.date_label';
-  static const assistant_verify_pending = 'assistant.verify_pending';
-  static const assistant_view = 'assistant.view';
-  static const assistant_next = 'assistant.next';
-  static const assistant_retry = 'assistant.retry';
-  static const assistant_accept_date = 'assistant.accept_date';
-  static const assistant_accept_date_text = 'assistant.accept_date_text';
-  static const assistant_expense = 'assistant.expense';
-  static const assistant_income = 'assistant.income';
-  static const assistant_lookup = 'assistant.lookup';
-  static const assistant_expense_template = 'assistant.expense_template';
-  static const assistant_income_template = 'assistant.income_template';
-  static const assistant_draft_wallet_in = 'assistant.draft_wallet_in';
-  static const assistant_draft_wallet_out = 'assistant.draft_wallet_out';
-  static const assistant_lookup_template = 'assistant.lookup_template';
-  static const assistant_edit_amount = 'assistant.edit_amount';
-  static const assistant_edit_wallet = 'assistant.edit_wallet';
-  static const assistant_edit_time = 'assistant.edit_time';
-  static const assistant_edit_note = 'assistant.edit_note';
-  static const assistant_edit_amount_input = 'assistant.edit_amount_input';
-  static const assistant_edit_wallet_input = 'assistant.edit_wallet_input';
-  static const assistant_edit_time_input = 'assistant.edit_time_input';
-  static const assistant_edit_note_input = 'assistant.edit_note_input';
-  static const assistant_example_expense = 'assistant.example_expense';
-  static const assistant_example_income = 'assistant.example_income';
-  static const assistant_example_lookup = 'assistant.example_lookup';
-  static const assistant_example_photo = 'assistant.example_photo';
-  static const assistant_report_missing = 'assistant.report_missing';
-  PrjLocaleKeys._();
-
-  static const app = 'app';
-  static const app_name = 'app.name';
-  static const app_version = 'app.version';
-  static const app_description = 'app.description';
-  static const app_slogan = 'app.slogan';
-  static const app_copyright = 'app.copyright';
-  static const app_copied_email = 'app.copied_email';
-  static const app_author = 'app.author';
-  static const app_role_tech = 'app.role_tech';
-  static const app_role_hr = 'app.role_hr';
-  static const app_author_hr_name = 'app.author_hr_name';
-  static const app_author_hr_email = 'app.author_hr_email';
-  static const app_author_tech_name = 'app.author_tech_name';
-  static const app_author_tech_email = 'app.author_tech_email';
-  static const app_address = 'app.address';
-  static const app_loading = 'app.loading';
-  static const app_error = 'app.error';
-  static const app_error_general = 'app.error.general';
-  static const app_error_retry = 'app.error.retry';
-  static const app_error_network = 'app.error.network';
-  static const app_error_server = 'app.error.server';
-  static const app_app_check = 'app.app_check';
+  static const account_cleanup_waiting = "account_cleanup.waiting";
+  static const account_cleanup_retry = "account_cleanup.retry";
+  static const account_cleanup_failed = "account_cleanup.failed";
+  static const account_cleanup_preparing = "account_cleanup.preparing";
+  static const account_cleanup_local = "account_cleanup.local";
+  static const account_cleanup_stopping = "account_cleanup.stopping";
+  static const account_cleanup_cache = "account_cleanup.cache";
+  static const account_cleanup_signing_out = "account_cleanup.signing_out";
+  static const lookup_ask_date = "lookup_ask_date";
+  static const lookup_ask_type = "lookup_ask_type";
+  static const lookup_all_categories = "lookup_all_categories";
+  static const assistant_duplicate_badge = "assistant.duplicate_badge";
+  static const assistant_duplicate_question = "assistant.duplicate_question";
+  static const assistant_record_anyway = "assistant.record_anyway";
+  static const assistant_cancel_duplicate = "assistant.cancel_duplicate";
+  static const assistant_draft_wallet_in = "assistant.draft_wallet_in";
+  static const assistant_draft_wallet_out = "assistant.draft_wallet_out";
+  static const assistant_ask_amount = "assistant.ask_amount";
+  static const assistant_ask_category = "assistant.ask_category";
+  static const assistant_ask_wallet = "assistant.ask_wallet";
+  static const assistant_wallet_label = "assistant.wallet_label";
+  static const assistant_verified_title = "assistant.verified_title";
+  static const assistant_draft_ready = "assistant.draft_ready";
+  static const assistant_draft_fields = "assistant.draft_fields";
+  static const assistant_edit_date = "assistant.edit_date";
+  static const assistant_confirm_record = "assistant.confirm_record";
+  static const assistant_stop_request = "assistant.stop_request";
+  static const assistant_date_label = "assistant.date_label";
+  static const assistant_title = "assistant.title";
+  static const assistant_intro = "assistant.intro";
+  static const assistant_thinking = "assistant.thinking";
+  static const assistant_reading = "assistant.reading";
+  static const assistant_checking = "assistant.checking";
+  static const assistant_saving = "assistant.saving";
+  static const assistant_unavailable = "assistant.unavailable";
+  static const assistant_cancelled = "assistant.cancelled";
+  static const assistant_evidence = "assistant.evidence";
+  static const assistant_unclear = "assistant.unclear";
+  static const assistant_missing = "assistant.missing";
+  static const assistant_ask_intent = "assistant.ask_intent";
+  static const assistant_no_match = "assistant.no_match";
+  static const assistant_whole_book = "assistant.whole_book";
+  static const assistant_old_date = "assistant.old_date";
+  static const assistant_date_proposal = "assistant.date_proposal";
+  static const assistant_date_question = "assistant.date_question";
+  static const assistant_future_date = "assistant.future_date";
+  static const assistant_duplicate = "assistant.duplicate";
+  static const assistant_existing = "assistant.existing";
+  static const assistant_revision_ready = "assistant.revision_ready";
+  static const assistant_saved = "assistant.saved";
+  static const assistant_verify_pending = "assistant.verify_pending";
+  static const assistant_view = "assistant.view";
+  static const assistant_next = "assistant.next";
+  static const assistant_retry = "assistant.retry";
+  static const assistant_accept_date = "assistant.accept_date";
+  static const assistant_accept_date_text = "assistant.accept_date_text";
+  static const assistant_expense = "assistant.expense";
+  static const assistant_income = "assistant.income";
+  static const assistant_lookup = "assistant.lookup";
+  static const assistant_expense_template = "assistant.expense_template";
+  static const assistant_income_template = "assistant.income_template";
+  static const assistant_lookup_template = "assistant.lookup_template";
+  static const assistant_edit_amount = "assistant.edit_amount";
+  static const assistant_edit_wallet = "assistant.edit_wallet";
+  static const assistant_edit_time = "assistant.edit_time";
+  static const assistant_edit_note = "assistant.edit_note";
+  static const assistant_edit_amount_input = "assistant.edit_amount_input";
+  static const assistant_edit_wallet_input = "assistant.edit_wallet_input";
+  static const assistant_edit_time_input = "assistant.edit_time_input";
+  static const assistant_edit_note_input = "assistant.edit_note_input";
+  static const assistant_example_expense = "assistant.example_expense";
+  static const assistant_example_income = "assistant.example_income";
+  static const assistant_example_lookup = "assistant.example_lookup";
+  static const assistant_example_photo = "assistant.example_photo";
+  static const assistant_report_missing = "assistant.report_missing";
+  static const app_name = "app.name";
+  static const app_version = "app.version";
+  static const app_description = "app.description";
+  static const app_slogan = "app.slogan";
+  static const app_copyright = "app.copyright";
+  static const app_copied_email = "app.copied_email";
+  static const app_author = "app.author";
+  static const app_role_tech = "app.role_tech";
+  static const app_role_hr = "app.role_hr";
+  static const app_author_hr_name = "app.author_hr_name";
+  static const app_author_hr_email = "app.author_hr_email";
+  static const app_author_tech_name = "app.author_tech_name";
+  static const app_author_tech_email = "app.author_tech_email";
+  static const app_address = "app.address";
+  static const app_loading = "app.loading";
+  static const app_error_general = "app.error.general";
+  static const app_error_retry = "app.error.retry";
+  static const app_error_network = "app.error.network";
+  static const app_error_server = "app.error.server";
   static const app_app_check_initialization_failed =
-      'app.app_check.initialization_failed';
+      "app.app_check.initialization_failed";
   static const app_app_check_token_refresh_failed =
-      'app.app_check.token_refresh_failed';
+      "app.app_check.token_refresh_failed";
   static const app_app_check_device_not_verified =
-      'app.app_check.device_not_verified';
-
-  static const common = 'common';
-  static const common_ok = 'common.ok';
-  static const common_select = 'common.select';
-  static const common_month_short_names = 'common.month_short_names';
-  static const common_date_long = 'common.date_long';
+      "app.app_check.device_not_verified";
+  static const common_ok = "common.ok";
+  static const common_select = "common.select";
+  static const common_month_short_names = "common.month_short_names";
+  static const common_date_long = "common.date_long";
   static const common_date_outside_picker_range =
-      'common.date_outside_picker_range';
-  static const common_date_out_of_range = 'common.date_out_of_range';
-  static const common_date_invalid = 'common.date_invalid';
-  static const common_cancel = 'common.cancel';
-  static const common_save = 'common.save';
-  static const common_name_suggestion_hint = 'common.name_suggestion_hint';
-  static const common_delete = 'common.delete';
-  static const common_edit = 'common.edit';
-  static const common_back = 'common.back';
-  static const common_continue = 'common.continue';
-  static const common_next = 'common.next';
-  static const common_skip = 'common.skip';
-  static const common_done = 'common.done';
-  static const common_search = 'common.search';
-  static const common_no_results = 'common.no_results';
-  static const common_no_data = 'common.no_data';
-  static const common_or = 'common.or';
-  static const common_not_set = 'common.not_set';
-  static const common_sunday_short = 'common.sunday_short';
-  static const common_select_date = 'common.select_date';
-  static const common_income = 'common.income';
-  static const common_expense = 'common.expense';
-  static const common_common_weekday_names = 'common.common_weekday_names';
-  static const common_weekday_names = 'common.common_weekday_names';
+      "common.date_outside_picker_range";
+  static const common_date_out_of_range = "common.date_out_of_range";
+  static const common_date_exceeds_3_months = "common.date_exceeds_3_months";
+  static const common_date_future_not_allowed =
+      "common.date_future_not_allowed";
+  static const common_date_invalid = "common.date_invalid";
+  static const common_cancel = "common.cancel";
+  static const common_save = "common.save";
+  static const common_name_suggestion_hint = "common.name_suggestion_hint";
+  static const common_delete = "common.delete";
+  static const common_edit = "common.edit";
+  static const common_back = "common.back";
+  static const common_continue = "common.continue";
+  static const common_next = "common.next";
+  static const common_skip = "common.skip";
+  static const common_done = "common.done";
+  static const common_search = "common.search";
+  static const common_no_results = "common.no_results";
+  static const common_no_data = "common.no_data";
+  static const common_or = "common.or";
+  static const common_not_set = "common.not_set";
+  static const common_sunday_short = "common.sunday_short";
+  static const common_select_date = "common.select_date";
+  static const common_income = "common.income";
+  static const common_expense = "common.expense";
+  static const common_common_weekday_names = "common.common_weekday_names";
   static const common_press_back_again_to_exit =
-      'common.press_back_again_to_exit';
-  static const common_add_source = 'common.add_source';
-  static const common_add = 'common.add';
-  static const common_copy = 'common.copy';
-  static const common_clear = 'common.clear';
-  static const common_unit_billion = 'common.unit_billion';
-  static const common_unit_million = 'common.unit_million';
-  static const common_unit_thousand = 'common.unit_thousand';
-  static const common_guest_login_action = 'common.guest_login_action';
+      "common.press_back_again_to_exit";
+  static const common_add_source = "common.add_source";
+  static const common_add = "common.add";
+  static const common_copy = "common.copy";
+  static const common_clear = "common.clear";
+  static const common_unit_billion = "common.unit_billion";
+  static const common_unit_million = "common.unit_million";
+  static const common_unit_thousand = "common.unit_thousand";
+  static const common_guest_login_action = "common.guest_login_action";
   static const common_guest_login_continue_local =
-      'common.guest_login_continue_local';
-  static const common_later = 'common.later';
-
-  static const auth = 'auth';
-  static const auth_logout = 'auth.logout';
-  static const auth_email = 'auth.email';
-  static const auth_password = 'auth.password';
-  static const auth_forgot_password = 'auth.forgot_password';
-  static const auth_signup = 'auth.signup';
-  static const auth_no_account = 'auth.no_account';
-  static const auth_have_account = 'auth.have_account';
-  static const auth_login_success = 'auth.login_success';
-  static const auth_login_failed = 'auth.login_failed';
-  static const auth_phone_number = 'auth.phone_number';
-  static const auth_phone_hint = 'auth.phone_hint';
-  static const auth_send_code = 'auth.send_code';
-  static const auth_enter_code = 'auth.enter_code';
-  static const auth_biometric = 'auth.biometric';
-  static const auth_biometric_reason = 'auth.biometric.reason';
-  static const auth_biometric_fallback = 'auth.biometric.fallback';
+      "common.guest_login_continue_local";
+  static const common_later = "common.later";
+  static const auth_logout = "auth.logout";
+  static const auth_email = "auth.email";
+  static const auth_password = "auth.password";
+  static const auth_forgot_password = "auth.forgot_password";
+  static const auth_signup = "auth.signup";
+  static const auth_no_account = "auth.no_account";
+  static const auth_have_account = "auth.have_account";
+  static const auth_login_success = "auth.login_success";
+  static const auth_login_failed = "auth.login_failed";
+  static const auth_phone_number = "auth.phone_number";
+  static const auth_phone_hint = "auth.phone_hint";
+  static const auth_send_code = "auth.send_code";
+  static const auth_enter_code = "auth.enter_code";
+  static const auth_biometric_reason = "auth.biometric.reason";
+  static const auth_biometric_fallback = "auth.biometric.fallback";
   static const auth_biometric_not_available_log =
-      'auth.biometric.not_available_log';
-  static const auth_biometric_init_error = 'auth.biometric.init_error';
-  static const auth_biometric_error = 'auth.biometric.error';
+      "auth.biometric.not_available_log";
+  static const auth_biometric_init_error = "auth.biometric.init_error";
   static const auth_biometric_error_not_available =
-      'auth.biometric.error.not_available';
+      "auth.biometric.error.not_available";
   static const auth_biometric_error_not_enrolled =
-      'auth.biometric.error.not_enrolled';
+      "auth.biometric.error.not_enrolled";
   static const auth_biometric_error_locked_out =
-      'auth.biometric.error.locked_out';
+      "auth.biometric.error.locked_out";
   static const auth_biometric_error_permanently_locked_out =
-      'auth.biometric.error.permanently_locked_out';
+      "auth.biometric.error.permanently_locked_out";
   static const auth_biometric_error_passcode_not_set =
-      'auth.biometric.error.passcode_not_set';
+      "auth.biometric.error.passcode_not_set";
   static const auth_biometric_error_user_canceled =
-      'auth.biometric.error.user_canceled';
+      "auth.biometric.error.user_canceled";
   static const auth_biometric_error_app_canceled =
-      'auth.biometric.error.app_canceled';
+      "auth.biometric.error.app_canceled";
   static const auth_biometric_error_system_canceled =
-      'auth.biometric.error.system_canceled';
-  static const auth_biometric_error_generic = 'auth.biometric.error.generic';
-  static const auth_otp = 'auth.otp';
-  static const auth_otp_invalid = 'auth.otp.invalid';
-  static const auth_otp_expired = 'auth.otp.expired';
-  static const auth_otp_too_many_attempts = 'auth.otp.too_many_attempts';
-
-  static const validation = 'validation';
-  static const validation_required = 'validation.required';
-  static const validation_email = 'validation.email';
-  static const validation_password_length = 'validation.password_length';
-  static const validation_password_match = 'validation.password_match';
-  static const validation_phone = 'validation.phone';
-  static const validation_max_length_reached = 'validation.max_length_reached';
-
-  static const home = 'home';
-  static const home_title = 'home.title';
-  static const home_welcome = 'home.welcome';
-  static const home_recent_activity = 'home.recent_activity';
-  static const home_view_all = 'home.view_all';
-  static const home_my_wallets = 'home.my_wallets';
-
-  static const settings = 'settings';
-  static const settings_title = 'settings.title';
-  static const settings_language = 'settings.language';
-  static const settings_language_vietnamese = 'settings.language_vietnamese';
-  static const settings_language_english = 'settings.language_english';
-  static const settings_language_korean = 'settings.language_korean';
-  static const settings_language_japanese = 'settings.language_japanese';
-  static const settings_language_chinese = 'settings.language_chinese';
-  static const settings_theme = 'settings.theme';
-  static const settings_theme_static = 'settings.theme_static';
-  static const settings_theme_light = 'settings.theme_light';
-  static const settings_theme_dark = 'settings.theme_dark';
-  static const settings_theme_mode = 'settings.theme_mode';
-  static const settings_app_style = 'settings.app_style';
-  static const settings_app_style_standard = 'settings.app_style_standard';
-  static const settings_app_style_pop = 'settings.app_style_pop';
-  static const settings_notifications = 'settings.notifications';
-  static const settings_privacy = 'settings.privacy';
-  static const settings_help = 'settings.help';
-  static const settings_about = 'settings.about';
-
-  static const nav = 'nav';
-  static const nav_home = 'nav.home';
-  static const nav_transaction = 'nav.transaction';
-  static const nav_budget_allocation = 'nav.budget_allocation';
-  static const nav_budget_allocation_tab = 'nav.budget_allocation_tab';
-  static const nav_dashboard = 'nav.dashboard';
-  static const nav_quick_test = 'nav.quick_test';
-  static const nav_quick_test_page = 'nav.quick_test_page';
-  static const nav_notification = 'nav.notification';
-  static const nav_profile = 'nav.profile';
-  static const nav_profile_info = 'nav.profile_info';
-  static const nav_reconcile = 'nav.reconcile';
-
-  static const dashboard = 'dashboard';
-  static const dashboard_item_count = 'dashboard.item_count';
-  static const dashboard_last_updated = 'dashboard.last_updated';
-  static const dashboard_refresh_data = 'dashboard.refresh_data';
-  static const dashboard_time = 'dashboard.time';
-  static const dashboard_time_just_now = 'dashboard.time.just_now';
-  static const dashboard_time_day = 'dashboard.time.day';
-  static const dashboard_time_days = 'dashboard.time.days';
-  static const dashboard_time_hour = 'dashboard.time.hour';
-  static const dashboard_time_hours = 'dashboard.time.hours';
-  static const dashboard_time_minute = 'dashboard.time.minute';
-  static const dashboard_time_minutes = 'dashboard.time.minutes';
-
-  static const wallet = 'wallet';
-  static const wallet_my_account = 'wallet.my_account';
-  static const wallet_spending_account = 'wallet.spending_account';
-  static const wallet_total_assets = 'wallet.total_assets';
-  static const wallet_your_wallets = 'wallet.your_wallets';
-  static const wallet_see_all = 'wallet.see_all';
-  static const wallet_empty = 'wallet.empty';
-  static const wallet_not_found = 'wallet.not_found';
-  static const wallet_investment_empty = 'wallet.investment_empty';
-  static const wallet_investment_name = 'wallet.investment_name';
-  static const wallet_investment_name_hint = 'wallet.investment_name_hint';
-  static const wallet_name_suggestions_bank = 'wallet.name_suggestions_bank';
+      "auth.biometric.error.system_canceled";
+  static const auth_biometric_error_generic = "auth.biometric.error.generic";
+  static const auth_otp_invalid = "auth.otp.invalid";
+  static const auth_otp_expired = "auth.otp.expired";
+  static const auth_otp_too_many_attempts = "auth.otp.too_many_attempts";
+  static const validation_required = "validation.required";
+  static const validation_email = "validation.email";
+  static const validation_password_length = "validation.password_length";
+  static const validation_password_match = "validation.password_match";
+  static const validation_phone = "validation.phone";
+  static const validation_max_length_reached = "validation.max_length_reached";
+  static const home_title = "home.title";
+  static const home_welcome = "home.welcome";
+  static const home_recent_activity = "home.recent_activity";
+  static const home_view_all = "home.view_all";
+  static const home_my_wallets = "home.my_wallets";
+  static const settings_title = "settings.title";
+  static const settings_language = "settings.language";
+  static const settings_language_vietnamese = "settings.language_vietnamese";
+  static const settings_language_english = "settings.language_english";
+  static const settings_language_korean = "settings.language_korean";
+  static const settings_language_japanese = "settings.language_japanese";
+  static const settings_language_chinese = "settings.language_chinese";
+  static const settings_theme = "settings.theme";
+  static const settings_theme_static = "settings.theme_static";
+  static const settings_theme_light = "settings.theme_light";
+  static const settings_theme_dark = "settings.theme_dark";
+  static const settings_theme_mode = "settings.theme_mode";
+  static const settings_app_style = "settings.app_style";
+  static const settings_app_style_standard = "settings.app_style_standard";
+  static const settings_app_style_pop = "settings.app_style_pop";
+  static const settings_notifications = "settings.notifications";
+  static const settings_privacy = "settings.privacy";
+  static const settings_help = "settings.help";
+  static const settings_about = "settings.about";
+  static const nav_home = "nav.home";
+  static const nav_transaction = "nav.transaction";
+  static const nav_budget_allocation = "nav.budget_allocation";
+  static const nav_budget_allocation_tab = "nav.budget_allocation_tab";
+  static const nav_dashboard = "nav.dashboard";
+  static const nav_quick_test = "nav.quick_test";
+  static const nav_quick_test_page = "nav.quick_test_page";
+  static const nav_notification = "nav.notification";
+  static const nav_profile = "nav.profile";
+  static const nav_profile_info = "nav.profile_info";
+  static const nav_nav_reconcile = "nav.nav_reconcile";
+  static const nav_reconciliation_title = "nav.reconciliation_title";
+  static const dashboard_item_count = "dashboard.item_count";
+  static const dashboard_last_updated = "dashboard.last_updated";
+  static const dashboard_refresh_data = "dashboard.refresh_data";
+  static const dashboard_time_just_now = "dashboard.time.just_now";
+  static const dashboard_time_day = "dashboard.time.day";
+  static const dashboard_time_days = "dashboard.time.days";
+  static const dashboard_time_hour = "dashboard.time.hour";
+  static const dashboard_time_hours = "dashboard.time.hours";
+  static const dashboard_time_minute = "dashboard.time.minute";
+  static const dashboard_time_minutes = "dashboard.time.minutes";
+  static const wallet_card_debit = "wallet.card_debit";
+  static const wallet_card_credit = "wallet.card_credit";
+  static const wallet_my_account = "wallet.my_account";
+  static const wallet_spending_account = "wallet.spending_account";
+  static const wallet_total_assets = "wallet.total_assets";
+  static const wallet_your_wallets = "wallet.your_wallets";
+  static const wallet_see_all = "wallet.see_all";
+  static const wallet_empty = "wallet.empty";
+  static const wallet_not_found = "wallet.not_found";
+  static const wallet_investment_empty = "wallet.investment_empty";
+  static const wallet_investment_name = "wallet.investment_name";
+  static const wallet_investment_name_hint = "wallet.investment_name_hint";
+  static const wallet_name_suggestions_bank = "wallet.name_suggestions_bank";
   static const wallet_name_suggestions_ewallet =
-      'wallet.name_suggestions_ewallet';
+      "wallet.name_suggestions_ewallet";
   static const wallet_name_suggestions_emergency_fund =
-      'wallet.name_suggestions_emergency_fund';
-  static const wallet_add_title = 'wallet.add_title';
-  static const wallet_edit_title = 'wallet.edit_title';
-  static const wallet_investment_edit_title = 'wallet.investment_edit_title';
-  static const wallet_name = 'wallet.name';
-  static const wallet_name_hint = 'wallet.name_hint';
-  static const wallet_name_duplicate_error = 'wallet.name_duplicate_error';
-  static const wallet_initial_balance = 'wallet.initial_balance';
-  static const wallet_initial_balance_hint = 'wallet.initial_balance_hint';
-  static const wallet_balance_locked_hint = 'wallet.balance_locked_hint';
-  static const wallet_balance_hidden = 'wallet.balance_hidden';
-  static const wallet_save_info = 'wallet.save_info';
-  static const wallet_bank = 'wallet.bank';
-  static const wallet_card_debit = 'wallet.card_debit';
-  static const wallet_card_credit = 'wallet.card_credit';
-  static const wallet_cash = 'wallet.cash';
-  static const wallet_ewallet = 'wallet.ewallet';
-  static const wallet_emergency_fund = 'wallet.emergency_fund';
-  static const wallet_emergency_fund_desc = 'wallet.emergency_fund_desc';
-  static const wallet_emergency_fund_locked_hint =
-      'wallet.emergency_fund_locked_hint';
-  static const wallet_emergency_fund_view_ebook =
-      'wallet.emergency_fund_view_ebook';
-  static const wallet_added_success = 'wallet.added_success';
-  static const wallet_updated_success = 'wallet.updated_success';
-  static const wallet_delete_title = 'wallet.delete_title';
-  static const wallet_delete_confirm_msg = 'wallet.delete_confirm_msg';
+      "wallet.name_suggestions_emergency_fund";
   static const wallet_investment_delete_title =
-      'wallet.investment_delete_title';
+      "wallet.investment_delete_title";
   static const wallet_investment_delete_intro =
-      'wallet.investment_delete_intro';
+      "wallet.investment_delete_intro";
   static const wallet_investment_delete_entries =
-      'wallet.investment_delete_entries';
+      "wallet.investment_delete_entries";
   static const wallet_investment_delete_refund =
-      'wallet.investment_delete_refund';
+      "wallet.investment_delete_refund";
   static const wallet_investment_delete_returns =
-      'wallet.investment_delete_returns';
-  static const wallet_investment_delete_roi = 'wallet.investment_delete_roi';
+      "wallet.investment_delete_returns";
+  static const wallet_investment_delete_roi = "wallet.investment_delete_roi";
   static const wallet_investment_delete_reconciled =
-      'wallet.investment_delete_reconciled';
-  static const wallet_delete_error_not_empty = 'wallet.delete_error_not_empty';
-  static const wallet_delete_error_protected = 'wallet.delete_error_protected';
+      "wallet.investment_delete_reconciled";
+  static const wallet_investment_edit_title = "wallet.investment_edit_title";
+  static const wallet_add_title = "wallet.add_title";
+  static const wallet_edit_title = "wallet.edit_title";
+  static const wallet_name = "wallet.name";
+  static const wallet_name_hint = "wallet.name_hint";
+  static const wallet_name_duplicate_error = "wallet.name_duplicate_error";
+  static const wallet_initial_balance = "wallet.initial_balance";
+  static const wallet_initial_balance_hint = "wallet.initial_balance_hint";
+  static const wallet_balance_locked_hint = "wallet.balance_locked_hint";
+  static const wallet_balance_hidden = "wallet.balance_hidden";
+  static const wallet_save_info = "wallet.save_info";
+  static const wallet_bank = "wallet.bank";
+  static const wallet_cash = "wallet.cash";
+  static const wallet_ewallet = "wallet.ewallet";
+  static const wallet_emergency_fund = "wallet.emergency_fund";
+  static const wallet_emergency_fund_desc = "wallet.emergency_fund_desc";
+  static const wallet_emergency_fund_locked_hint =
+      "wallet.emergency_fund_locked_hint";
+  static const wallet_emergency_fund_view_ebook =
+      "wallet.emergency_fund_view_ebook";
+  static const wallet_added_success = "wallet.added_success";
+  static const wallet_updated_success = "wallet.updated_success";
+  static const wallet_delete_title = "wallet.delete_title";
+  static const wallet_delete_confirm_msg = "wallet.delete_confirm_msg";
+  static const wallet_delete_error_not_empty = "wallet.delete_error_not_empty";
+  static const wallet_delete_error_protected = "wallet.delete_error_protected";
   static const wallet_delete_error_reconciled =
-      'wallet.delete_error_reconciled';
-  static const wallet_liquid_assets = 'wallet.liquid_assets';
-  static const wallet_liquid_assets_desc = 'wallet.liquid_assets_desc';
-  static const wallet_investments = 'wallet.investments';
-  static const wallet_investments_desc = 'wallet.investments_desc';
-  static const wallet_liabilities = 'wallet.liabilities';
-  static const wallet_liabilities_desc = 'wallet.liabilities_desc';
-  static const wallet_investment_roi = 'wallet.investment_roi';
-  static const wallet_investment_breakeven = 'wallet.investment_breakeven';
-
-  static const comment = 'comment';
-  static const comment_detail = 'comment.detail';
-  static const comment_detail_title = 'comment.detail.title';
-  static const comment_detail_content = 'comment.detail.content';
-  static const comment_detail_post_id = 'comment.detail.post_id';
-  static const comment_detail_id = 'comment.detail.id';
-
-  static const transaction = 'transaction';
-  static const transaction_title = 'transaction.title';
-  static const transaction_wallet = 'transaction.wallet';
-  static const transaction_emergency = 'transaction.emergency';
-  static const transaction_investment = 'transaction.investment';
-  static const transaction_debt = 'transaction.debt';
-  static const transaction_category = 'transaction.category';
-  static const transaction_amount = 'transaction.amount';
-  static const transaction_source_expense = 'transaction.source_expense';
-  static const transaction_reason_expense = 'transaction.reason_expense';
-  static const transaction_enter_content = 'transaction.enter_content';
-  static const transaction_payer = 'transaction.payer';
-  static const transaction_staff_name = 'transaction.staff_name';
-  static const transaction_time = 'transaction.time';
-  static const transaction_history = 'transaction.history';
-  static const transaction_record_expense = 'transaction.record_expense';
-  static const transaction_expense_saved = 'transaction.expense_saved';
-  static const transaction_income_saved = 'transaction.income_saved';
-  static const transaction_expense_updated = 'transaction.expense_updated';
-  static const transaction_income_updated = 'transaction.income_updated';
-  static const transaction_edit_title = 'transaction.edit_title';
-  static const transaction_delete_title = 'transaction.delete_title';
-  static const transaction_delete_confirm_desc =
-      'transaction.delete_confirm_desc';
-  static const transaction_source_income = 'transaction.source_income';
-  static const transaction_reason_income = 'transaction.reason_income';
-  static const transaction_recipient = 'transaction.recipient';
-  static const transaction_record_income = 'transaction.record_income';
-  static const transaction_source_investment = 'transaction.source_investment';
-  static const transaction_destination_investment =
-      'transaction.destination_investment';
-  static const transaction_record_investment = 'transaction.record_investment';
-  static const transaction_investment_saved = 'transaction.investment_saved';
-  static const transaction_source_debt = 'transaction.source_debt';
-  static const transaction_record_debt = 'transaction.record_debt';
-  static const transaction_debt_saved = 'transaction.debt_saved';
-  static const transaction_liability_direction_borrow =
-      'transaction.liability_direction_borrow';
-  static const transaction_liability_direction_lend =
-      'transaction.liability_direction_lend';
-  static const transaction_liability_name_label =
-      'transaction.liability_name_label';
-  static const transaction_liability_name_hint =
-      'transaction.liability_name_hint';
-  static const transaction_liability_name_suggestions_personal =
-      'transaction.liability_name_suggestions_personal';
-  static const transaction_liability_name_suggestions_bank =
-      'transaction.liability_name_suggestions_bank';
-  static const transaction_liability_name_suggestions_mortgage =
-      'transaction.liability_name_suggestions_mortgage';
-  static const transaction_liability_name_suggestions_credit_card =
-      'transaction.liability_name_suggestions_credit_card';
-  static const transaction_liability_name_suggestions_installment =
-      'transaction.liability_name_suggestions_installment';
-  static const transaction_liability_name_suggestions_other =
-      'transaction.liability_name_suggestions_other';
-  static const transaction_liability_name_suggestions_lend_personal =
-      'transaction.liability_name_suggestions_lend_personal';
-  static const transaction_liability_name_suggestions_lend_other =
-      'transaction.liability_name_suggestions_lend_other';
-  static const transaction_record_liability = 'transaction.record_liability';
-  static const transaction_liability_amount_borrow_label =
-      'transaction.liability_amount_borrow_label';
-  static const transaction_liability_amount_lend_label =
-      'transaction.liability_amount_lend_label';
-  static const transaction_liability_wallet_borrow_label =
-      'transaction.liability_wallet_borrow_label';
-  static const transaction_liability_wallet_lend_label =
-      'transaction.liability_wallet_lend_label';
-  static const transaction_liability_saved = 'transaction.liability_saved';
-  static const transaction_liability_name_duplicate_error =
-      'transaction.liability_name_duplicate_error';
-  static const transaction_liability_payment_saved =
-      'transaction.liability_payment_saved';
-  static const transaction_liability_not_found =
-      'transaction.liability_not_found';
-  static const transaction_liability_exceeds_outstanding =
-      'transaction.liability_exceeds_outstanding';
-  static const transaction_liability_category_borrow_label =
-      'transaction.liability_category_borrow_label';
-  static const transaction_liability_category_lend_label =
-      'transaction.liability_category_lend_label';
-  static const transaction_liability_borrower_label =
-      'transaction.liability_borrower_label';
-  static const transaction_liability_borrower_hint =
-      'transaction.liability_borrower_hint';
-  static const transaction_liability_collection_method_label =
-      'transaction.liability_collection_method_label';
-  static const transaction_liability_method_installment_lend =
-      'transaction.liability_method_installment_lend';
-  static const transaction_liability_method_lump_sum_lend =
-      'transaction.liability_method_lump_sum_lend';
-  static const transaction_liability_schedule_lend_label =
-      'transaction.liability_schedule_lend_label';
-  static const transaction_liability_reminder_once_label =
-      'transaction.liability_reminder_once_label';
-  static const transaction_liability_reminder_recurring_label =
-      'transaction.liability_reminder_recurring_label';
-  static const transaction_liability_counterparty_vip_locked =
-      'transaction.liability_counterparty_vip_locked';
-  static const transaction_liability_repayment_method_label =
-      'transaction.liability_repayment_method_label';
-  static const transaction_liability_method_installment =
-      'transaction.liability_method_installment';
-  static const transaction_liability_method_lump_sum =
-      'transaction.liability_method_lump_sum';
-  static const transaction_liability_final_due_date_label =
-      'transaction.liability_final_due_date_label';
-  static const transaction_liability_schedule_label =
-      'transaction.liability_schedule_label';
-  static const transaction_liability_add_period =
-      'transaction.liability_add_period';
-  static const transaction_record_repay = 'transaction.record_repay';
-  static const transaction_record_collect = 'transaction.record_collect';
-  static const transaction_investment_contribution =
-      'transaction.investment_contribution';
-  static const transaction_investment_return = 'transaction.investment_return';
-  static const transaction_dest_investment = 'transaction.dest_investment';
-  static const transaction_record_investment_return =
-      'transaction.record_investment_return';
-  static const transaction_investment_item = 'transaction.investment_item';
-  static const transaction_add_new_investment_item =
-      'transaction.add_new_investment_item';
-  static const transaction_new_investment_item_hint =
-      'transaction.new_investment_item_hint';
-  static const transaction_no_investment_items_hint =
-      'transaction.no_investment_items_hint';
-  static const transaction_investment_item_vip_locked =
-      'transaction.investment_item_vip_locked';
-  static const transaction_expense_slip = 'transaction.expense_slip';
-  static const transaction_income_slip = 'transaction.income_slip';
-  static const transaction_category_sub = 'transaction.category_sub';
-  static const transaction_today = 'transaction.today';
-  static const transaction_yesterday = 'transaction.yesterday';
-  static const transaction_note = 'transaction.note';
-  static const transaction_note_hint = 'transaction.note_hint';
-  static const transaction_more_details = 'transaction.more_details';
-  static const transaction_merchant_match_hint =
-      'transaction.merchant_match_hint';
-  static const transaction_bill_match_hint = 'transaction.bill_match_hint';
-  static const transaction_monthly_income_match_hint =
-      'transaction.monthly_income_match_hint';
-  static const transaction_location_match_hint =
-      'transaction.location_match_hint';
-  static const transaction_quick_entry_hint = 'transaction.quick_entry_hint';
-  static const transaction_quick_entry_could_not_parse =
-      'transaction.quick_entry_could_not_parse';
-  static const transaction_quick_entry_daily_limit_reached =
-      'transaction.quick_entry_daily_limit_reached';
-  static const transaction_quick_entry_device_not_genuine =
-      'transaction.quick_entry_device_not_genuine';
-  static const transaction_quick_entry_mic_permission_denied =
-      'transaction.quick_entry_mic_permission_denied';
-  static const transaction_quick_entry_photo_permission_denied =
-      'transaction.quick_entry_photo_permission_denied';
-  static const transaction_quick_entry_batch_label =
-      'transaction.quick_entry_batch_label';
-  static const transaction_quick_entry_batch_failed =
-      'transaction.quick_entry_batch_failed';
-  static const transaction_quick_entry_batch_saved =
-      'transaction.quick_entry_batch_saved';
-  static const transaction_quick_entry_batch_save_failed =
-      'transaction.quick_entry_batch_save_failed';
-  static const transaction_quick_entry_batch_partial =
-      'transaction.quick_entry_batch_partial';
-  static const transaction_quick_entry_scan_receipt =
-      'transaction.quick_entry_scan_receipt';
-  static const transaction_quick_entry_take_photo =
-      'transaction.quick_entry_take_photo';
-  static const transaction_quick_entry_choose_gallery =
-      'transaction.quick_entry_choose_gallery';
-  static const transaction_quick_entry_camera_not_available =
-      'transaction.quick_entry_camera_not_available';
-  static const transaction_quick_entry_mic_open_settings =
-      'transaction.quick_entry_mic_open_settings';
-  static const transaction_quick_entry_speech_unavailable =
-      'transaction.quick_entry_speech_unavailable';
-  static const transaction_quick_entry_image_unreadable =
-      'transaction.quick_entry_image_unreadable';
-  static const transaction_quick_entry_batch_limit_notice =
-      'transaction.quick_entry_batch_limit_notice';
-  static const transaction_quick_entry_voice_input =
-      'transaction.quick_entry_voice_input';
-  static const transaction_quick_entry_voice_stop =
-      'transaction.quick_entry_voice_stop';
-  static const transaction_quick_entry_voice_no_speech =
-      'transaction.quick_entry_voice_no_speech';
-  static const transaction_quick_entry_ai_unavailable =
-      'transaction.quick_entry_ai_unavailable';
-  static const transaction_smart_entry_preview_title_one =
-      'transaction.smart_entry_preview_title_one';
-  static const transaction_smart_entry_preview_title_many =
-      'transaction.smart_entry_preview_title_many';
-  static const transaction_smart_entry_preview_subtitle =
-      'transaction.smart_entry_preview_subtitle';
-  static const transaction_smart_entry_preview_confirm_one =
-      'transaction.smart_entry_preview_confirm_one';
-  static const transaction_smart_entry_preview_confirm_many =
-      'transaction.smart_entry_preview_confirm_many';
-  static const transaction_smart_entry_preview_apply_form =
-      'transaction.smart_entry_preview_apply_form';
-  static const transaction_smart_entry_preview_pick_category =
-      'transaction.smart_entry_preview_pick_category';
-  static const transaction_smart_entry_preview_pick_wallet =
-      'transaction.smart_entry_preview_pick_wallet';
-  static const transaction_smart_entry_preview_save_failed =
-      'transaction.smart_entry_preview_save_failed';
-  static const transaction_smart_entry_preview_save_partial =
-      'transaction.smart_entry_preview_save_partial';
-  static const transaction_smart_entry_preview_saved_one =
-      'transaction.smart_entry_preview_saved_one';
-  static const transaction_smart_entry_preview_saved_many =
-      'transaction.smart_entry_preview_saved_many';
-
-  // Aliases for quick_entry keys (for convenience)
-  static const quick_entry_hint = 'transaction.quick_entry_hint';
-  static const quick_entry_could_not_parse =
-      'transaction.quick_entry_could_not_parse';
-  static const quick_entry_daily_limit_reached =
-      'transaction.quick_entry_daily_limit_reached';
-  static const quick_entry_device_not_genuine =
-      'transaction.quick_entry_device_not_genuine';
-  static const quick_entry_mic_permission_denied =
-      'transaction.quick_entry_mic_permission_denied';
-  static const quick_entry_photo_permission_denied =
-      'transaction.quick_entry_photo_permission_denied';
-  static const quick_entry_batch_label = 'transaction.quick_entry_batch_label';
-  static const quick_entry_batch_failed =
-      'transaction.quick_entry_batch_failed';
-  static const quick_entry_batch_saved = 'transaction.quick_entry_batch_saved';
-  static const quick_entry_batch_save_failed =
-      'transaction.quick_entry_batch_save_failed';
-  static const quick_entry_batch_partial =
-      'transaction.quick_entry_batch_partial';
-  static const quick_entry_scan_receipt =
-      'transaction.quick_entry_scan_receipt';
-  static const quick_entry_take_photo = 'transaction.quick_entry_take_photo';
-  static const quick_entry_choose_gallery =
-      'transaction.quick_entry_choose_gallery';
-  static const quick_entry_camera_not_available =
-      'transaction.quick_entry_camera_not_available';
-  static const quick_entry_mic_open_settings =
-      'transaction.quick_entry_mic_open_settings';
-  static const quick_entry_speech_unavailable =
-      'transaction.quick_entry_speech_unavailable';
-  static const quick_entry_image_unreadable =
-      'transaction.quick_entry_image_unreadable';
-  static const quick_entry_batch_limit_notice =
-      'transaction.quick_entry_batch_limit_notice';
-  static const quick_entry_voice_input = 'transaction.quick_entry_voice_input';
-  static const quick_entry_voice_stop = 'transaction.quick_entry_voice_stop';
-  static const quick_entry_voice_no_speech =
-      'transaction.quick_entry_voice_no_speech';
-  static const quick_entry_ai_unavailable =
-      'transaction.quick_entry_ai_unavailable';
-  static const smart_entry_preview_title_one =
-      'transaction.smart_entry_preview_title_one';
-  static const smart_entry_preview_title_many =
-      'transaction.smart_entry_preview_title_many';
-  static const smart_entry_preview_subtitle =
-      'transaction.smart_entry_preview_subtitle';
-  static const smart_entry_preview_confirm_one =
-      'transaction.smart_entry_preview_confirm_one';
-  static const smart_entry_preview_confirm_many =
-      'transaction.smart_entry_preview_confirm_many';
-  static const smart_entry_preview_apply_form =
-      'transaction.smart_entry_preview_apply_form';
-  static const smart_entry_preview_pick_category =
-      'transaction.smart_entry_preview_pick_category';
-  static const smart_entry_preview_pick_wallet =
-      'transaction.smart_entry_preview_pick_wallet';
-  static const smart_entry_preview_save_failed =
-      'transaction.smart_entry_preview_save_failed';
-  static const smart_entry_preview_save_partial =
-      'transaction.smart_entry_preview_save_partial';
-  static const smart_entry_preview_saved_one =
-      'transaction.smart_entry_preview_saved_one';
-  static const smart_entry_preview_saved_many =
-      'transaction.smart_entry_preview_saved_many';
-  static const transaction_claims_in_progress =
-      'transaction.claims_in_progress';
-  static const transaction_validation = 'transaction.validation';
-  static const transaction_validation_amount_required =
-      'transaction.validation.amount_required';
-  static const transaction_validation_wallet_required =
-      'transaction.validation.wallet_required';
-  static const transaction_validation_category_required =
-      'transaction.validation.category_required';
-  static const transaction_validation_future_date =
-      'transaction.validation.future_date';
-  static const transaction_validation_insufficient_balance =
-      'transaction.validation.insufficient_balance';
-  static const transaction_validation_counterparty_required =
-      'transaction.validation.counterparty_required';
-  static const transaction_validation_schedule_required =
-      'transaction.validation.schedule_required';
-  static const transaction_validation_amount_exceeds_outstanding =
-      'transaction.validation.amount_exceeds_outstanding';
-  static const transaction_validation_liability_settled =
-      'transaction.validation.liability_settled';
-  static const transaction_validation_not_editable =
-      'transaction.validation.not_editable';
-  static const transaction_validation_reconciled =
-      'transaction.validation.reconciled';
-  static const transaction_validation_edit_window =
-      'transaction.validation.edit_window';
-  static const transaction_transfer_money = 'transaction.transfer_money';
-  static const transaction_reconciled_title = 'transaction.reconciled_title';
+      "wallet.delete_error_reconciled";
+  static const wallet_liquid_assets = "wallet.liquid_assets";
+  static const wallet_liquid_assets_desc = "wallet.liquid_assets_desc";
+  static const wallet_investments = "wallet.investments";
+  static const wallet_investments_desc = "wallet.investments_desc";
+  static const wallet_liabilities = "wallet.liabilities";
+  static const wallet_liabilities_desc = "wallet.liabilities_desc";
+  static const wallet_investment_roi = "wallet.investment_roi";
+  static const wallet_investment_breakeven = "wallet.investment_breakeven";
+  static const comment_detail_title = "comment.detail.title";
+  static const comment_detail_content = "comment.detail.content";
+  static const comment_detail_post_id = "comment.detail.post_id";
+  static const comment_detail_id = "comment.detail.id";
+  static const transaction_title = "transaction.title";
+  static const transaction_wallet = "transaction.wallet";
+  static const transaction_emergency = "transaction.emergency";
+  static const transaction_investment = "transaction.investment";
+  static const transaction_debt = "transaction.debt";
+  static const transaction_category = "transaction.category";
+  static const transaction_amount = "transaction.amount";
+  static const transaction_source_expense = "transaction.source_expense";
+  static const transaction_reason_expense = "transaction.reason_expense";
+  static const transaction_enter_content = "transaction.enter_content";
+  static const transaction_payer = "transaction.payer";
+  static const transaction_staff_name = "transaction.staff_name";
+  static const transaction_time = "transaction.time";
+  static const transaction_history = "transaction.history";
+  static const transaction_record_expense = "transaction.record_expense";
+  static const transaction_transfer_money = "transaction.transfer_money";
+  static const transaction_reconciled_title = "transaction.reconciled_title";
   static const transaction_reconciled_info_closed =
-      'transaction.reconciled_info_closed';
+      "transaction.reconciled_info_closed";
   static const transaction_reconciled_info_balances =
-      'transaction.reconciled_info_balances';
+      "transaction.reconciled_info_balances";
   static const transaction_reconciled_info_offset =
-      'transaction.reconciled_info_offset';
-  static const transaction_transfer_from = 'transaction.transfer_from';
-  static const transaction_transfer_to = 'transaction.transfer_to';
-  static const transaction_transfer_swap = 'transaction.transfer_swap';
-  static const transaction_transfer_saved = 'transaction.transfer_saved';
-
-  static const liability = 'liability';
-  static const liability_title = 'liability.title';
-  static const liability_list_title = 'liability.list_title';
-  static const liability_status_outstanding = 'liability.status_outstanding';
-  static const liability_status_settled = 'liability.status_settled';
-  static const liability_remaining_balance = 'liability.remaining_balance';
-  static const liability_principal_amount = 'liability.principal_amount';
-  static const liability_empty_state = 'liability.empty_state';
-  static const liability_empty_state_v2 = 'liability.empty_state_v2';
-  static const liability_history_title = 'liability.history_title';
-  static const liability_no_history = 'liability.no_history';
-  static const liability_delete_title = 'liability.delete_title';
-  static const liability_delete_confirm_msg = 'liability.delete_confirm_msg';
-  static const liability_delete_entries = 'liability.delete_entries';
-  static const liability_delete_balances = 'liability.delete_balances';
-  static const liability_delete_totals = 'liability.delete_totals';
-  static const liability_delete_reconciled = 'liability.delete_reconciled';
-  static const liability_borrow = 'liability.borrow';
-  static const liability_lend = 'liability.lend';
+      "transaction.reconciled_info_offset";
+  static const transaction_transfer_from = "transaction.transfer_from";
+  static const transaction_transfer_to = "transaction.transfer_to";
+  static const transaction_transfer_swap = "transaction.transfer_swap";
+  static const transaction_transfer_saved = "transaction.transfer_saved";
+  static const transaction_expense_saved = "transaction.expense_saved";
+  static const transaction_income_saved = "transaction.income_saved";
+  static const transaction_expense_updated = "transaction.expense_updated";
+  static const transaction_income_updated = "transaction.income_updated";
+  static const transaction_edit_title = "transaction.edit_title";
+  static const transaction_delete_title = "transaction.delete_title";
+  static const transaction_delete_confirm_desc =
+      "transaction.delete_confirm_desc";
+  static const transaction_liability_payment_saved =
+      "transaction.liability_payment_saved";
+  static const transaction_liability_not_found =
+      "transaction.liability_not_found";
+  static const transaction_liability_exceeds_outstanding =
+      "transaction.liability_exceeds_outstanding";
+  static const transaction_source_income = "transaction.source_income";
+  static const transaction_reason_income = "transaction.reason_income";
+  static const transaction_recipient = "transaction.recipient";
+  static const transaction_record_income = "transaction.record_income";
+  static const transaction_source_investment = "transaction.source_investment";
+  static const transaction_destination_investment =
+      "transaction.destination_investment";
+  static const transaction_record_investment = "transaction.record_investment";
+  static const transaction_investment_saved = "transaction.investment_saved";
+  static const transaction_source_debt = "transaction.source_debt";
+  static const transaction_record_debt = "transaction.record_debt";
+  static const transaction_debt_saved = "transaction.debt_saved";
+  static const transaction_liability_direction_borrow =
+      "transaction.liability_direction_borrow";
+  static const transaction_liability_direction_lend =
+      "transaction.liability_direction_lend";
+  static const transaction_liability_name_label =
+      "transaction.liability_name_label";
+  static const transaction_liability_name_hint =
+      "transaction.liability_name_hint";
+  static const transaction_liability_name_suggestions_personal =
+      "transaction.liability_name_suggestions_personal";
+  static const transaction_liability_name_suggestions_bank =
+      "transaction.liability_name_suggestions_bank";
+  static const transaction_liability_name_suggestions_mortgage =
+      "transaction.liability_name_suggestions_mortgage";
+  static const transaction_liability_name_suggestions_credit_card =
+      "transaction.liability_name_suggestions_credit_card";
+  static const transaction_liability_name_suggestions_installment =
+      "transaction.liability_name_suggestions_installment";
+  static const transaction_liability_name_suggestions_other =
+      "transaction.liability_name_suggestions_other";
+  static const transaction_liability_name_suggestions_lend_personal =
+      "transaction.liability_name_suggestions_lend_personal";
+  static const transaction_liability_name_suggestions_lend_other =
+      "transaction.liability_name_suggestions_lend_other";
+  static const transaction_record_liability = "transaction.record_liability";
+  static const transaction_liability_amount_borrow_label =
+      "transaction.liability_amount_borrow_label";
+  static const transaction_liability_amount_lend_label =
+      "transaction.liability_amount_lend_label";
+  static const transaction_liability_wallet_borrow_label =
+      "transaction.liability_wallet_borrow_label";
+  static const transaction_liability_wallet_lend_label =
+      "transaction.liability_wallet_lend_label";
+  static const transaction_liability_saved = "transaction.liability_saved";
+  static const transaction_liability_name_duplicate_error =
+      "transaction.liability_name_duplicate_error";
+  static const transaction_liability_category_borrow_label =
+      "transaction.liability_category_borrow_label";
+  static const transaction_liability_category_lend_label =
+      "transaction.liability_category_lend_label";
+  static const transaction_liability_borrower_label =
+      "transaction.liability_borrower_label";
+  static const transaction_liability_borrower_hint =
+      "transaction.liability_borrower_hint";
+  static const transaction_liability_collection_method_label =
+      "transaction.liability_collection_method_label";
+  static const transaction_liability_method_installment_lend =
+      "transaction.liability_method_installment_lend";
+  static const transaction_liability_method_lump_sum_lend =
+      "transaction.liability_method_lump_sum_lend";
+  static const transaction_liability_schedule_lend_label =
+      "transaction.liability_schedule_lend_label";
+  static const transaction_liability_reminder_once_label =
+      "transaction.liability_reminder_once_label";
+  static const transaction_liability_reminder_recurring_label =
+      "transaction.liability_reminder_recurring_label";
+  static const transaction_liability_counterparty_vip_locked =
+      "transaction.liability_counterparty_vip_locked";
+  static const transaction_liability_repayment_method_label =
+      "transaction.liability_repayment_method_label";
+  static const transaction_liability_method_installment =
+      "transaction.liability_method_installment";
+  static const transaction_liability_method_lump_sum =
+      "transaction.liability_method_lump_sum";
+  static const transaction_liability_final_due_date_label =
+      "transaction.liability_final_due_date_label";
+  static const transaction_liability_schedule_label =
+      "transaction.liability_schedule_label";
+  static const transaction_liability_add_period =
+      "transaction.liability_add_period";
+  static const transaction_record_repay = "transaction.record_repay";
+  static const transaction_record_collect = "transaction.record_collect";
+  static const transaction_investment_contribution =
+      "transaction.investment_contribution";
+  static const transaction_investment_return = "transaction.investment_return";
+  static const transaction_dest_investment = "transaction.dest_investment";
+  static const transaction_record_investment_return =
+      "transaction.record_investment_return";
+  static const transaction_investment_item = "transaction.investment_item";
+  static const transaction_add_new_investment_item =
+      "transaction.add_new_investment_item";
+  static const transaction_new_investment_item_hint =
+      "transaction.new_investment_item_hint";
+  static const transaction_no_investment_items_hint =
+      "transaction.no_investment_items_hint";
+  static const transaction_investment_item_vip_locked =
+      "transaction.investment_item_vip_locked";
+  static const transaction_expense_slip = "transaction.expense_slip";
+  static const transaction_income_slip = "transaction.income_slip";
+  static const transaction_category_sub = "transaction.category_sub";
+  static const transaction_today = "transaction.today";
+  static const transaction_yesterday = "transaction.yesterday";
+  static const transaction_note = "transaction.note";
+  static const transaction_note_hint = "transaction.note_hint";
+  static const transaction_more_details = "transaction.more_details";
+  static const transaction_merchant_match_hint =
+      "transaction.merchant_match_hint";
+  static const transaction_location_match_hint =
+      "transaction.location_match_hint";
+  static const transaction_bill_match_hint = "transaction.bill_match_hint";
+  static const transaction_monthly_income_match_hint =
+      "transaction.monthly_income_match_hint";
+  static const transaction_quick_entry_hint = "transaction.quick_entry_hint";
+  static const transaction_quick_entry_could_not_parse =
+      "transaction.quick_entry_could_not_parse";
+  static const transaction_quick_entry_daily_limit_reached =
+      "transaction.quick_entry_daily_limit_reached";
+  static const transaction_quick_entry_device_not_genuine =
+      "transaction.quick_entry_device_not_genuine";
+  static const transaction_quick_entry_mic_permission_denied =
+      "transaction.quick_entry_mic_permission_denied";
+  static const transaction_quick_entry_photo_permission_denied =
+      "transaction.quick_entry_photo_permission_denied";
+  static const transaction_quick_entry_batch_label =
+      "transaction.quick_entry_batch_label";
+  static const transaction_quick_entry_batch_failed =
+      "transaction.quick_entry_batch_failed";
+  static const transaction_quick_entry_batch_saved =
+      "transaction.quick_entry_batch_saved";
+  static const transaction_quick_entry_batch_save_failed =
+      "transaction.quick_entry_batch_save_failed";
+  static const transaction_quick_entry_batch_partial =
+      "transaction.quick_entry_batch_partial";
+  static const transaction_quick_entry_scan_receipt =
+      "transaction.quick_entry_scan_receipt";
+  static const transaction_quick_entry_take_photo =
+      "transaction.quick_entry_take_photo";
+  static const transaction_quick_entry_choose_gallery =
+      "transaction.quick_entry_choose_gallery";
+  static const transaction_quick_entry_camera_not_available =
+      "transaction.quick_entry_camera_not_available";
+  static const transaction_quick_entry_mic_open_settings =
+      "transaction.quick_entry_mic_open_settings";
+  static const transaction_quick_entry_speech_unavailable =
+      "transaction.quick_entry_speech_unavailable";
+  static const transaction_quick_entry_image_unreadable =
+      "transaction.quick_entry_image_unreadable";
+  static const transaction_quick_entry_batch_limit_notice =
+      "transaction.quick_entry_batch_limit_notice";
+  static const transaction_quick_entry_voice_input =
+      "transaction.quick_entry_voice_input";
+  static const transaction_quick_entry_voice_stop =
+      "transaction.quick_entry_voice_stop";
+  static const transaction_quick_entry_voice_no_speech =
+      "transaction.quick_entry_voice_no_speech";
+  static const transaction_quick_entry_ai_unavailable =
+      "transaction.quick_entry_ai_unavailable";
+  static const transaction_smart_entry_preview_title_one =
+      "transaction.smart_entry_preview_title_one";
+  static const transaction_smart_entry_preview_title_many =
+      "transaction.smart_entry_preview_title_many";
+  static const transaction_smart_entry_preview_subtitle =
+      "transaction.smart_entry_preview_subtitle";
+  static const transaction_smart_entry_preview_confirm_one =
+      "transaction.smart_entry_preview_confirm_one";
+  static const transaction_smart_entry_preview_confirm_many =
+      "transaction.smart_entry_preview_confirm_many";
+  static const transaction_smart_entry_preview_apply_form =
+      "transaction.smart_entry_preview_apply_form";
+  static const transaction_smart_entry_preview_pick_category =
+      "transaction.smart_entry_preview_pick_category";
+  static const transaction_smart_entry_preview_pick_wallet =
+      "transaction.smart_entry_preview_pick_wallet";
+  static const transaction_smart_entry_preview_save_failed =
+      "transaction.smart_entry_preview_save_failed";
+  static const transaction_smart_entry_preview_save_partial =
+      "transaction.smart_entry_preview_save_partial";
+  static const transaction_smart_entry_preview_saved_one =
+      "transaction.smart_entry_preview_saved_one";
+  static const transaction_smart_entry_preview_saved_many =
+      "transaction.smart_entry_preview_saved_many";
+  static const transaction_claims_in_progress =
+      "transaction.claims_in_progress";
+  static const transaction_validation_amount_required =
+      "transaction.validation.amount_required";
+  static const transaction_validation_wallet_required =
+      "transaction.validation.wallet_required";
+  static const transaction_validation_category_required =
+      "transaction.validation.category_required";
+  static const transaction_validation_future_date =
+      "transaction.validation.future_date";
+  static const transaction_validation_insufficient_balance =
+      "transaction.validation.insufficient_balance";
+  static const transaction_validation_transfer_wallets_different =
+      "transaction.validation.transfer_wallets_different";
+  static const transaction_validation_transfer_liquid_wallets =
+      "transaction.validation.transfer_liquid_wallets";
+  static const transaction_validation_counterparty_required =
+      "transaction.validation.counterparty_required";
+  static const transaction_validation_schedule_required =
+      "transaction.validation.schedule_required";
+  static const transaction_validation_amount_exceeds_outstanding =
+      "transaction.validation.amount_exceeds_outstanding";
+  static const transaction_validation_liability_settled =
+      "transaction.validation.liability_settled";
+  static const transaction_validation_not_editable =
+      "transaction.validation.not_editable";
+  static const transaction_validation_reconciled =
+      "transaction.validation.reconciled";
+  static const transaction_validation_edit_window =
+      "transaction.validation.edit_window";
+  static const liability_title = "liability.title";
+  static const liability_list_title = "liability.list_title";
+  static const liability_status_outstanding = "liability.status_outstanding";
+  static const liability_status_settled = "liability.status_settled";
+  static const liability_remaining_balance = "liability.remaining_balance";
+  static const liability_principal_amount = "liability.principal_amount";
+  static const liability_empty_state = "liability.empty_state";
+  static const liability_empty_state_v2 = "liability.empty_state_v2";
+  static const liability_history_title = "liability.history_title";
+  static const liability_no_history = "liability.no_history";
+  static const liability_delete_title = "liability.delete_title";
+  static const liability_delete_confirm_msg = "liability.delete_confirm_msg";
+  static const liability_delete_entries = "liability.delete_entries";
+  static const liability_delete_balances = "liability.delete_balances";
+  static const liability_delete_totals = "liability.delete_totals";
+  static const liability_delete_reconciled = "liability.delete_reconciled";
+  static const liability_borrow = "liability.borrow";
+  static const liability_lend = "liability.lend";
   static const liability_borrow_type_personal =
-      'liability.borrow_type_personal';
-  static const liability_repaid_prefix = 'liability.repaid_prefix';
-  static const liability_borrow_prefix = 'liability.borrow_prefix';
-  static const liability_received = 'liability.received';
-  static const liability_to_collect = 'liability.to_collect';
-  static const liability_total_lend = 'liability.total_lend';
-  static const liability_lend_type_personal = 'liability.lend_type_personal';
-
-  static const notification = 'notification';
-  static const notification_channel_name = 'notification.channel_name';
+      "liability.borrow_type_personal";
+  static const liability_lend_type_personal = "liability.lend_type_personal";
+  static const liability_repaid_prefix = "liability.repaid_prefix";
+  static const liability_borrow_prefix = "liability.borrow_prefix";
+  static const liability_received = "liability.received";
+  static const liability_to_collect = "liability.to_collect";
+  static const liability_total_lend = "liability.total_lend";
+  static const notification_channel_name = "notification.channel_name";
   static const notification_channel_description =
-      'notification.channel_description';
+      "notification.channel_description";
   static const notification_audit_approaching_title =
-      'notification.audit_approaching_title';
+      "notification.audit_approaching_title";
   static const notification_audit_approaching_body =
-      'notification.audit_approaching_body';
-  static const notification_audit_due_title = 'notification.audit_due_title';
-  static const notification_audit_due_body = 'notification.audit_due_body';
+      "notification.audit_approaching_body";
+  static const notification_audit_due_title = "notification.audit_due_title";
+  static const notification_audit_due_body = "notification.audit_due_body";
   static const notification_cloud_backup_title =
-      'notification.cloud_backup_title';
+      "notification.cloud_backup_title";
   static const notification_cloud_backup_body =
-      'notification.cloud_backup_body';
-  static const notification_loan_due_title = 'notification.loan_due_title';
-  static const notification_loan_due_body = 'notification.loan_due_body';
+      "notification.cloud_backup_body";
+  static const notification_loan_due_title = "notification.loan_due_title";
+  static const notification_loan_due_body = "notification.loan_due_body";
   static const notification_budget_near_limit_body =
-      'notification.budget_near_limit_body';
-  static const notification_budget_over_body = 'notification.budget_over_body';
-
-  static const tutorial = 'tutorial';
-  static const tutorial_nav_title = 'tutorial.nav_title';
-  static const tutorial_nav_desc = 'tutorial.nav_desc';
-  static const tutorial_transaction_title = 'tutorial.transaction_title';
-  static const tutorial_transaction_desc = 'tutorial.transaction_desc';
-
-  static const budget = 'budget';
-  static const budget_title = 'budget.title';
-  static const budget_description = 'budget.description';
-  static const budget_empty = 'budget.empty';
-  static const budget_edit_limit = 'budget.edit_limit';
-  static const budget_edit_title = 'budget.edit_title';
-  static const budget_limit_locked = 'budget.limit_locked';
+      "notification.budget_near_limit_body";
+  static const notification_budget_over_body = "notification.budget_over_body";
+  static const tutorial_nav_title = "tutorial.nav_title";
+  static const tutorial_nav_desc = "tutorial.nav_desc";
+  static const tutorial_transaction_title = "tutorial.transaction_title";
+  static const tutorial_transaction_desc = "tutorial.transaction_desc";
+  static const budget_title = "budget.title";
+  static const budget_description = "budget.description";
+  static const budget_empty = "budget.empty";
+  static const budget_edit_limit = "budget.edit_limit";
+  static const budget_edit_title = "budget.edit_title";
+  static const budget_limit_locked = "budget.limit_locked";
   static const budget_limit_locked_has_spending =
-      'budget.limit_locked_has_spending';
-  static const budget_delete_title = 'budget.delete_title';
-  static const budget_delete_confirm = 'budget.delete_confirm';
-  static const budget_reset_period = 'budget.reset_period';
-  static const budget_reset_title = 'budget.reset_title';
-  static const budget_add_title = 'budget.add_title';
-  static const budget_name = 'budget.name';
-  static const budget_name_hint = 'budget.name_hint';
-  static const budget_name_duplicate_error = 'budget.name_duplicate_error';
-  static const budget_category = 'budget.category';
-  static const budget_limit = 'budget.limit';
-  static const budget_limit_hint = 'budget.limit_hint';
-  static const budget_start_date = 'budget.start_date';
-  static const budget_end_date = 'budget.end_date';
-  static const budget_added = 'budget.added';
-  static const budget_updated = 'budget.updated';
-  static const budget_period_started = 'budget.period_started';
-  static const budget_over_limit = 'budget.over_limit';
-  static const budget_near_limit = 'budget.near_limit';
-  static const budget_over_limit_count = 'budget.over_limit_count';
-  static const budget_over_by = 'budget.over_by';
-  static const budget_remaining = 'budget.remaining';
-  static const budget_this_month = 'budget.this_month';
-  static const budget_month_indicator = 'budget.month_indicator';
-  static const budget_see_all = 'budget.see_all';
-  static const budget_drag_reorder_hint = 'budget.drag_reorder_hint';
-  static const budget_customize_category = 'budget.customize_category';
-  static const budget_percent_used = 'budget.percent_used';
-  static const budget_spent_prefix = 'budget.spent_prefix';
-  static const budget_limit_prefix = 'budget.limit_prefix';
-  static const budget_fixed_price = 'budget.fixed_price';
+      "budget.limit_locked_has_spending";
+  static const budget_delete_title = "budget.delete_title";
+  static const budget_delete_confirm = "budget.delete_confirm";
+  static const budget_reset_period = "budget.reset_period";
+  static const budget_reset_title = "budget.reset_title";
+  static const budget_add_title = "budget.add_title";
+  static const budget_name = "budget.name";
+  static const budget_name_hint = "budget.name_hint";
+  static const budget_name_duplicate_error = "budget.name_duplicate_error";
+  static const budget_category = "budget.category";
+  static const budget_limit = "budget.limit";
+  static const budget_limit_hint = "budget.limit_hint";
+  static const budget_start_date = "budget.start_date";
+  static const budget_end_date = "budget.end_date";
+  static const budget_added = "budget.added";
+  static const budget_updated = "budget.updated";
+  static const budget_period_started = "budget.period_started";
+  static const budget_over_limit = "budget.over_limit";
+  static const budget_near_limit = "budget.near_limit";
+  static const budget_over_limit_count = "budget.over_limit_count";
+  static const budget_over_by = "budget.over_by";
+  static const budget_remaining = "budget.remaining";
+  static const budget_this_month = "budget.this_month";
+  static const budget_month_indicator = "budget.month_indicator";
+  static const budget_see_all = "budget.see_all";
+  static const budget_drag_reorder_hint = "budget.drag_reorder_hint";
+  static const budget_customize_category = "budget.customize_category";
+  static const budget_percent_used = "budget.percent_used";
+  static const budget_spent_prefix = "budget.spent_prefix";
+  static const budget_limit_prefix = "budget.limit_prefix";
+  static const budget_fixed_price = "budget.fixed_price";
   static const budget_fixed_price_description =
-      'budget.fixed_price_description';
-  static const budget_pacing_hint = 'budget.pacing_hint';
-  static const budget_penalty_warning = 'budget.penalty_warning';
-  static const budget_deficit_warning = 'budget.deficit_warning';
-  static const budget_debt_inflow_warning = 'budget.debt_inflow_warning';
-  static const budget_debt_outflow_warning = 'budget.debt_outflow_warning';
-  static const budget_anomaly_hint = 'budget.anomaly_hint';
-  static const budget_insights_title = 'budget.insights_title';
-  static const budget_insights_action_review = 'budget.insights_action_review';
-  static const budget_estimate_hint = 'budget.estimate_hint';
-
-  static const reconciliation = 'reconciliation';
-  static const reconciliation_title = 'reconciliation.title';
-  static const reconciliation_empty = 'reconciliation.empty';
-  static const reconciliation_instruction = 'reconciliation.instruction';
-  static const reconciliation_book_total = 'reconciliation.book_total';
-  static const reconciliation_actual_total = 'reconciliation.actual_total';
-  static const reconciliation_difference = 'reconciliation.difference';
-  static const reconciliation_balanced = 'reconciliation.balanced';
-  static const reconciliation_surplus = 'reconciliation.surplus';
-  static const reconciliation_deficit = 'reconciliation.deficit';
-  static const reconciliation_confirm = 'reconciliation.confirm';
-  static const reconciliation_success = 'reconciliation.success';
+      "budget.fixed_price_description";
+  static const budget_pacing_hint = "budget.pacing_hint";
+  static const budget_penalty_warning = "budget.penalty_warning";
+  static const budget_deficit_warning = "budget.deficit_warning";
+  static const budget_debt_inflow_warning = "budget.debt_inflow_warning";
+  static const budget_debt_outflow_warning = "budget.debt_outflow_warning";
+  static const budget_anomaly_hint = "budget.anomaly_hint";
+  static const budget_insights_title = "budget.insights_title";
+  static const budget_insights_action_review = "budget.insights_action_review";
+  static const budget_estimate_hint = "budget.estimate_hint";
+  static const reconciliation_title = "reconciliation.title";
+  static const reconciliation_empty = "reconciliation.empty";
+  static const reconciliation_instruction = "reconciliation.instruction";
+  static const reconciliation_book_total = "reconciliation.book_total";
+  static const reconciliation_actual_total = "reconciliation.actual_total";
+  static const reconciliation_difference = "reconciliation.difference";
+  static const reconciliation_balanced = "reconciliation.balanced";
+  static const reconciliation_surplus = "reconciliation.surplus";
+  static const reconciliation_deficit = "reconciliation.deficit";
+  static const reconciliation_confirm = "reconciliation.confirm";
+  static const reconciliation_success = "reconciliation.success";
   static const reconciliation_success_message =
-      'reconciliation.success_message';
-  static const reconciliation_history = 'reconciliation.history';
-  static const reconciliation_undo = 'reconciliation.undo';
-  static const reconciliation_undo_title = 'reconciliation.undo_title';
-  static const reconciliation_undo_confirm = 'reconciliation.undo_confirm';
-  static const reconciliation_week = 'reconciliation.week';
-  static const reconciliation_book = 'reconciliation.book';
-  static const reconciliation_actual = 'reconciliation.actual';
-  static const reconciliation_book_balance = 'reconciliation.book_balance';
-  static const reconciliation_cycle_subtitle = 'reconciliation.cycle_subtitle';
-  static const reconciliation_cycle_current = 'reconciliation.cycle_current';
+      "reconciliation.success_message";
+  static const reconciliation_history = "reconciliation.history";
+  static const reconciliation_undo = "reconciliation.undo";
+  static const reconciliation_undo_title = "reconciliation.undo_title";
+  static const reconciliation_undo_confirm = "reconciliation.undo_confirm";
+  static const reconciliation_week = "reconciliation.week";
+  static const reconciliation_book = "reconciliation.book";
+  static const reconciliation_actual = "reconciliation.actual";
+  static const reconciliation_book_balance = "reconciliation.book_balance";
+  static const reconciliation_cycle_subtitle = "reconciliation.cycle_subtitle";
+  static const reconciliation_cycle_current = "reconciliation.cycle_current";
   static const reconciliation_description_line_1 =
-      'reconciliation.description_line_1';
+      "reconciliation.description_line_1";
   static const reconciliation_description_line_2 =
-      'reconciliation.description_line_2';
-  static const reconciliation_guide_count = 'reconciliation.guide_count';
-  static const reconciliation_guide_compare = 'reconciliation.guide_compare';
-  static const reconciliation_guide_record = 'reconciliation.guide_record';
+      "reconciliation.description_line_2";
+  static const reconciliation_guide_count = "reconciliation.guide_count";
+  static const reconciliation_guide_compare = "reconciliation.guide_compare";
+  static const reconciliation_guide_record = "reconciliation.guide_record";
   static const reconciliation_mismatch_warning =
-      'reconciliation.mismatch_warning';
-  static const reconciliation_progress = 'reconciliation.progress';
+      "reconciliation.mismatch_warning";
+  static const reconciliation_progress = "reconciliation.progress";
   static const reconciliation_create_adjustment =
-      'reconciliation.create_adjustment';
-  static const reconciliation_matched = 'reconciliation.matched';
-  static const reconciliation_not_counted = 'reconciliation.not_counted';
+      "reconciliation.create_adjustment";
+  static const reconciliation_matched = "reconciliation.matched";
+  static const reconciliation_not_counted = "reconciliation.not_counted";
   static const reconciliation_adjustment_category =
-      'reconciliation.adjustment_category';
+      "reconciliation.adjustment_category";
   static const reconciliation_adjustment_surplus =
-      'reconciliation.adjustment_surplus';
+      "reconciliation.adjustment_surplus";
   static const reconciliation_adjustment_shortfall =
-      'reconciliation.adjustment_shortfall';
-  static const reconciliation_lech = 'reconciliation.lech';
-  static const reconciliation_locked_title = 'reconciliation.locked_title';
-  static const reconciliation_locked_done = 'reconciliation.locked_done';
-  static const reconciliation_locked_next = 'reconciliation.locked_next';
-  static const reconciliation_locked_reason = 'reconciliation.locked_reason';
-  static const reconciliation_locked_sooner = 'reconciliation.locked_sooner';
-  static const reconciliation_locked_got_it = 'reconciliation.locked_got_it';
-  static const reconciliation_locked_view_history =
-      'reconciliation.locked_view_history';
-  static const reconciliation_locked_message = 'reconciliation.locked_message';
+      "reconciliation.adjustment_shortfall";
+  static const reconciliation_lech = "reconciliation.lech";
   static const reconciliation_review_transactions =
-      'reconciliation.review_transactions';
-
-  static const report = 'report';
-  static const report_title = 'report.title';
-  static const report_spending_proportion = 'report.spending_proportion';
-  static const report_monthly_chart = 'report.monthly_chart';
-  static const report_this_week = 'report.this_week';
-  static const report_four_weeks_near = 'report.four_weeks_near';
-  static const report_this_month = 'report.this_month';
-  static const report_no_expense = 'report.no_expense';
-  static const report_weekly = 'report.weekly';
-  static const report_monthly = 'report.monthly';
-  static const report_yearly = 'report.yearly';
-  static const report_three_months = 'report.three_months';
-  static const report_income_expense = 'report.income_expense';
-  static const report_safety_index = 'report.safety_index';
-  static const report_runway_desc_2 = 'report.runway_desc_2';
-  static const report_runway_message = 'report.runway_message';
+      "reconciliation.review_transactions";
+  static const reconciliation_audit_shortcut = "reconciliation.audit_shortcut";
+  static const reconciliation_locked_title = "reconciliation.locked_title";
+  static const reconciliation_locked_done = "reconciliation.locked_done";
+  static const reconciliation_locked_next = "reconciliation.locked_next";
+  static const reconciliation_locked_reason = "reconciliation.locked_reason";
+  static const reconciliation_locked_sooner = "reconciliation.locked_sooner";
+  static const reconciliation_locked_got_it = "reconciliation.locked_got_it";
+  static const reconciliation_locked_view_history =
+      "reconciliation.locked_view_history";
+  static const reconciliation_locked_message = "reconciliation.locked_message";
+  static const report_title = "report.title";
+  static const report_spending_proportion = "report.spending_proportion";
+  static const report_monthly_chart = "report.monthly_chart";
+  static const report_this_week = "report.this_week";
+  static const report_four_weeks_near = "report.four_weeks_near";
+  static const report_this_month = "report.this_month";
+  static const report_no_expense = "report.no_expense";
+  static const report_weekly = "report.weekly";
+  static const report_monthly = "report.monthly";
+  static const report_yearly = "report.yearly";
+  static const report_three_months = "report.three_months";
+  static const report_income_expense = "report.income_expense";
+  static const report_safety_index = "report.safety_index";
+  static const report_runway_desc_2 = "report.runway_desc_2";
+  static const report_runway_message = "report.runway_message";
   static const report_runway_fixed_price_desc =
-      'report.runway_fixed_price_desc';
+      "report.runway_fixed_price_desc";
   static const report_runway_no_fixed_price_desc =
-      'report.runway_no_fixed_price_desc';
-  static const report_runway_perfect = 'report.runway_perfect';
-  static const report_runway_very_good = 'report.runway_very_good';
-  static const report_runway_good = 'report.runway_good';
-  static const report_runway_safe = 'report.runway_safe';
-  static const report_runway_caution = 'report.runway_caution';
-  static const report_runway_insufficient = 'report.runway_insufficient';
-  static const report_runway_not_available = 'report.runway_not_available';
-  static const report_investment_title = 'report.investment_title';
-  static const report_investment_contributed = 'report.investment_contributed';
-  static const report_investment_returned = 'report.investment_returned';
-  static const report_liability_title = 'report.liability_title';
-  static const report_liability_in = 'report.liability_in';
-  static const report_liability_out = 'report.liability_out';
-  static const report_daily_detail = 'report.daily_detail';
-  static const report_daily_detail_by_range = 'report.daily_detail_by_range';
-  static const report_income_short = 'report.income_short';
-  static const report_expense_short = 'report.expense_short';
-  static const report_uncategorized = 'report.uncategorized';
-  static const report_filtering_wallet = 'report.filtering_wallet';
-  static const report_filter_by_wallet = 'report.filter_by_wallet';
-  static const report_filter_all_wallets = 'report.filter_all_wallets';
-  static const report_filter_by_type = 'report.filter_by_type';
-  static const report_filter_all_types = 'report.filter_all_types';
-  static const report_trend_week_label = 'report.trend_week_label';
-  static const report_ai_advice_title = 'report.ai_advice_title';
-  static const report_ai_advice_empty_body = 'report.ai_advice_empty_body';
-  static const report_ai_advice_generate_cta = 'report.ai_advice_generate_cta';
-  static const report_ai_advice_loading = 'report.ai_advice_loading';
+      "report.runway_no_fixed_price_desc";
+  static const report_runway_perfect = "report.runway_perfect";
+  static const report_runway_very_good = "report.runway_very_good";
+  static const report_runway_good = "report.runway_good";
+  static const report_runway_safe = "report.runway_safe";
+  static const report_runway_caution = "report.runway_caution";
+  static const report_runway_insufficient = "report.runway_insufficient";
+  static const report_runway_not_available = "report.runway_not_available";
+  static const report_investment_title = "report.investment_title";
+  static const report_investment_contributed = "report.investment_contributed";
+  static const report_investment_returned = "report.investment_returned";
+  static const report_liability_title = "report.liability_title";
+  static const report_liability_in = "report.liability_in";
+  static const report_liability_out = "report.liability_out";
+  static const report_daily_detail = "report.daily_detail";
+  static const report_daily_detail_by_range = "report.daily_detail_by_range";
+  static const report_income_short = "report.income_short";
+  static const report_expense_short = "report.expense_short";
+  static const report_uncategorized = "report.uncategorized";
+  static const report_filtering_wallet = "report.filtering_wallet";
+  static const report_filter_by_wallet = "report.filter_by_wallet";
+  static const report_filter_all_wallets = "report.filter_all_wallets";
+  static const report_filter_by_type = "report.filter_by_type";
+  static const report_filter_all_types = "report.filter_all_types";
+  static const report_trend_week_label = "report.trend_week_label";
+  static const report_ai_advice_title = "report.ai_advice_title";
+  static const report_ai_advice_empty_body = "report.ai_advice_empty_body";
+  static const report_ai_advice_generate_cta = "report.ai_advice_generate_cta";
+  static const report_ai_advice_loading = "report.ai_advice_loading";
   static const report_ai_advice_generate_failed =
-      'report.ai_advice_generate_failed';
+      "report.ai_advice_generate_failed";
   static const report_ai_advice_daily_limit_reached =
-      'report.ai_advice_daily_limit_reached';
+      "report.ai_advice_daily_limit_reached";
   static const report_ai_advice_gemini_disabled =
-      'report.ai_advice_gemini_disabled';
+      "report.ai_advice_gemini_disabled";
   static const report_ai_advice_generated_just_now =
-      'report.ai_advice_generated_just_now';
+      "report.ai_advice_generated_just_now";
   static const report_ai_advice_generated_minutes_ago =
-      'report.ai_advice_generated_minutes_ago';
+      "report.ai_advice_generated_minutes_ago";
   static const report_ai_advice_generated_hours_ago =
-      'report.ai_advice_generated_hours_ago';
+      "report.ai_advice_generated_hours_ago";
   static const report_ai_advice_generated_days_ago =
-      'report.ai_advice_generated_days_ago';
-
-  static const category = 'category';
-  static const category_group_daily = 'category.group_daily';
-  static const category_group_personal = 'category.group_personal';
-  static const category_group_food_drink = 'category.group_food_drink';
-  static const category_group_transport = 'category.group_transport';
-  static const category_group_utilities = 'category.group_utilities';
-  static const category_group_housing = 'category.group_housing';
-  static const category_group_health = 'category.group_health';
-  static const category_group_education = 'category.group_education';
-  static const category_group_entertainment = 'category.group_entertainment';
-  static const category_group_shopping = 'category.group_shopping';
-  static const category_group_insurance = 'category.group_insurance';
-  static const category_group_gifts = 'category.group_gifts';
-  static const category_group_personal_care = 'category.group_personal_care';
-  static const category_group_service_fees = 'category.group_service_fees';
-  static const category_group_family = 'category.group_family';
-  static const category_food = 'category.food';
-  static const category_transport = 'category.transport';
-  static const category_shopping = 'category.shopping';
-  static const category_health = 'category.health';
-  static const category_food_drink = 'category.food_drink';
-  static const category_coffee = 'category.coffee';
-  static const category_water = 'category.water';
-  static const category_eat_out = 'category.eat_out';
-  static const category_taxi = 'category.taxi';
-  static const category_gas = 'category.gas';
-  static const category_parking = 'category.parking';
-  static const category_maintenance = 'category.maintenance';
-  static const category_electricity = 'category.electricity';
-  static const category_internet = 'category.internet';
-  static const category_phone = 'category.phone';
-  static const category_rent = 'category.rent';
-  static const category_furniture = 'category.furniture';
-  static const category_laundry = 'category.laundry';
-  static const category_mortgage = 'category.mortgage';
-  static const category_condo_fee = 'category.condo_fee';
-  static const category_doctor = 'category.doctor';
-  static const category_medicine = 'category.medicine';
-  static const category_health_insurance = 'category.health_insurance';
-  static const category_gym = 'category.gym';
-  static const category_tuition = 'category.tuition';
-  static const category_books = 'category.books';
-  static const category_courses = 'category.courses';
-  static const category_cinema = 'category.cinema';
-  static const category_travel = 'category.travel';
-  static const category_gaming = 'category.gaming';
-  static const category_events = 'category.events';
-  static const category_appliances = 'category.appliances';
-  static const category_electronics = 'category.electronics';
-  static const category_clothing = 'category.clothing';
-  static const category_cosmetics = 'category.cosmetics';
-  static const category_installment = 'category.installment';
-  static const category_life_insurance = 'category.life_insurance';
-  static const category_vehicle_insurance = 'category.vehicle_insurance';
-  static const category_home_insurance = 'category.home_insurance';
-  static const category_gifts = 'category.gifts';
-  static const category_charity = 'category.charity';
-  static const category_haircut = 'category.haircut';
-  static const category_spa = 'category.spa';
+      "report.ai_advice_generated_days_ago";
+  static const category_settings_title = "category.settings_title";
+  static const category_settings_subtitle = "category.settings_subtitle";
+  static const category_group_daily = "category.group_daily";
+  static const category_group_personal = "category.group_personal";
+  static const category_group_food_drink = "category.group_food_drink";
+  static const category_group_transport = "category.group_transport";
+  static const category_group_utilities = "category.group_utilities";
+  static const category_group_housing = "category.group_housing";
+  static const category_group_health = "category.group_health";
+  static const category_group_education = "category.group_education";
+  static const category_group_entertainment = "category.group_entertainment";
+  static const category_group_shopping = "category.group_shopping";
+  static const category_group_insurance = "category.group_insurance";
+  static const category_group_gifts = "category.group_gifts";
+  static const category_group_personal_care = "category.group_personal_care";
+  static const category_group_service_fees = "category.group_service_fees";
+  static const category_group_family = "category.group_family";
+  static const category_food = "category.food";
+  static const category_transport = "category.transport";
+  static const category_shopping = "category.shopping";
+  static const category_health = "category.health";
+  static const category_food_drink = "category.food_drink";
+  static const category_coffee = "category.coffee";
+  static const category_water = "category.water";
+  static const category_eat_out = "category.eat_out";
+  static const category_taxi = "category.taxi";
+  static const category_gas = "category.gas";
+  static const category_parking = "category.parking";
+  static const category_maintenance = "category.maintenance";
+  static const category_electricity = "category.electricity";
+  static const category_internet = "category.internet";
+  static const category_phone = "category.phone";
+  static const category_rent = "category.rent";
+  static const category_furniture = "category.furniture";
+  static const category_laundry = "category.laundry";
+  static const category_mortgage = "category.mortgage";
+  static const category_condo_fee = "category.condo_fee";
+  static const category_doctor = "category.doctor";
+  static const category_medicine = "category.medicine";
+  static const category_health_insurance = "category.health_insurance";
+  static const category_gym = "category.gym";
+  static const category_tuition = "category.tuition";
+  static const category_books = "category.books";
+  static const category_courses = "category.courses";
+  static const category_cinema = "category.cinema";
+  static const category_travel = "category.travel";
+  static const category_gaming = "category.gaming";
+  static const category_events = "category.events";
+  static const category_appliances = "category.appliances";
+  static const category_electronics = "category.electronics";
+  static const category_clothing = "category.clothing";
+  static const category_cosmetics = "category.cosmetics";
+  static const category_installment = "category.installment";
+  static const category_life_insurance = "category.life_insurance";
+  static const category_vehicle_insurance = "category.vehicle_insurance";
+  static const category_home_insurance = "category.home_insurance";
+  static const category_gifts = "category.gifts";
+  static const category_charity = "category.charity";
+  static const category_haircut = "category.haircut";
+  static const category_spa = "category.spa";
   static const category_personal_care_product =
-      'category.personal_care_product';
-  static const category_bank_fee = 'category.bank_fee';
-  static const category_card_fee = 'category.card_fee';
-  static const category_milk_formula = 'category.milk_formula';
-  static const category_diapers = 'category.diapers';
-  static const category_baby_toys = 'category.baby_toys';
-  static const category_settings_title = 'category.settings_title';
-  static const category_settings_subtitle = 'category.settings_subtitle';
+      "category.personal_care_product";
+  static const category_bank_fee = "category.bank_fee";
+  static const category_card_fee = "category.card_fee";
+  static const category_milk_formula = "category.milk_formula";
+  static const category_diapers = "category.diapers";
+  static const category_baby_toys = "category.baby_toys";
   static const category_income_settings_title =
-      'category.income_settings_title';
-  static const category_income_group_active = 'category.income_group_active';
-  static const category_income_group_invest = 'category.income_group_invest';
-  static const category_income_group_other = 'category.income_group_other';
-  static const category_income_salary = 'category.income_salary';
-  static const category_income_freelance = 'category.income_freelance';
-  static const category_income_allowance = 'category.income_allowance';
+      "category.income_settings_title";
+  static const category_income_group_active = "category.income_group_active";
+  static const category_income_group_invest = "category.income_group_invest";
+  static const category_income_group_other = "category.income_group_other";
+  static const category_income_salary = "category.income_salary";
+  static const category_income_freelance = "category.income_freelance";
+  static const category_income_allowance = "category.income_allowance";
   static const category_income_savings_interest =
-      'category.income_savings_interest';
-  static const category_income_dividends = 'category.income_dividends';
-  static const category_income_rental = 'category.income_rental';
-  static const category_income_bonus = 'category.income_bonus';
-  static const category_income_gift = 'category.income_gift';
-  static const category_income_cashback = 'category.income_cashback';
+      "category.income_savings_interest";
+  static const category_income_dividends = "category.income_dividends";
+  static const category_income_rental = "category.income_rental";
+  static const category_income_bonus = "category.income_bonus";
+  static const category_income_gift = "category.income_gift";
+  static const category_income_cashback = "category.income_cashback";
   static const category_debt_loan_settings_title =
-      'category.debt_loan_settings_title';
-  static const category_debt_group_borrow = 'category.debt_group_borrow';
-  static const category_debt_group_lend = 'category.debt_group_lend';
-  static const category_debt_personal_borrow = 'category.debt_personal_borrow';
-  static const category_debt_bank_borrow = 'category.debt_bank_borrow';
-  static const category_debt_mortgage = 'category.debt_mortgage';
-  static const category_debt_credit_card = 'category.debt_credit_card';
-  static const category_debt_installment = 'category.debt_installment';
-  static const category_debt_personal_lend = 'category.debt_personal_lend';
-  static const category_debt_other = 'category.debt_other';
-  static const category_debt_other_lend = 'category.debt_other_lend';
-  static const category_investment_settings_title =
-      'category.investment_settings_title';
+      "category.debt_loan_settings_title";
+  static const category_debt_group_borrow = "category.debt_group_borrow";
+  static const category_debt_group_lend = "category.debt_group_lend";
+  static const category_debt_personal_borrow = "category.debt_personal_borrow";
+  static const category_debt_bank_borrow = "category.debt_bank_borrow";
+  static const category_debt_mortgage = "category.debt_mortgage";
+  static const category_debt_credit_card = "category.debt_credit_card";
+  static const category_debt_installment = "category.debt_installment";
+  static const category_debt_personal_lend = "category.debt_personal_lend";
+  static const category_debt_other = "category.debt_other";
+  static const category_debt_other_lend = "category.debt_other_lend";
+  static const category_investment_bond = "category.investment_bond";
+  static const category_investment_business = "category.investment_business";
+  static const category_investment_crypto = "category.investment_crypto";
+  static const category_investment_fund = "category.investment_fund";
+  static const category_investment_gold = "category.investment_gold";
   static const category_investment_group_default =
-      'category.investment_group_default';
-  static const category_investment_stock = 'category.investment_stock';
-  static const category_investment_fund = 'category.investment_fund';
-  static const category_investment_bond = 'category.investment_bond';
-  static const category_investment_term_deposit =
-      'category.investment_term_deposit';
-  static const category_investment_gold = 'category.investment_gold';
-  static const category_investment_real_estate =
-      'category.investment_real_estate';
-  static const category_investment_crypto = 'category.investment_crypto';
-  static const category_investment_business = 'category.investment_business';
+      "category.investment_group_default";
   static const category_investment_linked_insurance =
-      'category.investment_linked_insurance';
-  static const category_investment_other = 'category.investment_other';
-  static const category_market_supermarket = 'category.market_supermarket';
-  static const category_religious = 'category.religious';
-  static const category_leisure = 'category.leisure';
+      "category.investment_linked_insurance";
+  static const category_investment_other = "category.investment_other";
+  static const category_investment_real_estate =
+      "category.investment_real_estate";
+  static const category_investment_settings_title =
+      "category.investment_settings_title";
+  static const category_investment_stock = "category.investment_stock";
+  static const category_investment_term_deposit =
+      "category.investment_term_deposit";
+  static const category_market_supermarket = "category.market_supermarket";
+  static const category_religious = "category.religious";
+  static const category_leisure = "category.leisure";
   static const category_expense_settings_title =
-      'category.expense_settings_title';
-
-  static const sync = 'sync';
-  static const sync_offline_tooltip = 'sync.offline_tooltip';
-  static const sync_syncing_tooltip = 'sync.syncing_tooltip';
-  static const sync_pending_tooltip = 'sync.pending_tooltip';
-  static const sync_synced_tooltip = 'sync.synced_tooltip';
-  static const sync_logout_blocked_offline = 'sync.logout_blocked_offline';
-  static const sync_logout_blocked_pending = 'sync.logout_blocked_pending';
-  static const sync_discard_title = 'sync.discard_title';
-  static const sync_discard_message = 'sync.discard_message';
-  static const sync_discard_confirm = 'sync.discard_confirm';
-  static const sync_discard_done = 'sync.discard_done';
-
-  static const profile = 'profile';
-  static const profile_guest = 'profile.guest';
-  static const profile_guest_login_title = 'profile.guest_login_title';
-  static const profile_guest_login_bullet1 = 'profile.guest_login_bullet1';
-  static const profile_guest_login_bullet2 = 'profile.guest_login_bullet2';
-  static const profile_guest_login_bullet3 = 'profile.guest_login_bullet3';
+      "category.expense_settings_title";
+  static const sync_offline_tooltip = "sync.offline_tooltip";
+  static const sync_syncing_tooltip = "sync.syncing_tooltip";
+  static const sync_pending_tooltip = "sync.pending_tooltip";
+  static const sync_synced_tooltip = "sync.synced_tooltip";
+  static const sync_logout_blocked_offline = "sync.logout_blocked_offline";
+  static const sync_logout_blocked_pending = "sync.logout_blocked_pending";
+  static const sync_discard_title = "sync.discard_title";
+  static const sync_discard_message = "sync.discard_message";
+  static const sync_discard_confirm = "sync.discard_confirm";
+  static const sync_discard_done = "sync.discard_done";
+  static const profile_guest = "profile.guest";
+  static const profile_not_logged_in = "profile.not_logged_in";
+  static const profile_register_login = "profile.register_login";
+  static const profile_guest_login_title = "profile.guest_login_title";
+  static const profile_guest_login_bullet1 = "profile.guest_login_bullet1";
+  static const profile_guest_login_bullet2 = "profile.guest_login_bullet2";
+  static const profile_guest_login_bullet3 = "profile.guest_login_bullet3";
   static const profile_guest_login_final_title =
-      'profile.guest_login_final_title';
+      "profile.guest_login_final_title";
   static const profile_guest_login_final_bullet1 =
-      'profile.guest_login_final_bullet1';
+      "profile.guest_login_final_bullet1";
   static const profile_guest_login_final_bullet2 =
-      'profile.guest_login_final_bullet2';
+      "profile.guest_login_final_bullet2";
   static const profile_guest_login_final_bullet3 =
-      'profile.guest_login_final_bullet3';
-  static const profile_not_logged_in = 'profile.not_logged_in';
-  static const profile_register_login = 'profile.register_login';
-  static const profile_display_name_title = 'profile.display_name_title';
-  static const profile_display_name_hint = 'profile.display_name_hint';
-  static const profile_display_name_save = 'profile.display_name_save';
-  static const profile_display_name_updated = 'profile.display_name_updated';
-  static const profile_link_account_title = 'profile.link_account_title';
-  static const profile_link_account_subtitle = 'profile.link_account_subtitle';
-  static const profile_link_account_google = 'profile.link_account_google';
-  static const profile_link_account_phone = 'profile.link_account_phone';
-  static const profile_link_account_linked = 'profile.link_account_linked';
-  static const profile_link_account_action = 'profile.link_account_action';
-  static const profile_link_account_success = 'profile.link_account_success';
+      "profile.guest_login_final_bullet3";
+  static const profile_display_name_title = "profile.display_name_title";
+  static const profile_display_name_hint = "profile.display_name_hint";
+  static const profile_display_name_save = "profile.display_name_save";
+  static const profile_display_name_updated = "profile.display_name_updated";
+  static const profile_link_account_title = "profile.link_account_title";
+  static const profile_link_account_subtitle = "profile.link_account_subtitle";
+  static const profile_link_account_google = "profile.link_account_google";
+  static const profile_link_account_phone = "profile.link_account_phone";
+  static const profile_link_account_linked = "profile.link_account_linked";
+  static const profile_link_account_action = "profile.link_account_action";
+  static const profile_link_account_success = "profile.link_account_success";
   static const profile_link_account_phone_hint =
-      'profile.link_account_phone_hint';
+      "profile.link_account_phone_hint";
   static const profile_link_account_send_code =
-      'profile.link_account_send_code';
+      "profile.link_account_send_code";
   static const profile_link_account_verify_code =
-      'profile.link_account_verify_code';
-  static const profile_birth_year = 'profile.birth_year';
-  static const profile_birth_year_subtitle = 'profile.birth_year_subtitle';
+      "profile.link_account_verify_code";
+  static const profile_birth_year = "profile.birth_year";
+  static const profile_birth_year_subtitle = "profile.birth_year_subtitle";
   static const profile_sign_in_reminder_title =
-      'profile.sign_in_reminder_title';
-  static const profile_sign_in_reminder_body = 'profile.sign_in_reminder_body';
+      "profile.sign_in_reminder_title";
+  static const profile_sign_in_reminder_body = "profile.sign_in_reminder_body";
   static const profile_sign_in_reminder_commitment =
-      'profile.sign_in_reminder_commitment';
-  static const profile_birth_year_hint = 'profile.birth_year_hint';
-  static const profile_birth_year_task_desc = 'profile.birth_year_task_desc';
-  static const profile_weekly_audit = 'profile.weekly_audit';
-  static const profile_weekly_audit_day_hint = 'profile.weekly_audit_day_hint';
-  static const profile_audit_shortcut = 'profile.audit_shortcut';
-  static const profile_days_left = 'profile.days_left';
-  static const profile_debt_loan = 'profile.debt_loan';
-  static const profile_unlock_at_lv = 'profile.unlock_at_lv';
-  static const profile_vip = 'profile.vip';
-  static const profile_vip_subtitle = 'profile.vip_subtitle';
-  static const profile_force_full_access = 'profile.force_full_access';
+      "profile.sign_in_reminder_commitment";
+  static const profile_birth_year_hint = "profile.birth_year_hint";
+  static const profile_birth_year_task_desc = "profile.birth_year_task_desc";
+  static const profile_weekly_audit = "profile.weekly_audit";
+  static const profile_days_left = "profile.days_left";
+  static const profile_debt_loan = "profile.debt_loan";
+  static const profile_unlock_at_lv = "profile.unlock_at_lv";
+  static const profile_unlocked = "profile.unlocked";
+  static const profile_vip = "profile.vip";
+  static const profile_vip_subtitle = "profile.vip_subtitle";
+  static const profile_force_full_access = "profile.force_full_access";
   static const profile_force_full_access_subtitle =
-      'profile.force_full_access_subtitle';
-  static const profile_gemini_ai = 'profile.gemini_ai';
-  static const profile_gemini_ai_subtitle = 'profile.gemini_ai_subtitle';
-  static const profile_weekly_audit_day = 'profile.weekly_audit_day';
+      "profile.force_full_access_subtitle";
+  static const profile_gemini_ai = "profile.gemini_ai";
+  static const profile_gemini_ai_subtitle = "profile.gemini_ai_subtitle";
+  static const profile_weekly_audit_day = "profile.weekly_audit_day";
   static const profile_weekly_audit_day_subtitle =
-      'profile.weekly_audit_day_subtitle';
-  static const profile_reminder = 'profile.reminder';
-  static const profile_reminder_subtitle = 'profile.reminder_subtitle';
-  static const profile_language_subtitle = 'profile.language_subtitle';
-  static const profile_currency = 'profile.currency';
-  static const profile_currency_subtitle = 'profile.currency_subtitle';
+      "profile.weekly_audit_day_subtitle";
+  static const profile_weekly_audit_day_hint = "profile.weekly_audit_day_hint";
+  static const profile_reminder = "profile.reminder";
+  static const profile_reminder_subtitle = "profile.reminder_subtitle";
+  static const profile_language_subtitle = "profile.language_subtitle";
+  static const profile_currency = "profile.currency";
+  static const profile_currency_rate_provider =
+      "profile.currency_rate_provider";
+  static const profile_currency_subtitle = "profile.currency_subtitle";
   static const profile_currency_convert_title =
-      'profile.currency_convert_title';
+      "profile.currency_convert_title";
   static const profile_currency_convert_converted =
-      'profile.currency_convert_converted';
+      "profile.currency_convert_converted";
   static const profile_currency_convert_recorded =
-      'profile.currency_convert_recorded';
+      "profile.currency_convert_recorded";
   static const profile_currency_convert_rounded =
-      'profile.currency_convert_rounded';
+      "profile.currency_convert_rounded";
   static const profile_currency_convert_minimum =
-      'profile.currency_convert_minimum';
+      "profile.currency_convert_minimum";
   static const profile_currency_convert_irreversible =
-      'profile.currency_convert_irreversible';
-  static const profile_currency_dong = 'profile.currency_dong';
-  static const profile_currency_vnd = 'profile.currency_vnd';
-  static const profile_currency_usd = 'profile.currency_usd';
-  static const profile_currency_eur = 'profile.currency_eur';
-  static const profile_currency_jpy = 'profile.currency_jpy';
-  static const profile_currency_krw = 'profile.currency_krw';
-  static const profile_currency_cny = 'profile.currency_cny';
-  static const profile_view_tutorial = 'profile.view_tutorial';
+      "profile.currency_convert_irreversible";
+  static const profile_currency_dong = "profile.currency_dong";
+  static const profile_currency_vnd = "profile.currency_vnd";
+  static const profile_currency_usd = "profile.currency_usd";
+  static const profile_currency_eur = "profile.currency_eur";
+  static const profile_currency_jpy = "profile.currency_jpy";
+  static const profile_currency_krw = "profile.currency_krw";
+  static const profile_currency_cny = "profile.currency_cny";
+  static const profile_view_tutorial = "profile.view_tutorial";
   static const profile_view_tutorial_subtitle =
-      'profile.view_tutorial_subtitle';
-  static const profile_terms = 'profile.terms';
-  static const profile_terms_subtitle = 'profile.terms_subtitle';
-  static const profile_privacy_policy = 'profile.privacy_policy';
+      "profile.view_tutorial_subtitle";
+  static const profile_terms = "profile.terms";
+  static const profile_privacy_policy = "profile.privacy_policy";
   static const profile_privacy_policy_subtitle =
-      'profile.privacy_policy_subtitle';
-  static const profile_about = 'profile.about';
-  static const profile_about_subtitle = 'profile.about_subtitle';
-  static const profile_delete_account = 'profile.delete_account';
-  static const profile_ai_consent_title = 'profile.ai_consent_title';
-  static const profile_ai_consent_body = 'profile.ai_consent_body';
-  static const profile_ai_consent_terms = 'profile.ai_consent_terms';
-  static const profile_ai_consent_allow = 'profile.ai_consent_allow';
-  static const profile_ai_consent_decline = 'profile.ai_consent_decline';
-  static const profile_ai_sharing = 'profile.ai_sharing';
-  static const profile_ai_sharing_subtitle = 'profile.ai_sharing_subtitle';
-  static const profile_default_account_name = 'profile.default_account_name';
-  static const profile_apple_private_email = 'profile.apple_private_email';
-  static const profile_delete_success = 'profile.delete_success';
-  static const profile_rate_app = 'profile.rate_app';
-  static const profile_rate_app_subtitle = 'profile.rate_app_subtitle';
-  static const profile_group_personal = 'profile.group_personal';
-  static const profile_group_features = 'profile.group_features';
-  static const profile_group_preferences = 'profile.group_preferences';
-  static const profile_view_more = 'profile.view_more';
-  static const profile_view_more_subtitle = 'profile.view_more_subtitle';
-  static const profile_customer_reviews = 'profile.customer_reviews';
-  static const profile_customer_ratings_count =
-      'profile.customer_ratings_count';
-  static const profile_calculate_ratings_info =
-      'profile.calculate_ratings_info';
-  static const profile_feedback_praise_fast = 'profile.feedback_praise_fast';
-  static const profile_feedback_praise_offline =
-      'profile.feedback_praise_offline';
-  static const profile_feedback_praise_runway =
-      'profile.feedback_praise_runway';
-  static const profile_feedback_praise_reconciliation =
-      'profile.feedback_praise_reconciliation';
-  static const profile_feedback_praise_lending =
-      'profile.feedback_praise_lending';
-  static const profile_feedback_praise_suggestions =
-      'profile.feedback_praise_suggestions';
-  static const profile_feedback_praise_interface =
-      'profile.feedback_praise_interface';
-  static const profile_feedback_praise_scanning =
-      'profile.feedback_praise_scanning';
-  static const profile_feedback_praise_alerts =
-      'profile.feedback_praise_alerts';
-  static const profile_feedback_praise_leveling =
-      'profile.feedback_praise_leveling';
-  static const profile_feedback_criticism_sync =
-      'profile.feedback_criticism_sync';
-  static const profile_feedback_criticism_balance =
-      'profile.feedback_criticism_balance';
-  static const profile_feedback_criticism_unlock =
-      'profile.feedback_criticism_unlock';
-  static const profile_feedback_criticism_scanning =
-      'profile.feedback_criticism_scanning';
-  static const profile_feedback_criticism_amount =
-      'profile.feedback_criticism_amount';
-  static const profile_feedback_criticism_categories =
-      'profile.feedback_criticism_categories';
-  static const profile_feedback_criticism_limits =
-      'profile.feedback_criticism_limits';
-  static const profile_feedback_criticism_notifications =
-      'profile.feedback_criticism_notifications';
-  static const profile_feedback_criticism_charts =
-      'profile.feedback_criticism_charts';
-  static const profile_feedback_criticism_speed =
-      'profile.feedback_criticism_speed';
+      "profile.privacy_policy_subtitle";
+  static const profile_terms_subtitle = "profile.terms_subtitle";
+  static const profile_about = "profile.about";
+  static const profile_about_subtitle = "profile.about_subtitle";
+  static const profile_default_account_name = "profile.default_account_name";
+  static const profile_apple_private_email = "profile.apple_private_email";
+  static const profile_ai_consent_title = "profile.ai_consent_title";
+  static const profile_ai_consent_body = "profile.ai_consent_body";
+  static const profile_ai_consent_terms = "profile.ai_consent_terms";
+  static const profile_ai_consent_allow = "profile.ai_consent_allow";
+  static const profile_ai_consent_decline = "profile.ai_consent_decline";
+  static const profile_ai_sharing = "profile.ai_sharing";
+  static const profile_ai_sharing_subtitle = "profile.ai_sharing_subtitle";
+  static const profile_delete_account = "profile.delete_account";
+  static const profile_delete_success = "profile.delete_success";
   static const profile_young_children_message =
-      'profile.young_children_message';
+      "profile.young_children_message";
   static const profile_experience_level_progress =
-      'profile.experience_level_progress';
-  static const profile_level_title = 'profile.level_title';
-  static const profile_tap_to_return = 'profile.tap_to_return';
-  static const profile_streak_weeks = 'profile.streak_weeks';
-  static const profile_level_master = 'profile.level_master';
-  static const profile_level_intermediate = 'profile.level_intermediate';
-  static const profile_level_novice = 'profile.level_novice';
-  static const profile_progress_steps = 'profile.progress_steps';
+      "profile.experience_level_progress";
+  static const profile_level_title = "profile.level_title";
+  static const profile_tap_to_return = "profile.tap_to_return";
+  static const profile_streak_weeks = "profile.streak_weeks";
+  static const profile_level_master = "profile.level_master";
+  static const profile_level_intermediate = "profile.level_intermediate";
+  static const profile_level_novice = "profile.level_novice";
+  static const profile_progress_steps = "profile.progress_steps";
   static const profile_reconciliation_streak_title =
-      'profile.reconciliation_streak_title';
+      "profile.reconciliation_streak_title";
   static const profile_reconciliation_streak_desc =
-      'profile.reconciliation_streak_desc';
-  static const profile_unlocked = 'profile.unlocked';
-
-  static const guideline = 'guideline';
-  static const guideline_tasks_title = 'guideline.tasks_title';
-  static const guideline_task_action = 'guideline.task_action';
-  static const guideline_guide_first_expense = 'guideline.guide_first_expense';
+      "profile.reconciliation_streak_desc";
+  static const profile_rate_app = "profile.rate_app";
+  static const profile_rate_app_subtitle = "profile.rate_app_subtitle";
+  static const profile_group_personal = "profile.group_personal";
+  static const profile_group_features = "profile.group_features";
+  static const profile_group_preferences = "profile.group_preferences";
+  static const profile_view_more = "profile.view_more";
+  static const profile_view_more_subtitle = "profile.view_more_subtitle";
+  static const profile_customer_reviews = "profile.customer_reviews";
+  static const profile_feedback_praise_fast = "profile.feedback_praise_fast";
+  static const profile_feedback_praise_offline =
+      "profile.feedback_praise_offline";
+  static const profile_feedback_praise_runway =
+      "profile.feedback_praise_runway";
+  static const profile_feedback_praise_reconciliation =
+      "profile.feedback_praise_reconciliation";
+  static const profile_feedback_praise_lending =
+      "profile.feedback_praise_lending";
+  static const profile_feedback_praise_suggestions =
+      "profile.feedback_praise_suggestions";
+  static const profile_feedback_praise_interface =
+      "profile.feedback_praise_interface";
+  static const profile_feedback_praise_scanning =
+      "profile.feedback_praise_scanning";
+  static const profile_feedback_praise_alerts =
+      "profile.feedback_praise_alerts";
+  static const profile_feedback_praise_leveling =
+      "profile.feedback_praise_leveling";
+  static const profile_feedback_criticism_sync =
+      "profile.feedback_criticism_sync";
+  static const profile_feedback_criticism_balance =
+      "profile.feedback_criticism_balance";
+  static const profile_feedback_criticism_unlock =
+      "profile.feedback_criticism_unlock";
+  static const profile_feedback_criticism_scanning =
+      "profile.feedback_criticism_scanning";
+  static const profile_feedback_criticism_amount =
+      "profile.feedback_criticism_amount";
+  static const profile_feedback_criticism_categories =
+      "profile.feedback_criticism_categories";
+  static const profile_feedback_criticism_limits =
+      "profile.feedback_criticism_limits";
+  static const profile_feedback_criticism_notifications =
+      "profile.feedback_criticism_notifications";
+  static const profile_feedback_criticism_charts =
+      "profile.feedback_criticism_charts";
+  static const profile_feedback_criticism_speed =
+      "profile.feedback_criticism_speed";
+  static const guideline_tasks_title = "guideline.tasks_title";
+  static const guideline_task_action = "guideline.task_action";
+  static const guideline_guide_first_expense = "guideline.guide_first_expense";
   static const guideline_guide_first_investment =
-      'guideline.guide_first_investment';
-  static const guideline_task_done = 'guideline.task_done';
-  static const guideline_task_birth_year = 'guideline.task_birth_year';
-  static const guideline_task_categories = 'guideline.task_categories';
-  static const guideline_task_wallet_balance = 'guideline.task_wallet_balance';
-  static const guideline_task_budget_limit = 'guideline.task_budget_limit';
-  static const guideline_task_min_living = 'guideline.task_min_living';
+      "guideline.guide_first_investment";
+  static const guideline_task_done = "guideline.task_done";
+  static const guideline_task_birth_year = "guideline.task_birth_year";
+  static const guideline_task_categories = "guideline.task_categories";
+  static const guideline_task_wallet_balance = "guideline.task_wallet_balance";
+  static const guideline_task_budget_limit = "guideline.task_budget_limit";
+  static const guideline_task_min_living = "guideline.task_min_living";
   static const guideline_task_first_transaction =
-      'guideline.task_first_transaction';
-  static const guideline_task_investment = 'guideline.task_investment';
-  static const guideline_task_liability = 'guideline.task_liability';
+      "guideline.task_first_transaction";
+  static const guideline_task_investment = "guideline.task_investment";
+  static const guideline_task_liability = "guideline.task_liability";
   static const guideline_banner_title_completed =
-      'guideline.banner_title_completed';
+      "guideline.banner_title_completed";
   static const guideline_banner_title_in_progress =
-      'guideline.banner_title_in_progress';
+      "guideline.banner_title_in_progress";
   static const guideline_banner_desc_completed =
-      'guideline.banner_desc_completed';
+      "guideline.banner_desc_completed";
   static const guideline_banner_desc_birth_year =
-      'guideline.banner_desc_birth_year';
+      "guideline.banner_desc_birth_year";
   static const guideline_banner_desc_categories =
-      'guideline.banner_desc_categories';
+      "guideline.banner_desc_categories";
   static const guideline_banner_desc_wallet_balance =
-      'guideline.banner_desc_wallet_balance';
+      "guideline.banner_desc_wallet_balance";
   static const guideline_banner_desc_modify_cash =
-      'guideline.banner_desc_modify_cash';
+      "guideline.banner_desc_modify_cash";
   static const guideline_banner_desc_budget_limit =
-      'guideline.banner_desc_budget_limit';
+      "guideline.banner_desc_budget_limit";
   static const guideline_banner_desc_min_living =
-      'guideline.banner_desc_min_living';
+      "guideline.banner_desc_min_living";
   static const guideline_banner_desc_first_transaction =
-      'guideline.banner_desc_first_transaction';
+      "guideline.banner_desc_first_transaction";
   static const guideline_banner_desc_investment =
-      'guideline.banner_desc_investment';
+      "guideline.banner_desc_investment";
   static const guideline_banner_desc_liability =
-      'guideline.banner_desc_liability';
-  static const guideline_banner_desc_lend = 'guideline.banner_desc_lend';
-  static const guideline_banner_desc_default = 'guideline.banner_desc_default';
+      "guideline.banner_desc_liability";
+  static const guideline_banner_desc_lend = "guideline.banner_desc_lend";
+  static const guideline_banner_desc_default = "guideline.banner_desc_default";
   static const guideline_success_dialog_message =
-      'guideline.success_dialog_message';
-  static const guideline_reset_confirm_desc = 'guideline.reset_confirm_desc';
-  static const guideline_reset_confirm_agree = 'guideline.reset_confirm_agree';
+      "guideline.success_dialog_message";
+  static const guideline_reset_confirm_desc = "guideline.reset_confirm_desc";
+  static const guideline_reset_confirm_agree = "guideline.reset_confirm_agree";
   static const guideline_reset_confirm_cancel =
-      'guideline.reset_confirm_cancel';
-
-  static const level_lock = 'level_lock';
-  static const level_lock_unlock_at_lv = 'level_lock.unlock_at_lv';
-  static const level_lock_unlock_free_at_lv3 = 'level_lock.unlock_free_at_lv3';
-  static const level_lock_remaining_percent = 'level_lock.remaining_percent';
-  static const level_lock_investment_title = 'level_lock.investment_title';
-  static const level_lock_investment_desc = 'level_lock.investment_desc';
-  static const level_lock_liability_title = 'level_lock.liability_title';
-  static const level_lock_liability_desc = 'level_lock.liability_desc';
-  static const level_lock_task_setup_budget = 'level_lock.task_setup_budget';
+      "guideline.reset_confirm_cancel";
+  static const level_lock_unlock_at_lv = "level_lock.unlock_at_lv";
+  static const level_lock_unlock_free_at_lv3 = "level_lock.unlock_free_at_lv3";
+  static const level_lock_remaining_percent = "level_lock.remaining_percent";
+  static const level_lock_investment_title = "level_lock.investment_title";
+  static const level_lock_investment_desc = "level_lock.investment_desc";
+  static const level_lock_liability_title = "level_lock.liability_title";
+  static const level_lock_liability_desc = "level_lock.liability_desc";
+  static const level_lock_task_setup_budget = "level_lock.task_setup_budget";
   static const level_lock_task_record_transactions =
-      'level_lock.task_record_transactions';
+      "level_lock.task_record_transactions";
   static const level_lock_task_setup_birth_year =
-      'level_lock.task_setup_birth_year';
+      "level_lock.task_setup_birth_year";
   static const level_lock_task_reconciliation_streak =
-      'level_lock.task_reconciliation_streak';
-  static const level_lock_task_fixed_budgets = 'level_lock.task_fixed_budgets';
+      "level_lock.task_reconciliation_streak";
+  static const level_lock_task_fixed_budgets = "level_lock.task_fixed_budgets";
   static const level_lock_task_positive_cash_flow =
-      'level_lock.task_positive_cash_flow';
-  static const level_lock_progress_archived = 'level_lock.progress_archived';
+      "level_lock.task_positive_cash_flow";
+  static const level_lock_progress_archived = "level_lock.progress_archived";
+  static const app = "app";
+  static const app_error = "app.error";
+  static const app_app_check = "app.app_check";
+  static const common = "common";
+  static const common_weekday_names = "common.common_weekday_names";
+  static const auth = "auth";
+  static const auth_biometric = "auth.biometric";
+  static const auth_biometric_error = "auth.biometric.error";
+  static const auth_otp = "auth.otp";
+  static const validation = "validation";
+  static const home = "home";
+  static const settings = "settings";
+  static const nav = "nav";
+  static const nav_reconcile = "nav.reconcile";
+  static const dashboard = "dashboard";
+  static const dashboard_time = "dashboard.time";
+  static const wallet = "wallet";
+  static const comment = "comment";
+  static const comment_detail = "comment.detail";
+  static const transaction = "transaction";
+  static const quick_entry_hint = "transaction.quick_entry_hint";
+  static const quick_entry_could_not_parse =
+      "transaction.quick_entry_could_not_parse";
+  static const quick_entry_daily_limit_reached =
+      "transaction.quick_entry_daily_limit_reached";
+  static const quick_entry_device_not_genuine =
+      "transaction.quick_entry_device_not_genuine";
+  static const quick_entry_mic_permission_denied =
+      "transaction.quick_entry_mic_permission_denied";
+  static const quick_entry_photo_permission_denied =
+      "transaction.quick_entry_photo_permission_denied";
+  static const quick_entry_batch_label = "transaction.quick_entry_batch_label";
+  static const quick_entry_batch_failed =
+      "transaction.quick_entry_batch_failed";
+  static const quick_entry_batch_saved = "transaction.quick_entry_batch_saved";
+  static const quick_entry_batch_save_failed =
+      "transaction.quick_entry_batch_save_failed";
+  static const quick_entry_batch_partial =
+      "transaction.quick_entry_batch_partial";
+  static const quick_entry_scan_receipt =
+      "transaction.quick_entry_scan_receipt";
+  static const quick_entry_take_photo = "transaction.quick_entry_take_photo";
+  static const quick_entry_choose_gallery =
+      "transaction.quick_entry_choose_gallery";
+  static const quick_entry_camera_not_available =
+      "transaction.quick_entry_camera_not_available";
+  static const quick_entry_mic_open_settings =
+      "transaction.quick_entry_mic_open_settings";
+  static const quick_entry_speech_unavailable =
+      "transaction.quick_entry_speech_unavailable";
+  static const quick_entry_image_unreadable =
+      "transaction.quick_entry_image_unreadable";
+  static const quick_entry_batch_limit_notice =
+      "transaction.quick_entry_batch_limit_notice";
+  static const quick_entry_voice_input = "transaction.quick_entry_voice_input";
+  static const quick_entry_voice_stop = "transaction.quick_entry_voice_stop";
+  static const quick_entry_voice_no_speech =
+      "transaction.quick_entry_voice_no_speech";
+  static const quick_entry_ai_unavailable =
+      "transaction.quick_entry_ai_unavailable";
+  static const smart_entry_preview_title_one =
+      "transaction.smart_entry_preview_title_one";
+  static const smart_entry_preview_title_many =
+      "transaction.smart_entry_preview_title_many";
+  static const smart_entry_preview_subtitle =
+      "transaction.smart_entry_preview_subtitle";
+  static const smart_entry_preview_confirm_one =
+      "transaction.smart_entry_preview_confirm_one";
+  static const smart_entry_preview_confirm_many =
+      "transaction.smart_entry_preview_confirm_many";
+  static const smart_entry_preview_apply_form =
+      "transaction.smart_entry_preview_apply_form";
+  static const smart_entry_preview_pick_category =
+      "transaction.smart_entry_preview_pick_category";
+  static const smart_entry_preview_pick_wallet =
+      "transaction.smart_entry_preview_pick_wallet";
+  static const smart_entry_preview_save_failed =
+      "transaction.smart_entry_preview_save_failed";
+  static const smart_entry_preview_save_partial =
+      "transaction.smart_entry_preview_save_partial";
+  static const smart_entry_preview_saved_one =
+      "transaction.smart_entry_preview_saved_one";
+  static const smart_entry_preview_saved_many =
+      "transaction.smart_entry_preview_saved_many";
+  static const transaction_validation = "transaction.validation";
+  static const liability = "liability";
+  static const notification = "notification";
+  static const tutorial = "tutorial";
+  static const budget = "budget";
+  static const reconciliation = "reconciliation";
+  static const report = "report";
+  static const category = "category";
+  static const sync = "sync";
+  static const profile = "profile";
+  static const profile_audit_shortcut = "profile.audit_shortcut";
+  static const profile_customer_ratings_count =
+      "profile.customer_ratings_count";
+  static const profile_calculate_ratings_info =
+      "profile.calculate_ratings_info";
+  static const guideline = "guideline";
+  static const level_lock = "level_lock";
 }

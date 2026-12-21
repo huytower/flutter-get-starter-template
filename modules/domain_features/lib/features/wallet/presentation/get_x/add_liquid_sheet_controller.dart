@@ -167,6 +167,9 @@ class AddLiquidSheetController extends PrjGetController {
         builder: (_) => WebPage(
           url: emergencyFundEbookUrl,
           title: el.tr(PrjLocaleKeys.wallet_emergency_fund),
+          enableJavaScript: true,
+          allowedHosts: appWebAllowedHosts,
+          allowedPaths: appWebAllowedPaths,
         ),
       ),
     );

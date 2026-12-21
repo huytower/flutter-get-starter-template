@@ -13,6 +13,12 @@ abstract class TransactionRepository {
     String? type,
   });
 
+  /// Commits related legs together before requesting cloud sync.
+  Future<Result<void, CcFailure>> saveTransactions(
+    List<TransactionEntity> transactions, {
+    bool Function()? canWrite,
+  });
+
   Future<Result<void, CcFailure>> createTransaction(
     TransactionEntity transaction,
   );

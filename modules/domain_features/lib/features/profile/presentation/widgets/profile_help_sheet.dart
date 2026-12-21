@@ -12,13 +12,17 @@ import '../helper/profile_help_action.dart';
 /// final action = await ProfileHelpSheet.show(context);
 /// ```
 class ProfileHelpSheet extends StatelessWidget {
-  const ProfileHelpSheet({super.key});
+  const ProfileHelpSheet({super.key, this.showRateApp = true});
 
-  static Future<ProfileHelpAction?> show(BuildContext context) =>
-      CcAdaptiveBottomSheet.show<ProfileHelpAction>(
-        context: context,
-        builder: (_) => const ProfileHelpSheet(),
-      );
+  final bool showRateApp;
+
+  static Future<ProfileHelpAction?> show(
+    BuildContext context, {
+    bool showRateApp = true,
+  }) => CcAdaptiveBottomSheet.show<ProfileHelpAction>(
+    context: context,
+    builder: (_) => ProfileHelpSheet(showRateApp: showRateApp),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,8 @@ class ProfileHelpSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final action in ProfileHelpAction.values)
-            _buildTile(context, action),
+            if (showRateApp || action != ProfileHelpAction.rateApp)
+              _buildTile(context, action),
         ],
       ),
     );

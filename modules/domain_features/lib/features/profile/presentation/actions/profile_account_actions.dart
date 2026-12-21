@@ -33,8 +33,7 @@ class ProfileAccountActions {
   Future<Result<CcUserEntity, CcFailure>> updateDisplayName(String name) =>
       _authRepository.updateDisplayName(name);
 
-  /// Guards sign-out so the user can never leave behind unsynced financial
-  /// records. Returns the reason it was refused, or null on success.
+  /// Ends the session and discards local data, including unsynced changes.
   Future<LogoutResult?> logout() async {
     final result = await _syncService.logoutSafely();
     return result == LogoutResult.success ? null : result;

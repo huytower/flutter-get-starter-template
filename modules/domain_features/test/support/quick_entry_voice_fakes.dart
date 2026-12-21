@@ -7,6 +7,7 @@ import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/contracts/navigation_bar_visibility_provider.dart';
 import 'package:domain_features/core/domain/entities/category_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/core/location/online_location_access.dart';
 import 'package:domain_features/core/quick_entry/quick_entry_intent.dart';
 import 'package:domain_features/features/category/domain/usecases/get_categories_usecase.dart';
 import 'package:domain_features/features/liability/presentation/get_x/borrow_form_controller.dart';
@@ -278,6 +279,7 @@ ExpenseFormController voiceExpenseForm(
       QuickEntryAnalytics(const CcNoopAnalytics()),
       navigationBar ?? FakeNavigationBar(),
     ),
+    OnlineLocationAccess.offline(),
   );
   form.wallets.add(voiceCash);
   form.selectedWalletId.value = voiceCash.id;

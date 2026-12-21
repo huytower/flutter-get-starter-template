@@ -131,7 +131,7 @@ class PhoneAuthBloc extends Bloc<PhoneAuthEvent, PhoneAuthState> {
 
     emit(const PhoneAuthLoading());
 
-    'Signing in with code: ${event.smsCode} for id: $_verificationId'.Log(
+    'Signing in with verificationId: $_verificationId'.Log(
       'PhoneAuthBloc',
     );
 

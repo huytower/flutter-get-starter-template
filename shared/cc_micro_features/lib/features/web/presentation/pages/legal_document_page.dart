@@ -3,6 +3,8 @@ import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'legal_document_navigation_policy.dart';
+
 /// Full-screen page showing a bundled HTML legal document (Terms of Service,
 /// Privacy Policy, ...) under a gradient app bar.
 ///
@@ -26,6 +28,7 @@ class LegalDocumentPage extends StatefulWidget {
     required this.title,
     this.languageScripts = const {},
     this.defaultScript,
+    this.allowedAssetPaths = const [],
   });
 
   /// Flutter asset path of the HTML file.
@@ -40,33 +43,46 @@ class LegalDocumentPage extends StatefulWidget {
   /// JavaScript to run when [languageScripts] has no entry for the language.
   final String? defaultScript;
 
+  /// Bundled documents linked from this page, relative to the Flutter asset root.
+  final List<String> allowedAssetPaths;
+
   @override
   State<LegalDocumentPage> createState() => _LegalDocumentPageState();
 }
 
 class _LegalDocumentPageState extends State<LegalDocumentPage> {
   late final WebViewController _controller;
+  late final LegalDocumentNavigationPolicy _navigation;
   bool _hasLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _navigation = LegalDocumentNavigationPolicy(
+      assetPath: widget.assetPath,
+      allowedAssetPaths: widget.allowedAssetPaths,
+    );
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.transparent)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) {
+          onNavigationRequest: (request) =>
+              _navigation.allowsNavigation(request.url)
+              ? NavigationDecision.navigate
+              : NavigationDecision.prevent,
+          onPageStarted: (url) {
+            _navigation.bindInitialUrl(url);
             if (mounted) setState(() => _hasLoading = true);
           },
-          onPageFinished: (_) => _onPageFinished(),
+          onPageFinished: _onPageFinished,
         ),
       )
       ..loadFlutterAsset(widget.assetPath);
   }
 
-  void _onPageFinished() {
-    if (!mounted) return;
+  void _onPageFinished(String url) {
+    if (!mounted || !_navigation.allowsNavigation(url)) return;
     setState(() => _hasLoading = false);
     final languageCode = Localizations.localeOf(context).languageCode;
     final script = widget.languageScripts[languageCode] ?? widget.defaultScript;

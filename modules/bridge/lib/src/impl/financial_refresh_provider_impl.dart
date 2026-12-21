@@ -9,6 +9,8 @@ import 'package:injectable/injectable.dart';
 /// so a feature can ask for a refresh without caring which screens are open.
 @LazySingleton(as: FinancialRefreshProvider)
 class FinancialRefreshProviderImpl implements FinancialRefreshProvider {
+  FinancialRefreshProviderImpl(this._adviceCache);
+  final AiAdviceCacheDataSource _adviceCache;
   @override
   Future<void> refreshWallets({bool showLoading = true}) async {
     if (Get.isRegistered<WalletController>()) {
@@ -147,6 +149,29 @@ class FinancialRefreshProviderImpl implements FinancialRefreshProvider {
   /// this the previous user's records stay live in their `Rx` fields.
   @override
   Future<void> releaseAllLoaded() async {
+    if (Get.isRegistered<ReportController>())
+      Get.find<ReportController>().clearForAccount();
+    if (Get.isRegistered<TransactionController>()) {
+      Get.find<TransactionController>()
+        ..wallets.clear()
+        ..walletTotal.value = 0;
+    }
+    if (Get.isRegistered<ReconciliationController>()) {
+      Get.find<ReconciliationController>()
+        ..balances.clear()
+        ..history.clear();
+    }
+    if (Get.isRegistered<ExpenseFormController>())
+      Get.find<ExpenseFormController>().clearForAccount();
+    if (Get.isRegistered<IncomeFormController>())
+      Get.find<IncomeFormController>().clearForAccount();
+    if (Get.isRegistered<InvestmentFormController>())
+      Get.find<InvestmentFormController>().clearForAccount();
+    if (Get.isRegistered<BorrowFormController>())
+      Get.find<BorrowFormController>().clearForAccount();
+    if (Get.isRegistered<LendFormController>())
+      Get.find<LendFormController>().clearForAccount();
+    await _adviceCache.clearCache();
     await _step('release wallets', () async {
       if (Get.isRegistered<WalletController>()) {
         Get.find<WalletController>().wallets.clear();

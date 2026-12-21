@@ -1,5 +1,20 @@
-/// Placeholder ebook content — swap for the real product guide once
-/// available. Points to a generic, publicly available emergency-fund
-/// explainer so the "view guide" flow is genuinely functional in the
-/// meantime rather than a dead link.
-const String emergencyFundEbookUrl = 'https://example.com/terms-of-service';
+/// Approved WebView host and routes for this app (`app-qltc.vercel.app`).
+const String appWebHost = 'app-qltc.vercel.app';
+const String appWebLoginUrl = 'https://app-qltc.vercel.app/login';
+const String appWebTermsOfServiceUrl =
+    'https://app-qltc.vercel.app/terms-of-service';
+const String appWebPrivacyPolicyUrl =
+    'https://app-qltc.vercel.app/privacy-policy';
+const String appWebDeleteAccountUrl =
+    'https://app-qltc.vercel.app/delete-account';
+
+const Set<String> appWebAllowedHosts = {appWebHost};
+const Set<String> appWebAllowedPaths = {
+  '/login',
+  '/terms-of-service',
+  '/privacy-policy',
+  '/delete-account',
+};
+
+/// Emergency fund guide URL (hosted on the approved app web domain).
+const String emergencyFundEbookUrl = appWebTermsOfServiceUrl;

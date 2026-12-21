@@ -9,6 +9,7 @@ import '../../features/report/domain/entities/ai_advice_entity.dart';
 /// Local data source for caching AI Advice responses based on transaction fingerprints.
 @lazySingleton
 class AiAdviceCacheDataSource {
+  Future<void> _pendingSave = Future.value();
   static const String _keyCachedAdviceJson = 'ai_advice_cached_json';
   static const String _keyCachedFingerprint = 'ai_advice_cached_fingerprint';
   static const String _keyCachedCurrency = 'ai_advice_cached_currency';
@@ -87,18 +88,24 @@ class AiAdviceCacheDataSource {
     required String fingerprint,
     required String targetCurrency,
     required String languageCode,
-  }) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_keyCachedAdviceJson, jsonEncode(advice.toJson()));
-      await prefs.setString(_keyCachedFingerprint, fingerprint);
-      await prefs.setString(_keyCachedCurrency, targetCurrency);
-      await prefs.setString(_keyCachedLanguage, languageCode);
-    } catch (_) {}
+  }) {
+    return _pendingSave = _pendingSave.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          _keyCachedAdviceJson,
+          jsonEncode(advice.toJson()),
+        );
+        await prefs.setString(_keyCachedFingerprint, fingerprint);
+        await prefs.setString(_keyCachedCurrency, targetCurrency);
+        await prefs.setString(_keyCachedLanguage, languageCode);
+      } catch (_) {}
+    });
   }
 
   /// Clears the cached advice.
   Future<void> clearCache() async {
+    await _pendingSave;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_keyCachedAdviceJson);

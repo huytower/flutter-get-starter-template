@@ -279,7 +279,7 @@ void main() {
       },
     );
 
-    test('leaves the amount empty when only stale rates exist', () async {
+    test('uses cached rates offline even when they are stale', () async {
       for (final provenance in [RateProvenance.staleCache]) {
         final merged = await finalizeOne(
           _json([_row(amount: 5, currencyCode: 'USD', categoryId: 'food')]),
@@ -287,7 +287,7 @@ void main() {
           repository: _FakeRateRepository(provenance: provenance),
         );
 
-        expect(merged!.amount, isNull, reason: '$provenance');
+        expect(merged!.amount, 125000, reason: '$provenance');
       }
     });
 

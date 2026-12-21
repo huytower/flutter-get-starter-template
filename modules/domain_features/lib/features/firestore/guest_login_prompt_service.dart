@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -150,7 +151,7 @@ class GuestLoginPromptService {
     try {
       final box = Hive.isBoxOpen(boxName)
           ? Hive.box<T>(boxName)
-          : await Hive.openBox<T>(boxName);
+          : await PrjHiveOpener.openBox<T>(boxName);
       if (T == TransactionModel) {
         return box.values.where((value) {
           final transaction = value as TransactionModel;

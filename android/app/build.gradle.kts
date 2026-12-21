@@ -95,12 +95,10 @@ android {
 
     buildTypes {
         getByName("release") {
-            // Use release signing config if available, otherwise debug
+            // CI can compile an unsigned bundle without access to the upload key.
             signingConfig = if (keystoreProperties.containsKey("storeFile")) {
                 signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            } else null
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -1,4 +1,14 @@
 {
+  "account_cleanup": {
+    "waiting": "しばらくお待ちください…",
+    "retry": "再試行",
+    "failed": "アカウントデータの消去を完了できませんでした。",
+    "preparing": "ログアウトを準備中…",
+    "local": "端末のデータを消去中…",
+    "stopping": "同期を停止中…",
+    "cache": "キャッシュを消去中…",
+    "signing_out": "ログアウト中…"
+  },
   "lookup_ask_date": "いつの取引ですか？",
   "lookup_ask_type": "取引の種類は？",
   "lookup_all_categories": "すべてのカテゴリ",
@@ -808,6 +818,8 @@
     "reminder_subtitle": "調整記録の通知を受信",
     "language_subtitle": "希望する言語を選択",
     "currency": "通貨単位",
+
+    "currency_rate_provider": "為替レート提供元 Frankfurter",
     "currency_subtitle": "主な通貨単位を変更",
     "currency_convert_title": "{to}に切り替えますか？",
     "currency_convert_converted": "すべての**残高・取引・予算・借入**が現在のレートで**{from}から{to}**に換算されます。",

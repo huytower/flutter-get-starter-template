@@ -36,7 +36,7 @@ String stripPhoneNumbers(String text) {
     try {
       final parsed = PhoneNumber.parse(potential, callerCountry: IsoCode.VN);
       if (parsed.isValid(type: PhoneNumberType.mobile)) {
-        '[AI_PARSING] [LOCAL] 🚫 Phone number stripped | "$potential"'.Log(
+        '[AI_PARSING] [LOCAL] 🚫 Phone number stripped'.Log(
           'QuickEntryParserHelper',
         );
         result = result.replaceFirst(potential, ' ');
@@ -51,8 +51,7 @@ String stripPhoneNumbers(String text) {
 /// Strips invoice/serial numbers from [text].
 String stripInvoiceNumbers(String text) {
   return text.replaceAllMapped(invoiceNumberPattern, (match) {
-    final stripped = match.group(0)!;
-    '[AI_PARSING] [LOCAL] 🚫 Serial/invoice number stripped | "$stripped"'.Log(
+    '[AI_PARSING] [LOCAL] 🚫 Serial/invoice number stripped'.Log(
       'QuickEntryParserHelper',
     );
     return ' ';

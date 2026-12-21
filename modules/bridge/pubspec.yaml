@@ -25,6 +25,9 @@ dependencies:
     path: ../data_config
   domain_features:
     path: ../domain_features
+  easy_localization: ^3.0.8
+  message:
+    path: ../message
   flutter:
     sdk: flutter
   get: ^4.7.3

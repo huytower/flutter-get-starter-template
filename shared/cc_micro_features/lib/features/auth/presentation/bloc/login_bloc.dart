@@ -80,18 +80,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     emit(const LoginLoading());
 
-    'Logging in with email: ${event.email}'.Log('LoginBloc');
+    'Logging in with email'.Log('LoginBloc');
 
     final result = await _loginUseCase(event.email, event.password);
 
     result.when(
       (user) async {
         await _preferenceDataSource.setTermsAccepted(true);
-        'Login success:\n'
-                '   ID: ${user.id}\n'
-                '   Email: ${user.email}\n'
-                '   Name: ${user.firstName} ${user.lastName}'
-            .Log('LoginBloc');
+        'Login success: ${user.id}'.Log('LoginBloc');
         emit(LoginSuccess(user));
       },
       (failure) {

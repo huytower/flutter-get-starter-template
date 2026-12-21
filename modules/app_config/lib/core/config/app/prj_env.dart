@@ -29,20 +29,23 @@ abstract final class PrjEnv {
   );
 
   // Diagnostics.
-  static const bool enableLogger = bool.fromEnvironment(
-    'ENABLE_LOGGER',
-    defaultValue: !kReleaseMode,
-  );
-  static const bool enableLoggerDio = bool.fromEnvironment(
-    'ENABLE_LOGGER_DIO',
-    defaultValue: !kReleaseMode,
-  );
+  static const bool enableLogger =
+      !kReleaseMode &&
+      bool.fromEnvironment('ENABLE_LOGGER', defaultValue: true);
+  static const bool enableLoggerDio =
+      !kReleaseMode &&
+      bool.fromEnvironment('ENABLE_LOGGER_DIO', defaultValue: true);
   static const bool enableCrashLogUpload = bool.fromEnvironment(
     'ENABLE_CRASH_LOG_UPLOAD',
     defaultValue: true,
   );
   // ENABLE_DEV_CRASH_LOG_VIEWER is read by `CrashLogDevOverlay`
   // (cc_micro_features) directly.
+
+  // Security / Transport.
+  static const bool enforceHttps443 =
+      !kDebugMode &&
+      bool.fromEnvironment('ENFORCE_HTTPS_443', defaultValue: true);
 
   // Navigation.
   static const String autoRouteStart = String.fromEnvironment(
@@ -60,12 +63,8 @@ abstract final class PrjEnv {
   );
 
   // Integrations (secrets in CI).
-  static const String slackCrashWebhookUrl = String.fromEnvironment(
-    'SLACK_CRASH_WEBHOOK_URL',
-  );
-  static const String slackFeedbackWebhookUrl = String.fromEnvironment(
-    'SLACK_FEEDBACK_WEBHOOK_URL',
-  );
+  static const String slackCrashWebhookUrl = String.fromEnvironment('SLACK_CRASH_WEBHOOK_URL');
+  static const String slackFeedbackWebhookUrl = String.fromEnvironment('SLACK_FEEDBACK_WEBHOOK_URL');
   static const String geminiModelName = String.fromEnvironment(
     'GEMINI_MODEL_NAME',
   );

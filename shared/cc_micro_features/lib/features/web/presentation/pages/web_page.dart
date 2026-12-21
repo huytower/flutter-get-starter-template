@@ -11,15 +11,31 @@ import '../cubit/web_cubit.dart';
 
 @RoutePage()
 class WebPage extends StatelessWidget {
-  const WebPage({super.key, this.url, this.title});
+  const WebPage({
+    super.key,
+    this.url,
+    this.title,
+    this.enableJavaScript = false,
+    this.allowedHosts = const {},
+    this.allowedPaths = const {},
+  });
 
   final String? url;
   final String? title;
+  final bool enableJavaScript;
+  final Set<String> allowedHosts;
+  final Set<String> allowedPaths;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<WebCubit>()..initController(url: url),
+      create: (context) => getIt<WebCubit>()
+        ..initController(
+          url: url,
+          enableJavaScript: enableJavaScript,
+          allowedHosts: allowedHosts,
+          allowedPaths: allowedPaths,
+        ),
       child: _WebViewPage(title: title),
     );
   }
@@ -63,7 +79,7 @@ class _WebViewPageState extends State<_WebViewPage> {
     if (state.status == CcLayoutStatus.error) {
       return Center(
         child: CcText(
-          state.errorMessage ?? 'Unknown Error',
+          el.tr(CcMfLocaleKeys.web_load_failed),
           textStyle: context.ccTextTheme.bodyMedium,
         ),
       );

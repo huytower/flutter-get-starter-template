@@ -6,6 +6,7 @@ import 'package:hive_ce/hive_ce.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import '../prj_hive_box.dart';
+import '../prj_hive_opener.dart';
 
 part 'prj_app_storage.g.dart';
 
@@ -31,8 +32,8 @@ class PrjAppStorage extends HiveObject {
   static late PrjAppStorage instance;
 
   static Future<PrjAppStorage?> register() async {
-    Hive.registerAdapter(PrjAppStorageAdapter());
-    Box<PrjAppStorage> box = await Hive.openBox<PrjAppStorage>(
+    registerAdapterOnly();
+    final Box<PrjAppStorage> box = await PrjHiveOpener.openBox<PrjAppStorage>(
       PrjHiveBox.APP_BOX_NAME,
     );
     final model = box.get(PrjHiveBox.keyDefault) ?? PrjAppStorage();
@@ -43,6 +44,12 @@ class PrjAppStorage extends HiveObject {
 
     instance = model;
     return model;
+  }
+
+  static void registerAdapterOnly() {
+    if (!Hive.isAdapterRegistered(PrjAppStorageAdapter().typeId)) {
+      Hive.registerAdapter(PrjAppStorageAdapter());
+    }
   }
 
   @HiveField(0)

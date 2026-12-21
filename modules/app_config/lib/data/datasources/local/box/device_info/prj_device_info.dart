@@ -2,6 +2,7 @@ import 'package:hive_ce/hive_ce.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import '../prj_hive_box.dart';
+import '../prj_hive_opener.dart';
 
 part 'prj_device_info.g.dart';
 
@@ -25,8 +26,10 @@ class PrjDeviceInfo extends HiveObject {
   static late PrjDeviceInfo instance;
 
   static Future<PrjDeviceInfo?> register() async {
-    Hive.registerAdapter(PrjDeviceInfoAdapter());
-    Box<PrjDeviceInfo> box = await Hive.openBox<PrjDeviceInfo>(
+    if (!Hive.isAdapterRegistered(PrjDeviceInfoAdapter().typeId)) {
+      Hive.registerAdapter(PrjDeviceInfoAdapter());
+    }
+    final Box<PrjDeviceInfo> box = await PrjHiveOpener.openBox<PrjDeviceInfo>(
       PrjHiveBox.DEVICE_BOX_NAME,
     );
     PrjDeviceInfo? model = box.get(PrjHiveBox.keyDefault);

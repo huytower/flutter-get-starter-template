@@ -1,5 +1,6 @@
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
+import 'package:domain_features/core/location/online_location_access.dart';
 import 'package:domain_features/features/category/export_category.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:domain_features/features/transaction/presentation/get_x/expense_form_controller.dart';
@@ -53,6 +54,7 @@ void main() {
         _FakeGetCategories(),
         _FakeGuidelineProgress(),
         _FakeQuickEntryHandler(),
+        OnlineLocationAccess.offline(),
       );
     });
 

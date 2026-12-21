@@ -1,8 +1,10 @@
 /// Outcome of [FinancialDataSyncService.logoutSafely].
 enum LogoutResult {
-  /// Signed out. Every record was verified as synced first, so the on-disk
-  /// financial cache was cleared and the next account starts from empty.
+  /// Signed out after discarding local data and clearing SDK persistence.
   success,
+
+  /// Local cleanup failed. Retry before switching accounts.
+  cleanupFailed,
 
   /// Device is offline — refusing so unsynced records are never abandoned.
   offline,

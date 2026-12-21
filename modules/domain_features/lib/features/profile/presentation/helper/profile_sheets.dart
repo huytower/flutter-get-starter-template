@@ -7,6 +7,7 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../category/export_category.dart';
+import '../get_x/currency_selection_controller.dart';
 import '../widgets/appearance_picker_sheet.dart';
 import '../widgets/currency_selection_sheet.dart';
 
@@ -84,8 +85,11 @@ abstract final class ProfileSheets {
     );
   }
 
-  static Future<String?> currency(BuildContext context, String current) =>
-      CurrencySelectionSheet.show(context, current);
+  static Future<String?> currency(
+    BuildContext context,
+    String current,
+    CurrencySelectionController controller,
+  ) => CurrencySelectionSheet.show(context, current, controller);
 
   static Future<({ThemeMode mode, AppStyle style})?> appearance(
     BuildContext context, {

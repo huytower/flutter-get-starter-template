@@ -8,8 +8,8 @@ import 'package:hive_ce/hive_ce.dart';
 class HiveRegistrar {
   /// Registers all adapters from all modules.
   static Future<void> registerAll() async {
-    // 1. Core/App adapters (via app_config)
-    await app_config.registerHiveAdapter();
+    // Register adapters only. Boxes are opened after migration has completed.
+    app_config.registerHiveAdaptersOnly();
 
     // 2. Feature and data adapters, from the registrars hive_ce generates in
     // each package, so a new @GenerateAdapters model needs no edit here. Both

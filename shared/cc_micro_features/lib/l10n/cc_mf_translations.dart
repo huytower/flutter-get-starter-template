@@ -12,6 +12,7 @@
 abstract final class CcMfTranslations {
   static const Map<String, dynamic> _en = {
     "mf": {
+      "web": {"load_failed": "Unable to open this page."},
       "assistant": {
         "clear": "Clear text",
         "copy": "Copy text",
@@ -106,6 +107,7 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _vi = {
     "mf": {
+      "web": {"load_failed": "Không thể mở trang này."},
       "assistant": {
         "clear": "Xóa nội dung",
         "copy": "Sao chép",
@@ -200,6 +202,7 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _ko = {
     "mf": {
+      "web": {"load_failed": "페이지를 열 수 없습니다."},
       "assistant": {
         "clear": "내용 지우기",
         "copy": "복사",
@@ -290,6 +293,7 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _ja = {
     "mf": {
+      "web": {"load_failed": "ページを開けません。"},
       "assistant": {
         "clear": "入力を消去",
         "copy": "コピー",
@@ -380,6 +384,7 @@ abstract final class CcMfTranslations {
 
   static const Map<String, dynamic> _zh = {
     "mf": {
+      "web": {"load_failed": "无法打开此页面。"},
       "assistant": {
         "clear": "清空内容",
         "copy": "复制",

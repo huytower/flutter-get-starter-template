@@ -70,6 +70,34 @@ class TransactionRepositoryImpl
       });
 
   @override
+  Future<Result<void, CcFailure>> saveTransactions(
+    List<TransactionEntity> transactions, {
+    bool Function()? canWrite,
+  }) {
+    final revision = _syncService.sessionRevision;
+    bool hasCurrentSession() => revision == _syncService.sessionRevision;
+    return safeRequest(() async {
+      final pending = <TransactionModel>[];
+      for (final transaction in transactions) {
+        final existing = await _local.getById(transaction.id);
+        final model = TransactionModel.fromEntity(transaction);
+        pending.add(
+          model.copyWithSyncMetadata(
+            existing?.syncMetadata.withLocalChange(transaction.id) ??
+                SyncMetadata.pending(transaction.id),
+          ),
+        );
+      }
+      await _local.putAll(
+        pending,
+        canWrite: () => hasCurrentSession() && (canWrite?.call() ?? true),
+        hasCurrentSession: hasCurrentSession,
+      );
+      unawaited(_syncService.syncAll());
+    });
+  }
+
+  @override
   Future<Result<void, CcFailure>> createTransaction(
     TransactionEntity transaction,
   ) {

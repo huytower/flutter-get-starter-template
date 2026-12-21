@@ -15,6 +15,7 @@ class TermsOfServicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return LegalDocumentPage(
       assetPath: 'assets/legal/terms_of_service.html',
+      allowedAssetPaths: const ['assets/legal/privacy_policy.html'],
       title: el.tr(PrjLocaleKeys.profile_terms),
       languageScripts: LegalDocumentScripts.byLanguage,
       defaultScript: LegalDocumentScripts.fallback,

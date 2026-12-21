@@ -124,8 +124,12 @@ class WalletLedger {
   /// Transactions in a reconciled period ([ReconciledPeriodLock]) are preserved
   /// (not deleted) to protect closed historical balances.
   Future<Result<void, CcFailure>> removeTransactionsOf(String walletId) async {
-    final lockedUntil = await _periodLock.lockedUntil();
-    final all = (await _transactions.getListTransactions()).tryGetSuccess();
+    final lockResult = await _periodLock.readLock();
+    if (lockResult.isError()) return Error(lockResult.tryGetError()!);
+    final lockedUntil = lockResult.tryGetSuccess();
+    final result = await _transactions.getListTransactions();
+    if (result.isError()) return Error(result.tryGetError()!);
+    final all = result.tryGetSuccess();
     final targets = (all ?? const <TransactionEntity>[])
         .where(
           (t) =>
@@ -146,7 +150,6 @@ class WalletLedger {
 
     return const Success(null);
   }
-
 
   /// Opening balance ± each transaction, converted to the wallet's currency.
   Future<int> _bookBalance(

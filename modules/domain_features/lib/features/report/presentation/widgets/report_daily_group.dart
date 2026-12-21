@@ -153,7 +153,7 @@ class _ReportDailyGroupState extends State<ReportDailyGroup> {
         totalDaily,
         currencyCode: currencyCode,
       );
-      '[ReportDailyGroup] date=${widget.date} totalDaily=$totalDaily currencyCode=$currencyCode formatted=$amountText'
+      '[ReportDailyGroup] date=${widget.date} count=${widget.transactions.length} currencyCode=$currencyCode'
           .Log('ReportDailyGroup');
 
       return Container(

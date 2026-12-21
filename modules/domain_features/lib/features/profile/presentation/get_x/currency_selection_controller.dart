@@ -14,13 +14,26 @@ class CurrencySelectionController extends PrjGetController {
 
   final CurrencyConversionService _conversionService;
 
-  final RxString primaryCurrencyCode = 'VND'.obs;
+  final RxString primaryCurrencyCode = 'USD'.obs;
   final RxBool showHiddenTags = false.obs;
   final RxMap<String, int> convertedAmounts = <String, int>{}.obs;
   final RxMap<String, bool> loadingRateByCurrency = <String, bool>{}.obs;
   bool _initialized = false;
 
   bool get hasInitialized => _initialized;
+
+  void beginSelection(String initialCurrencyCode) {
+    _initialized = false;
+    showHiddenTags.value = false;
+    loadInitialCurrency(initialCurrencyCode);
+  }
+
+  void endSelection() {
+    _activeRequest = null;
+    _initialized = false;
+    convertedAmounts.clear();
+    loadingRateByCurrency.clear();
+  }
 
   void loadInitialCurrency(String initialCurrencyCode) {
     if (_initialized) return;
@@ -31,7 +44,13 @@ class CurrencySelectionController extends PrjGetController {
     unawaited(loadConvertedRates());
   }
 
+  bool canSelectCurrency(String code) =>
+      code == primaryCurrencyCode.value ||
+      (loadingRateByCurrency[code] == false &&
+          (convertedAmounts[code] ?? 0) > 0);
+
   void setPrimaryCurrency(String code) {
+    if (!canSelectCurrency(code)) return;
     final normalized = CurrencyConstants.validateCurrencyCode(code);
     if (primaryCurrencyCode.value.toUpperCase() == normalized) return;
     primaryCurrencyCode.value = normalized;

@@ -12,7 +12,7 @@ class WebState extends Equatable {
     this.controller,
     this.status = CcLayoutStatus.loading,
     this.errorMessage,
-    this.url = 'https://flutter.dev',
+    this.url = '',
   });
 
   factory WebState.init() => const WebState();

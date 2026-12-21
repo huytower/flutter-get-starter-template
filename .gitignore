@@ -96,6 +96,7 @@ docs/tech/api/
 .pub-cache/
 /build/
 pubspec.lock
+!/pubspec.lock
 .android/
 # Exclude generated files globally, but allow specific modules
 **/*.g.dart

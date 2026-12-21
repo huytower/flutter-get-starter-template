@@ -56,7 +56,9 @@ class CreateWalletTransferUseCase {
     }
     if (params.sourceWalletId == params.destinationWalletId) {
       return const Error(
-        CcValidationFailure('transaction.validation.transfer_wallets_different'),
+        CcValidationFailure(
+          'transaction.validation.transfer_wallets_different',
+        ),
       );
     }
     if (params.date.isAfter(DateTime.now())) {
@@ -85,14 +87,20 @@ class CreateWalletTransferUseCase {
       );
     }
 
-    final sourceAmount = await _convertAmount(
+    final sourceConversion = await _convertAmount(
       params.amount,
       source.currencyCode,
     );
-    final destinationAmount = await _convertAmount(
+    if (sourceConversion.isError())
+      return Error(sourceConversion.tryGetError()!);
+    final sourceAmount = sourceConversion.tryGetSuccess()!;
+    final destinationConversion = await _convertAmount(
       params.amount,
       destination.currencyCode,
     );
+    if (destinationConversion.isError())
+      return Error(destinationConversion.tryGetError()!);
+    final destinationAmount = destinationConversion.tryGetSuccess()!;
     final balanceResult = await _getWalletBookBalance(source.id);
     if (balanceResult.isError()) return Error(balanceResult.tryGetError()!);
     final currentBookBal = balanceResult.tryGetSuccess()!;
@@ -126,18 +134,11 @@ class CreateWalletTransferUseCase {
       currencyCode: destination.currencyCode,
     );
 
-    final sourceSave = await _transactionRepository.createTransaction(
+    final saved = await _transactionRepository.saveTransactions([
       sourceLeg,
-    );
-    if (sourceSave.isError()) return Error(sourceSave.tryGetError()!);
-
-    final destinationSave = await _transactionRepository.createTransaction(
       destinationLeg,
-    );
-    if (destinationSave.isError()) {
-      await _transactionRepository.deleteTransaction(sourceLeg.id);
-      return Error(destinationSave.tryGetError()!);
-    }
+    ]);
+    if (saved.isError()) return saved;
 
     await _walletRepository.updateWallet(
       source.copyWith(updatedAt: DateTime.now()),
@@ -148,16 +149,19 @@ class CreateWalletTransferUseCase {
     return const Success(null);
   }
 
-  Future<int> _convertAmount(int amount, String currencyCode) async {
+  Future<Result<int, CcFailure>> _convertAmount(
+    int amount,
+    String currencyCode,
+  ) async {
     if (CurrencyConstants.currentPrimaryCurrency.toUpperCase() ==
         currencyCode.toUpperCase()) {
-      return amount;
+      return Success(amount);
     }
     final result = await _conversionService.convertAmount(
       amount: amount,
       fromCurrency: CurrencyConstants.currentPrimaryCurrency,
       toCurrency: currencyCode,
     );
-    return result.tryGetSuccess() ?? amount;
+    return result;
   }
 }

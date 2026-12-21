@@ -21,6 +21,17 @@ import '../../support/no_reconciliations.dart';
 ///   Edit the cash leg to 5,000,000 → both legs become 5,000,000.
 
 class _Transactions implements TransactionRepository {
+  @override
+  Future<Result<void, CcFailure>> saveTransactions(
+    List<TransactionEntity> transactions, {
+    bool Function()? canWrite,
+  }) async {
+    for (final item in transactions) {
+      saved[item.id] = item;
+    }
+    return const Success(null);
+  }
+
   _Transactions(this.all);
 
   final List<TransactionEntity> all;

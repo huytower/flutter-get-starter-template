@@ -17,7 +17,5 @@ class ExchangeRateResult {
 
   bool get requiresFreshnessWarning => provenance == RateProvenance.staleCache;
 
-  bool get hasSafeForPersistedConversion =>
-      provenance == RateProvenance.freshCache ||
-      provenance == RateProvenance.network;
+  bool get hasSafeForPersistedConversion => hasUsable;
 }

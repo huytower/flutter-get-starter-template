@@ -1,2 +1,1 @@
 enum GuestLoginPrompt { firstReminder, finalWarning }
-

@@ -31,6 +31,10 @@ import 'smart_suggestion_source.dart';
 import 'suggestion_prefill_mixin.dart';
 import 'transaction_form_controller.dart';
 
+part 'income_category_actions.dart';
+part 'income_form_submission.dart';
+part 'income_suggestion_loading.dart';
+
 const String _debugTag = 'IncomeCategoryScroll';
 
 @injectable
@@ -50,6 +54,18 @@ class IncomeFormController extends TransactionFormController
     this,
     quickEntryHandler,
   );
+
+  @override
+  void clearFeatureStateForAccount() {
+    selectedCategory.value = null;
+    unifiedItems.clear();
+    _cachedCategories.clear();
+    pendingPrefillCategoryId.value = null;
+    billMatchSuggestion.value = null;
+    _recentIncomes = [];
+    _lastRecordedCatTime.clear();
+    _monthlySuggestionLoaded = false;
+  }
 
   final TransactionRepository _transactionRepository;
   final GetCategoriesUseCase _getCategories;
@@ -112,58 +128,10 @@ class IncomeFormController extends TransactionFormController
     ever(selectedCategory, (_) => _scrollToSelected());
   }
 
-  Future<void> _loadAll() async {
-    hasLoadingCategories.value = true;
-    hasLoadingUnified.value = true;
-
-    try {
-      await _loadCategories();
-      await loadSuggestions();
-      await _loadRecentIncomes();
-      await _rebuildUnifiedItems();
-    } catch (_) {
-    } finally {
-      hasLoadingCategories.value = false;
-      hasLoadingUnified.value = false;
-    }
-
-    if (hasEditing && editingTransaction != null) {
-      _resolveCategoryForEdit(editingTransaction!);
-    } else if (unifiedItems.isNotEmpty &&
-        selectedCategory.value == null &&
-        !hasEditing &&
-        quickEntry.quickEntryController.text.isEmpty) {
-      final first = unifiedItems.first;
-      final cat = getCachedCategoryById(first.categoryId);
-      if (cat != null) setCategory(cat);
-    }
-  }
-
   @override
   void loadForEdit(TransactionEntity transaction) {
     super.loadForEdit(transaction);
     _resolveCategoryForEdit(transaction);
-  }
-
-  void _resolveCategoryForEdit(TransactionEntity transaction) {
-    if (transaction.categoryId.isNotEmpty) {
-      final category = getCachedCategoryById(transaction.categoryId);
-      if (category != null) {
-        setCategory(category);
-        return;
-      }
-    }
-    clearCategorySelection();
-  }
-
-  Future<void> _loadRecentIncomes() async {
-    final result = await _transactionRepository.getTransactions(
-      const CcPaginationRequest(page: 1, itemsPerPage: 100),
-      type: TransactionType.income,
-    );
-    result.when((transactions) {
-      _recentIncomes = transactions;
-    }, (_) {});
   }
 
   List<TransactionEntity> _recentIncomes = [];
@@ -224,145 +192,7 @@ class IncomeFormController extends TransactionFormController
   @override
   void dismissActiveSuggestion() => dismissBillMatch();
 
-  Future<void> _rebuildUnifiedItems() async {
-    // Track selected category before rebuild to preserve scroll position
-    final selectedId = selectedCategory.value?.id;
-
-    final result = await _getCategories();
-    final allCats = result.tryGetSuccess() ?? [];
-    final incomeCats = allCats
-        .where((c) => c.type == CategoryType.income && c.hasEnabled)
-        .toList();
-
-    // Check if selected category still exists and is enabled
-    final selectedCategoryStillExists = incomeCats.any(
-      (c) => c.id == selectedId,
-    );
-    if (!selectedCategoryStillExists && selectedId != null) {
-      // Clear selection if category no longer exists or is disabled
-      selectedCategory.value = null;
-    }
-
-    // Clear old keys that are no longer in the new list
-    final newIds = incomeCats.map((c) => 'cat_${c.id}').toSet();
-    _itemKeys.removeWhere((id, key) => !newIds.contains(id));
-
-    // Map of CategoryID -> Last used Date
-    final lastUsedCat = <String, DateTime>{};
-
-    for (final tx in _recentIncomes) {
-      final txTime = DateTime.fromMicrosecondsSinceEpoch(
-        int.tryParse(tx.id.split('_').first) ?? tx.date.microsecondsSinceEpoch,
-      );
-      if (tx.categoryId.isNotEmpty) {
-        final current = lastUsedCat[tx.categoryId];
-        if (current == null || txTime.isAfter(current)) {
-          lastUsedCat[tx.categoryId] = txTime;
-        }
-      }
-    }
-
-    _lastRecordedCatTime.forEach((catId, time) {
-      final current = lastUsedCat[catId];
-      if (current == null || time.isAfter(current)) {
-        lastUsedCat[catId] = time;
-      }
-    });
-
-    final items = <UnifiedCategoryItem>[];
-
-    // Tie-breaking order when lastActivityAt is the same (i.e. no history yet):
-    // the life-stage order for the user's birth year, so a first-time user sees
-    // the income sources people of their age actually have first (e.g. Allowance
-    // for a student, Salary for a working adult). Categories not in that list
-    // follow in seed order.
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
-    final ageOrder = CategoryAgeOrder.incomeOrder(settings.birthYear);
-
-    for (var i = 0; i < incomeCats.length; i++) {
-      final c = incomeCats[i];
-      final lastActivity = lastUsedCat[c.id] ?? DateTime(2000);
-      final ageIndex = ageOrder.indexOf(c.nameKey);
-      items.add(
-        UnifiedCategoryItem(
-          id: 'cat_${c.id}',
-          categoryId: c.id,
-          nameKey: c.nameKey,
-          iconCode: c.iconCode,
-          iconFamily: c.iconFamily,
-          lastActivityAt: lastActivity,
-          hasBudget: false,
-          initialOrder: ageIndex >= 0 ? ageIndex : ageOrder.length + i,
-        ),
-      );
-    }
-
-    // Sort strategy:
-    // 1. Primary: Most recently used (lastActivityAt descending)
-    // 2. Secondary: life-stage order (initialOrder ascending) for a stable first launch
-    items.sort((a, b) {
-      final activityCompare = b.lastActivityAt.compareTo(a.lastActivityAt);
-      if (activityCompare != 0) return activityCompare;
-      return a.initialOrder.compareTo(b.initialOrder);
-    });
-
-    unifiedItems.assignAll(items);
-
-    // Scroll to selected category after rebuild if it still exists
-    if (selectedCategoryStillExists && selectedId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollToSelected();
-      });
-    } else if (!selectedCategoryStillExists) {
-      // Reset scroll to start if selected category no longer exists
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (categoryScrollController.hasClients &&
-            categoryScrollController.positions.isNotEmpty) {
-          categoryScrollController.animateTo(
-            0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-          );
-        }
-      });
-    }
-  }
-
   int? _pendingScrollIndex;
-
-  void _scrollToSelected() {
-    if (unifiedItems.isEmpty) return;
-    if (!categoryScrollController.hasClients ||
-        categoryScrollController.positions.isEmpty)
-      return;
-
-    final category = selectedCategory.value;
-    if (category == null) return;
-
-    final index = unifiedItems.indexWhere(
-      (item) => item.categoryId == category.id,
-    );
-    if (index == -1) return;
-
-    _pendingScrollIndex = index;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_pendingScrollIndex == index) {
-        revealCategoryGridItem(
-          scrollController: categoryScrollController,
-          index: index,
-          itemCount: unifiedItems.length,
-        );
-      }
-    });
-  }
-
-  Future<void> _loadCategories() async {
-    final result = await _getCategories();
-    result.when((categories) {
-      _cachedCategories.assignAll(categories);
-    }, (error) {});
-  }
 
   CategoryEntity? getCachedCategoryById(String id) {
     return _cachedCategories.firstWhereOrNull((c) => c.id == id);
@@ -433,98 +263,5 @@ class IncomeFormController extends TransactionFormController
   }
 
   @override
-  Future<void> submitForm(BuildContext context) async {
-    if (hasSubmitting.value || !canSubmit) return;
-    hasSubmitting.value = true;
-
-    final categoryId = selectedCategory.value?.id ?? '';
-    final categoryLabel = selectedCategory.value != null
-        ? el.tr(selectedCategory.value!.nameKey)
-        : '';
-    final amount = int.tryParse(amountStr.value) ?? 0;
-
-    final lastCategory = selectedCategory.value;
-    if (categoryId.isNotEmpty)
-      _lastRecordedCatTime[categoryId] = DateTime.now();
-
-    final result = hasEditing
-        ? await getIt<UpdateTransactionUseCase>().call(
-            UpdateTransactionParams(
-              original: editingTransaction!,
-              amount: amount,
-              categoryId: categoryId,
-              categoryLabel: categoryLabel,
-              categoryIconCode: selectedCategory.value?.iconCode,
-              categoryIconFamily: selectedCategory.value?.iconFamily,
-              walletId: selectedWalletId.value ?? '',
-              note: composeNote(),
-              date: date.value,
-            ),
-          )
-        : await getIt<CreateTransactionUseCase>().call(
-            CreateTransactionParams(
-              type: TransactionType.income,
-              amount: amount,
-              categoryId: categoryId,
-              categoryLabel: categoryLabel,
-              categoryIconCode: selectedCategory.value?.iconCode,
-              categoryIconFamily: selectedCategory.value?.iconFamily,
-              walletId: selectedWalletId.value ?? '',
-              note: composeNote(),
-              date: date.value,
-            ),
-          );
-    final settings = await getIt<GetProfileSettingsUseCase>().call();
-    hasSubmitting.value = false;
-    if (!context.mounted) return;
-
-    final savedAmount = MoneyFormatter.formatWithSymbol(
-      amount,
-      currencyCode: settings.currencyCode,
-    );
-    final messageText = el.tr(
-      hasEditing
-          ? PrjLocaleKeys.transaction_income_updated
-          : PrjLocaleKeys.transaction_income_saved,
-      namedArgs: {'amount': savedAmount},
-    );
-
-    result.when(
-      (_) async {
-        if (context.mounted) {
-          CcSnackBarHelper.showSuccessSnackBar(
-            context: context,
-            message: messageText,
-          );
-        }
-        if (hasEditing) {
-          onEditSaved?.call();
-        } else {
-          await resetForm();
-          if (lastCategory != null) {
-            setCategory(lastCategory);
-            // Reset scroll to start since the category is now at index 0
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (categoryScrollController.hasClients &&
-                  categoryScrollController.positions.isNotEmpty) {
-                categoryScrollController.jumpTo(0);
-              }
-            });
-          }
-        }
-        await refreshParent();
-        if (!hasEditing && context.mounted) {
-          unawaited(getIt<GuestLoginPromptService>().maybeShow(context));
-        }
-      },
-      (error) {
-        if (context.mounted) {
-          CcSnackBarHelper.showErrorSnackBar(
-            context: context,
-            message: el.tr(error.message),
-          );
-        }
-      },
-    );
-  }
+  Future<void> submitForm(BuildContext context) => _performSubmitForm(context);
 }

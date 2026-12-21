@@ -53,6 +53,15 @@ class _Wallets implements WalletRepository {
 }
 
 class _Transactions implements TransactionRepository {
+  @override
+  Future<Result<void, CcFailure>> saveTransactions(
+    List<TransactionEntity> transactions, {
+    bool Function()? canWrite,
+  }) async {
+    created.addAll(transactions);
+    return const Success(null);
+  }
+
   final created = <TransactionEntity>[];
 
   @override

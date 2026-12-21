@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' show CcNoopCrashReporter;
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
 import 'package:domain_features/features/firestore/pending_cloud_deletes.dart';
@@ -72,6 +73,7 @@ void main() {
   late WalletRepositoryImpl repository;
 
   setUpAll(() async {
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     dir = await Directory.systemTemp.createTemp('offline_changes');
     Hive.init(dir.path);
     await PrjAppStorage.register();

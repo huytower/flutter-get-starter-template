@@ -63,7 +63,7 @@ void main() {
     );
   });
 
-  test('clearIn resets the account fields but keeps the currency', () {
+  test('clearIn resets account fields including its selected currency', () {
     final storage = _storage(
       auditDay: 2,
       birthYear: 1990,
@@ -83,7 +83,7 @@ void main() {
     expect(storage.hasPaidVip, isNull, reason: 'paid VIP stays with its buyer');
     expect(storage.completedGuidelineTaskIds, isNull);
     expect(storage.levelFeatureAnchorAt, now);
-    expect(storage.currencyCode, 'USD');
+    expect(storage.currencyCode, isNull);
   });
 
   test('applyTo and fromStorage round-trip through JSON', () {

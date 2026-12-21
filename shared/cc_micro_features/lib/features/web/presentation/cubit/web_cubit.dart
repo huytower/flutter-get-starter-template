@@ -11,43 +11,86 @@ import 'web_state.dart';
 class WebCubit extends Cubit<WebState> {
   WebCubit() : super(WebState.init());
 
-  /// [url] overrides the page currently loaded — defaults to the previous
-  /// state's url (or [WebState.init]'s default) when omitted, so existing
-  /// callers keep working unchanged.
-  void initController({String? url}) {
+  /// [url] overrides the page currently loaded; an empty/invalid URL fails
+  /// closed with [CcLayoutStatus.error].
+  Future<void> initController({
+    String? url,
+    bool enableJavaScript = false,
+    Set<String> allowedHosts = const {},
+    Set<String> allowedPaths = const {},
+  }) async {
     final targetUrl = url ?? state.url;
-    final controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0x00000000))
-      ..setNavigationDelegate(
+    final origin = Uri.tryParse(targetUrl);
+    if (origin == null ||
+        !allowsNavigation(
+          origin,
+          targetUrl,
+          allowedHosts: allowedHosts,
+          allowedPaths: allowedPaths,
+        )) {
+      emit(state.copyWith(status: CcLayoutStatus.error));
+      return;
+    }
+    try {
+      final controller = WebViewController();
+      await controller.setJavaScriptMode(
+        enableJavaScript
+            ? JavaScriptMode.unrestricted
+            : JavaScriptMode.disabled,
+      );
+      await controller.setBackgroundColor(const Color(0x00000000));
+      await controller.setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (int progress) {
-            // Update loading bar if needed.
-          },
-          onPageStarted: (String url) {
-            emit(state.copyWith(status: CcLayoutStatus.loading, url: url));
-          },
-          onPageFinished: (String url) {
-            emit(state.copyWith(status: CcLayoutStatus.success, url: url));
-          },
-          onWebResourceError: (WebResourceError error) {
-            emit(
-              state.copyWith(
-                status: CcLayoutStatus.error,
-                errorMessage: error.description,
-              ),
-            );
-          },
-          onNavigationRequest: (NavigationRequest request) {
-            if (request.url.startsWith('https://www.youtube.com/')) {
-              return NavigationDecision.prevent;
-            }
-            return NavigationDecision.navigate;
+          onNavigationRequest: (request) => allowsNavigation(
+            origin,
+            request.url,
+            allowedHosts: allowedHosts,
+            allowedPaths: allowedPaths,
+          )
+              ? NavigationDecision.navigate
+              : NavigationDecision.prevent,
+          onPageStarted: (_) => _setStatus(CcLayoutStatus.loading),
+          onPageFinished: (_) => _setStatus(CcLayoutStatus.success),
+          onWebResourceError: (error) {
+            if (error.isForMainFrame != false) _setStatus(CcLayoutStatus.error);
           },
         ),
-      )
-      ..loadRequest(Uri.parse(targetUrl));
+      );
+      if (isClosed) return;
+      emit(state.copyWith(controller: controller, url: targetUrl));
+      await controller.loadRequest(origin);
+    } catch (_) {
+      _setStatus(CcLayoutStatus.error);
+    }
+  }
 
-    emit(state.copyWith(controller: controller, url: targetUrl));
+  void _setStatus(CcLayoutStatus status) {
+    if (!isClosed) emit(state.copyWith(status: status));
+  }
+
+  static bool allowsNavigation(
+    Uri origin,
+    String target, {
+    Set<String> allowedHosts = const {},
+    Set<String> allowedPaths = const {},
+  }) {
+    final uri = Uri.tryParse(target);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.port != 443 ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        origin.scheme != uri.scheme ||
+        origin.host != uri.host ||
+        origin.port != uri.port) {
+      return false;
+    }
+    if (allowedHosts.isNotEmpty && !allowedHosts.contains(uri.host)) {
+      return false;
+    }
+    if (allowedPaths.isNotEmpty && !allowedPaths.contains(uri.path)) {
+      return false;
+    }
+    return true;
   }
 }

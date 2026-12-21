@@ -30,7 +30,7 @@ class PrjHiveBox {
   static const int APP_TRACK_LOG_TYPE_ID = 4;
   static const int EXCHANGE_RATE_TYPE_ID = 13;
 
-  // Financial data (encrypted)
+  // Financial data
   static const int WALLET_TYPE_ID = 5;
   static const int CATEGORY_TYPE_ID = 6;
   static const int TRANSACTION_TYPE_ID = 7;
@@ -51,7 +51,7 @@ class PrjHiveBox {
   static const String TRACK_LOG_BOX_NAME = 'track_log';
   static const String EXCHANGE_RATE_BOX_NAME = 'exchange_rates';
 
-  // Financial boxes (encrypted)
+  // Financial boxes
   static const String WALLET_BOX_NAME = 'wallet';
   static const String CATEGORY_BOX_NAME = 'category';
   static const String TRANSACTION_BOX_NAME = 'transaction';
@@ -94,6 +94,13 @@ class PrjHiveBox {
     RECONCILIATION_BOX_NAME,
     LIABILITY_BOX_NAME,
   ];
+
+  /// List of all encrypted box names (6 financial boxes + application metadata).
+  static const List<String> encryptedBoxes = [...financialBoxes, APP_BOX_NAME];
+
+  /// Returns true if [boxName] stores sensitive data and must be encrypted.
+  static bool hasEncryptedBox(String boxName) =>
+      encryptedBoxes.contains(boxName);
 
   /// List of all non-financial box names.
   static const List<String> nonFinancialBoxes = [

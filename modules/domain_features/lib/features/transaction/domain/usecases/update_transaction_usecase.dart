@@ -99,9 +99,13 @@ class UpdateTransactionUseCase {
         CcValidationFailure(PrjLocaleKeys.transaction_validation_edit_window),
       );
     }
-    final legs = await _legs.legsOf(original);
+    final legsResult = await _legs.legsOf(original);
+    if (legsResult.isError()) return Error(legsResult.tryGetError()!);
+    final legs = legsResult.tryGetSuccess()!;
     await _legs.trace('UpdateTransaction', legs);
-    if (await _legs.hasReconciled(legs)) {
+    final lockResult = await _legs.hasReconciled(legs);
+    if (lockResult.isError()) return Error(lockResult.tryGetError()!);
+    if (lockResult.tryGetSuccess()!) {
       return const Error(
         CcValidationFailure(PrjLocaleKeys.transaction_validation_reconciled),
       );
@@ -144,9 +148,8 @@ class UpdateTransactionUseCase {
         fromCurrency: inputCurrency,
         toCurrency: wallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalAmount = convResult.tryGetSuccess()!;
     }
 
     if (original.type == TransactionType.expense) {
@@ -194,14 +197,11 @@ class UpdateTransactionUseCase {
     final mirrors = await _legs.mirrorsFor(updated);
     if (mirrors.isError()) return Error(mirrors.tryGetError()!);
 
-    final result = await _transactionRepository.updateTransaction(updated);
-    if (result.isError()) {
-      return Error(result.tryGetError()!);
-    }
-    for (final mirror in mirrors.tryGetSuccess()!) {
-      final saved = await _transactionRepository.updateTransaction(mirror);
-      if (saved.isError()) return Error(saved.tryGetError()!);
-    }
+    final result = await _transactionRepository.saveTransactions([
+      updated,
+      ...mirrors.tryGetSuccess()!,
+    ]);
+    if (result.isError()) return Error(result.tryGetError()!);
     await _legs.trace('UpdateTransaction', [
       updated,
       ...mirrors.tryGetSuccess()!,

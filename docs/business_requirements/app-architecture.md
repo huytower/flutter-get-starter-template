@@ -40,10 +40,10 @@ Packages, local storage and sync, interface conventions, themes, localization an
   the device). Online, the next `syncAll()` deletes it in Firestore right away (a wallet is deleted at once when
   online); offline, the delete waits and is applied as soon as the device is back online. Until then the pull
   skips the queued documents, so a deleted record never comes back after a restart or sign-in, and queued
-  deletes count as pending (sync badge, logout guard). Transactions use soft delete (a `deletedAt` stamp that
+  deletes count as pending in the sync badge. Transactions use soft delete (a `deletedAt` stamp that
   syncs like any edit). Signing out after a verified sync, or another account taking the device over, clears
   the queue together with the local data.
-- **Logout safety**: logout is blocked while the device is offline or records (including account settings and queued deletes) are still pending upload, so local data cannot be lost by signing out.
+- **Logout safety**: explicit logout is allowed offline and during synchronization. It invalidates the previous session, stops subsequent sync work and discards local financial records, account settings and queued deletes, including changes not yet uploaded. The cloud account is retained. A new account loads only after local cleanup. A request already accepted by the server cannot be recalled.
 - **Data Caching**: Category and wallet lists are read from local storage - no API fetch on every screen open
 - **Performance Target**: Transaction entry must be fast and easy
 
@@ -77,7 +77,7 @@ Packages, local storage and sync, interface conventions, themes, localization an
 ## Localization
 - **Languages**: Vietnamese (default), English, Japanese, Korean, Chinese
 - **Currencies**: VND (default), USD, JPY, EUR, KRW, CNY
-  - **One book currency.** The whole book (wallets, transactions, budgets, liabilities, reconciliations) is kept in the primary currency chosen in Profile; the initial choice is detected from the device region/locale (or GPS country, see [Privacy](accounts-privacy.md#privacy-location-data)). Amounts are added and subtracted as typed, with no conversion.
+  - **One book currency.** The whole book (wallets, transactions, budgets, liabilities, reconciliations) is kept in the primary currency chosen in Profile; the initial choice is USD when first launched offline. Location permission and region refinement wait for connectivity. Online, region/GPS suggestions require a usable exchange rate before changing currency (see [Privacy](accounts-privacy.md#privacy-location-data)). Amounts are added and subtracted as typed, with no conversion.
   - **Whole units only — no cents, no decimals.** Every amount is an integer number of units of the book currency, in every currency: USD 4.99, EUR 0.50 or CNY 12.80 cannot be recorded (enter 5, 1, 13). This is a deliberate product limit, kept on purpose: a book without fractions adds up exactly, but any conversion between currencies has to round, which is where figures drift (see next point).
   - **Changing the primary currency converts the whole book once** at the current rate. The user is asked to confirm first; the confirmation sheet (`CurrencyConvertSheet`) lists the conversion and rounding rules below as bullets, styled like the reconciliation guide.
     - Each converted amount is rounded to the nearest whole unit.

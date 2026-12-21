@@ -25,9 +25,13 @@ class DeleteTransactionUseCase {
   static const _tag = 'DeleteTransaction';
 
   Future<Result<void, CcFailure>> call(TransactionEntity transaction) async {
-    final legs = await _legs.legsOf(transaction);
+    final legsResult = await _legs.legsOf(transaction);
+    if (legsResult.isError()) return Error(legsResult.tryGetError()!);
+    final legs = legsResult.tryGetSuccess()!;
     await _legs.trace(_tag, legs);
-    if (await _legs.hasReconciled(legs)) {
+    final lockResult = await _legs.hasReconciled(legs);
+    if (lockResult.isError()) return Error(lockResult.tryGetError()!);
+    if (lockResult.tryGetSuccess()!) {
       '[$_tag] refused: a leg is reconciled'.Log(_tag);
       return const Error(
         CcValidationFailure(PrjLocaleKeys.transaction_validation_reconciled),

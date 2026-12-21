@@ -52,7 +52,10 @@ export 'core/enum/environment.dart';
 // Local Data Sources
 export 'data/datasources/local/box/app_storage/prj_app_storage.dart';
 export 'data/datasources/local/box/device_info/prj_device_info.dart';
+export 'data/datasources/local/box/hive_encryption_migration.dart';
+export 'data/datasources/local/box/hive_key_store.dart';
 export 'data/datasources/local/box/prj_hive_box.dart';
+export 'data/datasources/local/box/prj_hive_opener.dart';
 export 'data/datasources/local/box/register_hive_adapter.dart';
 
 // Remote Data Sources

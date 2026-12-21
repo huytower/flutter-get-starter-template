@@ -246,7 +246,7 @@ class QuickEntryVoiceInput {
             PrjLocaleKeys.quick_entry_voice_no_speech;
         return;
       }
-      '[VoiceWorkflow] 🚀 Submitting voice result | text="$text"'.Log(
+      '[VoiceWorkflow] 🚀 Submitting voice result | length=${text.length}'.Log(
         'QuickEntryInput',
       );
       unawaited(_session.submitQuickEntry(context));

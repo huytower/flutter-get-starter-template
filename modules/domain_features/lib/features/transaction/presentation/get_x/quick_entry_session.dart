@@ -204,9 +204,8 @@ class QuickEntrySession with WidgetsBindingObserver {
   /// Fills the form with whichever fields [result] resolved; a null field is
   /// left at the form's existing default for the user to fill in by hand.
   void applyQuickEntryParse(ParsedTransactionEntity result) {
-    '[AI_PARSING] 📥 Applying parse result | result=${result.toJson()}'.Log(
-      'QuickEntrySession',
-    );
+    '[AI_PARSING] 📥 Applying parse result | hasAmount=${result.amount != null} category=${result.categoryId} wallet=${result.walletId}'
+        .Log('QuickEntrySession');
     host.amountStr.value = result.amount?.toString() ?? '0';
     if (result.categoryId != null) {
       host.applyQuickEntryCategory(result.categoryId!);

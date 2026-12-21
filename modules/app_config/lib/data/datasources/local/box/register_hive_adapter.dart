@@ -1,10 +1,22 @@
-
 import 'package:app_config/data/adapters/domain_user_entity_adapter.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:hive_ce/hive_ce.dart';
 
 import 'app_storage/prj_app_storage.dart';
 import 'device_info/prj_device_info.dart';
+import 'prj_hive_box.dart';
+
+/// Registers only the Hive adapters in `app_config` without opening boxes.
+/// Used at boot before [HiveEncryptionMigration.ensureMigrated] runs.
+void registerHiveAdaptersOnly() {
+  if (!Hive.isAdapterRegistered(DomainUserEntityAdapter().typeId)) {
+    Hive.registerAdapter(DomainUserEntityAdapter());
+  }
+  PrjAppStorage.registerAdapterOnly();
+  if (!Hive.isAdapterRegistered(PrjHiveBox.DEVICE_TYPE_ID)) {
+    Hive.registerAdapter(PrjDeviceInfoAdapter());
+  }
+}
 
 /// Registers all Hive adapters used in the application.
 ///
@@ -24,8 +36,18 @@ import 'device_info/prj_device_info.dart';
 /// ```
 Future<void> registerHiveAdapter() async {
   try {
-    Hive.registerAdapter(DomainUserEntityAdapter());
+    registerHiveAdaptersOnly();
 
+    await registerHiveBoxes();
+  } catch (e, stackTrace) {
+    'Failed to register one or more Hive adapters: $e\n$stackTrace'.Log('Hive');
+    rethrow;
+  }
+}
+
+/// Opens the app-config boxes after every package has registered its adapters.
+Future<void> registerHiveBoxes() async {
+  try {
     await _registerAdapterWithErrorHandling(
       'PrjAppStorage',
       () => PrjAppStorage.register(),
@@ -36,7 +58,7 @@ Future<void> registerHiveAdapter() async {
       () => PrjDeviceInfo.register(),
     );
   } catch (e, stackTrace) {
-    'Failed to register one or more Hive adapters: $e\n$stackTrace'.Log('Hive');
+    'Failed to open app-config Hive boxes: $e\n$stackTrace'.Log('Hive');
     rethrow;
   }
 }

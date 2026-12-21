@@ -144,6 +144,30 @@ class AssetLedgerFixture {
 
 class AssetTransactions extends Fake implements TransactionRepository {
   final items = <String, TransactionEntity>{};
+  @override
+  Future<Result<void, CcFailure>> saveTransactions(
+    List<TransactionEntity> transactions, {
+    bool Function()? canWrite,
+  }) async {
+    final previous = Map<String, TransactionEntity>.of(items);
+    for (final transaction in transactions) {
+      if (canWrite?.call() == false) {
+        items
+          ..clear()
+          ..addAll(previous);
+        return const Error(CcValidationFailure('cancelled'));
+      }
+      final result = await createTransaction(transaction);
+      if (result.isError()) {
+        items
+          ..clear()
+          ..addAll(previous);
+        return result;
+      }
+    }
+    return const Success(null);
+  }
+
   int writes = 0;
   int hiddenReads = 0;
   bool failMirror = false;

@@ -71,8 +71,6 @@ value. To add a setting: add the key to `env/prod.example.json`, read it in `Prj
 
 | Secret / Variable Name         | Description                                              | Format                                  |
 |:-------------------------------|:---------------------------------------------------------|:----------------------------------------|
-| `SLACK_CRASH_WEBHOOK_URL`      | Slack webhook for crash reports                          | `https://hooks.slack.com/...`           |
-| `SLACK_FEEDBACK_WEBHOOK_URL`   | Slack webhook for user feedback                          | `https://hooks.slack.com/...`           |
 | `GEMINI_MODEL_NAME`            | Gemini model used by AI features                         | e.g. `gemini-3.8-flash`                 |
 | `IS_FORCE_UPDATE`              | **Default** for the forced app update switch             | `true` / `false` (anything else = off)  |
 | `MINIMUM_OS_VERSION_HAS_FORCE` | **Default** minimum app version                          | semver, e.g. `1.2.0`                    |
@@ -240,3 +238,5 @@ cd android && bundle exec fastlane build_release flavor:prod
 # iOS - TestFlight
 cd ios && bundle exec fastlane beta flavor:prod
 ```
+
+Mobile distribution excludes Slack incoming webhook credentials. Crashlytics remains available. Direct Slack feedback and crash posts are available only in a locally configured debug build. Enable production Slack delivery through a server-owned integration. Rotate any webhooks distributed in earlier builds.

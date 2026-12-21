@@ -175,5 +175,26 @@ void main() {
       expect(reporter.sent.single.criticism, ['Slow sync']);
       expect(reporter.sent.single.rating, 4);
     });
+
+    testWidgets('hides feedback form when canSubmitFeedback is false', (
+      tester,
+    ) async {
+      final reporter = _RecordingReporter();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ReviewFeedbackSection(
+              feedbackReporter: reporter,
+              praiseOptions: const ['Fast'],
+              criticismOptions: const ['Slow sync'],
+              canSubmitFeedback: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(TextField), findsNothing);
+      expect(_text(CcMfLocaleKeys.app_review_feedback_send), findsNothing);
+    });
   });
 }

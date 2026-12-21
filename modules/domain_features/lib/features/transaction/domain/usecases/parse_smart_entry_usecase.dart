@@ -122,7 +122,7 @@ class ParseSmartEntryUseCase {
     }
     final response = result.text;
     if (response == null) {
-      '[AI_PARSING] [GEMINI] ❌ Gemini failed: ${result.failure}'.Log(
+      '[AI_PARSING] [GEMINI] ❌ Gemini request failed'.Log(
         'ParseSmartEntryUseCase',
       );
       if (result.failure?.kind == CcAiFailureKind.deviceAttestation) {
@@ -131,9 +131,6 @@ class ParseSmartEntryUseCase {
       }
       return const Error(CcServerFailure('empty_response'));
     }
-    '[AI_PARSING] [GEMINI] 📥 Gemini Response: $response'.Log(
-      'ParseSmartEntryUseCase',
-    );
 
     final raw = SmartEntryResponseParser.parse(
       response,
@@ -170,9 +167,6 @@ class ParseSmartEntryUseCase {
         maxTransactions: maxTransactions,
       ),
     };
-    '[AI_PARSING] [GEMINI] ☁️ Gemini Prompt: \n$prompt'.Log(
-      'ParseSmartEntryUseCase',
-    );
     final schema = SmartEntrySchema.build(
       context,
       withDocumentKind: hasImages,
@@ -258,13 +252,11 @@ class ParseSmartEntryUseCase {
       );
       final converted = result.tryGetSuccess();
       if (converted == null || converted <= 0) {
-        '[AI_PARSING] [GEMINI] 💱 Could not convert $amount $from to $to | amount left empty'
-            .Log('ParseSmartEntryUseCase');
+        '[AI_PARSING] [GEMINI] 💱 No usable exchange rate'.Log(
+          'ParseSmartEntryUseCase',
+        );
         return null;
       }
-      '[AI_PARSING] [GEMINI] 💱 Converted $amount $from → $converted $to'.Log(
-        'ParseSmartEntryUseCase',
-      );
       return converted;
     } catch (_) {
       return null;

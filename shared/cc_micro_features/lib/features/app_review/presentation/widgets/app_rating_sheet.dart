@@ -18,20 +18,27 @@ class AppRatingSheet extends StatefulWidget {
     super.key,
     required this.feedbackReporter,
     required this.options,
+    this.canSubmitFeedback = true,
   });
 
   final CcFeedbackReporter feedbackReporter;
   final AppReviewOptions options;
+  final bool canSubmitFeedback;
 
   static Future<void> show(
     BuildContext context, {
     required CcFeedbackReporter feedbackReporter,
     required AppReviewOptions options,
+    bool canSubmitFeedback = true,
   }) {
+    if (!canSubmitFeedback) return Future<void>.value();
     return CcAdaptiveBottomSheet.show<void>(
       context: context,
-      builder: (_) =>
-          AppRatingSheet(feedbackReporter: feedbackReporter, options: options),
+      builder: (_) => AppRatingSheet(
+        feedbackReporter: feedbackReporter,
+        options: options,
+        canSubmitFeedback: canSubmitFeedback,
+      ),
     );
   }
 
@@ -84,6 +91,7 @@ class _AppRatingSheetState extends State<AppRatingSheet> {
                     praiseOptions: options.praiseOptions,
                     criticismOptions: options.criticismOptions,
                     rating: _selectedRating.toDouble(),
+                    canSubmitFeedback: widget.canSubmitFeedback,
                   ),
                 ],
               ),

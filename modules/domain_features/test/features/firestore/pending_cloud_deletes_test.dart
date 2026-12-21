@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/features/firestore/pending_cloud_deletes.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,7 @@ void main() {
   late Directory dir;
 
   setUpAll(() async {
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     dir = await Directory.systemTemp.createTemp('pending_cloud_deletes');
     Hive.init(dir.path);
     await PrjAppStorage.register();

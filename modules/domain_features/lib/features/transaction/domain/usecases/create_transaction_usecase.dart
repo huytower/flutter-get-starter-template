@@ -166,9 +166,8 @@ class CreateTransactionUseCase {
         fromCurrency: inputCurrency,
         toCurrency: wallet.currencyCode,
       );
-      if (convResult.isSuccess()) {
-        finalAmount = convResult.tryGetSuccess()!;
-      }
+      if (convResult.isError()) return Error(convResult.tryGetError()!);
+      finalAmount = convResult.tryGetSuccess()!;
     }
 
     if (expectedWalletAmount != null && finalAmount != expectedWalletAmount) {

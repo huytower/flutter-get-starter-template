@@ -178,7 +178,10 @@ class ProfileSettingsTiles {
 
   /// The "view more" sheet, then the flow of the entry picked in it.
   Future<void> _openHelp(BuildContext context) async {
-    final action = await ProfileHelpSheet.show(context);
+    final action = await ProfileHelpSheet.show(
+      context,
+      showRateApp: controller.hasLoggedIn,
+    );
     if (action == null || !context.mounted) return;
     switch (action) {
       case ProfileHelpAction.tutorial:
@@ -188,10 +191,12 @@ class ProfileSettingsTiles {
       case ProfileHelpAction.privacyPolicy:
         controller.navigateToPrivacyPolicy(context);
       case ProfileHelpAction.rateApp:
+        if (!controller.hasLoggedIn) return;
         AppRatingSheet.show(
           context,
           feedbackReporter: controller.feedbackReporter,
           options: ProfileReviewOptions.current(),
+          canSubmitFeedback: controller.hasLoggedIn,
         );
     }
   }

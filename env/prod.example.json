@@ -7,6 +7,8 @@
   "ENABLE_CRASH_LOG_UPLOAD": "true",
   "ENABLE_DEV_CRASH_LOG_VIEWER": "false",
 
+  "ENFORCE_HTTPS_443": "true",
+
   "AUTO_ROUTE_START": "DASHBOARD",
   "ENABLE_VIP_MODE": "false",
 

@@ -2,6 +2,7 @@ import 'package:hive_ce/hive_ce.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import '../prj_hive_box.dart';
+import '../prj_hive_opener.dart';
 
 part 'prj_app_track_log.g.dart';
 
@@ -24,8 +25,10 @@ class PrjAppTrackLog extends HiveObject {
   static late PrjAppTrackLog instance;
 
   static Future<PrjAppTrackLog?> register() async {
-    Hive.registerAdapter(PrjAppTrackLogAdapter());
-    Box<PrjAppTrackLog> box = await Hive.openBox<PrjAppTrackLog>(
+    if (!Hive.isAdapterRegistered(PrjAppTrackLogAdapter().typeId)) {
+      Hive.registerAdapter(PrjAppTrackLogAdapter());
+    }
+    final Box<PrjAppTrackLog> box = await PrjHiveOpener.openBox<PrjAppTrackLog>(
       PrjHiveBox.TRACK_LOG_BOX_NAME,
     );
     PrjAppTrackLog? model = box.get(PrjHiveBox.keyDefault);

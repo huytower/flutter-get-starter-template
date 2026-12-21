@@ -43,8 +43,13 @@ abstract final class PendingCloudDeletes {
   /// Deletes every queued document of [userId] from Firestore; each success
   /// leaves the queue. Stops at the first failure (offline): the rest are
   /// retried by the next sync.
-  static Future<void> flush(FirestoreSyncService cloud, String userId) async {
+  static Future<void> flush(
+    FirestoreSyncService cloud,
+    String userId, {
+    bool Function()? hasCurrentSession,
+  }) async {
     for (final key in List.of(_queue)) {
+      if (hasCurrentSession != null && !hasCurrentSession()) return;
       final slash = key.indexOf('/');
       try {
         await cloud.deleteFromFirestore(
@@ -56,6 +61,7 @@ abstract final class PendingCloudDeletes {
         'Cloud delete deferred ($key): $e'.Log('PendingCloudDeletes');
         return;
       }
+      if (hasCurrentSession != null && !hasCurrentSession()) return;
       _storage.pendingCloudDeletes = List.of(_queue)..remove(key);
       await _storage.save();
     }

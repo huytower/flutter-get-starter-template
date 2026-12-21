@@ -3,6 +3,7 @@ import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/core/data/sync/generic_sync_datasource.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/data/sync/versioned_sync_record.dart';
 import '../models/transaction_model.dart';
 
 @injectable
@@ -33,6 +34,37 @@ class TransactionSyncDataSource {
           ? null
           : TransactionModel.fromFirestoreData(cloudWinner, localId),
     );
+  }
+
+  Future<Map<String, ({String remoteId, TransactionModel? cloudWinner})>>
+  syncTransactions(
+    List<TransactionModel> models, {
+    required String userId,
+  }) async {
+    final results = await _syncService.syncVersionedRecords(
+      userId: userId,
+      records: [
+        for (final model in models)
+          VersionedSyncRecord(
+            localId: model.id!,
+            data: model.toFirestoreData(),
+            lastModifiedAt: model.lastModifiedAt,
+            remoteId: model.remoteId,
+          ),
+      ],
+    );
+    return {
+      for (final entry in results.entries)
+        entry.key: (
+          remoteId: entry.value.remoteId,
+          cloudWinner: entry.value.cloudWinner == null
+              ? null
+              : TransactionModel.fromFirestoreData(
+                  entry.value.cloudWinner!,
+                  entry.key,
+                ),
+        ),
+    };
   }
 
   Future<List<Map<String, dynamic>>> fetchTransactions() => _delegate.fetch();

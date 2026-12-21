@@ -38,7 +38,9 @@ class DeleteLiabilityUseCase {
       return Error(transactionsResult.tryGetError()!);
     }
 
-    final lockedUntil = await _periodLock.lockedUntil();
+    final lockResult = await _periodLock.readLock();
+    if (lockResult.isError()) return Error(lockResult.tryGetError()!);
+    final lockedUntil = lockResult.tryGetSuccess();
     final liabilities = liabilitiesResult.tryGetSuccess()!;
     final transactions = transactionsResult.tryGetSuccess()!;
 

@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
       - uses: ./.github/actions/flutter-setup
@@ -66,8 +66,6 @@ jobs:
           google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
           google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
           firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          slack-crash-webhook-url: ${{ secrets.SLACK_CRASH_WEBHOOK_URL }}
-          slack-feedback-webhook-url: ${{ secrets.SLACK_FEEDBACK_WEBHOOK_URL }}
           gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
           is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
           minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
@@ -85,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
       - uses: ./.github/actions/flutter-setup
@@ -94,8 +92,6 @@ jobs:
           google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
           google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
           firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          slack-crash-webhook-url: ${{ secrets.SLACK_CRASH_WEBHOOK_URL }}
-          slack-feedback-webhook-url: ${{ secrets.SLACK_FEEDBACK_WEBHOOK_URL }}
           gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
           is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
           minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
@@ -116,7 +112,7 @@ jobs:
     timeout-minutes: 60
     environment: production
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
       - uses: ./.github/actions/flutter-setup
@@ -125,8 +121,6 @@ jobs:
           google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
           google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
           firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          slack-crash-webhook-url: ${{ secrets.SLACK_CRASH_WEBHOOK_URL }}
-          slack-feedback-webhook-url: ${{ secrets.SLACK_FEEDBACK_WEBHOOK_URL }}
           gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
           is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
           minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
@@ -204,7 +198,7 @@ jobs:
     timeout-minutes: 90
     environment: production
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
       # Pin a released Xcode instead of the image default, so a beta or a
@@ -220,8 +214,6 @@ jobs:
           google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
           google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
           firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          slack-crash-webhook-url: ${{ secrets.SLACK_CRASH_WEBHOOK_URL }}
-          slack-feedback-webhook-url: ${{ secrets.SLACK_FEEDBACK_WEBHOOK_URL }}
           gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
           is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
           minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
@@ -240,7 +232,7 @@ jobs:
       # re-cloned from GitHub every time (faster, and fewer chances to hit a
       # transient clone failure). A cache miss is harmless.
       - name: Cache CocoaPods downloads
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/Library/Caches/CocoaPods
           key: pods-${{ runner.os }}-${{ hashFiles('**/pubspec.yaml', 'ios/Podfile') }}

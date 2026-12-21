@@ -27,6 +27,10 @@ import '../helper/profile_routes.dart';
 import '../helper/profile_sheets.dart';
 import '../widgets/currency_convert_sheet.dart';
 
+part 'profile_picker_actions.dart';
+
+part 'profile_settings_state.dart';
+
 @lazySingleton
 class ProfileController extends PrjGetController {
   ProfileController(
@@ -36,6 +40,9 @@ class ProfileController extends PrjGetController {
     this._app,
     this.userLevel,
   );
+
+  int _interactionEpoch = 0;
+  Worker? _accountWorker;
 
   final ProfileSettingsActions _settingsActions;
   final ProfileAccountActions _account;
@@ -73,10 +80,6 @@ class ProfileController extends PrjGetController {
   /// user agrees in the AI consent sheet.
   final RxBool aiSharingEnabled = false.obs;
 
-  Future<void> _loadAiSharing() async {
-    aiSharingEnabled.value = await _app.hasAiSharingEnabled();
-  }
-
   /// Turning it on shows the consent sheet; turning it off withdraws consent.
   Future<void> toggleAiSharing(BuildContext context, bool value) async {
     if (!value) {
@@ -111,11 +114,6 @@ class ProfileController extends PrjGetController {
 
   bool get showSignInReminder => needsSignIn && !signInReminderDismissed.value;
 
-  Future<void> _loadSignInReminder() async {
-    signInReminderDismissed.value = await _settingsActions
-        .hasSignInReminderDismissed();
-  }
-
   Future<void> dismissSignInReminder() async {
     signInReminderDismissed.value = true;
     await _settingsActions.dismissSignInReminder();
@@ -125,6 +123,10 @@ class ProfileController extends PrjGetController {
   void onInit() {
     super.onInit();
     user.bindStream(_account.userStream);
+    _accountWorker = ever(user, (_) {
+      _interactionEpoch++;
+      _settingsActions.currencySelection.endSelection();
+    });
     unawaited(_loadAiSharing());
 
     // Sync guideline progress into profile settings to avoid "Split Brain"
@@ -142,34 +144,7 @@ class ProfileController extends PrjGetController {
     unawaited(_loadSignInReminder());
   }
 
-  Future<void> _syncStoredCurrency() async {
-    final stored = await _settingsActions.load();
-    if (stored.currencyCode == settings.value.currencyCode) return;
-    settings.value = settings.value.copyWith(
-      currencyCode: stored.currencyCode,
-      currencySelectionSource: stored.currencySelectionSource,
-      currencyDetectionCountryCode: stored.currencyDetectionCountryCode,
-    );
-  }
-
-  /// Shows [updated] immediately, then persists it.
-  Future<void> _save(ProfileSettingsEntity updated) async {
-    settings.value = updated;
-    await _settingsActions.save(updated);
-  }
-
-  Future<void> reloadSettings() async {
-    try {
-      layoutStatus.value = CcLayoutStatus.loading;
-      settings.value = await _settingsActions.load();
-      appVersion.value = await _settingsActions.appVersion();
-      unawaited(userLevel.refresh());
-      layoutStatus.value = CcLayoutStatus.success;
-    } catch (e) {
-      Catcher2.reportCheckedError(e, StackTrace.current);
-      layoutStatus.value = CcLayoutStatus.error;
-    }
-  }
+  Future<void> reloadSettings() => _reloadSettings();
 
   // ===========================================================================
   // COMPUTED PROPERTIES
@@ -249,18 +224,6 @@ class ProfileController extends PrjGetController {
   /// The app's theme mode (light / dark); listen to it to rebuild.
   ThemeProvider get theme => _settingsActions.theme;
 
-  /// Theme mode and app style, picked together.
-  Future<void> pickAppearance(BuildContext context) async {
-    final picked = await ProfileSheets.appearance(
-      context,
-      mode: theme.themeMode,
-      style: theme.style,
-    );
-    if (picked == null) return;
-    await theme.setThemeMode(picked.mode);
-    await theme.setStyle(picked.style);
-  }
-
   Future<void> setHeaderFlipped(bool hasFlipped) async {
     if (settings.value.hasHeaderFlipped == hasFlipped) return;
     await _save(settings.value.copyWith(hasHeaderFlipped: hasFlipped));
@@ -283,93 +246,14 @@ class ProfileController extends PrjGetController {
   void openCrashLogViewer(BuildContext context) =>
       ProfileRoutes.crashLogViewer(context);
 
-  Future<void> pickBirthYear(BuildContext context) async {
-    final picked = await ProfileSheets.birthYear(
-      context,
-      settings.value.birthYear,
-    );
-
-    if (picked != null && CategorySeed.ageGroup(picked) != null) {
-      await setBirthYear(picked);
-      await _onboarding.applyBirthYear(
-        picked,
-        hasCustomizedCategories: settings.value.hasCustomizedCategories,
-      );
-    }
-  }
-
-  Future<void> pickWeeklyAuditDay(BuildContext context) async {
-    final picked = await ProfileSheets.weeklyAuditDay(
-      context,
-      settings.value.weeklyAuditDayIndex,
-    );
-    if (picked != null) await setWeeklyAuditDay(picked);
-  }
-
-  /// Guests have no Firebase account to update — the edit affordance is
-  /// hidden for them in [ProfileHeader], but guard here too.
-  Future<void> pickDisplayName(BuildContext context) async {
-    if (!hasLoggedIn) return;
-
-    final name = await ProfileSheets.displayName(
-      context,
-      ProfileDisplayText.fullName(user.value),
-    );
-    if (name == null) return;
-
-    final result = await _account.updateDisplayName(name);
-    result.when(
-      // authStateChanges() won't re-emit for a profile-only update, so apply
-      // the refreshed entity directly rather than waiting on the stream.
-      (updatedUser) {
-        user.value = updatedUser;
-        if (context.mounted) {
-          CcSnackBarHelper.showSuccessSnackBar(
-            context: context,
-            message: el.tr(PrjLocaleKeys.profile_display_name_updated),
-          );
-        }
-      },
-      (error) {
-        if (context.mounted) {
-          CcSnackBarHelper.showErrorSnackBar(
-            context: context,
-            message: error.message,
-          );
-        }
-      },
-    );
+  @override
+  void onClose() {
+    _accountWorker?.dispose();
+    super.onClose();
   }
 
   Future<void> pickLanguage(BuildContext context) =>
       ProfileSheets.language(context);
-
-  Future<void> pickCurrency(BuildContext context) async {
-    final picked = await ProfileSheets.currency(
-      context,
-      settings.value.currencyCode,
-    );
-    final current = settings.value.currencyCode;
-    if (picked != null && picked != current) {
-      // The whole book is converted into the new currency (see
-      // BookCurrencyAligner), so ask first.
-      if (!context.mounted) return;
-      final confirmed = await CurrencyConvertSheet.show(
-        context,
-        from: current,
-        to: picked,
-      );
-      if (!confirmed) return;
-      await _save(
-        settings.value.copyWith(
-          currencyCode: picked,
-          currencySelectionSource: CurrencySelectionSources.userSelected,
-        ),
-      );
-      await reloadSettings();
-      CurrencyConstants.onCurrencyChanged.value++;
-    }
-  }
 
   /// Linking an account or phone opens the login screen.
   void handleLinkAccountTap(BuildContext context) =>
@@ -380,18 +264,6 @@ class ProfileController extends PrjGetController {
   /// Only guests are sent to login from the avatar.
   void handleAvatarTap(BuildContext context) {
     if (!hasLoggedIn) _account.openLogin(context);
-  }
-
-  Future<void> navigateToCategorySettings(BuildContext context) async {
-    if (settings.value.birthYear == null) {
-      await pickBirthYear(context);
-      if (settings.value.birthYear == null) return;
-    }
-    if (!context.mounted) return;
-
-    _onboarding.completeCategoriesTask();
-
-    ProfileRoutes.categorySettings(context);
   }
 
   void navigateToTerms(BuildContext context) => ProfileRoutes.terms(context);
@@ -407,4 +279,15 @@ class ProfileController extends PrjGetController {
       layoutStatus.value = CcLayoutStatus.success;
     }
   }
+
+  Future<void> pickBirthYear(BuildContext context) => _doPickBirthYear(context);
+  Future<void> pickWeeklyAuditDay(BuildContext context) =>
+      _doPickWeeklyAuditDay(context);
+  Future<void> pickDisplayName(BuildContext context) =>
+      _doPickDisplayName(context);
+  Future<void> pickCurrency(BuildContext context) => _doPickCurrency(context);
+  Future<void> pickAppearance(BuildContext context) =>
+      _doPickAppearance(context);
+  Future<void> navigateToCategorySettings(BuildContext context) =>
+      _doNavigateToCategorySettings(context);
 }

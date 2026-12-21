@@ -4,6 +4,7 @@
 // ignore_for_file: constant_identifier_names
 
 abstract final class CcMfLocaleKeys {
+  static const web_load_failed = 'mf.web.load_failed';
   static const assistant_input = 'mf.assistant.input';
   static const assistant_clear = 'mf.assistant.clear';
   static const assistant_copy = 'mf.assistant.copy';

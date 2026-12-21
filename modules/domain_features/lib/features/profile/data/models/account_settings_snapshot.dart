@@ -136,6 +136,9 @@ class AccountSettingsSnapshot {
   /// belongs to the account that bought it, never to the device.
   static void clearIn(PrjAppStorage storage, {required DateTime now}) {
     storage
+      ..currencyCode = null
+      ..currencySelectionSource = null
+      ..currencyDetectionCountryCode = null
       ..weeklyAuditDayIndex = null
       ..weeklyAuditDayChangedAt = null
       ..birthYear = null

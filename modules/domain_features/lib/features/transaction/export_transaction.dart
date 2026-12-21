@@ -12,6 +12,9 @@ export 'domain/usecases/parse_quick_entry_usecase.dart';
 export 'domain/usecases/parse_smart_entry_usecase.dart';
 export 'domain/usecases/update_transaction_usecase.dart';
 // Presentation
+export 'presentation/get_x/expense_form_controller.dart';
+export 'presentation/get_x/income_form_controller.dart';
+export 'presentation/get_x/investment_form_controller.dart';
 export 'presentation/get_x/quick_entry_session.dart';
 export 'presentation/get_x/transaction_controller.dart';
 export 'presentation/pages/transaction_page.dart';

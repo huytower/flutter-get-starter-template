@@ -1,5 +1,6 @@
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 
@@ -44,7 +45,9 @@ abstract final class FinancialSchemaMigration {
           await Hive.boxExists(PrjHiveBox.WALLET_BOX_NAME)) {
         final box = Hive.isBoxOpen(PrjHiveBox.WALLET_BOX_NAME)
             ? Hive.box<WalletHiveModel>(PrjHiveBox.WALLET_BOX_NAME)
-            : await Hive.openBox<WalletHiveModel>(PrjHiveBox.WALLET_BOX_NAME);
+            : await PrjHiveOpener.openBox<WalletHiveModel>(
+                PrjHiveBox.WALLET_BOX_NAME,
+              );
 
         for (final key in box.keys) {
           final wallet = box.get(key);
@@ -82,7 +85,7 @@ abstract final class FinancialSchemaMigration {
           await Hive.boxExists(PrjHiveBox.TRANSACTION_BOX_NAME)) {
         final box = Hive.isBoxOpen(PrjHiveBox.TRANSACTION_BOX_NAME)
             ? Hive.box<TransactionModel>(PrjHiveBox.TRANSACTION_BOX_NAME)
-            : await Hive.openBox<TransactionModel>(
+            : await PrjHiveOpener.openBox<TransactionModel>(
                 PrjHiveBox.TRANSACTION_BOX_NAME,
               );
 
@@ -106,7 +109,9 @@ abstract final class FinancialSchemaMigration {
           await Hive.boxExists(PrjHiveBox.BUDGET_BOX_NAME)) {
         final box = Hive.isBoxOpen(PrjHiveBox.BUDGET_BOX_NAME)
             ? Hive.box<BudgetLimitModel>(PrjHiveBox.BUDGET_BOX_NAME)
-            : await Hive.openBox<BudgetLimitModel>(PrjHiveBox.BUDGET_BOX_NAME);
+            : await PrjHiveOpener.openBox<BudgetLimitModel>(
+                PrjHiveBox.BUDGET_BOX_NAME,
+              );
 
         for (final key in box.keys) {
           final budget = box.get(key);
@@ -142,7 +147,9 @@ abstract final class FinancialSchemaMigration {
           await Hive.boxExists(PrjHiveBox.LIABILITY_BOX_NAME)) {
         final box = Hive.isBoxOpen(PrjHiveBox.LIABILITY_BOX_NAME)
             ? Hive.box<LiabilityModel>(PrjHiveBox.LIABILITY_BOX_NAME)
-            : await Hive.openBox<LiabilityModel>(PrjHiveBox.LIABILITY_BOX_NAME);
+            : await PrjHiveOpener.openBox<LiabilityModel>(
+                PrjHiveBox.LIABILITY_BOX_NAME,
+              );
 
         for (final key in box.keys) {
           final lib = box.get(key);
@@ -185,7 +192,7 @@ abstract final class FinancialSchemaMigration {
           await Hive.boxExists(PrjHiveBox.RECONCILIATION_BOX_NAME)) {
         final box = Hive.isBoxOpen(PrjHiveBox.RECONCILIATION_BOX_NAME)
             ? Hive.box<ReconciliationModel>(PrjHiveBox.RECONCILIATION_BOX_NAME)
-            : await Hive.openBox<ReconciliationModel>(
+            : await PrjHiveOpener.openBox<ReconciliationModel>(
                 PrjHiveBox.RECONCILIATION_BOX_NAME,
               );
 

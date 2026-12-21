@@ -108,7 +108,7 @@ class QuickEntryBatchSession extends QuickEntrySession {
       quickEntryErrorKey.value = PrjLocaleKeys.quick_entry_could_not_parse;
       return;
     }
-    '[AI_PARSING] [GEMINI] ✅ Gemini AI batch parsing succeeded | rowsCount=${cloud.rows.length} rows=${cloud.rows.map((r) => r.toJson()).toList()}'
+    '[AI_PARSING] [GEMINI] ✅ Gemini AI batch parsing succeeded | rowsCount=${cloud.rows.length}'
         .Log('QuickEntryBatchSession');
     if (context.mounted) await deliverQuickEntryRows(context, cloud.rows);
   }

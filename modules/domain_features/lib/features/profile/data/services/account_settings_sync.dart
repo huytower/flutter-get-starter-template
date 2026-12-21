@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:cc_bridge/export_cc_bridge.dart' hide getIt;
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
@@ -72,21 +74,41 @@ class AccountSettingsSync {
   }
 
   Future<void> _reconcile() async {
-    if (_session.currentUser == null) return;
-    final before = _local;
-    final remoteData = await _remote.fetch();
-    final remote = remoteData == null
-        ? null
-        : AccountSettingsSnapshot.fromJson(remoteData);
-    final merged = remote == null
-        ? before
-        : before.mergeWith(remote: remote, base: _base);
+    final userId = _session.currentUser?.id;
+    if (userId == null) return;
+    var hasEnded = false;
+    final subscription = _session.userStream.listen((user) {
+      if (user?.id != userId) hasEnded = true;
+    });
+    bool hasCurrentSession() => !hasEnded && _session.currentUser?.id == userId;
+    try {
+      final before = _local;
+      final base = _base;
+      final remoteData = await _remote.fetch();
+      if (!hasCurrentSession()) return;
+      final remote = remoteData == null
+          ? null
+          : AccountSettingsSnapshot.fromJson(remoteData);
+      final merged = remote == null
+          ? before
+          : before.mergeWith(remote: remote, base: base);
 
-    if (!merged.sameAs(remote)) await _remote.push(merged.toJson());
-    merged.applyTo(_storage);
-    _storage.accountSettingsSyncedJson = merged.encode();
-    await _storage.save();
-    if (!merged.sameAs(before)) await _afterLocalChange(before);
+      if (!hasCurrentSession()) return;
+      if (!merged.sameAs(remote)) await _remote.push(merged.toJson());
+      if (!hasCurrentSession()) return;
+      final current = _local;
+      final latest = current.sameAs(before)
+          ? merged
+          : current.mergeWith(remote: merged, base: before);
+      latest.applyTo(_storage);
+      _storage.accountSettingsSyncedJson = merged.encode();
+      await _storage.save();
+      if (hasCurrentSession() && !latest.sameAs(before)) {
+        await _afterLocalChange(before);
+      }
+    } finally {
+      await subscription.cancel();
+    }
   }
 
   Future<void> _afterLocalChange(AccountSettingsSnapshot before) async {

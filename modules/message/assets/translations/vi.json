@@ -1,4 +1,14 @@
 {
+  "account_cleanup": {
+    "waiting": "Vui lòng chờ…",
+    "retry": "Thử lại",
+    "failed": "Chưa thể hoàn tất dọn dữ liệu tài khoản.",
+    "preparing": "Đang chuẩn bị đăng xuất…",
+    "local": "Đang xóa dữ liệu trên máy…",
+    "stopping": "Đang dừng đồng bộ…",
+    "cache": "Đang xóa bộ nhớ đệm…",
+    "signing_out": "Đang đăng xuất…"
+  },
   "lookup_ask_date": "Tìm kiếm ngày nào?",
   "lookup_ask_type": "Loại giao dịch nào?",
   "lookup_all_categories": "Tất cả danh mục",
@@ -691,6 +701,8 @@
     "reminder_subtitle": "Nhận thông báo để ghi nhận đối soát",
     "language_subtitle": "Chọn ngôn ngữ ưa thích của bạn",
     "currency": "Đơn vị tiền tệ",
+
+    "currency_rate_provider": "Tỷ giá được cung cấp bởi Frankfurter",
     "currency_subtitle": "Thay đổi đơn vị tiền tệ chính",
     "currency_convert_title": "Chuyển sang {to}?",
     "currency_convert_converted": "Toàn bộ **số dư, giao dịch, ngân sách và khoản nợ** được quy đổi từ **{from} sang {to}** theo tỷ giá hiện tại.",

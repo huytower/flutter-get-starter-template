@@ -1,4 +1,14 @@
 {
+  "account_cleanup": {
+    "waiting": "请稍候…",
+    "retry": "重试",
+    "failed": "未能完成账户数据清理。",
+    "preparing": "正在准备退出…",
+    "local": "正在清除本地数据…",
+    "stopping": "正在停止同步…",
+    "cache": "正在清除缓存…",
+    "signing_out": "正在退出…"
+  },
   "lookup_ask_date": "查找哪一天？",
   "lookup_ask_type": "哪种交易类型？",
   "lookup_all_categories": "所有类别",
@@ -808,6 +818,8 @@
     "reminder_subtitle": "收到记录对账的通知",
     "language_subtitle": "选择您的首选语言",
     "currency": "货币单位",
+
+    "currency_rate_provider": "汇率由 Frankfurter 提供",
     "currency_subtitle": "更改您的主要货币单位",
     "currency_convert_title": "切换到{to}？",
     "currency_convert_converted": "所有**余额、交易、预算和债务**将按当前汇率从**{from}换算为{to}**。",

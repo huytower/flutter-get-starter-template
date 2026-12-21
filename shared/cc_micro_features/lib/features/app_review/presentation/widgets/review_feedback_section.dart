@@ -14,6 +14,7 @@ class ReviewFeedbackSection extends StatefulWidget {
     required this.praiseOptions,
     required this.criticismOptions,
     this.rating,
+    this.canSubmitFeedback = true,
   });
 
   final CcFeedbackReporter feedbackReporter;
@@ -24,6 +25,9 @@ class ReviewFeedbackSection extends StatefulWidget {
 
   /// Rating sent with the feedback.
   final double? rating;
+
+  /// Only logged-in users may submit feedback; guests see nothing.
+  final bool canSubmitFeedback;
 
   @override
   State<ReviewFeedbackSection> createState() => _ReviewFeedbackSectionState();
@@ -64,12 +68,13 @@ class _ReviewFeedbackSectionState extends State<ReviewFeedbackSection> {
         .where(_selected.contains)
         .toList();
 
-    'User feedback: rating=${widget.rating}, praise=$praise, '
-            'criticism=$criticism, text="$text"'
+    'User feedback: rating=${widget.rating}, '
+            'praiseCount=${praise.length}, '
+            'criticismCount=${criticism.length}, textLength=${text.length}'
         .Log('ReviewFeedbackSection');
 
     try {
-      await widget.feedbackReporter.send(
+      final sent = await widget.feedbackReporter.send(
         CcFeedback(
           text: text,
           praise: praise,
@@ -79,6 +84,13 @@ class _ReviewFeedbackSectionState extends State<ReviewFeedbackSection> {
         labels: _reportLabels(),
       );
       if (!context.mounted) return;
+      if (!sent) {
+        CcSnackBarHelper.showErrorSnackBar(
+          context: context,
+          message: el.tr(CcMfLocaleKeys.web_load_failed),
+        );
+        return;
+      }
 
       CcSnackBarHelper.showSuccessSnackBar(
         context: context,
@@ -106,6 +118,7 @@ class _ReviewFeedbackSectionState extends State<ReviewFeedbackSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.canSubmitFeedback) return const SizedBox.shrink();
     final scheme = context.ccColorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

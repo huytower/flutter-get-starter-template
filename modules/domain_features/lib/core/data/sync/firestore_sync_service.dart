@@ -1,10 +1,16 @@
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import 'account_cleanup_stage.dart';
+import 'firestore_cache_lifecycle.dart';
 import 'sync_exception.dart';
+import 'versioned_sync_record.dart';
 
 export 'sync_exception.dart';
+
+part 'firestore_record_batch.dart';
 
 /// Base service for synchronizing data between Hive and Firestore.
 ///
@@ -12,15 +18,43 @@ export 'sync_exception.dart';
 /// using last-write-wins strategy based on timestamps.
 @lazySingleton
 class FirestoreSyncService {
-  FirestoreSyncService() : _firestoreOverride = null;
+  FirestoreSyncService(this._cache) : _firestoreOverride = null;
 
   FirestoreSyncService.withFirestore(FirebaseFirestore firestore)
-    : _firestoreOverride = firestore;
+    : _firestoreOverride = firestore,
+      _cache = null;
 
   final FirebaseFirestore? _firestoreOverride;
+  final FirestoreCacheLifecycle? _cache;
+  final _testStage = ValueNotifier(AccountCleanupStage.idle);
+  ValueNotifier<AccountCleanupStage> get cleanupStage => _cache?.stage ?? _testStage;
+  bool get hasPendingCleanup => _cache?.hasBlocked ?? false;
+  Future<void> beginAccountCleanup() => _cache?.beginAccountCleanup() ?? Future.value();
+  Future<void> completeAccountCleanup() => _cache?.completeAccountCleanup() ?? Future.value();
 
-  FirebaseFirestore get _firestore =>
-      _firestoreOverride ?? FirebaseFirestore.instance;
+  Future<void> clearLocalPersistence() => _cache?.clear() ?? Future.value();
+  Future<void> recoverLocalPersistence() => _cache?.recover() ?? Future.value();
+  final Set<String> _stoppedUsers = {};
+  final Map<String, int> _userEpochs = {};
+
+  void stopUser(String userId) {
+    _stoppedUsers.add(userId);
+    _userEpochs[userId] = (_userEpochs[userId] ?? 0) + 1;
+  }
+
+  void allowUser(String userId) => _stoppedUsers.remove(userId);
+
+  void _requireActiveUser(String userId, [int? epoch]) {
+    if (_stoppedUsers.contains(userId) ||
+        (epoch != null && epoch != (_userEpochs[userId] ?? 0)))
+      throw SyncException('Session ended');
+  }
+
+  FirebaseFirestore get _firestore {
+    if (_cache?.hasBlocked ?? false)
+      throw SyncException('Cache cleanup required');
+    return _firestoreOverride ?? FirebaseFirestore.instance;
+  }
 
   /// Collection path for user-specific data.
   String getUserCollectionPath(String userId, String collectionName) {
@@ -38,7 +72,9 @@ class FirestoreSyncService {
     String? remoteId,
     DateTime? lastSyncedAt,
   }) async {
+    final epoch = _userEpochs[userId] ?? 0;
     try {
+      _requireActiveUser(userId, epoch);
       final collectionPath = getUserCollectionPath(userId, collectionName);
       final collection = _firestore.collection(collectionPath);
 
@@ -66,11 +102,13 @@ class FirestoreSyncService {
             }
           }
 
+          _requireActiveUser(userId, epoch);
           await collection.doc(remoteId).update(syncData);
           return remoteId;
         } else {
           // Document doesn't exist remotely, recreate it under the same id so
           // that repeat pushes stay idempotent instead of duplicating.
+          _requireActiveUser(userId, epoch);
           await collection.doc(remoteId).set(syncData);
           return remoteId;
         }
@@ -78,6 +116,7 @@ class FirestoreSyncService {
         // Create new document using the local id as the document id. Using
         // `collection.add()` here would allocate a random auto-id, so every
         // repeated push of the same local record spawned a new duplicate.
+        _requireActiveUser(userId);
         await collection.doc(localId).set(syncData);
         return localId;
       }
@@ -85,6 +124,12 @@ class FirestoreSyncService {
       throw SyncException('Failed to sync to Firestore: $e');
     }
   }
+
+  Future<Map<String, ({String remoteId, Map<String, dynamic>? cloudWinner})>>
+  syncVersionedRecords({
+    required String userId,
+    required List<VersionedSyncRecord> records,
+  }) => _syncRecordBatch(userId, records);
 
   /// Compares the stored edit timestamps and writes in one cloud transaction.
   /// A tie keeps the existing document, including when retrying the same edit.
@@ -97,7 +142,9 @@ class FirestoreSyncService {
     required DateTime? lastModifiedAt,
     String? remoteId,
   }) async {
+    final epoch = _userEpochs[userId] ?? 0;
     try {
+      _requireActiveUser(userId, epoch);
       final collection = _firestore.collection(
         getUserCollectionPath(userId, collectionName),
       );
@@ -118,6 +165,7 @@ class FirestoreSyncService {
           );
         }
 
+        _requireActiveUser(userId, epoch);
         transaction.set(reference, {
           ...data,
           'localId': localId,
@@ -137,6 +185,7 @@ class FirestoreSyncService {
     required String collectionName,
   }) async {
     try {
+      _requireActiveUser(userId);
       final collectionPath = getUserCollectionPath(userId, collectionName);
       final snapshot = await _firestore.collection(collectionPath).get();
 
@@ -159,6 +208,7 @@ class FirestoreSyncService {
     required String remoteId,
   }) async {
     try {
+      _requireActiveUser(userId);
       final collectionPath = getUserCollectionPath(userId, collectionName);
       await _firestore.collection(collectionPath).doc(remoteId).delete();
     } catch (e) {
@@ -213,10 +263,17 @@ class FirestoreSyncService {
     required String userId,
     required String collectionName,
   }) {
+    _requireActiveUser(userId);
+    final epoch = _userEpochs[userId] ?? 0;
     final collectionPath = getUserCollectionPath(userId, collectionName);
     return _firestore
         .collection(collectionPath)
         .snapshots()
+        .where(
+          (_) =>
+              !_stoppedUsers.contains(userId) &&
+              epoch == (_userEpochs[userId] ?? 0),
+        )
         .map(
           (snapshot) => snapshot.docs.map((doc) {
             final data = doc.data();

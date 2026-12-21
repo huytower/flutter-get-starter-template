@@ -42,6 +42,7 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
 | Currency suggestion | First launch, only while the currency is still "detected" (not chosen by the user) | The **country code** only (device setting) | Stays on the device; coordinates are not kept |
 | Location-based suggestion ([§6](smart-entry.md#ai-integration)) | Opening the Expense form, **only for users with AI Smart Entry access (LV3 or VIP)** | The **precise** coordinates (latitude/longitude, high accuracy) saved on each new **expense** made while a fix is available | Stored with the transaction in Hive, and for signed-in users **uploaded to Firestore** (`users/{uid}/transactions`) like the rest of the transaction; deleted with the transaction / account. Guests: device only |
 
+- **Offline launch**: first launch uses USD without requesting location. Location-based permission requests wait until connectivity returns. A currency change requires a usable live or cached exchange rate.
 - **Permission**: the OS "while using the app" location prompt appears the first time a position is needed (first currency detection or the first Expense form for an LV3/VIP user). Denying it is fully supported: no coordinates are saved, the currency falls back to the device region, and location suggestions are off. There is no separate in-app switch today; the user manages it in the device Settings.
 - **Purpose**: location is used only for the two features above. It is not used for ads, analytics or sharing with third parties, and is never sent to Gemini.
 
@@ -98,3 +99,36 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
     leave. It is logged locally and must be checked in Firebase Console → Authentication → Apple.
 - **Re-access Tutorial**: Manual restart from Profile
 - **Rate the app**: rating and feedback sheet in Profile
+
+## Firestore SDK cache on account changes
+
+The user approved SDK persistence cleanup before the next account signs in on 20 December 2026. Logout invalidates A's tasks, clears local views/drafts and Hive, terminates the Firestore native client and clears persistence before clearing the auth session. Pending offline writes are discarded. Writes already acknowledged by the server remain in A's cloud account.
+
+A device marker is persisted before SDK cleanup and removed after success. Failed cleanup keeps syncing paused and returns a retry outcome. Login routing waits for the serialized transition and successful cleanup. Account initialization recovers an interrupted cleanup before fetching or uploading. A change in Hive ownership also clears SDK persistence before loading the new account.
+
+The pinned FlutterFire 7.1.0 Android/iOS plugins remove the cached native instance after successful termination. Subsequent operations resolve through the service after persistence is cleared. Device tests must verify real native operations after cleanup, repeated account changes, pending offline writes and interrupted cleanup.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant App
+    participant SDK as Firestore SDK
+    participant Auth
+    U->>App: Logout A
+    App->>App: Invalidate A and clear local views/Hive
+    App->>App: Persist cleanup marker
+    App->>SDK: terminate()
+    App->>SDK: clearPersistence()
+    alt Cleanup succeeds
+        App->>App: Remove marker
+        App->>Auth: Sign out A
+        U->>App: Open login
+        App->>SDK: Ensure persistence is clear
+        App->>U: Display login
+    else Cleanup fails
+        App->>U: Retry message
+        App->>App: Keep synchronization blocked
+    end
+```
+
+Acceptance checks cover coalesced concurrent cleanup, persisted retry after failure, keeping A signed in until cleanup finishes, empty local records after failed cleanup, a successful logout retry and blocked login navigation after failed preparation. Unit/widget tests exercise these with doubles. Device verification must inspect the real SDK cache and B's first read/write after cleanup, online and offline. clearPersistence drops cached data and pending writes without guaranteeing forensic secure erasure.

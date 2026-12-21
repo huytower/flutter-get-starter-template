@@ -28,6 +28,52 @@ void main() {
         : CurrencyConstants.jpy;
   });
 
+  test('offline first launch keeps USD without calling GPS', () async {
+    var gpsCalls = 0;
+    final source = ProfileLocalDataSource.withGpsDetector(() async {
+      gpsCalls++;
+      return (currencyCode: 'VND', countryCode: 'VN');
+    }, hasInternetAccess: () async => false);
+    final settings = await source.getSettings();
+    await Future<void>.delayed(Duration.zero);
+    expect(settings.currencyCode, 'USD');
+    expect(gpsCalls, 0);
+  });
+
+  test(
+    'a delayed initial detection cannot replace a newly signed-in account currency',
+    () async {
+      final started = Completer<void>();
+      final online = Completer<bool>();
+      var gpsCalls = 0;
+      final source = ProfileLocalDataSource.withGpsDetector(
+        () async {
+          gpsCalls++;
+          return (currencyCode: 'VND', countryCode: 'VN');
+        },
+        hasInternetAccess: () {
+          if (!started.isCompleted) started.complete();
+          return online.future;
+        },
+      );
+      final loading = source.getSettings();
+      await started.future;
+      PrjAppStorage.instance
+        ..financialDataOwnerId = 'B'
+        ..currencyCode = 'KRW'
+        ..currencySelectionSource = CurrencySelectionSources.userSelected;
+      await PrjAppStorage.instance.save();
+      online.complete(true);
+      final loaded = await loading;
+      expect(loaded.currencyCode, 'KRW');
+      expect(
+        PrjAppStorage.instance.currencySelectionSource,
+        CurrencySelectionSources.userSelected,
+      );
+      expect(gpsCalls, 0);
+    },
+  );
+
   tearDownAll(() async {
     await Hive.close();
     tempDir.deleteSync(recursive: true);

@@ -7,20 +7,38 @@ import 'package:domain_features/core/constant/currency_catalog.dart';
 import 'package:domain_features/features/profile/domain/entities/profile_settings_entity.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:injectable/injectable.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../../../../../core/constant/currency_constants.dart';
+import '../../../../../core/exchange_rates/currency_conversion_service.dart';
 import '../../../../../core/migration/financial_schema_migration.dart';
+
+part 'profile_currency_refinement.dart';
 
 typedef GpsCurrencyDetector =
     Future<({String currencyCode, String? countryCode})> Function();
 
 @LazySingleton()
 class ProfileLocalDataSource {
-  ProfileLocalDataSource(this._location)
-    : _detectFromGps = (() =>
+  ProfileLocalDataSource(
+    this._location,
+    InternetConnection connection,
+    CurrencyConversionService conversion,
+  ) : _canUseCurrency = ((from, to) async => (await conversion.convertAmount(
+        amount: 1,
+        fromCurrency: from,
+        toCurrency: to,
+      )).isSuccess()),
+      _hasInternet = (() => connection.hasInternetAccess),
+      _detectFromGps = (() =>
           CurrencyCatalog.detectSuggestedCurrencyFromGpsWithDetails(_location)),
       _gpsTimeout = gpsDetectionTimeout {
     _location.lastPosition.addListener(_onGpsPositionUpdated);
+    connection.onStatusChange.listen((status) {
+      if (status == InternetStatus.connected) {
+        unawaited(_refineCurrencyFromGps());
+      }
+    });
   }
 
   @visibleForTesting
@@ -28,7 +46,11 @@ class ProfileLocalDataSource {
     this._detectFromGps, {
     Duration timeout = gpsDetectionTimeout,
     CcLocationService? location,
-  }) : _gpsTimeout = timeout,
+    Future<bool> Function()? hasInternetAccess,
+    Future<bool> Function(String from, String to)? canUseCurrency,
+  }) : _canUseCurrency = canUseCurrency ?? ((from, to) async => true),
+       _hasInternet = hasInternetAccess ?? (() async => true),
+       _gpsTimeout = timeout,
        _location = location ?? CcNoopLocationService() {
     _location.lastPosition.addListener(_onGpsPositionUpdated);
   }
@@ -36,12 +58,24 @@ class ProfileLocalDataSource {
   static const Duration gpsDetectionTimeout = Duration(seconds: 15);
 
   final GpsCurrencyDetector _detectFromGps;
+  final Future<bool> Function() _hasInternet;
+  final Future<bool> Function(String from, String to) _canUseCurrency;
+
+  Future<bool> _hasConnection() async {
+    try {
+      return await _hasInternet();
+    } catch (_) {
+      return false;
+    }
+  }
+
   final CcLocationService _location;
 
   final Duration _gpsTimeout;
 
   Future<ProfileSettingsEntity> getSettings() async {
     final storage = PrjAppStorage.instance;
+    final owner = storage.financialDataOwnerId;
 
     // Run versioned migration to annotate existing financial records with currencyCode (default VND)
     await FinancialSchemaMigration.runMigrationIfNeeded();
@@ -64,10 +98,22 @@ class ProfileLocalDataSource {
     }
 
     if (storage.currencyCode == null) {
-      final fallback = CurrencyCatalog.detectSuggestedCurrencyWithDetails();
-      storage.currencyCode = CurrencyConstants.validateCurrencyCode(
+      final online = await _hasConnection();
+      final fallback = online
+          ? CurrencyCatalog.detectSuggestedCurrencyWithDetails()
+          : (
+              currencyCode: CurrencyConstants.defaultCurrencyCode,
+              countryCode: null,
+            );
+      final candidate = CurrencyConstants.validateCurrencyCode(
         fallback.currencyCode,
       );
+      final hasRate =
+          candidate == CurrencyConstants.usd ||
+          await _canUseCurrency(CurrencyConstants.usd, candidate);
+      if (storage.financialDataOwnerId != owner || storage.currencyCode != null)
+        return getSettings();
+      storage.currencyCode = hasRate ? candidate : CurrencyConstants.usd;
       storage.currencyDetectionCountryCode = fallback.countryCode;
       storage.currencySelectionSource = CurrencySelectionSources.detected;
       await storage.save();
@@ -127,75 +173,6 @@ class ProfileLocalDataSource {
     _hasRefinedGps = true;
     _refineCurrencyFuture = _doRefineCurrencyFromGps();
     return _refineCurrencyFuture!;
-  }
-
-  Future<void> _doRefineCurrencyFromGps() async {
-    final storage = PrjAppStorage.instance;
-    try {
-      final suggestion = await _detectFromGps().timeout(_gpsTimeout);
-
-      if (storage.currencySelectionSource !=
-          CurrencySelectionSources.detected) {
-        return;
-      }
-
-      final code = CurrencyConstants.validateCurrencyCode(
-        suggestion.currencyCode,
-      );
-      final currencyChanged = code != storage.currencyCode;
-
-      if (!currencyChanged &&
-          suggestion.countryCode == storage.currencyDetectionCountryCode) {
-        return;
-      }
-
-      storage.currencyCode = code;
-      storage.currencyDetectionCountryCode = suggestion.countryCode;
-      await storage.save();
-
-      if (currencyChanged) {
-        CurrencyConstants.onCurrencyChanged.value++;
-      }
-      CurrencyConstants.onRegionalSettingsChanged.value++;
-    } on TimeoutException catch (e) {
-      'Regional settings save timed out: $e'.Log('ProfileLocalDataSource');
-    } catch (_) {}
-  }
-
-  Future<void> _onGpsPositionUpdated() async {
-    final pos = _location.lastPosition.value;
-    if (pos == null) return;
-
-    final storage = PrjAppStorage.instance;
-    if (storage.currencySelectionSource != CurrencySelectionSources.detected) {
-      return;
-    }
-
-    try {
-      final isoCountryCode = await _location.countryCodeAt(pos);
-      if (isoCountryCode == null ||
-          !CurrencyCatalog.countryCodeToCurrency.containsKey(isoCountryCode)) {
-        return;
-      }
-
-      final currency = CurrencyCatalog.countryCodeToCurrency[isoCountryCode]!;
-      final code = CurrencyConstants.validateCurrencyCode(currency);
-      final currencyChanged = code != storage.currencyCode;
-
-      if (!currencyChanged &&
-          isoCountryCode == storage.currencyDetectionCountryCode) {
-        return;
-      }
-
-      storage.currencyCode = code;
-      storage.currencyDetectionCountryCode = isoCountryCode;
-      await storage.save();
-
-      if (currencyChanged) {
-        CurrencyConstants.onCurrencyChanged.value++;
-      }
-      CurrencyConstants.onRegionalSettingsChanged.value++;
-    } catch (_) {}
   }
 
   Future<void> saveSettings(ProfileSettingsEntity entity) async {

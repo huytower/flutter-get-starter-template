@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_config/export_app_config.dart';
 import 'package:bridge/export_bridge.dart';
 import 'package:catcher_2/catcher_2.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
@@ -13,7 +14,7 @@ import 'package:message/export_message.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:theme/export_theme.dart';
 
-import 'core/di/di.dart';
+import 'core/di/di.dart' hide getIt;
 import 'core/di/hive_registrar.dart';
 import 'core/logging/init_logger.dart';
 import 'core/runner/app_runner.dart';
@@ -130,6 +131,11 @@ Future<void> _bootHive() async {
   Hive.init(appDocumentDir.path);
 
   await HiveRegistrar.registerAll();
+  await HiveEncryptionMigration.ensureMigrated(
+    directory: appDocumentDir,
+    keyStore: SecureHiveKeyStore(),
+  );
+  await registerHiveBoxes();
 }
 
 Future<void> _bootLocalization() async {

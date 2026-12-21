@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:cc_bridge/export_cc_bridge.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
+import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/features/budget_limit/data/datasources/budget_limit_sync_datasource.dart';
 import 'package:domain_features/features/category/data/datasources/category_sync_datasource.dart';
@@ -16,6 +18,7 @@ import 'package:domain_features/features/reconciliation/data/datasources/reconci
 import 'package:domain_features/features/transaction/data/datasources/transaction_sync_datasource.dart';
 import 'package:domain_features/features/transaction/data/models/transaction_model.dart';
 import 'package:domain_features/features/wallet/data/datasources/wallet_sync_datasource.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
@@ -26,6 +29,7 @@ void main() {
   late _Session session;
 
   setUpAll(() async {
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     directory = await Directory.systemTemp.createTemp('financial_sync');
     Hive.init(directory.path);
     await PrjAppStorage.register();
@@ -46,6 +50,118 @@ void main() {
     await Hive.close();
     await directory.delete(recursive: true);
   });
+
+  test(
+    'logout during a delayed pull clears A without waiting for the cloud',
+    () async {
+      final cloud = _Cloud()..cleanupGate = Completer<void>();
+      final unused = _Unused();
+      final service = FinancialDataSyncService(
+        cloud,
+        session,
+        _Online(),
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        _Refresh(),
+        _ResetSettings(),
+      );
+      PrjAppStorage.instance.financialDataOwnerId = 'A';
+      PrjAppStorage.instance.pendingCloudDeletes = ['wallets/old'];
+      await transactions.put(
+        'local-A',
+        TransactionModel(id: 'local-A', amount: 100),
+      );
+      final pull = service.pullFromFirestore();
+      await cloud.oldPullStarted.future;
+      final logout = service.logoutSafely();
+      await Future<void>.delayed(Duration.zero);
+      expect(session.currentUser?.id, 'A');
+      cloud.cleanupGate!.complete();
+      expect(
+        await logout.timeout(const Duration(seconds: 2)),
+        LogoutResult.success,
+      );
+      expect(session.currentUser, isNull);
+      expect(transactions.isEmpty, true);
+      expect(PrjAppStorage.instance.financialDataOwnerId, isNull);
+      expect(PrjAppStorage.instance.pendingCloudDeletes, isNull);
+      cloud.oldResponse.complete([
+        {'localId': 'late-A', 'amount': 900},
+      ]);
+      await pull;
+      expect(transactions.isEmpty, true);
+    },
+  );
+
+  test(
+    'cleanup failure retains sign-in barrier and logout can be retried',
+    () async {
+      final cloud = _Cloud()..hasCleanupFailure = true;
+      final unused = _Unused();
+      final service = FinancialDataSyncService(
+        cloud,
+        session,
+        _Online(),
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        _Refresh(),
+        _ResetSettings(),
+      );
+      PrjAppStorage.instance.financialDataOwnerId = 'A';
+      await transactions.put(
+        'local-A',
+        TransactionModel(id: 'local-A', amount: 100),
+      );
+      expect(await service.logoutSafely(), LogoutResult.cleanupFailed);
+      expect(session.currentUser?.id, 'A');
+      expect(transactions.isEmpty, isTrue);
+      cloud.hasCleanupFailure = false;
+      expect(await service.logoutSafely(), LogoutResult.success);
+      expect(session.currentUser, isNull);
+    },
+  );
+
+  test(
+    'a new account cannot push old records while its cache is being replaced',
+    () async {
+      final cloud = _Cloud();
+      final unused = _Unused();
+      final refresh = _Refresh()..afterRefresh = Completer<void>();
+      final service = FinancialDataSyncService(
+        cloud,
+        session,
+        _Online(),
+        unused,
+        TransactionSyncDataSource(cloud, session),
+        unused,
+        unused,
+        unused,
+        unused,
+        refresh,
+        _ResetSettings(),
+      );
+      PrjAppStorage.instance.financialDataOwnerId = 'A';
+      await transactions.put(
+        'entry-A',
+        TransactionModel(id: 'entry-A', amount: 100),
+      );
+      service.startWatching();
+      session.signIn('B');
+      await service.syncAll();
+      await refresh.afterRefresh!.future.timeout(const Duration(seconds: 5));
+      expect(cloud.writes, isNot(contains('B:entry-A')));
+      expect(PrjAppStorage.instance.financialDataOwnerId, 'B');
+      expect(transactions.keys, ['transaction-B']);
+    },
+  );
 
   test(
     'a delayed pull cannot merge transactions after a session change',
@@ -142,7 +258,58 @@ void main() {
   );
 }
 
+class _ResetSettings implements AccountSettingsSync {
+  @override
+  Future<void> adoptAccount() async {}
+  @override
+  Future<void> push() async {}
+  @override
+  int get pendingCount => 0;
+  @override
+  Future<void> clearLocal() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Cloud implements FirestoreSyncService {
+  @override
+  final cleanupStage = ValueNotifier(AccountCleanupStage.idle);
+  @override
+  bool get hasPendingCleanup => false;
+  @override
+  Future<void> beginAccountCleanup() async {}
+  @override
+  Future<void> completeAccountCleanup() async { cleanupStage.value = AccountCleanupStage.idle; }
+  @override
+  Future<void> clearLocalPersistence() async {
+    if (hasCleanupFailure) throw StateError('cache failure');
+    if (cleanupGate != null) await cleanupGate!.future;
+  }
+
+  Completer<void>? cleanupGate;
+  bool hasCleanupFailure = false;
+  @override
+  Future<void> recoverLocalPersistence() async {}
+  final writes = <String>[];
+  @override
+  Future<({String remoteId, Map<String, dynamic>? cloudWinner})>
+  syncVersionedRecord({
+    required String userId,
+    required String collectionName,
+    required String localId,
+    required Map<String, dynamic> data,
+    required DateTime? lastModifiedAt,
+    String? remoteId,
+  }) async {
+    writes.add('$userId:$localId');
+    return (remoteId: localId, cloudWinner: null);
+  }
+
+  @override
+  void stopUser(String userId) {}
+  @override
+  void allowUser(String userId) {}
+
   final oldPullStarted = Completer<void>();
   final oldResponse = Completer<List<Map<String, dynamic>>>();
 
@@ -204,6 +371,8 @@ class _User implements CcUserEntity {
 
 class _Online implements InternetConnection {
   @override
+  Stream<InternetStatus> get onStatusChange => const Stream.empty();
+  @override
   Future<bool> get hasInternetAccess async => true;
 
   @override
@@ -212,9 +381,15 @@ class _Online implements InternetConnection {
 
 class _Refresh implements FinancialRefreshProvider {
   int calls = 0;
-
+  Completer<void>? afterRefresh;
   @override
-  Future<void> refreshAllLoaded() async => calls++;
+  Future<void> releaseAllLoaded() async {}
+  @override
+  Future<void> refreshAllLoaded() async {
+    calls++;
+    if (afterRefresh != null && !afterRefresh!.isCompleted)
+      afterRefresh!.complete();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

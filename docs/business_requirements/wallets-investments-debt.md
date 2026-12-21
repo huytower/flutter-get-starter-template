@@ -57,7 +57,7 @@ If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
 - Kept out of the runway and out of reconciliation (the position itself is not counted; its *Chi ra* out-leg and
   *Thu vào* sit on liquid wallets, which are)
 - **Deleting a position** refunds the *Chi ra* to the liquid wallet and removes the position from ROI; it is
-  refused once any of its transactions is reconciled — see [§9 Functions](#functions)
+  preserves reconciled transactions and deletes only open transactions — see [§9 Functions](#functions)
 - **Unlocks at LV2 or with VIP** (independent paths, [§3](access-levels.md#3-access-model-levels-vip-and-guests)): the Investment tab appears in the Transaction secondary
   card and the investment section on the Budget Allocation page. A non-VIP user creates positions from the
   Investment tab with the category's default name; a custom name and the Budget Allocation add sheet require VIP.

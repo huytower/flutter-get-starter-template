@@ -34,7 +34,7 @@ class QuickEntryTextInput {
     if (text.isEmpty) return;
     final languageCode = el.EasyLocalization.of(context)?.locale.languageCode;
 
-    '[AI_PARSING] 🚀 Submitting quick entry | text="$text"'.Log(
+    '[AI_PARSING] 🚀 Submitting quick entry | length=${text.length}'.Log(
       'QuickEntryTextInput',
     );
     // Locked from here: the checks below read storage and the remote policy.
@@ -71,7 +71,7 @@ class QuickEntryTextInput {
       groupIds: _session.host.quickEntryCategoryGroupIds,
     );
     if (!isCurrentGeneration()) return;
-    '[AI_PARSING] [LOCAL] 📍 Local result | cloudAllowed=$cloudAllowed | result=${local.toJson()}'
+    '[AI_PARSING] [LOCAL] 📍 Local result | cloudAllowed=$cloudAllowed | hasAmount=${(local.amount ?? 0) > 0} category=${local.categoryId}'
         .Log('QuickEntryTextInput');
     final hasLocalAmount = (local.amount ?? 0) > 0;
 

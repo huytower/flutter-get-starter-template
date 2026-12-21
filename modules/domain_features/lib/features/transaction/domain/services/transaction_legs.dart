@@ -29,21 +29,30 @@ class TransactionLegs {
       (t.transferId?.isNotEmpty ?? false);
 
   /// [transaction] plus, for a Chi ra leg, its mirror leg.
-  Future<List<TransactionEntity>> legsOf(TransactionEntity transaction) async {
-    if (!_isPaired(transaction)) return [transaction];
-    final all =
-        (await _transactions.getListTransactions()).tryGetSuccess() ?? const [];
+  Future<Result<List<TransactionEntity>, CcFailure>> legsOf(
+    TransactionEntity transaction,
+  ) async {
+    if (!_isPaired(transaction)) return Success([transaction]);
+    final result = await _transactions.getListTransactions();
+    if (result.isError()) return Error(result.tryGetError()!);
+    final all = result.tryGetSuccess()!;
     final legs = all
         .where((t) => !t.hasDeleted && t.transferId == transaction.transferId)
         .toList();
     if (!legs.any((t) => t.id == transaction.id)) legs.add(transaction);
-    return legs;
+    return Success(legs);
   }
 
   /// Whether any of [legs] is in a reconciled period (closed, immutable).
-  Future<bool> hasReconciled(List<TransactionEntity> legs) async {
-    final until = await _periodLock.lockedUntil();
-    return legs.any((t) => ReconciledPeriodLock.hasLocked(t, until));
+  Future<Result<bool, CcFailure>> hasReconciled(
+    List<TransactionEntity> legs,
+  ) async {
+    final result = await _periodLock.readLock();
+    return result.when(
+      (until) =>
+          Success(legs.any((t) => ReconciledPeriodLock.hasLocked(t, until))),
+      (failure) => Error(failure),
+    );
   }
 
   /// The mirror legs of [updated] rewritten to match it: same date, category
@@ -51,9 +60,12 @@ class TransactionLegs {
   Future<Result<List<TransactionEntity>, CcFailure>> mirrorsFor(
     TransactionEntity updated,
   ) async {
-    final mirrors = (await legsOf(
-      updated,
-    )).where((t) => t.id != updated.id).toList();
+    final result = await legsOf(updated);
+    if (result.isError()) return Error(result.tryGetError()!);
+    final mirrors = result
+        .tryGetSuccess()!
+        .where((t) => t.id != updated.id)
+        .toList();
     final rewritten = <TransactionEntity>[];
     for (final mirror in mirrors) {
       var amount = updated.amount;
@@ -98,7 +110,7 @@ class TransactionLegs {
       final state = ReconciledPeriodLock.hasLocked(t, until)
           ? 'RECONCILED'
           : 'open';
-      '[$tag]   ${t.id} ${t.type} amount=${t.amount} wallet=${t.walletId} '
+      '[$tag]   ${t.id} ${t.type} wallet=${t.walletId} '
               'position=${t.investmentWalletId ?? '-'} '
               'date=${t.date.toIso8601String()} $state'
           .Log(tag);

@@ -150,22 +150,16 @@ class CreateInvestmentTransactionUseCase {
       return const Error(
         CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
       );
-    final outResult = await _transactionRepository.createTransaction(legOut);
-    if (outResult.isError()) {
-      return Error(outResult.tryGetError()!);
-    }
-
     if (params.canWrite?.call() == false) {
-      await _transactionRepository.deleteTransaction(legOut.id);
       return const Error(
         CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
       );
     }
-    final inResult = await _transactionRepository.createTransaction(legIn);
-    if (inResult.isError()) {
-      await _transactionRepository.deleteTransaction(legOut.id);
-      return Error(inResult.tryGetError()!);
-    }
+    final saved = await _transactionRepository.saveTransactions([
+      legOut,
+      legIn,
+    ], canWrite: params.canWrite);
+    if (saved.isError()) return Error(saved.tryGetError()!);
 
     return Success(investmentWallet);
   }
