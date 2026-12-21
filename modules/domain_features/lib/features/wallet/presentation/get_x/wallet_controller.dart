@@ -287,5 +287,6 @@ class WalletController extends PrjGetController {
 
   Future<void> updateWallet(WalletEntity wallet) => _updateWallet(wallet);
 
-  Future<WalletDeleteOutcome> deleteWallet(String id) => _deleteWallet(id);
+  Future<WalletDeleteOutcome> deleteWallet(String id) =>
+      _ledger.runWrite(() => _deleteWallet(id));
 }

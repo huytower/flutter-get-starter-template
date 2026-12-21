@@ -61,6 +61,7 @@ dependencies:
 
   easy_localization: ^3.0.8
 
+  cloud_functions: ^7.1.0
   firebase_core: ^5.1.0
   firebase_performance: ^0.12.1
   firebase_remote_config: ^7.0.1

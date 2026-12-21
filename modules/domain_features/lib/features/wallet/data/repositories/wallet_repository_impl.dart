@@ -1,3 +1,4 @@
+import 'package:app_config/core/config/app/prj_env.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/data/repositories/prj_base_repository.dart';
@@ -100,6 +101,10 @@ class WalletRepositoryImpl with PrjBaseRepository implements WalletRepository {
   @override
   Future<Result<void, CcFailure>> syncFromFirestore() {
     return safeRequest(() async {
+      if (PrjEnv.enableFinancialCommands) {
+        await _syncService.pullFromFirestore();
+        return;
+      }
       final remoteWallets = await _sync.fetchWallets();
       for (final remoteWallet in remoteWallets) {
         final localId = remoteWallet['localId'] as String;
@@ -128,6 +133,10 @@ class WalletRepositoryImpl with PrjBaseRepository implements WalletRepository {
   }
 
   Future<void> _syncWallet(String id) async {
+    if (PrjEnv.enableFinancialCommands) {
+      await _syncService.syncAll();
+      return;
+    }
     try {
       final wallet = await _local.getWalletModel(id);
       if (wallet == null) return;

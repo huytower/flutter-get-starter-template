@@ -1,4 +1,5 @@
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
+import 'package:domain_features/core/domain/services/financial_write_batch.dart';
 import 'package:injectable/injectable.dart';
 import 'package:multiple_result/multiple_result.dart';
 
@@ -11,13 +12,18 @@ import '../repositories/reconciliation_repository.dart';
 class UndoReconciliationUseCase {
   UndoReconciliationUseCase(
     this._reconciliationRepository,
-    this._transactionRepository,
-  );
+    this._transactionRepository, [
+    FinancialWriteBatch? batch,
+  ]) : _batch = batch ?? FinancialWriteBatch();
+
+  final FinancialWriteBatch _batch;
 
   final ReconciliationRepository _reconciliationRepository;
   final TransactionRepository _transactionRepository;
 
-  Future<Result<void, CcFailure>> call() async {
+  Future<Result<void, CcFailure>> call() => _batch.run(_undo);
+
+  Future<Result<void, CcFailure>> _undo() async {
     final latestResult = await _reconciliationRepository.getLatest();
     if (latestResult.isError()) {
       return Error(latestResult.tryGetError()!);

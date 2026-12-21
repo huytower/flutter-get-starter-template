@@ -20,6 +20,21 @@ Packages, local storage and sync, interface conventions, themes, localization an
 - **Storage**: `hive_ce`; **Cloud**: Firebase Auth + Cloud Firestore
 - Not used (earlier plan): `font_awesome_flutter`, `animations`, `hotspot`, `scroll_snap_list`
 
+### Approved financial write contract — local implementation, production cutover pending
+
+D1–D5 were approved on 21 December 2026 and the command/outbox implementation has been verified locally. For signed-in financial ledgers, durable commands will replace direct record uploads for operations affecting balances, reconciliations or links. A local save is pending; only an accepted server response establishes the cloud ledger. Revision conflicts require resolution, rather than allowing a later client timestamp to overwrite a closed period. Non-financial settings retain their existing sync policy unless they affect the protected ledger contract.
+
+The app selects the new path with the build-time `ENABLE_FINANCIAL_COMMANDS` flag. Its default is `false`, so the current app keeps the legacy sync path. Setting it to `true` requires a new reviewed artifact after backend/Rules staging, migration and compatibility checks. This client flag never replaces server authorization and cannot be changed safely in an already installed app through Remote Config.
+
+Guest sign-in continues to discard guest data. Logout/session cleanup retains its
+approved discard policy. The user also approved locking the book currency after its
+first reconciliation, including after an undo; other currencies only convert displayed
+values. Input amounts remain in the book currency, and unavailable display rates cannot
+be replaced with a relabeled original amount.
+See the [approved plan](../FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md) and
+[contract checkpoint](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md).
+The architecture below describes the current implementation until cutover.
+
 ### Mobile App Architecture
 - **Offline First**: Local database is Hive (`hive_ce`); Firestore is the cloud backup
 - **Local Save First**: All saves execute locally first (instant success), then sync in the background

@@ -62,3 +62,7 @@ switches) are constants in code: `ShellRoutePaths` (bridge), `CrashLogRemote.api
 
 Anything compiled into an app can be extracted from the binary; `--dart-define` only avoids shipping a plain-text
 asset. Values that must stay secret (e.g. Slack webhooks) belong behind a server-side proxy.
+
+## Financial command rollout
+
+`ENABLE_FINANCIAL_COMMANDS` is a build-time flag. Missing or false keeps the existing financial sync path. True selects the command/outbox path and therefore must only be used in an artifact built after backend, Rules, migration dry-run and staging compatibility checks pass. It is not a security boundary or a remote kill switch; the server must enforce UID, revision, period-lock and linked-write authorization independently. A flag change requires a new app artifact and cannot safely switch an already installed app through Remote Config.

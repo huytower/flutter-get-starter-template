@@ -1,6 +1,7 @@
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/core/domain/services/financial_write_batch.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:domain_features/features/transaction/domain/services/reconciled_period_lock.dart';
@@ -15,7 +16,15 @@ export 'wallet_ledger_snapshot.dart';
 /// balances in the user's currency, and removing a wallet's transactions.
 @injectable
 class WalletLedger {
-  WalletLedger(this._transactions, this._conversion, this._periodLock);
+  WalletLedger(
+    this._transactions,
+    this._conversion,
+    this._periodLock, [
+    FinancialWriteBatch? batch,
+  ]) : _batch = batch ?? FinancialWriteBatch();
+
+  final FinancialWriteBatch _batch;
+  Future<T> runWrite<T>(Future<T> Function() write) => _batch.run(write);
 
   final TransactionRepository _transactions;
   final CurrencyConversionService _conversion;

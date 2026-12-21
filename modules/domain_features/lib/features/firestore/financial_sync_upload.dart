@@ -41,11 +41,31 @@ extension _FinancialSyncUpload on FinancialDataSyncService {
 
   Future<void> _runSyncAll() async {
     try {
+      if (PrjEnv.enableFinancialCommands) {
+        await _syncService.commandSync?.writeBatch.finished;
+      }
       final userId = _userId;
       final epoch = _sessionEpoch;
       if (userId != null &&
           await _connection.hasInternetAccess &&
           _hasSession(userId, epoch)) {
+        if (PrjEnv.enableFinancialCommands &&
+            _syncService.commandSync != null) {
+          final commands = _syncService.commandSync!;
+          commands.watch(
+            userId,
+            () => _hasSession(userId, epoch),
+            () => unawaited(syncAll()),
+          );
+          final hasHandled = await commands.synchronize(
+            userId,
+            () => _hasSession(userId, epoch),
+          );
+          if (hasHandled) {
+            if (_hasSession(userId, epoch)) await _refresh.refreshAllLoaded();
+            return;
+          }
+        }
         await PendingCloudDeletes.flush(
           _syncService,
           userId,

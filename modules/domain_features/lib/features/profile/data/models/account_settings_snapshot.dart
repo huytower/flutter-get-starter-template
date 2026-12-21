@@ -145,6 +145,10 @@ class AccountSettingsSnapshot {
       ..levelFeatureAnchorAt = now
       ..hasVip = null
       ..hasPaidVip = null
+      ..financialCommandsJson = null
+      ..confirmedFinancialLedgerJson = null
+      ..hasEverReconciled = null
+      ..displayCurrencyCode = null
       ..lastEntryWalletId = null
       ..highestUserLevelReached = null
       ..hasViewedEmergencyFundEbook = null

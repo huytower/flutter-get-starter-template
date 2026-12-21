@@ -32,6 +32,9 @@ class ReconciliationEntity extends Equatable {
   final DateTime date;
   final String currencyCode;
 
+  /// Explicit counts only; untouched wallets are evaluated by the server.
+  final Map<String, int>? countedActualByWalletId;
+
   const ReconciliationEntity({
     required this.id,
     required this.year,
@@ -43,6 +46,7 @@ class ReconciliationEntity extends Equatable {
     required this.adjustmentTransactionIds,
     required this.date,
     this.currencyCode = CurrencyConstants.defaultCurrencyCode,
+    this.countedActualByWalletId,
   });
 
   /// True when book matched reality (no adjustment needed).

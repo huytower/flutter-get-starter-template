@@ -33,12 +33,16 @@ import 'package:domain_features/core/currency/book_currency_aligner.dart'
     as _i62;
 import 'package:domain_features/core/currency/record_currency_rebaser.dart'
     as _i676;
+import 'package:domain_features/core/data/sync/financial_command_remote.dart'
+    as _i408;
 import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart'
     as _i937;
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart'
     as _i556;
 import 'package:domain_features/core/data/sync/generic_sync_datasource.dart'
     as _i865;
+import 'package:domain_features/core/domain/services/financial_write_batch.dart'
+    as _i1061;
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart'
     as _i195;
 import 'package:domain_features/core/exchange_rates/exchange_rate_repository.dart'
@@ -136,6 +140,14 @@ import 'package:domain_features/features/financial_assistant/domain/usecases/loa
     as _i433;
 import 'package:domain_features/features/financial_assistant/presentation/state/assistant_save_effects.dart'
     as _i799;
+import 'package:domain_features/features/firestore/financial_command_cache.dart'
+    as _i842;
+import 'package:domain_features/features/firestore/financial_command_capture.dart'
+    as _i246;
+import 'package:domain_features/features/firestore/financial_command_projection.dart'
+    as _i454;
+import 'package:domain_features/features/firestore/financial_command_sync.dart'
+    as _i929;
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart'
     as _i963;
 import 'package:domain_features/features/firestore/guest_login_prompt_service.dart'
@@ -353,6 +365,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i917.QuickEditTransactionSheetController());
     gh.lazySingleton<_i866.AiAdviceCacheDataSource>(
         () => _i866.AiAdviceCacheDataSource());
+    gh.lazySingleton<_i1061.FinancialWriteBatch>(
+        () => _i1061.FinancialWriteBatch());
     gh.lazySingleton<_i585.BudgetLimitLocalDataSource>(
         () => _i585.BudgetLimitLocalDataSource());
     gh.lazySingleton<_i37.SortBudgetLimitsByProgressUseCase>(
@@ -363,6 +377,10 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
       () => _i1004.AdvanceBloc(),
       dispose: (i) => i.close(),
     );
+    gh.lazySingleton<_i842.FinancialCommandCache>(
+        () => _i842.FinancialCommandCache());
+    gh.lazySingleton<_i454.FinancialCommandProjection>(
+        () => _i454.FinancialCommandProjection());
     gh.lazySingleton<_i783.LiabilityLocalDatasource>(
         () => _i783.LiabilityLocalDatasource());
     gh.lazySingleton<_i483.NotificationService>(
@@ -375,70 +393,19 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i648.TransactionLocalDataSource());
     gh.lazySingleton<_i1058.WalletLocalDataSource>(
         () => _i1058.WalletLocalDataSource());
-    gh.lazySingleton<_i934.ScheduleLiabilityRemindersUseCase>(() =>
-        _i934.ScheduleLiabilityRemindersUseCase(
-            gh<_i483.NotificationService>()));
-    gh.factory<_i305.QuickEntryAnalytics>(
-        () => _i305.QuickEntryAnalytics(gh<_i54.CcAnalytics>()));
-    gh.lazySingleton<_i130.CommentRemote>(
-        () => _i130.CommentRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
-    gh.lazySingleton<_i195.CurrencyConversionService>(() =>
-        _i195.CurrencyConversionService(gh<_i104.ExchangeRateRepository>()));
-    gh.factory<_i429.CurrencySelectionController>(() =>
-        _i429.CurrencySelectionController(
-            gh<_i195.CurrencyConversionService>()));
-    gh.lazySingleton<_i937.FirestoreCacheLifecycle>(
-        () => _i937.FirestoreCacheLifecycle(gh<_i460.SharedPreferences>()));
-    gh.lazySingleton<_i402.SimpleCubitInterface>(
-      () => _i691.SimpleCubit(),
-      dispose: (i) => i.close(),
-    );
-    gh.factory<_i1032.OnlineLocationAccess>(() => _i1032.OnlineLocationAccess(
-          gh<_i54.CcLocationService>(),
-          gh<_i161.InternetConnection>(),
-        ));
-    gh.factory<_i67.ProfileDeviceActions>(() => _i67.ProfileDeviceActions(
-          gh<_i483.NotificationService>(),
-          gh<_i345.ThemeProvider>(),
-          gh<_i54.CcDeviceInfoService>(),
-        ));
-    gh.lazySingleton<_i288.CrashLogRemote>(
-        () => _i288.CrashLogRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
-    gh.lazySingleton<_i232.GuestLoginPromptService>(
-        () => _i232.GuestLoginPromptService(
-              gh<_i727.SessionContract>(),
-              gh<_i727.AuthCoordinator>(),
-            ));
-    gh.factory<_i606.WalletChangeEffects>(() => _i606.WalletChangeEffects(
-          gh<_i953.FinancialRefreshProvider>(),
-          gh<_i373.GuidelineProvider>(),
-          gh<_i232.GuestLoginPromptService>(),
-        ));
-    gh.lazySingleton<_i857.CommentRepository>(() => _i536.CommentRepositoryImpl(
-          remote: gh<_i130.CommentRemote>(),
-          crashReporter: gh<_i54.CcCrashReporter>(),
-        ));
     gh.lazySingleton<_i556.FirestoreSyncService>(
-        () => _i556.FirestoreSyncService(gh<_i937.FirestoreCacheLifecycle>()));
-    gh.factory<_i954.ProfileGroupsController>(() =>
-        _i954.ProfileGroupsController(
-            gh<_i950.ProfileGroupPreferenceDataSource>()));
-    gh.lazySingleton<_i306.AiFallbackPreferenceDataSource>(
-        () => _i306.AiFallbackPreferenceDataSource(
-              gh<_i563.AiQuickEntryConfigRepository>(),
-              gh<_i54.CcAppAttestation>(),
+        () => _i556.FirestoreSyncService(
+              gh<_i937.FirestoreCacheLifecycle>(),
+              gh<_i929.FinancialCommandSync>(),
             ));
     gh.factory<_i865.GenericSyncDataSource>(() => _i865.GenericSyncDataSource(
           gh<_i556.FirestoreSyncService>(),
           gh<_i727.SessionContract>(),
           gh<String>(),
         ));
-    gh.lazySingleton<_i755.ProfileLocalDataSource>(
-        () => _i755.ProfileLocalDataSource(
-              gh<_i54.CcLocationService>(),
-              gh<_i161.InternetConnection>(),
-              gh<_i195.CurrencyConversionService>(),
-            ));
+    gh.lazySingleton<_i934.ScheduleLiabilityRemindersUseCase>(() =>
+        _i934.ScheduleLiabilityRemindersUseCase(
+            gh<_i483.NotificationService>()));
     gh.factory<_i540.BudgetLimitSyncDataSource>(
         () => _i540.BudgetLimitSyncDataSource(
               gh<_i556.FirestoreSyncService>(),
@@ -467,15 +434,78 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i556.FirestoreSyncService>(),
           gh<_i727.SessionContract>(),
         ));
-    gh.factory<_i237.ProfileAppActions>(() => _i237.ProfileAppActions(
-          gh<_i306.AiFallbackPreferenceDataSource>(),
-          gh<_i54.CcFeedbackReporter>(),
-        ));
+    gh.factory<_i305.QuickEntryAnalytics>(
+        () => _i305.QuickEntryAnalytics(gh<_i54.CcAnalytics>()));
+    gh.lazySingleton<_i130.CommentRemote>(
+        () => _i130.CommentRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
     gh.factory<_i784.TransactionSyncDataSource>(
         () => _i784.TransactionSyncDataSource(
               gh<_i556.FirestoreSyncService>(),
               gh<_i727.SessionContract>(),
             ));
+    gh.lazySingleton<_i195.CurrencyConversionService>(() =>
+        _i195.CurrencyConversionService(gh<_i104.ExchangeRateRepository>()));
+    gh.factory<_i429.CurrencySelectionController>(() =>
+        _i429.CurrencySelectionController(
+            gh<_i195.CurrencyConversionService>()));
+    gh.lazySingleton<_i937.FirestoreCacheLifecycle>(
+        () => _i937.FirestoreCacheLifecycle(gh<_i460.SharedPreferences>()));
+    gh.lazySingleton<_i402.SimpleCubitInterface>(
+      () => _i691.SimpleCubit(),
+      dispose: (i) => i.close(),
+    );
+    gh.factory<_i1032.OnlineLocationAccess>(() => _i1032.OnlineLocationAccess(
+          gh<_i54.CcLocationService>(),
+          gh<_i161.InternetConnection>(),
+        ));
+    gh.factory<_i67.ProfileDeviceActions>(() => _i67.ProfileDeviceActions(
+          gh<_i483.NotificationService>(),
+          gh<_i345.ThemeProvider>(),
+          gh<_i54.CcDeviceInfoService>(),
+        ));
+    gh.lazySingleton<_i246.FinancialCommandCapture>(
+        () => _i246.FinancialCommandCapture(gh<_i842.FinancialCommandCache>()));
+    gh.lazySingleton<_i288.CrashLogRemote>(
+        () => _i288.CrashLogRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
+    gh.lazySingleton<_i259.AccountSettingsSync>(() => _i259.AccountSettingsSync(
+          gh<_i902.AccountSettingsSyncDataSource>(),
+          gh<_i727.SessionContract>(),
+          gh<_i953.FinancialRefreshProvider>(),
+        ));
+    gh.lazySingleton<_i232.GuestLoginPromptService>(
+        () => _i232.GuestLoginPromptService(
+              gh<_i727.SessionContract>(),
+              gh<_i727.AuthCoordinator>(),
+            ));
+    gh.factory<_i606.WalletChangeEffects>(() => _i606.WalletChangeEffects(
+          gh<_i953.FinancialRefreshProvider>(),
+          gh<_i373.GuidelineProvider>(),
+          gh<_i232.GuestLoginPromptService>(),
+        ));
+    gh.lazySingleton<_i857.CommentRepository>(() => _i536.CommentRepositoryImpl(
+          remote: gh<_i130.CommentRemote>(),
+          crashReporter: gh<_i54.CcCrashReporter>(),
+        ));
+    gh.lazySingleton<_i408.FinancialCommandRemote>(() =>
+        _i408.FinancialCommandRemote(gh<_i937.FirestoreCacheLifecycle>()));
+    gh.factory<_i954.ProfileGroupsController>(() =>
+        _i954.ProfileGroupsController(
+            gh<_i950.ProfileGroupPreferenceDataSource>()));
+    gh.lazySingleton<_i306.AiFallbackPreferenceDataSource>(
+        () => _i306.AiFallbackPreferenceDataSource(
+              gh<_i563.AiQuickEntryConfigRepository>(),
+              gh<_i54.CcAppAttestation>(),
+            ));
+    gh.lazySingleton<_i755.ProfileLocalDataSource>(
+        () => _i755.ProfileLocalDataSource(
+              gh<_i54.CcLocationService>(),
+              gh<_i161.InternetConnection>(),
+              gh<_i195.CurrencyConversionService>(),
+            ));
+    gh.factory<_i237.ProfileAppActions>(() => _i237.ProfileAppActions(
+          gh<_i306.AiFallbackPreferenceDataSource>(),
+          gh<_i54.CcFeedbackReporter>(),
+        ));
     gh.lazySingleton<_i473.CrashLogRepository>(
         () => _i689.CrashLogRepositoryImpl(gh<_i288.CrashLogRemote>()));
     gh.lazySingleton<_i892.UploadPendingCrashLogsUseCase>(() =>
@@ -487,11 +517,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i306.AiFallbackPreferenceDataSource>(),
               gh<_i54.CcAiClient>(),
             ));
-    gh.lazySingleton<_i259.AccountSettingsSync>(() => _i259.AccountSettingsSync(
-          gh<_i902.AccountSettingsSyncDataSource>(),
-          gh<_i727.SessionContract>(),
-          gh<_i953.FinancialRefreshProvider>(),
-        ));
     gh.lazySingleton<_i963.FinancialDataSyncService>(
         () => _i963.FinancialDataSyncService(
               gh<_i556.FirestoreSyncService>(),
@@ -513,6 +538,14 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i963.FinancialDataSyncService>(),
           gh<_i727.AuthCoordinator>(),
         ));
+    gh.lazySingleton<_i929.FinancialCommandSync>(
+        () => _i929.FinancialCommandSync(
+              gh<_i408.FinancialCommandRemote>(),
+              gh<_i842.FinancialCommandCache>(),
+              gh<_i246.FinancialCommandCapture>(),
+              gh<_i454.FinancialCommandProjection>(),
+              gh<_i1061.FinancialWriteBatch>(),
+            ));
     gh.lazySingleton<_i544.BudgetLimitRepository>(
         () => _i150.BudgetLimitRepositoryImpl(
               crashReporter: gh<_i54.CcCrashReporter>(),
@@ -565,6 +598,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               local: gh<_i648.TransactionLocalDataSource>(),
               syncService: gh<_i857.FinancialDataSyncService>(),
             ));
+    gh.lazySingleton<_i196.UndoReconciliationUseCase>(
+        () => _i196.UndoReconciliationUseCase(
+              gh<_i944.ReconciliationRepository>(),
+              gh<_i1027.TransactionRepository>(),
+              gh<_i1061.FinancialWriteBatch>(),
+            ));
     gh.factory<_i29.GetReconciliationAvailabilityUseCase>(
         () => _i29.GetReconciliationAvailabilityUseCase(
               gh<_i270.ProfileRepository>(),
@@ -582,6 +621,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i29.GetReconciliationAvailabilityUseCase>(),
               gh<_i483.NotificationService>(),
             ));
+    gh.factory<_i430.WalletLedger>(() => _i430.WalletLedger(
+          gh<_i1027.TransactionRepository>(),
+          gh<_i195.CurrencyConversionService>(),
+          gh<_i179.ReconciledPeriodLock>(),
+          gh<_i1061.FinancialWriteBatch>(),
+        ));
     gh.factory<_i676.RecordCurrencyRebaser>(() => _i676.RecordCurrencyRebaser(
           gh<_i813.LiabilityRepository>(),
           gh<_i544.BudgetLimitRepository>(),
@@ -623,11 +668,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i373.GuidelineProvider>(),
               gh<_i618.GuidelineTaskCoordinator>(),
             ));
-    gh.lazySingleton<_i196.UndoReconciliationUseCase>(
-        () => _i196.UndoReconciliationUseCase(
-              gh<_i944.ReconciliationRepository>(),
-              gh<_i1027.TransactionRepository>(),
-            ));
     gh.lazySingleton<_i569.GetProfileSettingsUseCase>(
         () => _i569.GetProfileSettingsUseCase(gh<_i270.ProfileRepository>()));
     gh.lazySingleton<_i220.UpdateProfileSettingsUseCase>(() =>
@@ -646,11 +686,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i195.CurrencyConversionService>(),
             ));
     gh.factory<_i347.TransactionLegs>(() => _i347.TransactionLegs(
-          gh<_i1027.TransactionRepository>(),
-          gh<_i195.CurrencyConversionService>(),
-          gh<_i179.ReconciledPeriodLock>(),
-        ));
-    gh.factory<_i430.WalletLedger>(() => _i430.WalletLedger(
           gh<_i1027.TransactionRepository>(),
           gh<_i195.CurrencyConversionService>(),
           gh<_i179.ReconciledPeriodLock>(),
@@ -685,13 +720,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
             gh<_i1027.TransactionRepository>()));
     gh.factory<_i998.BudgetLimitEditPolicy>(
         () => _i998.BudgetLimitEditPolicy(gh<_i1027.TransactionRepository>()));
-    gh.lazySingleton<_i804.PerformReconciliationUseCase>(
-        () => _i804.PerformReconciliationUseCase(
-              gh<_i167.GetWalletBalancesUseCase>(),
-              gh<_i1027.TransactionRepository>(),
-              gh<_i944.ReconciliationRepository>(),
-              gh<_i29.GetReconciliationAvailabilityUseCase>(),
-            ));
     gh.lazySingleton<_i663.GetLiabilityBalancesUseCase>(
         () => _i663.GetLiabilityBalancesUseCase(
               gh<_i813.LiabilityRepository>(),
@@ -791,6 +819,14 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i105.GetWalletBookBalanceUseCase>(),
               gh<_i195.CurrencyConversionService>(),
               gh<_i347.TransactionLegs>(),
+            ));
+    gh.lazySingleton<_i804.PerformReconciliationUseCase>(
+        () => _i804.PerformReconciliationUseCase(
+              gh<_i167.GetWalletBalancesUseCase>(),
+              gh<_i1027.TransactionRepository>(),
+              gh<_i944.ReconciliationRepository>(),
+              gh<_i29.GetReconciliationAvailabilityUseCase>(),
+              gh<_i1061.FinancialWriteBatch>(),
             ));
     gh.lazySingleton<_i829.UpdateBudgetLimitUseCase>(
         () => _i829.UpdateBudgetLimitUseCase(

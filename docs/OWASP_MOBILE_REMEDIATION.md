@@ -2,13 +2,21 @@
 
 The user authorized proceeding with the reviewed local fixes. This file records their impact and verification scope. It does not authorize a push, distribution, Firestore rules deployment, or a new backend contract.
 
+## Server business authorization follow-up
+### Safe cutover rule
+
+`ENABLE_FINANCIAL_COMMANDS` is compile-time (`bool.fromEnvironment`), not a Remote Config kill switch. Deploy and test backend/Rules first, ship the new code with the flag false, complete migration and staging checks, then produce a reviewed artifact with the flag true. If activation fails, stop financial writes and retain pending commands; do not reopen direct owner writes as rollback.
+
+
+The user approved D1–D5 on 21 December 2026 for local/emulator implementation and verification. It covers server-enforced reconciliation locks, linked writes, offline rejection handling and client compatibility. The command backend and Flutter outbox were verified in a local checkpoint, but the current app still selects legacy sync by default because `ENABLE_FINANCIAL_COMMANDS=false`. In plain terms: the new path is not being used by real users yet. [Verification evidence](FIRESTORE_BUSINESS_AUTHORIZATION_VERIFICATION.md) separates recorded test results from remaining product/staging integration. This does not establish production enforcement. Infrastructure deployment, real-data migration, Rules/API deployment and release pushes remain outside this approval.
+
 ## Scope and user impact
 
 - Preserve the user's import fix and the shared GetIt instance. Re-run bootstrap and environment tests.
 - Repair encryption upgrades before normal Hive readers or synchronization start. Use the installed Hive CE adapters to copy detached records and compare their complete persisted representation; never use display strings as evidence of equality. Preserve original boxes until every encrypted replacement is validated. Fail closed on malformed state, missing keys, or unreadable replacements. Do not erase or silently reset a ledger.
 - Exclude device-bound local stores, session caches, keys and diagnostic files from OS backup on both Android backup formats and iOS. Guest and unsynced data remain local; cloud restores only server-confirmed data for the signed-in UID. Export/import and guest recovery on another device remain out of scope under the approved policy.
 - Keep bundled legal pages and their language JavaScript working. Allow explicitly approved bundled sibling documents and fragment links. Block network/custom-scheme navigation within this privileged local WebView; do not execute the language script in external content.
-- Keep existing Slack reporters until a real relay contract is supplied. No endpoint or credential is invented, and no success is claimed for a missing release delivery path.
+- The earlier hold on Slack transport was superseded by the user's relay migration approval on 21 December. Local reporters now use the inspected callable contract; direct webhook transport and build inputs were removed. See [Slack relay migration](SLACK_RELAY_MIGRATION.md) for evidence and remaining device/release checks.
 
 ## Verification
 
@@ -33,6 +41,6 @@ Use real generated Hive adapters, including application ownership/pending delete
 3. Verify logout A/login B online and offline with the real Firestore native client. On another device sign into the same UID and recover only server-confirmed data. Check OS backup/transfer does not restore local stores without their device key.
 4. Open Terms and Privacy, change language, follow the bundled sibling link and return. Confirm network/custom-scheme links stay outside the local JavaScript WebView policy; check the real ebook separately.
 5. Verify the new merged manifest, permissions, HTTPS flows, signing certificate and iOS entitlements on the actual distribution revision. Run rules/client compatibility on staging and clean-checkout CI on supported runners.
-6. Slack relay remains pending by the user's confirmation. Supply and validate server contracts before changing reporters; CI builds currently lack Slack webhook delivery. No rules, release or branch push was performed.
+6. Verify guest/signed-in feedback and controlled crashes on Android/iOS through relaySlack with real App Check. The local migration and GitHub secret cleanup are complete; new artifact inspection and mobile end-to-end delivery remain pending. No rules deployment, application release or branch push was performed.
 
 The record codec is confined to app_config and uses the pinned Hive CE binary reader/writer implementation because Hive CE has no public detached-record serialization API. Registered generated adapters remain the source of truth. Upgrading Hive CE requires these compatibility tests before release.

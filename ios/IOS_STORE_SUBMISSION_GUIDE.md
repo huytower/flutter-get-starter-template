@@ -19,22 +19,10 @@ Updated `ios/Runner/Info.plist` with proper app descriptions and permission usag
 
 **Why:** Specific use case (receipt images) helps reviewers understand the necessity for financial app workflows.
 
-#### Photo Library Add Usage
-**Before:** "This app needs permission to save photos to your photo library"
-**After:** "Sổ Sách Xịn needs permission to save receipt images and transaction photos to your photo library for your records."
-
-**Why:** Users need to understand why the app is saving photos to their library.
-
 #### Camera Access (NEW)
 **Added:** "Sổ Sách Xịn needs camera access to capture receipt images and expense photos for automatic transaction entry and record keeping."
 
 **Why:** Your business requirements mention image processing for receipts. Camera permission was missing but needed.
-
-#### Documents Folder Access
-**Before:** "This app needs access to your documents folder to save files"
-**After:** "Sổ Sách Xịn needs access to your documents folder to save and export your financial reports and transaction data."
-
-**Why:** Specific mention of financial reports justifies the permission for a finance app.
 
 #### Location Access
 **Before:** "This app needs access to your location to detect your country code for phone number input"
@@ -75,7 +63,6 @@ Updated `ios/Runner/Info.plist` with proper app descriptions and permission usag
 - [x] Face ID: Clear security justification
 - [x] Photo Library: Specific use case (receipt images)
 - [x] Camera: Added for receipt capture feature
-- [x] Documents: Financial reports justification
 - [x] Location: Phone formatting + smart suggestions (optional)
 
 ### App Identity ✅
@@ -149,11 +136,6 @@ If you add features later, you may need:
 - Prevents unauthorized access to sensitive financial information
 - Industry standard for finance apps
 
-**Documents**:
-- Export financial reports for tax purposes
-- Backup transaction data for record keeping
-- Import/export functionality for data portability
-
 ## Testing Before Submission
 
 ### Permission Testing
@@ -161,7 +143,6 @@ If you add features later, you may need:
 2. **Photo Library**: Test image selection and saving
 3. **Location**: Test phone number formatting with location enabled/disabled
 4. **Face ID**: Test biometric authentication flow
-5. **Documents**: Test report export functionality
 
 ### Security Testing
 1. Test app with network off (offline mode)

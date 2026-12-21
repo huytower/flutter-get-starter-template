@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_config/core/config/app/prj_env.dart';
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
@@ -141,6 +142,7 @@ class FinancialDataSyncService {
       epoch == _sessionEpoch && _userId == userId && !_hasPushesPaused;
 
   void _cancelOperations() {
+    if (PrjEnv.enableFinancialCommands) _syncService.commandSync?.stop();
     _sessionEpoch++;
     _sessionCancelled.complete();
     _sessionCancelled = Completer<void>();
@@ -217,7 +219,11 @@ class FinancialDataSyncService {
 
   /// Unsynced financial records plus the account settings, if changed.
   int _countPending() =>
-      PendingRecordCounter.count() + _accountSettings.pendingCount;
+      PendingRecordCounter.count() +
+      _accountSettings.pendingCount +
+      (PrjEnv.enableFinancialCommands && _userId != null
+          ? (_syncService.commandSync?.pendingCount(_userId!) ?? 0)
+          : 0);
 
   /// Merges the current user's Firestore state into Hive and refreshes the UI.
   ///

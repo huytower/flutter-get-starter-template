@@ -221,6 +221,22 @@ class PrjAppStorage extends HiveObject {
   @HiveField(36)
   String? appStyle;
 
+  /// Encrypted account command queue; cleared with the account's local data.
+  @HiveField(37)
+  String? financialCommandsJson;
+
+  /// Server-confirmed ledger revision and records for offline recovery.
+  @HiveField(38)
+  String? confirmedFinancialLedgerJson;
+
+  /// Once set by an accepted close, undo never clears the currency lock.
+  @HiveField(39)
+  bool? hasEverReconciled;
+
+  /// Display only; inputs and persisted values retain currencyCode.
+  @HiveField(40)
+  String? displayCurrencyCode;
+
   PrjAppStorage({
     this.accessToken,
     this.fcmToken,
@@ -258,5 +274,9 @@ class PrjAppStorage extends HiveObject {
     this.lastEntryWalletId,
     this.themeMode,
     this.appStyle,
+    this.financialCommandsJson,
+    this.confirmedFinancialLedgerJson,
+    this.hasEverReconciled,
+    this.displayCurrencyCode,
   });
 }

@@ -53,13 +53,17 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       lastEntryWalletId: fields[34] as String?,
       themeMode: fields[35] as String?,
       appStyle: fields[36] as String?,
+      financialCommandsJson: fields[37] as String?,
+      confirmedFinancialLedgerJson: fields[38] as String?,
+      hasEverReconciled: fields[39] as bool?,
+      displayCurrencyCode: fields[40] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PrjAppStorage obj) {
     writer
-      ..writeByte(36)
+      ..writeByte(40)
       ..writeByte(0)
       ..write(obj.accessToken)
       ..writeByte(1)
@@ -131,7 +135,15 @@ class PrjAppStorageAdapter extends TypeAdapter<PrjAppStorage> {
       ..writeByte(35)
       ..write(obj.themeMode)
       ..writeByte(36)
-      ..write(obj.appStyle);
+      ..write(obj.appStyle)
+      ..writeByte(37)
+      ..write(obj.financialCommandsJson)
+      ..writeByte(38)
+      ..write(obj.confirmedFinancialLedgerJson)
+      ..writeByte(39)
+      ..write(obj.hasEverReconciled)
+      ..writeByte(40)
+      ..write(obj.displayCurrencyCode);
   }
 
   @override
@@ -206,6 +218,10 @@ PrjAppStorage _$PrjAppStorageFromJson(
   lastEntryWalletId: json['lastEntryWalletId'] as String?,
   themeMode: json['themeMode'] as String?,
   appStyle: json['appStyle'] as String?,
+  financialCommandsJson: json['financialCommandsJson'] as String?,
+  confirmedFinancialLedgerJson: json['confirmedFinancialLedgerJson'] as String?,
+  hasEverReconciled: json['hasEverReconciled'] as bool?,
+  displayCurrencyCode: json['displayCurrencyCode'] as String?,
 );
 
 Map<String, dynamic> _$PrjAppStorageToJson(
@@ -251,4 +267,8 @@ Map<String, dynamic> _$PrjAppStorageToJson(
   'lastEntryWalletId': instance.lastEntryWalletId,
   'themeMode': instance.themeMode,
   'appStyle': instance.appStyle,
+  'financialCommandsJson': instance.financialCommandsJson,
+  'confirmedFinancialLedgerJson': instance.confirmedFinancialLedgerJson,
+  'hasEverReconciled': instance.hasEverReconciled,
+  'displayCurrencyCode': instance.displayCurrencyCode,
 };

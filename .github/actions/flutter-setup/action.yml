@@ -128,6 +128,9 @@ runs:
 
         with open('env/prod.example.json') as f:
             keys = list(json.load(f).keys())
+        forbidden = {"SLACK_CRASH_WEBHOOK_URL", "SLACK_FEEDBACK_WEBHOOK_URL"}
+        if forbidden.intersection(keys):
+            raise SystemExit("Slack webhook credentials must remain server-only")
         app_vars = json.loads(os.environ.get('APP_VARS_JSON') or '{}')
         secret_keys = {
             'GEMINI_MODEL_NAME', 'IS_FORCE_UPDATE', 'MINIMUM_OS_VERSION_HAS_FORCE',
@@ -135,8 +138,6 @@ runs:
 
         out, sources = {}, {}
         for key in keys:
-            if key in {"SLACK_CRASH_WEBHOOK_URL", "SLACK_FEEDBACK_WEBHOOK_URL"}:
-                continue
             value = (os.environ.get(key) or '').strip() if key in secret_keys else ''
             source = 'secret/input'
             if not value:

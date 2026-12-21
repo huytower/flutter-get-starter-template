@@ -10,6 +10,22 @@ Weekly audit cycles, actual balances, adjustment slips, reminders and undo.
 - [Effect on levels](access-levels.md#8-level-progression-system)
 - [Reporting windows](reporting.md)
 
+## Approved server authorization changes — local implementation, production cutover pending
+
+D1–D5 were approved on 21 December 2026. Server confirmation must compute book
+balances and atomically store the snapshot, generated adjustments and effective cutoff.
+Undo must atomically revert the latest eligible reconciliation and only its adjustments;
+it is limited to the current eligible cycle. Changing the audit weekday reopens the
+scheduling window, without discarding the previous financial cutoff.
+
+All ledger writes participate in the same account revision so a concurrent transaction
+cannot bypass closing. An offline confirmation/undo is pending until accepted by the
+server; a conflict preserves the user's proposal for resolution.
+
+This is the target contract, not evidence of current server enforcement.
+See the [approved plan](../FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md) and
+[contract checkpoint](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md).
+
 ## C. Reconciliation & Audit (Weekly)
 - **Financial Audit (Kiểm toán)**: Compare book balances with actual cash/bank balances.
 - **Scope**: all wallets except investment positions (an investment's book balance is contributed capital, nothing to count). The Emergency Fund is reconciled like any other wallet.

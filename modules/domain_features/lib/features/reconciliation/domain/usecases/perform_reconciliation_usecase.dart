@@ -2,6 +2,7 @@ import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
+import 'package:domain_features/core/domain/services/financial_write_batch.dart';
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:injectable/injectable.dart';
 import 'package:message/prj_locale_keys.dart';
@@ -33,8 +34,11 @@ class PerformReconciliationUseCase {
     this._getWalletBalances,
     this._transactionRepository,
     this._reconciliationRepository,
-    this._getAvailability,
-  );
+    this._getAvailability, [
+    FinancialWriteBatch? batch,
+  ]) : _batch = batch ?? FinancialWriteBatch();
+
+  final FinancialWriteBatch _batch;
 
   final GetWalletBalancesUseCase _getWalletBalances;
   final TransactionRepository _transactionRepository;
@@ -50,6 +54,13 @@ class PerformReconciliationUseCase {
   /// one currency) to store totals the history can show; without it the raw
   /// sums are kept, which is only correct when every wallet shares a currency.
   Future<Result<ReconciliationEntity, CcFailure>> call(
+    Map<String, int> actualByWalletId, {
+    ({int systemTotal, int actualTotal, String currencyCode})? displayTotals,
+  }) => _batch.run(
+    () => _perform(actualByWalletId, displayTotals: displayTotals),
+  );
+
+  Future<Result<ReconciliationEntity, CcFailure>> _perform(
     Map<String, int> actualByWalletId, {
     ({int systemTotal, int actualTotal, String currencyCode})? displayTotals,
   }) async {
@@ -139,6 +150,7 @@ class PerformReconciliationUseCase {
           (displayTotals?.actualTotal ?? actualTotal) -
           (displayTotals?.systemTotal ?? systemTotal),
       allocations: allocations,
+      countedActualByWalletId: Map.of(actualByWalletId),
       adjustmentTransactionIds: adjustmentIds,
       date: now,
       currencyCode:

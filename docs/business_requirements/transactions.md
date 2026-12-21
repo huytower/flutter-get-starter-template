@@ -11,6 +11,27 @@ Initial setup, transaction types, entry, edits, soft deletion and closed-period 
 - [Edit lock and undo](reconciliation.md)
 - [AI entry](smart-entry.md)
 
+## Approved server authorization changes — local implementation, production cutover pending
+
+D1–D5 were approved on 21 December 2026. The behavior below describes the current
+implementation; the following target rules supersede its exceptions when the new
+server contract is implemented:
+
+- Reject creates dated at or before the effective reconciliation cutoff, including
+  back-dated new entries. Reject updates that move either linked leg into a closed period.
+- Correct closed entries with a new offsetting entry in an open period, or undo the latest
+  eligible reconciliation and then edit. Undo is permitted only within its current eligible
+  cycle; undoing an older cycle is not a supported correction path.
+- Server acceptance establishes the signed-in ledger; offline saves remain pending and
+  revisions resolve financial conflicts. Client timestamps cannot authorize a closed-period write.
+- Atomic server commands validate every linked leg; older clients lose direct write access
+  at a controlled cutover. Existing guest sign-in/discard behavior is unchanged.
+
+See the [approved plan](../FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md) and
+[contract checkpoint](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md).
+The user also approved locking the book currency after the first reconciliation;
+other currencies are display conversions only. Undo does not remove this currency lock.
+
 ## 4. Core Business Processes
 
 ### A. Initialization & Setup

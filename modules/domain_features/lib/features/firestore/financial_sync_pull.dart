@@ -17,6 +17,16 @@ extension _FinancialSyncPull on FinancialDataSyncService {
         return;
       }
 
+      if (PrjEnv.enableFinancialCommands && _syncService.commandSync != null) {
+        final hasHandled = await _syncService.commandSync!.synchronize(
+          userId,
+          hasCurrentSession,
+        );
+        if (hasHandled) {
+          if (hasCurrentSession()) await _refresh.refreshAllLoaded();
+          return;
+        }
+      }
       await _pullWallets(userId, hasCurrentSession);
       await _pullTransactions(userId, hasCurrentSession);
       await _pullBudgets(userId, hasCurrentSession);

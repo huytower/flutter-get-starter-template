@@ -52,6 +52,9 @@ class ReconciliationModel {
   @HiveField(13)
   final String? currencyCode;
 
+  @HiveField(14)
+  final Map<String, int>? countedActualByWalletId;
+
   ReconciliationModel({
     required this.id,
     required this.year,
@@ -67,6 +70,7 @@ class ReconciliationModel {
     this.lastSyncedAt,
     this.lastModifiedAt,
     this.currencyCode,
+    this.countedActualByWalletId,
   });
 
   factory ReconciliationModel.fromEntity(ReconciliationEntity entity) =>
@@ -83,6 +87,7 @@ class ReconciliationModel {
             .map(ReconciliationAllocationModel.fromEntity)
             .toList(),
         currencyCode: entity.currencyCode,
+        countedActualByWalletId: entity.countedActualByWalletId,
       );
 
   ReconciliationEntity toEntity() => ReconciliationEntity(
@@ -96,6 +101,7 @@ class ReconciliationModel {
     adjustmentTransactionIds: adjustmentTransactionIds,
     allocations: allocations.map((a) => a.toEntity()).toList(),
     currencyCode: currencyCode ?? 'VND',
+    countedActualByWalletId: countedActualByWalletId,
   );
 
   SyncMetadata get syncMetadata => SyncMetadata(
@@ -123,6 +129,7 @@ class ReconciliationModel {
       adjustmentTransactionIds: adjustmentTransactionIds,
       allocations: allocations,
       currencyCode: currencyCode,
+      countedActualByWalletId: countedActualByWalletId,
       remoteId: metadata.remoteId,
       syncStatus: metadata.status.name,
       lastSyncedAt: metadata.lastSyncedAt,

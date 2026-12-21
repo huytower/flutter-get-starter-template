@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../features/firestore/financial_command_sync.dart';
 import 'account_cleanup_stage.dart';
 import 'firestore_cache_lifecycle.dart';
 import 'sync_exception.dart';
@@ -18,19 +19,25 @@ part 'firestore_record_batch.dart';
 /// using last-write-wins strategy based on timestamps.
 @lazySingleton
 class FirestoreSyncService {
-  FirestoreSyncService(this._cache) : _firestoreOverride = null;
+  FirestoreSyncService(this._cache, this.commandSync)
+    : _firestoreOverride = null;
 
   FirestoreSyncService.withFirestore(FirebaseFirestore firestore)
     : _firestoreOverride = firestore,
-      _cache = null;
+      _cache = null,
+      commandSync = null;
 
+  final FinancialCommandSync? commandSync;
   final FirebaseFirestore? _firestoreOverride;
   final FirestoreCacheLifecycle? _cache;
   final _testStage = ValueNotifier(AccountCleanupStage.idle);
-  ValueNotifier<AccountCleanupStage> get cleanupStage => _cache?.stage ?? _testStage;
+  ValueNotifier<AccountCleanupStage> get cleanupStage =>
+      _cache?.stage ?? _testStage;
   bool get hasPendingCleanup => _cache?.hasBlocked ?? false;
-  Future<void> beginAccountCleanup() => _cache?.beginAccountCleanup() ?? Future.value();
-  Future<void> completeAccountCleanup() => _cache?.completeAccountCleanup() ?? Future.value();
+  Future<void> beginAccountCleanup() =>
+      _cache?.beginAccountCleanup() ?? Future.value();
+  Future<void> completeAccountCleanup() =>
+      _cache?.completeAccountCleanup() ?? Future.value();
 
   Future<void> clearLocalPersistence() => _cache?.clear() ?? Future.value();
   Future<void> recoverLocalPersistence() => _cache?.recover() ?? Future.value();

@@ -55,6 +55,10 @@ abstract final class PrjEnv {
 
   // Product.
   static const bool enableVipMode = bool.fromEnvironment('ENABLE_VIP_MODE');
+  // Enable only after the command backend and candidate rules pass staging.
+  static const bool enableFinancialCommands = bool.fromEnvironment(
+    'ENABLE_FINANCIAL_COMMANDS',
+  );
 
   // Force update defaults (live values come from Firebase Remote Config).
   static const bool hasForceUpdate = bool.fromEnvironment('IS_FORCE_UPDATE');
@@ -63,8 +67,6 @@ abstract final class PrjEnv {
   );
 
   // Integrations (secrets in CI).
-  static const String slackCrashWebhookUrl = String.fromEnvironment('SLACK_CRASH_WEBHOOK_URL');
-  static const String slackFeedbackWebhookUrl = String.fromEnvironment('SLACK_FEEDBACK_WEBHOOK_URL');
   static const String geminiModelName = String.fromEnvironment(
     'GEMINI_MODEL_NAME',
   );

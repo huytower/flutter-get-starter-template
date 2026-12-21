@@ -1,25 +1,66 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Preserve the existing account document and deletion workflow.
+    // Data model: existing per-UID ledger collections remain legacy until an
+    // administrator installs financialState/ledger with protocol=1.
+    // That state and all command results are server-only writes.
+    // financialCommands/{operationId}: {request:{schemaVersion:1,
+    // expectedRevision:int, operation:map}}; immutable client request, <=64KB
+    // after backend validation. Backend appends result/completedAt.
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function migrated(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid)/financialState/ledger);
+    }
+    function validCommand(data) {
+      return data.keys().hasOnly(['request']) &&
+        data.request is map &&
+        data.request.keys().hasOnly(['schemaVersion', 'expectedRevision', 'operation']) &&
+        data.request.keys().hasAll(['schemaVersion', 'expectedRevision', 'operation']) &&
+        data.request.schemaVersion == 1 &&
+        data.request.expectedRevision is int && data.request.expectedRevision >= 0 &&
+        data.request.operation is map &&
+        data.request.operation.kind in [
+          'saveWallet','deleteWallet','saveTransactions','deleteTransactions',
+          'saveLoan','deleteLoan','reconcile','undo','setAuditDay','setCurrency',
+          'saveSettings','saveCategory','deleteCategory','saveBudget','deleteBudget'
+        ];
+    }
+    function financialCollection(collection) {
+      return collection in ['wallets', 'transactions', 'budgets', 'reconciliations', 'categories', 'loans'];
+    }
+    function validLegacySettings(data) {
+      // Preserve supported legacy settings until an account's controlled cutover.
+      return data is map;
+    }
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if owner(uid);
+      allow write: if owner(uid) && !migrated(uid);
       match /deletions/{id} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read: if owner(uid);
+        allow write: if owner(uid) && !migrated(uid);
+      }
+      match /financialState/{id} {
+        allow read: if owner(uid);
+        allow write: if false;
+      }
+      match /financialCommands/{id} {
+        allow read: if owner(uid);
+        allow create: if owner(uid) && migrated(uid) && validCommand(request.resource.data);
+        allow update, delete: if false;
       }
     }
     match /users/{uid}/{collection}/{document} {
-      function owner() {
-        return request.auth != null && request.auth.uid == uid;
-      }
-      function financialCollection() {
-        return collection in ['wallets', 'transactions', 'budgets', 'reconciliations', 'categories', 'loans'];
-      }
-      allow read, delete: if owner() && (financialCollection() || collection == 'profile');
-      allow create, update: if owner() && financialCollection();
-      allow create: if owner() && collection == 'profile' && document == 'settings' &&
+      allow read: if owner(uid) && (financialCollection(collection) || collection == 'profile');
+      allow delete: if owner(uid) && !migrated(uid) &&
+        (financialCollection(collection) || collection == 'profile');
+      allow create, update: if owner(uid) && !migrated(uid) && financialCollection(collection);
+      allow create: if owner(uid) && !migrated(uid) && collection == 'profile' && document == 'settings' &&
+        validLegacySettings(request.resource.data) &&
         !request.resource.data.keys().hasAny(['hasPaidVip']);
-      allow update: if owner() && collection == 'profile' && document == 'settings' &&
+      allow update: if owner(uid) && !migrated(uid) && collection == 'profile' && document == 'settings' &&
+        validLegacySettings(request.resource.data) &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hasPaidVip']);
     }
   }

@@ -62,7 +62,7 @@ Configure these secrets in `Settings > Secrets and variables > Actions`:
 ### 3. App env values (generated into `env/prod.json` at build time)
 
 GitHub is the single source of truth for app settings. `.github/actions/flutter-setup` writes `env/prod.json`
-from every key listed in `env/prod.example.json`, taking the value from a **Secret** (the five below) or else a
+from every key listed in `env/prod.example.json`, taking the value from a **Secret** (the three below) or else a
 **Repository Variable** of the same name (Settings > Secrets and variables > Actions > *Variables*), e.g.
 `APP_NAME`, `API_URL`, `ENABLE_LOGGER`, `ENABLE_VIP_MODE`. A key with no value is left out, so the default in
 `PrjEnv` (`modules/app_config/lib/core/config/app/prj_env.dart`) applies. Builds pass the file with
@@ -74,6 +74,15 @@ value. To add a setting: add the key to `env/prod.example.json`, read it in `Prj
 | `GEMINI_MODEL_NAME`            | Gemini model used by AI features                         | e.g. `gemini-3.8-flash`                 |
 | `IS_FORCE_UPDATE`              | **Default** for the forced app update switch             | `true` / `false` (anything else = off)  |
 | `MINIMUM_OS_VERSION_HAS_FORCE` | **Default** minimum app version                          | semver, e.g. `1.2.0`                    |
+
+#### Slack delivery
+
+Slack webhook credentials are server-only Secret Manager values in Firebase
+project `sosachxin`. Do not create GitHub Actions secrets or variables for
+`SLACK_CRASH_WEBHOOK_URL` or `SLACK_FEEDBACK_WEBHOOK_URL`; the app calls
+`relaySlack` in `asia-southeast1` through the Firebase callable SDK instead.
+The build env template contains no Slack webhook inputs. See
+[Slack relay migration](SLACK_RELAY_MIGRATION.md) for acceptance and rollout limits.
 
 #### Forced app update (Firebase Remote Config)
 

@@ -1,7 +1,7 @@
-import 'package:app_config/core/config/app/prj_env.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:cc_sdk_firebase/export_cc_sdk_firebase.dart';
 import 'package:cc_sdk_slack/export_cc_sdk_slack.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:injectable/injectable.dart';
 import 'package:theme/export_theme.dart';
 
@@ -16,11 +16,19 @@ abstract class Dependencies {
     AppStyleStore styleStore,
   ) => ThemeProvider(store, styleStore);
 
-  /// User feedback goes to the team's Slack channel. To send it through a
-  /// backend instead, return another [CcFeedbackReporter] here.
+  /// Firebase attaches App Check tokens; Slack credentials stay on the server.
   @lazySingleton
-  CcFeedbackReporter provideFeedbackReporter() =>
-      CcSlackFeedbackReporter(webhookUrl: PrjEnv.slackFeedbackWebhookUrl);
+  HttpsCallable provideMessageRelayCallable() =>
+      FirebaseFunctions.instanceFor(region: 'asia-southeast1').httpsCallable(
+        'relaySlack',
+        options: HttpsCallableOptions(timeout: const Duration(seconds: 20)),
+      );
+
+  @lazySingleton
+  CcFeedbackReporter provideFeedbackReporter(CcFirebaseMessageRelay relay) =>
+      CcSlackFeedbackReporter(
+        sendMessage: (text) => relay.send(channel: 'feedback', text: text),
+      );
 
   /// Errors go to Crashlytics and to the team's #crash Slack channel, in every
   /// build mode: uncaught ones through Catcher2's `CcCrashReporterHandler`,
@@ -30,10 +38,11 @@ abstract class Dependencies {
     CcFirebaseCrashReporter crashlytics,
     CcDeviceInfoService deviceInfo,
     CcAppAttestation attestation,
+    CcFirebaseMessageRelay relay,
   ) => CcCompositeCrashReporter([
     crashlytics,
     CcSlackCrashReporter(
-      webhookUrl: PrjEnv.slackCrashWebhookUrl,
+      sendMessage: (text) => relay.send(channel: 'crash', text: text),
       deviceInfo: deviceInfo,
       attestation: attestation,
       ignoredErrors: _slackIgnoredErrors,
