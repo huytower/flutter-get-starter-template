@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Preserve the existing account document and deletion workflow.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /deletions/{id} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+    match /users/{uid}/{collection}/{document} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function financialCollection() {
+        return collection in ['wallets', 'transactions', 'budgets', 'reconciliations', 'categories', 'loans'];
+      }
+      allow read, delete: if owner() && (financialCollection() || collection == 'profile');
+      allow create, update: if owner() && financialCollection();
+      allow create: if owner() && collection == 'profile' && document == 'settings' &&
+        !request.resource.data.keys().hasAny(['hasPaidVip']);
+      allow update: if owner() && collection == 'profile' && document == 'settings' &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hasPaidVip']);
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Android 6–11 equivalent of data_extraction_rules.xml. -->
+    <exclude domain="root" path="app_flutter/" />
+    <exclude domain="root" path="app_webview/" />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>

@@ -1,0 +1,65 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'account_cleanup_stage.dart';
+
+/// Durable cleanup checkpoint. Every step is idempotent after process death.
+@lazySingleton
+class FirestoreCacheLifecycle {
+  FirestoreCacheLifecycle(this._preferences)
+    : _client = (() => FirebaseFirestore.instance);
+  FirestoreCacheLifecycle.withClient(this._preferences, this._client);
+
+  static const _pendingKey = 'firestore_cache_cleanup_pending';
+  static const _accountKey = 'account_cleanup_pending';
+  final SharedPreferences _preferences;
+  final FirebaseFirestore Function() _client;
+  final stage = ValueNotifier(AccountCleanupStage.idle);
+  Future<void>? _cleanup;
+
+  bool get hasPendingAccountCleanup => _preferences.getBool(_accountKey) ?? false;
+  bool get hasBlocked => _cleanup != null || hasPendingAccountCleanup ||
+      (_preferences.getBool(_pendingKey) ?? false);
+
+  Future<void> beginAccountCleanup() async {
+    stage.value = AccountCleanupStage.saving;
+    if (!await _preferences.setBool(_accountKey, true)) {
+      stage.value = AccountCleanupStage.failed;
+      throw StateError('Cannot persist account cleanup state');
+    }
+    stage.value = AccountCleanupStage.localData;
+  }
+
+  Future<void> completeAccountCleanup() async {
+    if (!await _preferences.remove(_accountKey)) {
+      throw StateError('Cannot complete account cleanup state');
+    }
+    stage.value = AccountCleanupStage.idle;
+  }
+
+  Future<void> recover() => hasBlocked ? clear() : Future.value();
+  Future<void> clear() => _cleanup ??= _clear().whenComplete(() => _cleanup = null);
+
+  Future<void> _clear() async {
+    try {
+      stage.value = AccountCleanupStage.saving;
+      if (!await _preferences.setBool(_pendingKey, true)) {
+        throw StateError('Cannot persist Firestore cleanup state');
+      }
+      final client = _client();
+      stage.value = AccountCleanupStage.stopping;
+      await client.terminate();
+      stage.value = AccountCleanupStage.persistence;
+      await client.clearPersistence();
+      if (!await _preferences.remove(_pendingKey)) {
+        throw StateError('Cannot complete Firestore cleanup state');
+      }
+      if (!hasPendingAccountCleanup) stage.value = AccountCleanupStage.idle;
+    } catch (_) {
+      stage.value = AccountCleanupStage.failed;
+      rethrow;
+    }
+  }
+}
