@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
@@ -20,6 +21,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     tempDir = Directory.systemTemp.createTempSync('profile_currency_test');
     Hive.init(tempDir.path);
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     await PrjAppStorage.register();
     localeCurrency =
         CurrencyCatalog.detectSuggestedCurrencyWithDetails().currencyCode;

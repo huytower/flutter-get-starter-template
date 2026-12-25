@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/get_x/prj_get_controller.dart';
 import 'package:domain_features/core/presentation/helper/last_entry_wallet.dart';
@@ -40,6 +41,7 @@ void main() {
   setUpAll(() async {
     dir = await Directory.systemTemp.createTemp('wallet_selection');
     Hive.init(dir.path);
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     await PrjAppStorage.register();
   });
 

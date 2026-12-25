@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:domain_features/core/domain/entities/transaction_entity.dart';
 import 'package:domain_features/features/firestore/enum/sync_status.dart';
 import 'package:domain_features/features/firestore/models/sync_metadata.dart';
@@ -17,6 +18,7 @@ void main() {
   setUpAll(() async {
     dir = await Directory.systemTemp.createTemp('soft_delete_by_wallet');
     Hive.init(dir.path);
+    PrjHiveOpener.configure(List<int>.filled(32, 7));
     Hive.registerAdapter(TransactionModelAdapter());
   });
 
