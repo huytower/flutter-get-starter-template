@@ -1,4 +1,16 @@
 {
+  "storage_bootstrap": {
+    "title": "Chưa thể mở dữ liệu",
+    "retry": "Thử lại",
+    "opening_title": "Đang mở dữ liệu",
+    "opening": "Vui lòng chờ…",
+    "unavailable": "Tạm thời chưa thể truy cập dữ liệu. Hãy mở khóa thiết bị rồi thử lại.",
+    "no_space": "Thiết bị không đủ dung lượng để hoàn tất. Hãy giải phóng dung lượng rồi thử lại. Dữ liệu hiện có sẽ không bị đặt lại.",
+    "recovery": "Chưa thể mở an toàn dữ liệu trên thiết bị này. Dữ liệu chưa bị đặt lại. Vui lòng kiểm tra thiết bị trước khi thử lại.",
+    "unknown": "Chưa thể mở dữ liệu. Các file đang lưu sẽ không bị đặt lại. Vui lòng thử lại.",
+    "startup_title": "Chưa thể khởi động ứng dụng",
+    "startup": "Ứng dụng chưa thể khởi động an toàn. Vui lòng mở lại ứng dụng."
+  },
   "account_cleanup": {
     "waiting": "Vui lòng chờ…",
     "retry": "Thử lại",

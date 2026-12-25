@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import 'prj_locale_keys.dart';
 import 'prj_merged_asset_loader.dart';
 
 ///
@@ -79,6 +80,24 @@ class PrjLocalization {
       return key.tr(namedArgs: namedArgs);
     }
     return key.tr();
+  }
+
+  /// Resolves bootstrap text before EasyLocalization or local storage is ready.
+  /// Reads bundled maps only, with an English fallback and no device data I/O.
+  static String bootstrapText(String key, {String? languageCode}) {
+    final language =
+        languageCode ??
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    String? lookup(String locale) {
+      dynamic value = CodegenLoader.mapLocales[locale];
+      for (final part in key.split('.')) {
+        if (value is! Map) return null;
+        value = value[part];
+      }
+      return value is String ? value : null;
+    }
+
+    return lookup(language) ?? lookup('en') ?? key;
   }
 
   /// Changes the app's locale.

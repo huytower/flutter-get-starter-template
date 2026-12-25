@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'hive_encryption_recovery_exception.dart';
+import 'hive_storage_failure_kind.dart';
+
 /// Abstraction for storing the 256-bit Hive master key in OS-backed secure
 /// storage (Android Keystore / iOS Keychain) or an in-memory fake for tests.
 abstract interface class HiveKeyStore {
@@ -25,6 +28,7 @@ class SecureHiveKeyStore implements HiveKeyStore {
     : _storage =
           storage ??
           const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: false),
             iOptions: IOSOptions(
               accessibility: KeychainAccessibility.first_unlock_this_device,
             ),
@@ -36,13 +40,17 @@ class SecureHiveKeyStore implements HiveKeyStore {
   @override
   Future<List<int>?> readKey() async {
     final raw = await _storage.read(key: _keyName);
-    if (raw == null || raw.isEmpty) return null;
+    if (raw == null) return null;
     try {
       final bytes = base64Decode(raw);
-      return bytes.length == 32 ? bytes : null;
-    } catch (_) {
-      return null;
+      if (bytes.length == 32) return bytes;
+    } on FormatException {
+      // An invalid stored key must never be replaced by a fresh key.
     }
+    throw HiveEncryptionRecoveryException(
+      'Invalid stored Hive key',
+      kind: HiveStorageFailureKind.keyUnavailable,
+    );
   }
 
   @override

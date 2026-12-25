@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:app_config/export_app_config.dart';
 import 'package:bridge/export_bridge.dart';
@@ -19,12 +20,32 @@ import 'core/di/hive_registrar.dart';
 import 'core/logging/init_logger.dart';
 import 'core/runner/app_runner.dart';
 
-/// The entry point of the application.
+/// Production entry point. Storage QA uses its own entry point under tool/.
 void main() {
-  unawaited(runBootstrap(_initializeApplication, _runApplication));
+  Directory? directory;
+  final storage = HiveStorageBootstrap(
+    prepare: () async {
+      directory = await getApplicationDocumentsDirectory();
+      Hive.init(directory!.path);
+      await HiveRegistrar.registerAll();
+    },
+    migrate: () => HiveEncryptionMigration.ensureMigrated(
+      directory: directory!,
+      keyStore: SecureHiveKeyStore(),
+    ),
+    open: registerHiveBoxes,
+    close: Hive.close,
+  );
+  unawaited(
+    runBootstrap(
+      () => _initializeApplication(storage),
+      _runApplication,
+      retryStorage: storage.initialize,
+    ),
+  );
 }
 
-Future<void> _initializeApplication() async {
+Future<void> _initializeApplication(HiveStorageBootstrap storage) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 0. Edge-to-Edge and System UI Configuration
@@ -54,46 +75,99 @@ Future<void> _initializeApplication() async {
   // This is very fast (~50ms) and prevents race conditions in the parallel block.
   await initEnv();
 
-  await Future.wait([
+  await storage.initializeAlongside([
     _bootFirebase(),
     _bootDI(),
-    _bootHive(),
     _bootLocalization(),
   ]);
-
-  // 3. Setup error handling immediately after core systems are ready
-  // Non-critical, non-blocking: upload any pending crash log from a previous session.
-  unawaited(getIt<AppLifecycleProvider>().uploadPendingCrashLogs());
-  unawaited(getIt<CcAppAttestation>().activate());
 }
 
 /// Runs startup and launch under the same fallback boundary.
 @visibleForTesting
 Future<void> runBootstrap(
   Future<void> Function() initialize,
-  Future<void> Function() launch,
-) async {
-  try {
-    await initialize();
-    await launch();
-  } catch (error, stackTrace) {
-    '❌ FATAL BOOTSTRAP ERROR | error=$error'.Log('Main');
-    stackTrace.Log('Main');
-    // Bootstrap failed before the app shell (and its MaterialApp) existed, so
-    // CcErrorPage needs its own MaterialApp for Directionality/Theme/Overlay.
-    runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: createLightTheme(),
-        home: CcErrorPage(message: error.toString()),
-      ),
-    );
-    '✅ CcErrorPage launched'.Log('Main');
+  Future<void> Function() launch, {
+  Future<void> Function()? retryStorage,
+}) async {
+  var attempt = initialize;
+  while (true) {
+    try {
+      await attempt();
+      break;
+    } catch (error) {
+      final hasRetry =
+          error is HiveEncryptionRecoveryException &&
+          error.hasRetry &&
+          retryStorage != null;
+      if (!hasRetry) {
+        _showBootstrapFailure(error);
+        return;
+      }
+      final retry = Completer<void>();
+      _showBootstrapFailure(
+        error,
+        onRetry: () {
+          if (retry.isCompleted) return;
+          _showBootstrapFailure(error, hasRetrying: true);
+          retry.complete();
+        },
+      );
+      await retry.future;
+      attempt = retryStorage!;
+    }
   }
+  try {
+    await launch();
+  } catch (error) {
+    _showBootstrapFailure(error);
+  }
+}
+
+void _showBootstrapFailure(
+  Object error, {
+  VoidCallback? onRetry,
+  bool hasRetrying = false,
+}) {
+  final kind = error is HiveEncryptionRecoveryException ? error.kind : null;
+  'Bootstrap blocked: ${kind?.name ?? 'services'}'.Log('Main');
+  final messageKey = switch (kind) {
+    HiveStorageFailureKind.temporarilyUnavailable =>
+      PrjLocaleKeys.storage_bootstrap_unavailable,
+    HiveStorageFailureKind.noSpace => PrjLocaleKeys.storage_bootstrap_no_space,
+    HiveStorageFailureKind.keyUnavailable ||
+    HiveStorageFailureKind.inconsistentState ||
+    HiveStorageFailureKind.unreadableData =>
+      PrjLocaleKeys.storage_bootstrap_recovery,
+    HiveStorageFailureKind.unknown => PrjLocaleKeys.storage_bootstrap_unknown,
+    null => PrjLocaleKeys.storage_bootstrap_startup,
+  };
+  final titleKey = hasRetrying
+      ? PrjLocaleKeys.storage_bootstrap_opening_title
+      : kind == null
+      ? PrjLocaleKeys.storage_bootstrap_startup_title
+      : PrjLocaleKeys.storage_bootstrap_title;
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: createLightTheme(),
+      home: CcErrorPage(
+        title: PrjLocalization.bootstrapText(titleKey),
+        message: PrjLocalization.bootstrapText(
+          hasRetrying ? PrjLocaleKeys.storage_bootstrap_opening : messageKey,
+        ),
+        retryText: PrjLocalization.bootstrapText(
+          PrjLocaleKeys.storage_bootstrap_retry,
+        ),
+        onRetry: onRetry,
+      ),
+    ),
+  );
 }
 
 /// Configures and launches the application shell.
 Future<void> _runApplication() async {
+  unawaited(getIt<AppLifecycleProvider>().uploadPendingCrashLogs());
+  unawaited(getIt<CcAppAttestation>().activate());
   final logFile = await CcCrashLogPaths.resolveLogFile();
   // DI is ready here (boot step 2), so uncaught errors also go to the
   // registered crash reporter: Crashlytics plus the #crash Slack channel, in
@@ -123,19 +197,6 @@ Future<void> _bootFirebase() async {
 
 Future<void> _bootDI() async {
   await initializeDependencies();
-}
-
-Future<void> _bootHive() async {
-  final appDocumentDir = await getApplicationDocumentsDirectory();
-
-  Hive.init(appDocumentDir.path);
-
-  await HiveRegistrar.registerAll();
-  await HiveEncryptionMigration.ensureMigrated(
-    directory: appDocumentDir,
-    keyStore: SecureHiveKeyStore(),
-  );
-  await registerHiveBoxes();
 }
 
 Future<void> _bootLocalization() async {

@@ -1,20 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 
+import 'hive_encryption_recovery_exception.dart';
+import 'hive_storage_failure_kind.dart';
 import 'prj_hive_box.dart';
 
-/// Thrown when an encrypted Hive store cannot be opened safely (for example,
-/// the encryption key is missing or OS file protection is locked). Callers must
-/// surface a recovery error instead of creating an empty box.
-class HiveEncryptionRecoveryException implements Exception {
-  HiveEncryptionRecoveryException(this.message, [this.cause]);
-
-  final String message;
-  final Object? cause;
-
-  @override
-  String toString() => 'HiveEncryptionRecoveryException: $message';
-}
+export 'hive_encryption_recovery_exception.dart';
 
 /// Shared box opener used by every reader, writer, and migration.
 ///
@@ -34,7 +25,8 @@ abstract final class PrjHiveOpener {
   static void configure(List<int> key) {
     if (key.length != 32) {
       _recoveryError = HiveEncryptionRecoveryException(
-        'Invalid Hive encryption key length: ${key.length}',
+        'Invalid Hive encryption key length',
+        kind: HiveStorageFailureKind.keyUnavailable,
       );
       _cipher = null;
       _configured = true;

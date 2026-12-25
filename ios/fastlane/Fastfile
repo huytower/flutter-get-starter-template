@@ -103,7 +103,7 @@ platform :ios do
     config_attempts = 3
     config_attempts.times do |attempt|
       begin
-        sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons")
+        sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --target lib/main.dart --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons")
         break
       rescue => e
         raise e if attempt == config_attempts - 1

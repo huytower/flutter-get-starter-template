@@ -75,6 +75,10 @@ jobs:
           melos run gen
           melos run analyze
           melos run test
+      - name: Dependency audit (Node)
+        run: |
+          cd security/firebase && npm audit --audit-level=high
+          cd ../slack_relay && npm audit --audit-level=high
 
   # 2. PR Smoke Test: Ensures the app still compiles on pull requests.
   pr-build-test:
@@ -100,7 +104,7 @@ jobs:
       - name: Generate Code
         run: melos run gen
       - name: Compile Check
-        run: flutter build appbundle --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons
+        run: flutter build appbundle --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols
 
   # 3. Android Deployment: runs on push to qltc or workflow_dispatch.
   # `environment: production` lets you require manual approval in

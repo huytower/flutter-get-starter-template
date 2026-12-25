@@ -1,6 +1,7 @@
 // Generated from assets/translations. Keep keys and runtime maps in sync.
 // ignore_for_file: avoid_escaping_inner_quotes
 import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart' show AssetLoader;
 
 class CodegenLoader extends AssetLoader {
@@ -9,6 +10,22 @@ class CodegenLoader extends AssetLoader {
   Future<Map<String, dynamic>?> load(String path, Locale locale) async =>
       mapLocales[locale.toString()];
   static const Map<String, dynamic> _en = {
+    "storage_bootstrap": {
+      "title": "Unable to open your data",
+      "retry": "Try again",
+      "opening_title": "Opening your data",
+      "opening": "Please wait…",
+      "unavailable":
+          "Data access is temporarily unavailable. Unlock your device, then try again.",
+      "no_space":
+          "There is not enough storage to finish. Free up space, then try again. Existing data will not be reset.",
+      "recovery":
+          "Data on this device could not be opened safely. It has not been reset. Please check the device before trying again.",
+      "unknown":
+          "Data could not be opened. Your stored files will not be reset. Please try again.",
+      "startup_title": "Unable to start the app",
+      "startup": "The app could not start safely. Please reopen it.",
+    },
     "account_cleanup": {
       "waiting": "Please wait…",
       "retry": "Try again",
@@ -1116,6 +1133,23 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _vi = {
+    "storage_bootstrap": {
+      "title": "Chưa thể mở dữ liệu",
+      "retry": "Thử lại",
+      "opening_title": "Đang mở dữ liệu",
+      "opening": "Vui lòng chờ…",
+      "unavailable":
+          "Tạm thời chưa thể truy cập dữ liệu. Hãy mở khóa thiết bị rồi thử lại.",
+      "no_space":
+          "Thiết bị không đủ dung lượng để hoàn tất. Hãy giải phóng dung lượng rồi thử lại. Dữ liệu hiện có sẽ không bị đặt lại.",
+      "recovery":
+          "Chưa thể mở an toàn dữ liệu trên thiết bị này. Dữ liệu chưa bị đặt lại. Vui lòng kiểm tra thiết bị trước khi thử lại.",
+      "unknown":
+          "Chưa thể mở dữ liệu. Các file đang lưu sẽ không bị đặt lại. Vui lòng thử lại.",
+      "startup_title": "Chưa thể khởi động ứng dụng",
+      "startup":
+          "Ứng dụng chưa thể khởi động an toàn. Vui lòng mở lại ứng dụng.",
+    },
     "account_cleanup": {
       "waiting": "Vui lòng chờ…",
       "retry": "Thử lại",
@@ -5137,6 +5171,18 @@ class CodegenLoader extends AssetLoader {
 }
 
 class PrjLocaleKeys {
+  static const storage_bootstrap_title = 'storage_bootstrap.title';
+  static const storage_bootstrap_retry = 'storage_bootstrap.retry';
+  static const storage_bootstrap_opening_title =
+      'storage_bootstrap.opening_title';
+  static const storage_bootstrap_opening = 'storage_bootstrap.opening';
+  static const storage_bootstrap_unavailable = 'storage_bootstrap.unavailable';
+  static const storage_bootstrap_no_space = 'storage_bootstrap.no_space';
+  static const storage_bootstrap_recovery = 'storage_bootstrap.recovery';
+  static const storage_bootstrap_unknown = 'storage_bootstrap.unknown';
+  static const storage_bootstrap_startup_title =
+      'storage_bootstrap.startup_title';
+  static const storage_bootstrap_startup = 'storage_bootstrap.startup';
   static const account_cleanup_waiting = "account_cleanup.waiting";
   static const account_cleanup_retry = "account_cleanup.retry";
   static const account_cleanup_failed = "account_cleanup.failed";

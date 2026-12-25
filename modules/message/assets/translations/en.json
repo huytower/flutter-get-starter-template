@@ -1,4 +1,16 @@
 {
+  "storage_bootstrap": {
+    "title": "Unable to open your data",
+    "retry": "Try again",
+    "opening_title": "Opening your data",
+    "opening": "Please wait…",
+    "unavailable": "Data access is temporarily unavailable. Unlock your device, then try again.",
+    "no_space": "There is not enough storage to finish. Free up space, then try again. Existing data will not be reset.",
+    "recovery": "Data on this device could not be opened safely. It has not been reset. Please check the device before trying again.",
+    "unknown": "Data could not be opened. Your stored files will not be reset. Please try again.",
+    "startup_title": "Unable to start the app",
+    "startup": "The app could not start safely. Please reopen it."
+  },
   "account_cleanup": {
     "waiting": "Please wait…",
     "retry": "Try again",

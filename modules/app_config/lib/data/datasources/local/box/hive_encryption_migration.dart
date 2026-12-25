@@ -1,10 +1,14 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:hive_ce/hive_ce.dart';
 
 import 'hive_key_store.dart';
+import 'hive_migration_checkpoint.dart';
+import 'hive_migration_event.dart';
+import 'hive_migration_journal.dart';
+import 'hive_migration_observer.dart';
 import 'hive_record_codec.dart';
+import 'hive_storage_failure_kind.dart';
 import 'prj_hive_box.dart';
 import 'prj_hive_opener.dart';
 
@@ -25,6 +29,7 @@ abstract final class HiveEncryptionMigration {
     required HiveKeyStore keyStore,
     List<String> boxNames = PrjHiveBox.encryptedBoxes,
     HiveRecordVerifier? verifyRecord,
+    HiveMigrationObserver? observer,
   }) async {
     PrjHiveOpener.failClosed(
       HiveEncryptionRecoveryException('Hive migration is not complete'),
@@ -38,24 +43,29 @@ abstract final class HiveEncryptionMigration {
           'Migration must run before normal Hive boxes are opened',
         );
       }
-      final state = _readState(stateFile, boxNames);
+      final journal = HiveMigrationJournal(stateFile, boxNames);
+      final state = journal.read();
       final status = state?['status'];
+      await _checkpoint(observer, HiveMigrationCheckpoint.beforeKey);
       if (status == 'committed' || status == 'done') {
         final key = await keyStore.readKey();
         if (key == null || key.length != 32) {
           throw HiveEncryptionRecoveryException(
             'Missing or invalid key for encrypted Hive storage',
+            kind: HiveStorageFailureKind.keyUnavailable,
           );
         }
         final cipher = HiveAesCipher(key);
         final savedBoxes = List<String>.from(state!['boxes'] as List);
         if (status == 'committed') {
-          await _finalizeSwaps(directory, savedBoxes, cipher);
-          _writeState(stateFile, 'done', boxNames);
+          await _checkpoint(observer, HiveMigrationCheckpoint.committed);
+          await _finalizeSwaps(directory, savedBoxes, cipher, observer);
+          journal.write('done', boxNames);
         } else {
           await _validateEncrypted(directory, savedBoxes, cipher);
         }
         PrjHiveOpener.configure(key);
+        await _checkpoint(observer, HiveMigrationCheckpoint.done);
         return;
       }
 
@@ -66,7 +76,10 @@ abstract final class HiveEncryptionMigration {
         await keyStore.writeKey(key);
       }
       if (key.length != 32) {
-        throw HiveEncryptionRecoveryException('Invalid Hive key length');
+        throw HiveEncryptionRecoveryException(
+          'Invalid Hive key length',
+          kind: HiveStorageFailureKind.keyUnavailable,
+        );
       }
       final cipher = HiveAesCipher(key);
       final existingBoxes = [
@@ -74,19 +87,20 @@ abstract final class HiveEncryptionMigration {
           if (_boxFile(directory, name).existsSync()) name,
       ];
       if (existingBoxes.isNotEmpty) {
-        _writeState(stateFile, 'preparing', existingBoxes);
+        journal.write('preparing', existingBoxes);
         for (final name in existingBoxes) {
-          await _migrateSingleBox(name, cipher, verifyRecord);
+          await _migrateSingleBox(name, cipher, verifyRecord, observer);
         }
-        _writeState(stateFile, 'committed', existingBoxes);
-        await _finalizeSwaps(directory, existingBoxes, cipher);
+        await _checkpoint(observer, HiveMigrationCheckpoint.beforeCommit);
+        journal.write('committed', existingBoxes);
+        await _checkpoint(observer, HiveMigrationCheckpoint.committed);
+        await _finalizeSwaps(directory, existingBoxes, cipher, observer);
       }
-      _writeState(stateFile, 'done', boxNames);
+      journal.write('done', boxNames);
       PrjHiveOpener.configure(key);
+      await _checkpoint(observer, HiveMigrationCheckpoint.done);
     } catch (error) {
-      final failure = error is HiveEncryptionRecoveryException
-          ? error
-          : HiveEncryptionRecoveryException('Hive migration failed', error);
+      final failure = HiveEncryptionRecoveryException.from(error);
       PrjHiveOpener.failClosed(failure);
       throw failure;
     }
@@ -96,6 +110,7 @@ abstract final class HiveEncryptionMigration {
     String name,
     HiveCipher cipher,
     HiveRecordVerifier? verifyRecord,
+    HiveMigrationObserver? observer,
   ) async {
     final tmpName = '$name$_tmpSuffix';
     if (Hive.isBoxOpen(name)) await Hive.box<dynamic>(name).close();
@@ -115,11 +130,23 @@ abstract final class HiveEncryptionMigration {
       try {
         for (final entry in snapshots.entries) {
           await target.put(entry.key, HiveRecordCodec.decode(entry.value));
+          if (observer != null) {
+            await _checkpoint(
+              observer,
+              HiveMigrationCheckpoint.copyingRecord,
+              name,
+            );
+          }
         }
         await target.flush();
       } finally {
         await target.close();
       }
+      await _checkpoint(
+        observer,
+        HiveMigrationCheckpoint.replacementFlushed,
+        name,
+      );
       final reopened = await Hive.openBox<dynamic>(
         tmpName,
         encryptionCipher: cipher,
@@ -191,6 +218,7 @@ abstract final class HiveEncryptionMigration {
     Directory directory,
     List<String> names,
     HiveCipher cipher,
+    HiveMigrationObserver? observer,
   ) async {
     // Check every candidate/key before renaming or removing any original.
     await _validateEncrypted(directory, names, cipher, hasPendingSwaps: true);
@@ -204,11 +232,22 @@ abstract final class HiveEncryptionMigration {
             throw HiveEncryptionRecoveryException('Ambiguous files for $name');
           }
           await liveFile.rename(backup.path);
+          await _checkpoint(
+            observer,
+            HiveMigrationCheckpoint.originalRenamed,
+            name,
+          );
         }
         await tmpFile.rename(liveFile.path);
+        await _checkpoint(
+          observer,
+          HiveMigrationCheckpoint.replacementRenamed,
+          name,
+        );
       }
     }
     await _validateEncrypted(directory, names, cipher);
+    await _checkpoint(observer, HiveMigrationCheckpoint.beforeCleanup);
     for (final name in names) {
       final backup = File('${_boxFile(directory, name).path}$_bakSuffix');
       if (backup.existsSync()) await backup.delete();
@@ -228,6 +267,7 @@ abstract final class HiveEncryptionMigration {
       if (File('${_boxFile(directory, name).path}$_bakSuffix').existsSync()) {
         throw HiveEncryptionRecoveryException(
           'Uncommitted Hive backup requires recovery',
+          kind: HiveStorageFailureKind.inconsistentState,
         );
       }
     }
@@ -241,26 +281,13 @@ abstract final class HiveEncryptionMigration {
   static File _boxFile(Directory directory, String name) =>
       File('${directory.path}${Platform.pathSeparator}$name.hive');
 
-  static Map<String, dynamic>? _readState(File file, List<String> allowed) {
-    if (!file.existsSync()) return null;
-    final decoded = jsonDecode(file.readAsStringSync());
-    if (decoded is! Map<String, dynamic> ||
-        (decoded['version'] != null && decoded['version'] != 1) ||
-        !['preparing', 'committed', 'done'].contains(decoded['status']) ||
-        decoded['boxes'] is! List ||
-        (decoded['boxes'] as List).isEmpty ||
-        !(decoded['boxes'] as List).every(allowed.contains)) {
-      throw HiveEncryptionRecoveryException('Invalid Hive migration state');
+  static Future<void> _checkpoint(
+    HiveMigrationObserver? observer,
+    HiveMigrationCheckpoint point, [
+    String? boxName,
+  ]) async {
+    if (observer != null) {
+      await observer(HiveMigrationEvent(point, boxName: boxName));
     }
-    return decoded;
-  }
-
-  static void _writeState(File file, String status, List<String> boxes) {
-    final next = File('${file.path}.next');
-    next.writeAsStringSync(
-      jsonEncode({'version': 1, 'status': status, 'boxes': boxes}),
-      flush: true,
-    );
-    next.renameSync(file.path);
   }
 }

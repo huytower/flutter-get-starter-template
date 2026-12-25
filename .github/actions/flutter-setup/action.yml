@@ -157,6 +157,10 @@ runs:
       shell: bash
       run: melos bootstrap --enforce-lockfile
 
+    - name: Guard production entry point
+      shell: bash
+      run: dart run tool/verify_release_entrypoint.dart
+
     - if: inputs.ruby-dir != ''
       uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
       with:
