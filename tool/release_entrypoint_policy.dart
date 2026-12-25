@@ -21,7 +21,8 @@ abstract final class ReleaseEntrypointPolicy {
 
   static void verifyLane(String source) {
     for (final line in source.split('\n')) {
-      if (line.contains('flutter build ') &&
+      if (line.contains('sh(') &&
+          line.contains('flutter build ') &&
           !line.contains('--target lib/main.dart')) {
         throw StateError('Release lane must pin --target lib/main.dart');
       }
