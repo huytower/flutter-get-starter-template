@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_config/data/datasources/local/box/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
-import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:app_config/data/datasources/local/box/prj_hive_box.dart';
 import 'package:domain_features/core/constant/currency_catalog.dart';
 import 'package:domain_features/core/constant/currency_constants.dart';

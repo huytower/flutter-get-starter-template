@@ -1,4 +1,3 @@
-import 'hive_encryption_recovery_exception.dart';
 import 'prj_hive_opener.dart';
 
 /// Serializes storage retries without reinitializing adapters or app services.
