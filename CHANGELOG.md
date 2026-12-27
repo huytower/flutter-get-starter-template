@@ -8,6 +8,13 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **OWASP P1–P6 (local candidate)**: repair quality gates; add explicit unsigned PR
+  compilation, strict distribution signing, Dart obfuscation and encrypted symbol
+  custody in CI. Replace the financial callable stub with a transactional mailbox
+  trigger, add pending/rejection UI, currency/deletion integration and local migration
+  review. Keep command rollout disabled; staging/native acceptance and release
+  authorization remain separate. Consolidate overlapping OWASP documents.
+
 - **Agent tooling**: add project CodeGraph MCP configuration and lookup skill, index filters, and the upstream
   Ponytail core skill with pinned provenance and setup instructions.
 

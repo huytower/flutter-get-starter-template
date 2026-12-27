@@ -38,13 +38,19 @@ void main() {
   test('release lanes require a pinned production target', () {
     expect(
       () => ReleaseEntrypointPolicy.verifyLane(
-        'flutter build appbundle --release',
+        'UI.important("flutter build ios --config-only failed")',
+      ),
+      returnsNormally,
+    );
+    expect(
+      () => ReleaseEntrypointPolicy.verifyLane(
+        'sh("flutter build appbundle --release")',
       ),
       throwsStateError,
     );
     expect(
       () => ReleaseEntrypointPolicy.verifyLane(
-        'flutter build ios --target lib/main.dart --config-only --release',
+        'sh("flutter build ios --target lib/main.dart --config-only --release")',
       ),
       returnsNormally,
     );

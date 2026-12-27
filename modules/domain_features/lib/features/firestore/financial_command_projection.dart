@@ -120,9 +120,15 @@ class FinancialCommandProjection {
     storage.currencyCode = state['currencyCode'] as String;
     storage.hasPaidVip = settings['hasPaidVip'] as bool?;
     storage.accountSettingsSyncedJson = remote.encode();
-    storage.pendingCloudDeletes = (storage.pendingCloudDeletes ?? [])
-        .where((key) => !proposal.containsKey(key))
-        .toList();
+    storage.pendingCloudDeletes = (storage.pendingCloudDeletes ?? []).where((
+      key,
+    ) {
+      if (proposal.containsKey(key)) return false;
+      final parts = key.split('/');
+      if (parts.length != 2) return true;
+      final record = (snapshot[parts[0]] as Map?)?[parts[1]] as Map?;
+      return record != null && record['archivedAt'] == null;
+    }).toList();
     await storage.save();
   }
 

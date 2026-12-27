@@ -31,6 +31,7 @@ import '../../features/transaction/data/datasources/transaction_sync_datasource.
 import '../../features/transaction/data/models/transaction_model.dart';
 import '../../features/wallet/data/datasources/wallet_sync_datasource.dart';
 import '../../features/wallet/data/models/wallet_hive_model.dart';
+import 'financial_command_entry.dart';
 import 'pending_cloud_deletes.dart';
 import 'pending_record_counter.dart';
 import 'synced_collections.dart';
@@ -40,6 +41,7 @@ export 'enum/logout_block.dart';
 export 'enum/logout_result.dart';
 
 part 'financial_account_cleanup.dart';
+part 'financial_command_actions.dart';
 part 'financial_sync_cache.dart';
 part 'financial_sync_pull.dart';
 part 'financial_sync_records.dart';
@@ -234,5 +236,9 @@ class FinancialDataSyncService {
   Future<void> syncAuthenticatedData() => _syncAuthenticatedData();
   Future<LogoutResult> logoutSafely() => _logoutSafely();
   Future<void> deleteCloudData() => _deleteCloudData();
+  List<FinancialCommandEntry> get financialCommands => _financialCommands;
+  Future<void> dismissFinancialProposal(String id) =>
+      _dismissFinancialProposal(id);
+
   Future<void> syncAll() => _syncAll();
 }

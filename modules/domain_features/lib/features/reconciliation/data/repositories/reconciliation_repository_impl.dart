@@ -1,3 +1,4 @@
+import 'package:app_config/export_app_config.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' show CcCrashReporter;
 import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:domain_features/core/data/repositories/prj_base_repository.dart';
@@ -62,6 +63,8 @@ class ReconciliationRepositoryImpl
       );
       await _local.put(pending);
 
+      PrjAppStorage.instance.hasEverReconciled = true;
+      await PrjAppStorage.instance.save();
       _syncService.syncAll();
     });
   }
@@ -69,7 +72,9 @@ class ReconciliationRepositoryImpl
   @override
   Future<Result<void, CcFailure>> deleteReconciliation(String id) {
     return safeRequest(() async {
-      final model = (await _local.getAll()).where((m) => m.id == id).firstOrNull;
+      final model = (await _local.getAll())
+          .where((m) => m.id == id)
+          .firstOrNull;
       await _local.delete(id);
       // Undo must reach the cloud too, or the record returns on the next pull.
       await PendingCloudDeletes.add('reconciliations', [id, model?.remoteId]);

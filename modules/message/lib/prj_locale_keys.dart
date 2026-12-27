@@ -10,6 +10,40 @@ class CodegenLoader extends AssetLoader {
   Future<Map<String, dynamic>?> load(String path, Locale locale) async =>
       mapLocales[locale.toString()];
   static const Map<String, dynamic> _en = {
+    "financial_commands": {
+      "title": "Cloud confirmation",
+      "pending": "Awaiting confirmation. These changes are still a proposal.",
+      "rejected":
+          "Not accepted. Confirmed balances have been restored; your proposal is retained on this device.",
+      "discard": "Discard this proposal",
+      "discard_message":
+          "Remove the retained proposal? Confirmed cloud data will stay as it is. You can enter a corrected change afterwards.",
+      "conflict":
+          "The account changed on another device. Review the confirmed data before entering a new change.",
+      "closed": "This entry belongs to a closed period.",
+      "invalid":
+          "The server could not accept this change. Review its details before entering a corrected change.",
+      "details": "Retained proposal",
+      "currency_locked":
+          "Book currency is locked after the first reconciliation. This is a display comparison only; entries and stored amounts keep their book currency.",
+      "primary": "Primary currency: {code}",
+      "change": "Change currency",
+      "saveWallet": "Save wallet",
+      "deleteWallet": "Delete wallet",
+      "saveTransactions": "Save transaction",
+      "deleteTransactions": "Delete transaction",
+      "saveLoan": "Save loan",
+      "deleteLoan": "Delete loan",
+      "reconcile": "Reconcile balances",
+      "undo": "Undo reconciliation",
+      "setAuditDay": "Change audit day",
+      "setCurrency": "Change book currency",
+      "saveSettings": "Save settings",
+      "saveCategory": "Save category",
+      "deleteCategory": "Delete category",
+      "saveBudget": "Save budget",
+      "deleteBudget": "Delete budget",
+    },
     "storage_bootstrap": {
       "title": "Unable to open your data",
       "retry": "Try again",
@@ -1133,6 +1167,40 @@ class CodegenLoader extends AssetLoader {
     },
   };
   static const Map<String, dynamic> _vi = {
+    "financial_commands": {
+      "title": "Xác nhận từ đám mây",
+      "pending": "Đang chờ xác nhận. Các thay đổi này vẫn là đề xuất.",
+      "rejected":
+          "Chưa được chấp nhận. Số dư đã xác nhận được khôi phục; đề xuất vẫn được giữ trên thiết bị này.",
+      "discard": "Bỏ đề xuất này",
+      "discard_message":
+          "Xóa đề xuất đang giữ? Dữ liệu đã xác nhận trên đám mây được giữ nguyên. Bạn có thể nhập lại thay đổi đã sửa sau đó.",
+      "conflict":
+          "Tài khoản đã thay đổi trên thiết bị khác. Hãy xem dữ liệu đã xác nhận trước khi nhập thay đổi mới.",
+      "closed": "Giao dịch này thuộc kỳ đã khóa.",
+      "invalid":
+          "Máy chủ chưa chấp nhận thay đổi này. Hãy xem chi tiết trước khi nhập lại thay đổi đã sửa.",
+      "details": "Đề xuất được giữ lại",
+      "currency_locked":
+          "Tiền tệ ghi sổ đã khóa sau lần đối soát đầu. Đây chỉ là so sánh hiển thị; biểu mẫu và số tiền đã lưu vẫn dùng tiền tệ ghi sổ.",
+      "primary": "Tiền tệ chính: {code}",
+      "change": "Đổi tiền tệ",
+      "saveWallet": "Lưu ví",
+      "deleteWallet": "Xóa ví",
+      "saveTransactions": "Lưu giao dịch",
+      "deleteTransactions": "Xóa giao dịch",
+      "saveLoan": "Lưu khoản vay hoặc cho mượn",
+      "deleteLoan": "Xóa khoản vay hoặc cho mượn",
+      "reconcile": "Đối soát số dư",
+      "undo": "Hoàn tác đối soát",
+      "setAuditDay": "Đổi ngày đối soát",
+      "setCurrency": "Đổi tiền tệ ghi sổ",
+      "saveSettings": "Lưu thiết lập",
+      "saveCategory": "Lưu danh mục",
+      "deleteCategory": "Xóa danh mục",
+      "saveBudget": "Lưu ngân sách",
+      "deleteBudget": "Xóa ngân sách",
+    },
     "storage_bootstrap": {
       "title": "Chưa thể mở dữ liệu",
       "retry": "Thử lại",
@@ -5171,6 +5239,44 @@ class CodegenLoader extends AssetLoader {
 }
 
 class PrjLocaleKeys {
+  static const financial_commands_title = 'financial_commands.title';
+  static const financial_commands_pending = 'financial_commands.pending';
+  static const financial_commands_rejected = 'financial_commands.rejected';
+  static const financial_commands_discard = 'financial_commands.discard';
+  static const financial_commands_discard_message =
+      'financial_commands.discard_message';
+  static const financial_commands_conflict = 'financial_commands.conflict';
+  static const financial_commands_closed = 'financial_commands.closed';
+  static const financial_commands_invalid = 'financial_commands.invalid';
+  static const financial_commands_details = 'financial_commands.details';
+  static const financial_commands_currency_locked =
+      'financial_commands.currency_locked';
+  static const financial_commands_primary = 'financial_commands.primary';
+  static const financial_commands_change = 'financial_commands.change';
+  static const financial_commands_saveWallet = 'financial_commands.saveWallet';
+  static const financial_commands_deleteWallet =
+      'financial_commands.deleteWallet';
+  static const financial_commands_saveTransactions =
+      'financial_commands.saveTransactions';
+  static const financial_commands_deleteTransactions =
+      'financial_commands.deleteTransactions';
+  static const financial_commands_saveLoan = 'financial_commands.saveLoan';
+  static const financial_commands_deleteLoan = 'financial_commands.deleteLoan';
+  static const financial_commands_reconcile = 'financial_commands.reconcile';
+  static const financial_commands_undo = 'financial_commands.undo';
+  static const financial_commands_setAuditDay =
+      'financial_commands.setAuditDay';
+  static const financial_commands_setCurrency =
+      'financial_commands.setCurrency';
+  static const financial_commands_saveSettings =
+      'financial_commands.saveSettings';
+  static const financial_commands_saveCategory =
+      'financial_commands.saveCategory';
+  static const financial_commands_deleteCategory =
+      'financial_commands.deleteCategory';
+  static const financial_commands_saveBudget = 'financial_commands.saveBudget';
+  static const financial_commands_deleteBudget =
+      'financial_commands.deleteBudget';
   static const storage_bootstrap_title = 'storage_bootstrap.title';
   static const storage_bootstrap_retry = 'storage_bootstrap.retry';
   static const storage_bootstrap_opening_title =

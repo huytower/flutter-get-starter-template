@@ -13,6 +13,7 @@ import 'package:message/export_message.dart';
 import '../../../firestore/financial_data_sync_service.dart';
 import '../get_x/profile_controller.dart';
 import '../get_x/profile_groups_controller.dart';
+import '../widgets/financial_command_status_card.dart';
 import '../widgets/profile_page_header.dart';
 import '../widgets/profile_settings_sections.dart';
 import '../widgets/profile_sign_in_reminder.dart';
@@ -163,6 +164,11 @@ class ProfilePage extends PrjGetView<ProfileController> {
               const CcSpaceMD(),
               CcContentPadding(child: _buildSignInReminder(context)),
               CcContentPadding(child: _buildTaskCard(context)),
+              CcContentPadding(
+                child: FinancialCommandStatusCard(
+                  service: controller.syncService,
+                ),
+              ),
               ProfileSettingsSections(controller: controller, groups: _groups),
               const CcSpaceXL(),
               _buildAccountActions(context),
@@ -200,6 +206,7 @@ class ProfilePage extends PrjGetView<ProfileController> {
                   const CcSpaceMD(),
                   _buildSignInReminder(context),
                   _buildTaskCard(context),
+                  FinancialCommandStatusCard(service: controller.syncService),
                   _buildAccountActions(context),
                   const CcSpaceSM(),
                   _buildFooter(context),

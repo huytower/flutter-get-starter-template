@@ -1,130 +1,171 @@
-# OWASP Android/iOS — independent verification
+# OWASP Android/iOS — trạng thái và bằng chứng hiện tại
 
-Reverified at app revision `1d840eea` and SDK revision `0130690f` after the integration updates. Both working trees were clean before this review and the parent SDK pointer matched. This session updates review documentation. All results below refer to the inspected local revision. Production deployment state and native device behavior require their own evidence.
+Đây là nguồn duy nhất ở cấp app cho finding OWASP, kết quả kiểm tra, lộ trình
+implementation và gate còn mở. Code hiện tại là nguồn chuẩn về hành vi.
+[Yêu cầu bảo mật](business_requirements/application-security.md) giữ policy ổn định;
+[SDK guide](../shared/cc_core_sdk/integrate_OWASP.md) giữ trách nhiệm tái sử dụng.
+Ba bản handoff/remediation/compatibility OWASP trùng lặp đã được bỏ; xem Git history
+khi cần checkpoint cũ.
 
-## Notes (session decisions)
+## Checkpoint 27/12/2026
 
-- M7 root/jailbreak detection: not implemented client-side; reliance on Firebase App Check (Play Integrity / DeviceCheck) server-side integrity signals. Client-side detection considered redundant and false-positive prone. Revisit only if a concrete threat model requires it.
-- M7 Dart obfuscation: CI build command now includes `--obfuscate --split-debug-info=build/symbols`; verified on next workflow run.
-- M3 backend: financial command enforcement runs via Firebase Cloud Functions; source/tests to be restored or hosted in owning backend repo with commit SHA recorded here when available.
+Baseline app `129213938d120ca8f5f93b91a75fb48c1666bb60`, SDK
+`0130690f5b37dd2017fd603d3253c9fa1b97b6be` trên main, cộng diff local P1–P6.
+Parent pointer SDK không đổi. Người dùng duyệt P1/P2, rồi duyệt các phase còn lại.
+Chưa commit/push, chạy native build, upload, deploy hay migration tài khoản thật.
 
-Root `flutter analyze --no-pub` completed with **No issues found**. Eight test selections completed with **163 passed**. The earlier ambiguous import and const diagnostics are fixed in the inspected source and are superseded by this run.
+**Implementation local đã có; chưa nghiệm thu release/native/staging.**
+`ENABLE_FINANCIAL_COMMANDS=false` vẫn là baseline. Cờ compile-time chỉ chọn đường
+client, không phải quyền server hoặc remote kill switch.
 
-The remaining release gates include the financial command backend source/test gap, activation and staging, native upgrade/key/backup acceptance, mobile Slack end-to-end delivery and signed artifact inspection. The local checks support the exercised behavior. Full mobile security acceptance remains partial.
+## Bằng chứng đã chạy
 
-### Findings requiring follow-up
+| Kiểm tra | Kết quả quan sát |
+|---|---|
+| melos bootstrap và melos run gen | Qua; DI cho FirebaseFunctions/account deletion được sinh lại |
+| melos run analyze | Qua toàn workspace packages; không có analyzer issues |
+| App Shell flutter test | 82 qua, gồm cấu hình release, GPG archive round-trip, TLS environment, QA guard và i18n |
+| app_config flutter test | 39 qua, gồm migration/checkpoint/key failure/retry |
+| domain_features regression | 174 qua, gồm Standard/Pop trên toàn bộ CcReferenceWindows và account deletion/currency queue |
+| cc_micro_features flutter test | 48 qua, gồm WebView và auth; không cộng riêng các lượt chạy lại |
+| cc_sdk_slack flutter test | 22 qua |
+| Firebase message-relay adapter | 9 qua |
+| Backend policy/Rules/actual Functions và Auth trigger | 31 qua, 0 fail, 0 skip trên demo emulator |
+| Slack server schema/limiter/delivery | 4 qua; không gửi Slack thật |
+| Migration dry-run | Fixture sổ rỗng tổng hợp: ready-for-staging-review; không ghi cloud |
+| Encrypted symbol archive | GPG thật với artifact/symbol giả; kiểm manifest, hash, decrypt và nội dung |
+| Native Android/iOS, staging, signed artifact | Chưa chạy; không suy ra đạt từ các test trên |
 
-1. **High activation impact — backend source and test checkpoint cannot be reproduced.** `security/firebase/package.json` sets `main` to `functions/index.mjs`, but that file and the backend Node test files are absent. The backend verification record explicitly documents their removal. Candidate Rules and Dart outbox tests remain. Restore the reviewed source/tests or supply a verified owning backend repository before deployment or counting the historical 29 emulator cases as freshly verified. This review did not restore files removed by the user.
-2. **High activation impact — the financial command path is disabled.** `PrjEnv.enableFinancialCommands` defaults to false and `env/prod.example.json` explicitly sets it false. Current local success does not activate server-enforced closed-period protection for real users. The existing staged rollout requirements for pending/rejection UI, currency flows, account deletion and migration still apply.
-3. **Native acceptance remains open.** Fake-key-store and reconstructed interruption tests pass, but actual secure storage, process kill, disk exhaustion, reboot/lock behavior, old signed clients and two-device workflows have not been executed in this review. Startup time for large ledgers is unmeasured.
-4. **Documentation drift corrected here.** The old report still described direct Slack webhook delivery and a pending relay. Current source injects the Firebase callable relay and removes direct transport/build inputs. Device delivery and artifact inspection remain to be observed. The historical production checkpoint in SLACK_RELAY_MIGRATION.md was not independently rechecked against the live service during this run.
+Các lượt chạy lặp không được cộng vào tổng số ca khác nhau.
+Node host local là 24.15.0; deployment engine khai báo 22. Cần chạy lại trên Node 22
+trước khi duyệt staging. Generator có cảnh báo dependency cross-package (ví dụ
+CcCrashReporter); analyzer và startup DI test qua. Không che các cảnh báo đó bằng
+việc coi code generation là native build.
 
-## Scoring
+## Finding và kết quả implementation
 
-Both scores use 1–10. Security exposure scores describe the conditional consequence of the identified gap before its control, with 1–3 low, 4–6 moderate, 7–8 high and 9–10 very high. Change impact scores describe regression consequences when implementing the control incorrectly. These are engineering assessments for this application. They are independent of CVSS and OWASP scoring. A category mapping identifies a relevant risk and requires source/deployment evidence before concluding a production vulnerability.
+1. **Backend mailbox đã được thay thế đúng protocol.**
+   Callable cũ ghi `{ok:true}` không có ledger effects đã được thay bằng
+   document-created trigger. Policy kiểm schema, ngày cũ, cutoff, linked pairs,
+   revision, reconcile/undo, loan và currency. Effects + revision + terminal result
+   commit nguyên tử; rejection không đổi ledger; trigger redelivery không ghi trùng.
+   [Runbook](../security/firebase/README.md) mô tả nguồn và cách chạy lại.
+2. **Product flows đã được nối local.**
+   Profile hiển thị pending/rejected và lý do; confirmed balances được khôi phục,
+   đề xuất được giữ trong encrypted application box. Bỏ đề xuất cần xác nhận rõ;
+   không tự tạo ID mới cho business rejection. setCurrency trước close đi qua
+   command, không chạy local rebase trên sổ migrated. Sau close, picker chỉ so sánh
+   tỷ giá hiển thị; đơn vị ghi sổ và biểu mẫu giữ nguyên. Đây không phải cam kết
+   mọi màn hình đều đổi sang một đồng tiền hiển thị khác.
+3. **Xóa tài khoản migrated có workflow server.**
+   Auth/App Check, re-auth gần đây và guard expectedUid ngăn xóa nhầm tài khoản.
+   Fence chặn writes trước cleanup; marker tối thiểu hỗ trợ retry và được Auth-delete
+   trigger dọn sau khi Auth account bị xóa. Không giữ ledger/profile trong marker.
+   Hủy provider sheet và native auth vẫn cần nghiệm thu thiết bị.
+4. **P1 quality gate đã sửa.**
+   Import currency test, lint bootstrap/tooling và fixture release entrypoint được
+   sửa theo code thật. Regression mở rộng phát hiện fake Profile thiếu trạng thái
+   đăng nhập; fixture được sửa để kiểm đúng sheet có mục đánh giá cho người đã đăng nhập.
+5. **Build/signing/symbol đã thống nhất local.**
+   PR compile unsigned bằng ANDROID_COMPILE_ONLY; distribution bắt buộc release
+   key và không fallback debug. Hai Fastlane có obfuscation/split-debug-info và
+   archive mã hóa trước store upload. Sau phê duyệt mới, CI đã nối secret/tool
+   preflight và upload chỉ *.gpg, Action pin SHA, retention 90 ngày.
+   [Custody policy](CICD_SETUP.md) giữ điều kiện secret, quyền và lưu dài hạn.
+6. **Native và rollout gate vẫn mở.**
+   Chưa kiểm artifact đã ký, backup/restore/transfer, lock/reboot, disk-full thật,
+   kill process, runtime Node 22, old client/two-device trên staging, maximum-ledger
+   timing hoặc symbolication trên crash thật. Không bật command path trước các gate.
+7. **Relay giữ phạm vi guest hiện hữu.**
+   App Check, schema, payload bounds và limiter theo instance vẫn có; delivery
+   từ chối redirect, timeout 10 giây và không ack khi Slack/network lỗi.
+   App Check rejection trên service đã deploy, credential revocation, shared quotas,
+   durable dedup và delivery thật chưa được chứng minh.
 
-## Findings by plan item
+## Ranh giới rủi ro còn phải kiểm
 
-| Item | Applicable security risk and cause | Current evidence and remaining verification | Exposure /10 | Change impact /10 |
-|---|---|---|---|---|
-| 1. TLS and network | M5 Insecure Communication; M8 Security Misconfiguration. A certificate bypass or unintended cleartext path can expose network traffic. | EnvironmentRunner rejects disableSsl. Dio validates URI and enforces HTTPS:443 when configured. ENFORCE_HTTPS_443 remains configurable. Check the actual release setting, native transport policies and provider/FX connectivity on signed Android/iOS builds. | 8 conditional | 6 |
-| 2. WebView | M4 Insufficient Input/Output Validation; M8. Broad navigation allows unapproved content to enter a privileged document view. | HTTPS origin/port/path policy and separate bundled-document navigation policy are present. Seven policy tests passed in this review. Localized legal JavaScript and sibling assets remain supported. Native redirects, back navigation, real ebook content and HTML subresources still require verification. | 6 conditional | 5 |
-| 3. Slack credentials and delivery | M1 Improper Credential Usage; M6 Inadequate Privacy Controls. A packaged webhook grants posting access and diagnostic content can contain private data. | App now injects relaySlack in asia-southeast1. Direct webhook SDK transport and app configuration inputs are removed. Callable acknowledgement, rejection/backoff, redaction and reporter tests pass. Local server source enforces App Check and a per-instance limiter; guest reporting remains supported. Verify guest/signed-in mobile delivery, old webhook revocation and new artifact contents. | 7 conditional | 6 |
-| 4. Platform permissions | M6; M8. Broad storage permissions provide access beyond the application's required flows. | Main Android source uses camera, audio, foreground location, biometric and notification permissions, with broad storage permissions removed. Verify merged distribution manifest, minimum supported OS and real picker/permission flows. Source alone cannot establish permission behavior on devices. | 4 conditional | 4 |
-| 5. Backup and file protection | M9 Insecure Data Storage; M6. OS backups can retain private local stores or restore device-bound files without their usable key. | Android has rules for both cloud backup and device transfer and an older-format backup rules file. allowBackup=true delegates exclusion to those rules. iOS excludes Documents, Application Support and Caches and sets file protection. Guest stays local, pending waits for internet, and another device reloads server-confirmed data for its UID. Native backup/restore, lock/reboot behavior and precise artifact paths remain unverified. | 5 conditional | 7 |
-| 6. Hive encryption and migration | M9; MASVS-CRYPTO-2 for key management. Plaintext local ledgers expose financial data if their files become accessible. Migration failures can destroy access to valid records. | Seven sensitive boxes use a shared opener and Hive's supported cipher. Secure storage holds a generated device key. Migration compares complete generated-adapter serialization before a group commit marker, then completes swaps forward. Fourteen migration tests and two seven-box real-model fixtures passed. Actual process kill, disk exhaustion, native key access and large-ledger startup timing remain open. | 6 conditional | 9 |
-| 7. Firestore authorization | M3 Insecure Authentication/Authorization; web/backend A01 Broken Access Control. Client checks alone cannot enforce ownership or entitlement changes. | Candidate Rules now distinguish administrator-migrated accounts, block their direct financial writes and permit owner command creation. Dart command/outbox/projection tests pass. The flag remains false by default, required backend source/tests are absent, and product/staging activation is pending. Historical emulator results were not rerun here. | 9 if server controls are absent | 8 |
-| 8. Supply chain, signing, binary protection and logs | M2 Inadequate Supply Chain Security; M7 Insufficient Binary Protections; M6. Mutable build inputs, incorrect signing and sensitive diagnostics create different risks. | Workflow action revisions, dependency lockfile, release signing selection, Android minification/resource shrinking and release logging restrictions are present. Missing upload keys select an unsigned artifact. Dart obfuscation is not shown in the inspected Android build command. Native artifact/signature checks, dependency vulnerability inventory and clean-checkout multi-platform CI remain open. | 7 conditional | 6 |
+| Vùng | Cơ chế trong source | Bằng chứng còn thiếu trước release |
+|---|---|---|
+| TLS/network — M5/M8 | EnvironmentRunner từ chối disableSsl; URI/HTTPS:443 policy; native XML/plist | Flags artifact, native provider/FX connectivity và transport thực |
+| WebView — M4/M8 | HTTPS origin/port/path, bundled-document policy | Redirect/subresource/back thực; URL ebook hợp lệ theo yêu cầu sản phẩm |
+| Credential/diagnostic — M1/M6 | Secret Slack phía server; debug logger guard; redaction/backoff tests | Thu hồi webhook cũ, artifact scan, native delivery và retention thực |
+| Permission — M6/M8 | Đã bỏ broad shared-storage permissions | Merged manifest, picker/microphone/location/notification trên OS tối thiểu |
+| Storage/backup — M9/M6 | Bảy encrypted boxes, OS-backed key, backup exclusions | Secure storage/file protection/restore/transfer thật |
+| Authorization — M3/A01 | Owner Rules, immutable mailbox, server policy và revision | IAM/App Check deployed, staging và migration cohort được duyệt |
+| Supply chain/binary — M2/M7 | Lockfiles, pinned Actions, strict signing, obfuscation/archive | Clean runner, signing identity, symbolication, secret custody và archive restore |
 
-Exposure for item 7 describes the consequence when server controls are absent. The candidate source already contains ownership controls. This score does not establish that deployed production rules permit cross-account access.
+Chưa triển khai root/jailbreak detection; App Check không chứng minh mọi MASVS
+resilience control. Đây là review có phạm vi, không phải chứng nhận OWASP hoặc
+kết luận về Rules/flags đang deploy. Không truy vấn production trong đợt này.
 
-## Representative control paths
+## Control paths
 
 ```mermaid
 flowchart LR
-    App[Android / iOS] -->|1 TLS| Network[Approved network endpoints]
-    App -->|2 URL and asset policy| Docs[WebView documents]
-    App -->|3 callable with App Check| Relay[Server relay]
-    Relay --> Slack[Slack credential on server]
-    App -->|4 permission at point of use| OS[OS capability]
-    App -->|5 backup exclusions| Backup[OS backup / transfer]
-    App -->|6 shared encrypted opener| Hive[Local ledger and pending]
-    App -->|7 authenticated UID| Rules[Firestore server rules]
-    Rules --> Cloud[Account cloud data]
-    CI[8 reviewed dependencies and signing] --> App
+    App[Android / iOS] -->|TLS| Endpoints[Approved endpoints]
+    App -->|URL / asset policy| Documents[WebView]
+    App -->|App Check callable| Relay[Slack relay]
+    App --> Storage[Encrypted Hive / OS key]
+    App -->|Authenticated owner| Rules[Firestore Rules]
+    Rules --> Mailbox[Immutable command]
+    Mailbox --> Processor[Transaction policy]
+    Processor --> Ledger[Effects + revision + terminal result]
 ```
 
-The callable relay is wired locally. The financial command cutover and native acceptance remain pending. This diagram represents control boundaries without asserting production enforcement.
+Migration storage giữ originals authoritative trước committed marker; sau marker
+phải finish forward. Key/file không đọc được phải giữ file và chặn mở không an toàn.
+Logout/guest → login giữ discard/cleanup policy đã duyệt, không tự import guest.
 
-```mermaid
-sequenceDiagram
-    participant Boot
-    participant Old as Original seven boxes
-    participant New as Encrypted temporary boxes
-    participant Marker as Durable migration marker
-    participant App as Readers / writes / sync
-    Boot->>Old: Read through registered adapters
-    Boot->>New: Copy detached records and flush
-    Boot->>New: Reopen and compare every serialized record
-    alt Comparison fails before commit
-        Boot->>Old: Keep originals authoritative
-        Boot-->>App: Block startup and retain data for retry
-    else Every box verified
-        Boot->>Marker: Install committed state through next-file rename
-        Boot->>New: Finish all file swaps and validate
-        Boot->>Old: Remove plaintext backups
-        Boot-->>App: Configure encrypted opener and continue
-    end
-    Note over Boot,Marker: Restart before commit retries from originals
-    Note over Boot,App: Restart after commit finishes forward
-```
+<a id="implementation-phases"></a>
 
-```mermaid
-flowchart TD
-    Ledger[Local records] --> Guest{Owner}
-    Guest -->|Guest| Local[Continue local and recommend login]
-    Guest -->|Signed in| Pending[Pending records and deletes]
-    Pending --> Internet{Internet available}
-    Internet -->|No| Wait[Retain local pending within current session]
-    Wait --> Internet
-    Internet -->|Yes| Compare[Apply existing datetime conflict policy]
-    Compare --> Server[Server-confirmed account data]
-    Server --> NewDevice[Same UID can reload on another device]
-```
+## Implementation theo phase trước nghiệm thu
 
-Explicit logout retains the previously approved discard/cleanup policy. This flow describes pending records within the active session.
+| Phase | Implementation và gate local | Trạng thái |
+|---|---|---|
+| P1 — Quality gate | Sửa import/lint/fixture; analyzer và regression | Hoàn tất local |
+| P2 — Build/signing/symbol | Unsigned PR, strict distribution, obfuscation, encrypted archive + CI custody | Hoàn tất local; chưa chạy build/upload |
+| P3 — Backend mailbox | Trigger, transaction/revision/policy, Rules và real emulator trigger | Hoàn tất local; chưa deploy |
+| P4 — Product integration | Pending/rejected, currency, deletion, loan/pair/cascade, session guards và DI | Hoàn tất local; regression mở rộng qua |
+| P5 — Mobile boundary/QA | Storage/oracle, QA guard, TLS/WebView, reporter/adapter/server tests | Hoàn tất kiểm tra local; native gate còn mở |
+| P6 — Candidate/evidence | Cập nhật tài liệu, runtime/flags, dry-run tổng hợp và checklist nghiệm thu | Hoàn tất hồ sơ local; nghiệm thu native/staging còn BLOCKED theo đầu vào bên dưới |
 
-## Independently executed verification
+Phạm vi duyệt implementation không tự cấp quyền build/run/ADB, deploy staging/
+production, migration dữ liệu thật, push qltc hoặc phân phối. Không chạy các việc đó
+trong đợt này. Baseline false và command-enabled candidate phải có bằng chứng riêng.
 
-| Check | Result |
-|---|---|
-| Complete app_config suite | 20 passed, including 14 migration/recovery tests |
-| Complete App Shell suite | 43 passed, including real-model migration, startup DI, relay wiring and existing UI tests |
-| Domain Firestore, financial failure, transaction batch, investment pair and account settings race tests | 49 passed |
-| Complete SDK Slack suite | 22 passed |
-| SDK Firebase callable relay tests | 9 passed |
-| Generic WebView and bundled legal navigation policies | 7 passed |
-| Complete bridge suite | 9 passed |
-| Dio transport policy tests | 4 passed |
-| Root flutter analyze --no-pub | No issues found, 116.6 seconds |
-| Parent and SDK git diff --check | Passed |
+### P3/P4 — Điều kiện đối chiếu
 
-The earlier ambiguous injectable/test import now uses `show GetItHelper`; the startup test uses `const CcNoopAnalytics()`. Both regressions are resolved. The App Shell/bridge test harnesses still emit missing-localization warnings while assertions pass. This verification ran the selections above, rather than the full Melos test matrix. No runtime source, generated DI, Firebase deployment or release was changed.
+Bám [contract D1–D5](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md),
+[transactions](business_requirements/transactions.md),
+[reconciliation](business_requirements/reconciliation.md),
+[accounts/privacy](business_requirements/accounts-privacy.md) và
+[wallet/debt](business_requirements/wallets-investments-debt.md).
 
-Migration tests cover offline fresh install, complete application ownership/pending fields, serialization comparison, retry before commit, partially swapped groups after commit, missing replacements, missing/wrong key, malformed state, ambiguous backups and key-store failure. Real fixtures include all seven box types, financial metadata, soft deletes, investment pairs, reconciliation allocations, loan installments and writes after migration/restart. Recovery tests reconstruct interrupted states in a temporary directory. Physical process termination and native filesystem durability have separate acceptance requirements.
+- Stored original date quyết định edit window; không dời ngày để mở khóa.
+- Weekly cycle dùng time zone tài khoản; đổi audit day giữ cutoff cũ.
+- Undo chỉ latest/current policy-cycle; hasEverReconciled không bị xóa.
+- New loan và initial disbursement cùng transaction; hoàn trả không vượt issued.
+- Archive wallet/loan giữ tham chiếu lịch sử; xóa đủ các vế mở liên kết.
+- Rejection giữ đề xuất, restore confirmed và cần xử lý rõ; không silent rebase.
+- A không được áp dụng kết quả vào B; cleanup SDK phải xong trước login tiếp.
+- Rule prototype chỉ owner tạo request; state/result/ledger migrated chỉ server ghi.
 
-The record codec uses two Hive CE implementation imports. Current real-model compatibility tests pass with the resolved dependency. Any Hive CE upgrade requires rerunning these tests. This remains a maintenance dependency.
+### P6 — Checklist trước nghiệm thu được giao riêng
 
-## Completion boundary
+1. Chốt commit ứng viên và SDK pointer, lockfile, flags, entrypoint, signing identity;
+   working diff hiện tại chưa phải một revision phát hành bất biến.
+2. Provision secret archive riêng, test restore/archive custody; không đọc secret
+   vào evidence hoặc đưa vào dart-defines. Chưa thao tác secret remote trong đợt này.
+3. Chạy Node 22 và clean-runner gate không phân phối; đo capacity/transaction timing.
+4. Review dữ liệu migration tổng hợp. Reviewer hiện từ chối lịch sử reconciliation
+   có chain chưa xác minh, tombstones, malformed/mixed currency và thiếu prior-undo
+   evidence. ready-for-staging-review không phải quyền migrate account thật.
+5. Cấp staging project + Rules/Functions/App Check/IAM được review và tài khoản thử;
+   kiểm offline/retry, currency/deletion, old clients và hai thiết bị. Không reopen
+   direct writes để rollback.
+6. Chốt Android/iOS, OS, R0/R1/Q1 cùng signing identity và nơi lưu evidence theo
+   [kế hoạch nghiệm thu bản ký](SIGNED_RELEASE_DATA_SAFETY_PLAN.md).
+   Mỗi ca cần expected/actual và artifact hash. Thiếu đầu vào giữ gate BLOCKED.
 
-Local evidence supports storage, relay wiring and exercised financial/session paths. Full OWASP integration remains partial because mobile Slack end-to-end delivery, reproducible financial command backend verification, staged activation, native acceptance and release artifact inspection have outstanding dependencies. The current tests establish the assertions exercised and do not establish all Android/iOS user flows or all security controls.
-
-## References
-
-- [OWASP Mobile Top 10](https://owasp.org/www-project-mobile-top-10/)
-- [MASVS-STORAGE-1](https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/)
-- [Android Auto Backup](https://developer.android.com/identity/data/autobackup)
-- [Hive CE API](https://pub.dev/documentation/hive_ce/latest/hive_ce/)
-- [Flutter Secure Storage](https://pub.dev/packages/flutter_secure_storage)
-- [Implementation evidence and device acceptance](OWASP_MOBILE_REMEDIATION.md)
-- [Compatibility plan and prior checkpoints](OWASP_MOBILE_COMPATIBILITY_PLAN.md)
+Implementation local được bàn giao để review; chỉ đánh dấu nghiệm thu đạt sau khi
+có bằng chứng native/staging tương ứng.

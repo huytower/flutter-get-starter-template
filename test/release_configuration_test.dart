@@ -1,0 +1,93 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final android = File('android/fastlane/Fastfile').readAsStringSync();
+  final ios = File('ios/fastlane/Fastfile').readAsStringSync();
+  final workflow = File(
+    '.github/workflows/firebase-app-distribution.yml',
+  ).readAsStringSync();
+  final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+
+  for (final lane in {'android': android, 'ios': ios}.entries) {
+    test('${lane.key} distribution pins protected release build settings', () {
+      final commands = lane.value
+          .split('\n')
+          .where(
+            (line) => line.contains('sh(') && line.contains('flutter build '),
+          );
+      expect(commands, hasLength(1));
+      for (final command in commands) {
+        expect(command, contains('--target lib/main.dart'));
+        expect(command, contains('--release'));
+        expect(command, contains('--obfuscate'));
+        expect(
+          command,
+          contains('--split-debug-info=build/symbols/${lane.key}'),
+        );
+      }
+      final archive = lane.value.indexOf(
+        'bash scripts/archive_release_symbols.sh ${lane.key} ',
+      );
+      final upload = lane.value.indexOf(
+        lane.key == 'android'
+            ? '    upload_to_play_store('
+            : '    upload_to_testflight(',
+      );
+      expect(archive, greaterThan(0));
+      expect(upload, greaterThan(archive));
+      expect(
+        lane.value.indexOf('archive_release_symbols.sh --check'),
+        lessThan(archive),
+      );
+      expect(lane.value, contains('SYMBOLS_ARCHIVE_PASSWORD'));
+    });
+  }
+
+  test('CI preserves encrypted archives and supplies the archive secret', () {
+    final distribution = workflow.substring(
+      workflow.indexOf('  android-distribute:'),
+    );
+    expect(
+      RegExp(
+        'uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
+      ).allMatches(distribution),
+      hasLength(2),
+    );
+    expect(
+      RegExp(r'path: build/symbol-archives/\*\.gpg').allMatches(distribution),
+      hasLength(2),
+    );
+    expect(RegExp('retention-days: 90').allMatches(distribution), hasLength(2));
+    expect(
+      RegExp(
+        r'SYMBOLS_ARCHIVE_PASSWORD: \$\{\{ secrets.SYMBOLS_ARCHIVE_PASSWORD \}\}',
+      ).allMatches(distribution),
+      hasLength(4),
+    );
+    expect(distribution, isNot(contains('path: build/symbols/')));
+  });
+
+  test('only PR compilation opts out of Android signing', () {
+    final prStart = workflow.indexOf('  pr-build-test:');
+    final distributionStart = workflow.indexOf('  android-distribute:');
+    final pr = workflow.substring(prStart, distributionStart);
+    expect(pr, contains("ANDROID_COMPILE_ONLY: 'true'"));
+    expect(pr, contains('--target lib/main.dart'));
+    expect(pr, isNot(contains('KEYSTORE_BASE64')));
+    expect(
+      workflow.substring(distributionStart),
+      isNot(contains("ANDROID_COMPILE_ONLY: 'true'")),
+    );
+    expect(android, contains('Distribution cannot use ANDROID_COMPILE_ONLY'));
+    expect(gradle, contains('System.getenv("ANDROID_COMPILE_ONLY") == "true"'));
+    expect(gradle, contains('signingConfig = if (hasCompileOnly) null'));
+    expect(gradle, isNot(contains('signingConfigs.getByName("debug")')));
+    expect(
+      gradle,
+      contains('"storeFile", "storePassword", "keyAlias", "keyPassword"'),
+    );
+    expect(gradle, contains('storeFile!!.isFile'));
+  });
+}

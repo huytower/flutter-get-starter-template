@@ -29,6 +29,7 @@ dependencies:
   message:
     path: ../../modules/message
   cloud_firestore: ^7.1.0
+  cloud_functions: ^7.2.0
   dio: ^5.11.0
   easy_localization: ^3.0.8
   equatable: ^2.1.0

@@ -31,6 +31,32 @@ class FinancialCommandSync {
   List<FinancialCommandEntry> rejections(String ownerId) =>
       _cache.open(ownerId).entries.where((entry) => entry.hasRejected).toList();
 
+  List<FinancialCommandEntry> entries(String ownerId) =>
+      _cache.open(ownerId).entries;
+
+  Future<bool> requestCurrency(
+    String ownerId,
+    String currencyCode,
+    bool Function() hasCurrentSession,
+  ) {
+    final work = _tail.then((_) async {
+      final handled = await _synchronize(ownerId, hasCurrentSession);
+      if (!handled || !hasCurrentSession()) return handled;
+      final outbox = _cache.open(ownerId);
+      if (outbox.entries.isNotEmpty) {
+        throw StateError('Resolve existing proposals before changing currency');
+      }
+      await outbox.enqueue({
+        'kind': 'setCurrency',
+        'currencyCode': currencyCode,
+      });
+      await _synchronize(ownerId, hasCurrentSession);
+      return true;
+    });
+    _tail = work.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return work;
+  }
+
   int pendingCount(String ownerId) => _cache.open(ownerId).entries.length;
 
   void watch(

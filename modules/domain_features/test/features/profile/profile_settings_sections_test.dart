@@ -49,6 +49,8 @@ class _FakeGuideline extends Fake implements GuidelineProvider {
 /// Only what the rows read while building.
 class _FakeProfileController extends Fake implements ProfileController {
   @override
+  bool get hasLoggedIn => true;
+  @override
   final _FakeGuideline guideline = _FakeGuideline();
 
   @override

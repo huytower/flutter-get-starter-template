@@ -109,7 +109,37 @@ class FinancialCommandCapture {
       (m) => m.toFirestoreData(),
       (m) => m.syncMetadata.status,
     );
-    if (loan != null) return loan;
+    if (loan != null) {
+      final record = loan.operation['record'] as Map;
+      if ((confirmed['loans'] as Map)[record['id']] == null) {
+        final transaction =
+            _box<TransactionModel>(PrjHiveBox.TRANSACTION_BOX_NAME)?.values
+                .where(
+                  (model) =>
+                      model.liabilityId == record['id'] &&
+                      model.deletedAt == null &&
+                      ['debt_borrow', 'debt_lend'].contains(model.type) &&
+                      model.syncMetadata.status != SyncStatus.synced,
+                )
+                .firstOrNull;
+        if (transaction == null)
+          throw StateError('Initial loan transaction required');
+        return CapturedFinancialCommand(
+          {
+            ...loan.operation,
+            'initialTransaction': _dates({
+              'id': transaction.id,
+              ...transaction.toFirestoreData()..remove('deletedAt'),
+            }),
+          },
+          {
+            ...loan.proposal,
+            'transactions/${transaction.id}': transaction.toFirestoreData(),
+          },
+        );
+      }
+      return loan;
+    }
     final transaction = _transactions();
     if (transaction != null) return transaction;
     final budget = _capture<BudgetLimitModel>(

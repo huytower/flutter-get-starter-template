@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../features/firestore/financial_command_sync.dart';
 import 'account_cleanup_stage.dart';
+import 'financial_account_deletion.dart';
 import 'firestore_cache_lifecycle.dart';
 import 'sync_exception.dart';
 import 'versioned_sync_record.dart';
@@ -19,15 +20,17 @@ part 'firestore_record_batch.dart';
 /// using last-write-wins strategy based on timestamps.
 @lazySingleton
 class FirestoreSyncService {
-  FirestoreSyncService(this._cache, this.commandSync)
+  FirestoreSyncService(this._cache, this.commandSync, this._accountDeletion)
     : _firestoreOverride = null;
 
   FirestoreSyncService.withFirestore(FirebaseFirestore firestore)
     : _firestoreOverride = firestore,
       _cache = null,
-      commandSync = null;
+      commandSync = null,
+      _accountDeletion = null;
 
   final FinancialCommandSync? commandSync;
+  final FinancialAccountDeletion? _accountDeletion;
   final FirebaseFirestore? _firestoreOverride;
   final FirestoreCacheLifecycle? _cache;
   final _testStage = ValueNotifier(AccountCleanupStage.idle);
@@ -235,6 +238,7 @@ class FirestoreSyncService {
     required String userId,
     required List<String> collectionNames,
   }) async {
+    if (await _accountDeletion?.deleteIfMigrated(userId) ?? false) return;
     const batchSize = 400;
     const fromServer = GetOptions(source: Source.server);
     try {

@@ -37,6 +37,6 @@ The user authorized applying OWASP controls to Android and iOS without repeatedl
 
 ## Firestore cache decision approved
 
-The user subsequently approved SDK persistence cleanup before B signs in. See accounts-privacy.md for the implemented flow and acceptance checks. Earlier statements about an unresolved decision describe the preceding checkpoint. The other OWASP behavior changes remain subject to OWASP_MOBILE_COMPATIBILITY_PLAN.md review.
+The user subsequently approved SDK persistence cleanup before B signs in. See accounts-privacy.md for the implemented flow and acceptance checks. Earlier statements about an unresolved decision describe the preceding checkpoint. Current security requirements and approved data policy are in [application security](business_requirements/application-security.md); current findings and acceptance gaps are in the [OWASP verification report](OWASP_INDEPENDENT_VERIFICATION.md). This checkpoint is historical.
 
 Verification for SDK cache cleanup completed with 882 domain tests passing and one configured screenshot skip, eight bridge tests passing, and a final focused Profile/Firestore run with 138 tests passing. Package DI was regenerated. Root flutter analyze --no-pub reported no issues after the final source split. Native Android/iOS cache inspection and first post-cleanup read/write remain device acceptance checks. No distribution was triggered.

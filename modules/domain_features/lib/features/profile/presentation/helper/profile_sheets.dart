@@ -88,8 +88,14 @@ abstract final class ProfileSheets {
   static Future<String?> currency(
     BuildContext context,
     String current,
-    CurrencySelectionController controller,
-  ) => CurrencySelectionSheet.show(context, current, controller);
+    CurrencySelectionController controller, {
+    bool displayOnly = false,
+  }) => CurrencySelectionSheet.show(
+    context,
+    current,
+    controller,
+    displayOnly: displayOnly,
+  );
 
   static Future<({ThemeMode mode, AppStyle style})?> appearance(
     BuildContext context, {

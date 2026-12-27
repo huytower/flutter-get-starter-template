@@ -43,6 +43,15 @@ extension _CurrencySelectionFooter on CurrencySelectionContentSheet {
     CurrencySelectionController controller, {
     bool inline = false,
   }) {
+    if (controller.hasDisplayOnly) {
+      return Padding(
+        padding: EdgeInsets.all(context.respDim(CcPaddingParams.SPACE_MD)),
+        child: Text(
+          el.tr(PrjLocaleKeys.financial_commands_currency_locked),
+          style: context.ccTextTheme.bodySmall,
+        ),
+      );
+    }
     return Padding(
       padding: inline
           ? EdgeInsets.zero
@@ -57,8 +66,10 @@ extension _CurrencySelectionFooter on CurrencySelectionContentSheet {
         children: [
           RichText(
             text: TextSpan(
-              text:
-                  'Primary currency is ${controller.primaryCurrencyCode.value}, ',
+              text: el.tr(
+                PrjLocaleKeys.financial_commands_primary,
+                namedArgs: {'code': controller.primaryCurrencyCode.value},
+              ),
               style: context.ccTextTheme.bodySmall?.copyWith(
                 color: scheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -67,7 +78,7 @@ extension _CurrencySelectionFooter on CurrencySelectionContentSheet {
                   child: GestureDetector(
                     onTap: () => controller.toggleHiddenTags(),
                     child: Text(
-                      'change it?',
+                      el.tr(PrjLocaleKeys.financial_commands_change),
                       style: context.ccTextTheme.bodySmall?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.bold,

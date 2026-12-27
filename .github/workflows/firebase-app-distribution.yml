@@ -103,8 +103,10 @@ jobs:
           setup-java: 'true'
       - name: Generate Code
         run: melos run gen
-      - name: Compile Check
-        run: flutter build appbundle --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols
+      - name: Compile Check (unsigned, never distributed)
+        env:
+          ANDROID_COMPILE_ONLY: 'true'
+        run: flutter build appbundle --target lib/main.dart --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/pr
 
   # 3. Android Deployment: runs on push to qltc or workflow_dispatch.
   # `environment: production` lets you require manual approval in
@@ -132,6 +134,23 @@ jobs:
           setup-java: 'true'
           ruby-dir: 'android'
       
+      - name: Prepare symbols archive tools
+        env:
+          SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
+        run: |
+          if [ "${#SYMBOLS_ARCHIVE_PASSWORD}" -lt 32 ]; then
+            echo "::error::SYMBOLS_ARCHIVE_PASSWORD must contain at least 32 characters."
+            exit 1
+          fi
+          if ! command -v gpg >/dev/null; then
+            if [ "$(uname)" = Darwin ]; then
+              brew install gnupg
+            else
+              sudo apt-get update && sudo apt-get install -y gnupg
+            fi
+          fi
+          bash scripts/archive_release_symbols.sh --check
+
       - name: Prep Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -182,6 +201,8 @@ jobs:
 
       - name: Fastlane Upload to Google Play Console (Alpha)
         env:
+          ANDROID_COMPILE_ONLY: 'false'
+          SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
           FIREBASE_SERVICE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS }}
         run: |
           python3 -c "import os, json; json.loads(os.environ.get('FIREBASE_SERVICE_CREDENTIALS', '').strip())" || {
@@ -189,6 +210,15 @@ jobs:
             exit 1
           }
           cd android && bundle exec fastlane build_release flavor:${{ github.event.inputs.flavor || 'prod' }}
+
+      - name: Preserve encrypted Dart symbols
+        if: ${{ always() && !cancelled() && hashFiles('build/symbol-archives/*.gpg') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dart-symbols-android-${{ github.run_number }}-${{ github.sha }}
+          path: build/symbol-archives/*.gpg
+          if-no-files-found: error
+          retention-days: 90
 
   # 4. iOS Deployment: runs on push to qltc or workflow_dispatch (same approval gate).
   ios-distribute:
@@ -227,6 +257,23 @@ jobs:
       - name: Generate Code
         run: melos run gen
 
+      - name: Prepare symbols archive tools
+        env:
+          SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
+        run: |
+          if [ "${#SYMBOLS_ARCHIVE_PASSWORD}" -lt 32 ]; then
+            echo "::error::SYMBOLS_ARCHIVE_PASSWORD must contain at least 32 characters."
+            exit 1
+          fi
+          if ! command -v gpg >/dev/null; then
+            if [ "$(uname)" = Darwin ]; then
+              brew install gnupg
+            else
+              sudo apt-get update && sudo apt-get install -y gnupg
+            fi
+          fi
+          bash scripts/archive_release_symbols.sh --check
+
       - name: Clear iOS & Xcode Caches
         run: |
           rm -rf ~/Library/MobileDevice/Provisioning\ Profiles/* || true
@@ -246,6 +293,7 @@ jobs:
       - name: Fastlane TestFlight
         run: cd ios && bundle exec fastlane beta flavor:${{ github.event.inputs.flavor || 'prod' }}
         env:
+          SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
@@ -253,3 +301,12 @@ jobs:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           # "What to Test" for testers; empty on a push (no wait for processing).
           TESTFLIGHT_CHANGELOG: ${{ github.event.inputs.testflight_notes }}
+
+      - name: Preserve encrypted Dart symbols
+        if: ${{ always() && !cancelled() && hashFiles('build/symbol-archives/*.gpg') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dart-symbols-ios-${{ github.run_number }}-${{ github.sha }}
+          path: build/symbol-archives/*.gpg
+          if-no-files-found: error
+          retention-days: 90

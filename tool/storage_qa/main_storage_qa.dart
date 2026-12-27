@@ -70,10 +70,10 @@ class _StorageQaPageState extends State<StorageQaPage> {
     );
     await pause.future;
     if (_hasInjected) {
-      throw FileSystemException(
+      throw const FileSystemException(
         'Synthetic no-space fault',
         '',
-        const OSError('', 28),
+        OSError('', 28),
       );
     }
   }
@@ -139,7 +139,9 @@ class _StorageQaPageState extends State<StorageQaPage> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Owner: $_owner | transactions: $_count | checkpoint: $_point'),
+          const Text(
+            'Owner: $_owner | transactions: $_count | checkpoint: $_point',
+          ),
           Text(_status),
           FilledButton(
             onPressed: _hasBusy

@@ -3,22 +3,16 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
+const { parseRequest, createLimiter, deliverMessage } = require('./relay');
 
-const { parseRequest, createLimiter } = require('./relay');
-
-// One Slack Incoming Webhook per channel. Set each with
-// `firebase functions:secrets:set <NAME>`; they never reach the app.
 const webhooks = {
   feedback: defineSecret('SLACK_FEEDBACK_WEBHOOK_URL'),
   crash: defineSecret('SLACK_CRASH_WEBHOOK_URL'),
 };
-
 const allow = createLimiter();
 
-/**
- * Posts a message of the app to Slack. Only calls carrying a valid App Check
- * token (this app, on a genuine device) are served.
- */
+// deliverMessage retains normal TLS verification, rejects redirects and applies
+// a ten-second timeout. Only server-configured secrets determine the destination.
 exports.relaySlack = onCall(
   {
     region: 'asia-southeast1',
@@ -30,19 +24,15 @@ exports.relaySlack = onCall(
     let message;
     try {
       message = parseRequest(request.data);
-    } catch (e) {
-      throw new HttpsError('invalid-argument', e.message);
+    } catch (error) {
+      throw new HttpsError('invalid-argument', error.message);
     }
     if (!allow()) throw new HttpsError('resource-exhausted', 'slow down');
-
-    const response = await fetch(webhooks[message.channel].value().trim(), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({ text: message.text }),
-    });
-    if (!response.ok) {
-      logger.error('Slack refused the message', { status: response.status });
-      throw new HttpsError('unavailable', 'slack refused the message');
+    try {
+      await deliverMessage(message, webhooks[message.channel].value());
+    } catch (_) {
+      logger.error('Slack delivery unavailable');
+      throw new HttpsError('unavailable', 'slack delivery unavailable');
     }
     return { ok: true };
   },

@@ -29,9 +29,7 @@ Iterable<File> _sources(Directory directory) sync* {
 
 void main(List<String> arguments) {
   ReleaseEntrypointPolicy.verifyTarget(Platform.environment['FLUTTER_TARGET']);
-  for (final target in arguments) {
-    ReleaseEntrypointPolicy.verifyTarget(target);
-  }
+  arguments.forEach(ReleaseEntrypointPolicy.verifyTarget);
   for (final root in ['lib', 'modules', 'shared', 'cc_bridge']) {
     for (final source in _sources(Directory(root))) {
       ReleaseEntrypointPolicy.verifySource(

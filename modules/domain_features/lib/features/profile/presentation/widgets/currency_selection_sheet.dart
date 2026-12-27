@@ -17,9 +17,10 @@ class CurrencySelectionSheet extends StatelessWidget {
   static Future<String?> show(
     BuildContext context,
     String initialCurrencyCode,
-    CurrencySelectionController controller,
-  ) {
-    controller.beginSelection(initialCurrencyCode);
+    CurrencySelectionController controller, {
+    bool displayOnly = false,
+  }) {
+    controller.beginSelection(initialCurrencyCode, displayOnly: displayOnly);
     return CcAdaptiveBottomSheet.show<String>(
       context: context,
       // Two columns of tiles need more room than a plain list sheet.

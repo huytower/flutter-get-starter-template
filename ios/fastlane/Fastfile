@@ -2,11 +2,14 @@ default_platform(:ios)
 
 require "shellwords"
 require "tmpdir"
+require "fileutils"
 
 platform :ios do
   desc "Push a new beta build to TestFlight"
   lane :beta do |options|
     flavor = options[:flavor] || "prod"
+    UI.user_error!("SYMBOLS_ARCHIVE_PASSWORD must contain at least 32 characters") if (ENV["SYMBOLS_ARCHIVE_PASSWORD"] || "").length < 32
+    sh("cd ../.. && bash scripts/archive_release_symbols.sh --check")
 
     # firebase_analytics via Swift Package Manager links FirebaseAnalyticsCore
     # (no Ad ID / AdSupport) only when this is set while packages resolve. It is
@@ -100,10 +103,11 @@ platform :ios do
     # This step also resolves the Swift packages over the network (Flutter's SPM
     # migration runs xcodebuild), so retry it like `pod install` below. Flutter
     # restores the Xcode project when a migration fails, so a rerun starts clean.
+    FileUtils.rm_rf(File.expand_path("../../build/symbols/ios", __dir__))
     config_attempts = 3
     config_attempts.times do |attempt|
       begin
-        sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --target lib/main.dart --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons")
+        sh("flutter config --enable-swift-package-manager && cd ../.. && flutter pub get && flutter build ios --target lib/main.dart --config-only --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{next_build_number} --no-codesign --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/ios")
         break
       rescue => e
         raise e if attempt == config_attempts - 1
@@ -302,6 +306,7 @@ platform :ios do
       skip_waiting_for_build_processing: changelog.empty?
     }
     testflight_options[:changelog] = changelog unless changelog.empty?
+    sh("cd ../.. && bash scripts/archive_release_symbols.sh ios #{next_build_number} #{Shellwords.escape(ipa_path)}")
     upload_to_testflight(**testflight_options)
     UI.success("Build #{next_build_number} uploaded to TestFlight")
   end

@@ -1,27 +1,37 @@
 # Kế hoạch bổ sung — bảo vệ nghiệp vụ tài chính trên server
 
-Trạng thái: **D1–D5 đã được người dùng duyệt; milestone local/emulator đã kiểm chứng** — 21/12/2026.
-Phạm vi: triển khai và kiểm thử local/emulator. Backend command/outbox đã có mã và bằng chứng kiểm thử;
-đường command chưa bật cho người dùng thật. `ENABLE_FINANCIAL_COMMANDS=false` nghĩa là app
-tiếp tục chọn đường sync cũ mặc định; đây không phải quyền server và không phải bằng chứng
-đã deploy. Chưa migration tài khoản thật, chưa deploy Rules/Functions và chưa phát hành app.
-Xem [bằng chứng kiểm thử và phần còn lại](FIRESTORE_BUSINESS_AUTHORIZATION_VERIFICATION.md).
-[Contract và checkpoint triển khai](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md) ghi quyết định đã chốt và tình trạng thực hiện.
-Đây là phần bổ sung cho [OWASP mobile remediation](OWASP_MOBILE_REMEDIATION.md),
-tập trung vào khoảng trống server business authorization của mục Firestore.
-Việc duyệt kế hoạch cho phép triển khai và kiểm thử local/emulator; triển khai hạ tầng,
-chuyển dữ liệu thật, deploy rules/API và push nhánh phát hành cần phạm vi phê duyệt riêng.
+Trạng thái: **D1–D5 đã duyệt; implementation mailbox/policy/UI local đã có;
+activation còn chờ staging và nghiệm thu native**.
+Đối chiếu 27/12/2026 tại app `12921393`; code hiện tại là nguồn chuẩn về hành vi.
+
+Backend hiện là mailbox document trigger với transaction/revision/policy và
+terminal result tương thích Dart. Có 31 tests mới qua trên demo Firestore/Functions/Auth
+emulator; không tái sử dụng số 29 ca lịch sử. Pending/rejected UI, currency command,
+server account deletion và migration reviewer read-only đã có local.
+`ENABLE_FINANCIAL_COMMANDS` mặc định false; flag compile-time không phải quyền server.
+Production chưa được truy vấn hoặc deploy trong đợt này.
+
+Các mục tiêu nghiệp vụ, acceptance và sequence phía dưới vẫn giữ nguyên yêu cầu
+đã duyệt; chúng không mô tả đầy đủ implementation hiện tại.
+Xem [bằng chứng hiện tại và lịch sử](FIRESTORE_BUSINESS_AUTHORIZATION_VERIFICATION.md),
+[contract](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md) và
+[runbook backend](../security/firebase/README.md).
+Đây là phần triển khai chuyên biệt cho mục server authorization trong
+[báo cáo OWASP hiện tại](OWASP_INDEPENDENT_VERIFICATION.md).
+Deploy hạ tầng/Rules/API, migration dữ liệu thật và push phát hành cần phạm vi riêng.
 
 ## 1. Bằng chứng và giới hạn hiện tại
 
-- [Candidate rules](../security/firebase/firestore.rules) kiểm tra UID và chặn client thêm/sửa
-  `hasPaidVip` tại `profile/settings`. Chủ tài khoản vẫn được create/update các collection tài chính;
-  delete cũng được phép. Chưa có điều kiện kỳ khóa, tuổi giao dịch hay toàn vẹn liên kết.
-  Đây là nhận xét về source hiện tại, chưa xác minh rules đang chạy trên production.
+- [Candidate rules](../security/firebase/firestore.rules) kiểm tra UID. Với tài khoản legacy
+  chưa có financialState/ledger, owner còn quyền ghi/xóa tài chính và bị hạn chế thay
+  hasPaidVip ở profile/settings. Khi state tồn tại, direct financial/settings/deletion writes
+  bị chặn; owner được tạo command bất biến, còn state/result chỉ server ghi. Rules không
+  tự thực thi kỳ khóa, tuổi giao dịch hay toàn vẹn liên kết. Production chưa được kiểm lại.
 - [Upload hiện tại](../modules/domain_features/lib/features/firestore/financial_sync_upload.dart)
   đẩy pending deletes, wallets, transactions rồi reconciliations qua các bước riêng.
   Một nhóm transaction có thể được ghi nguyên tử, nhưng toàn bộ nghiệp vụ đối soát/undo
-  chưa được chứng minh là một commit server.
+  dùng legacy path khi flag false. Với migrated command path, processor commit
+  effects, revision và terminal result trong một transaction.
 - [Transaction model](../modules/domain_features/lib/features/transaction/data/models/transaction_model.dart)
   và [reconciliation model](../modules/domain_features/lib/features/reconciliation/data/models/reconciliation_model.dart)
   đang serialize ngày nghiệp vụ thành chuỗi ISO. Không so sánh chuỗi ngày tùy ý để quyết định quyền.
@@ -47,7 +57,8 @@ Yêu cầu phải dùng khi triển khai:
 Firestore Rules giữ quyền đọc theo UID và chặn client ghi trực tiếp vào dữ liệu do API quản lý.**
 
 Ưu tiên một backend Firebase Functions nhỏ, cùng dự án Firebase nếu hạ tầng phù hợp.
-Tên command dưới đây là hợp đồng đề xuất, chưa phải endpoint đang tồn tại.
+Các command dưới đây là contract đã duyệt, được hiện thực trong mailbox processor
+local. Đối chiếu verification để biết phần nào đã test và gate staging còn mở.
 Không giả định `API_URL` trong ảnh là backend này.
 
 Lý do: khóa kỳ cần nguồn trạng thái đáng tin cậy; đối soát còn phải tính số dư,

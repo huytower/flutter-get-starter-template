@@ -191,6 +191,39 @@ void main() {
       expect(cache.open('A').revision, 2);
     },
   );
+  test(
+    'currency request remains durable until server confirmation and cannot overtake a proposal',
+    () async {
+      expect(await sync.requestCurrency('A', 'USD', () => true), isTrue);
+      final entry = cache.open('A').entries.single;
+      expect(entry.request['operation'], {
+        'kind': 'setCurrency',
+        'currencyCode': 'USD',
+      });
+      expect(entry.request['expectedRevision'], 0);
+      await expectLater(
+        sync.requestCurrency('A', 'EUR', () => true),
+        throwsStateError,
+      );
+      remote.revision = 1;
+      remote.resultsById[remote.requests.keys.single] = {
+        'status': 'accepted',
+        'revision': 1,
+      };
+      await sync.synchronize('A', () => true);
+      expect(cache.open('A').entries, isEmpty);
+    },
+  );
+
+  test(
+    'ended session cannot queue a currency change for another owner',
+    () async {
+      expect(await sync.requestCurrency('A', 'USD', () => false), isTrue);
+      expect(cache.open('A').entries, isEmpty);
+      expect(remote.requests, isEmpty);
+    },
+  );
+
   test('network failure preserves queue; no legacy fallback', () async {
     capture.pending = true;
     remote.failNetwork = true;

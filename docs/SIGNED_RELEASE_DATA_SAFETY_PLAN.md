@@ -1,12 +1,26 @@
 # Kế hoạch kiểm thử an toàn dữ liệu bằng bản release đã ký
 
-Ngày: 22/12/2026. Trạng thái: **DRAFT — chờ người dùng duyệt**.
+Đề xuất gốc: 22/12/2026. Đối chiếu source: 27/12/2026, app `12921393`, SDK `0130690f`.
+Trạng thái: **nghiệm thu native chưa thực hiện; harness/checkpoint và retry storage đã có code**.
+Code hiện tại là nguồn chuẩn; sự hiện diện của code không tự xác nhận lịch sử phê duyệt
+plan, thiết bị, ngưỡng đề nghị hoặc quyền build/run/deploy.
+
+Trước khi bắt đầu nghiệm thu D3, hoàn tất các gate local của
+[lộ trình implementation P1–P6](OWASP_INDEPENDENT_VERIFICATION.md#implementation-phases).
+Lộ trình đó quản lý thứ tự sửa code; tài liệu này quản lý artifact, thiết bị,
+fixture và expected/actual của nghiệm thu native. Chưa hoàn tất implementation
+hoặc chưa có đầu vào/ủy quyền thao tác thì giữ D3 ở trạng thái BLOCKED.
 
 Mục tiêu: đóng khoảng trống “Native acceptance remains open” bằng bằng chứng
 trên Android/iOS thật. Tài liệu này chưa phải kết quả kiểm thử, chứng nhận
 OWASP hoặc quyền phát hành.
 
-## 1. Phạm vi xin duyệt
+## 1. Phạm vi plan và tình trạng triển khai
+
+Danh sách D0–D4 là phạm vi của đề xuất gốc. Current source đã có observer/checkpoint,
+entry point QA riêng, phân loại lỗi và retry storage-only tuần tự. Các mô tả triển khai
+bên dưới là thiết kế/tiêu chí để đối chiếu code hiện có, không phải tất cả đều chưa làm.
+D3 và nghiệm thu artifact cuối vẫn mở; không suy ra đã chạy thiết bị từ Dart tests.
 
 - D0: chốt artifact, thiết bị và dữ liệu tổng hợp có expected để đối chiếu.
 - D1: bổ sung fixture/harness Dart và checkpoint migration phục vụ QA.
@@ -22,12 +36,16 @@ phát hành, upload Play/TestFlight, deploy Rules/Functions hay bật command pa
 
 ## 2. Căn cứ đã đối chiếu
 
-Mốc hiện tại: app 1d840eea (done/OWAPS), SDK 0130690f theo review độc lập.
+Mốc source hiện tại: app `12921393`, SDK `0130690f`. Mốc `1d840eea` trong review cũ
+là lịch sử. Review 27/12 chạy 39 app_config test và 5 App Shell test được chọn qua;
+root analyzer ở mốc trước P1 có 23 issues và đã được sửa trong P1.
+Kết quả implementation P1–P6 mới được duy trì tại review độc lập; CI archive
+custody đã được nối local sau phê duyệt mới. Chưa bắt đầu nghiệm thu native.
 Mỗi lần chạy phải ghi SHA thực tế; kết quả không tự áp dụng sang revision mới.
 
 - [Yêu cầu bảo mật](business_requirements/application-security.md).
 - [Chính sách tài khoản/khôi phục](business_requirements/accounts-privacy.md).
-- [Tương thích mobile, mục 5–6](OWASP_MOBILE_COMPATIBILITY_PLAN.md).
+- [Chính sách dữ liệu và phục hồi đã duyệt](business_requirements/application-security.md).
 - [Review độc lập, finding 3](OWASP_INDEPENDENT_VERIFICATION.md).
 - [Migration](../modules/app_config/lib/data/datasources/local/box/hive_encryption_migration.dart).
 - [Key store](../modules/app_config/lib/data/datasources/local/box/hive_key_store.dart).
@@ -60,8 +78,9 @@ Android allowBackup=true đi cùng hai bộ rules loại trừ dữ liệu nhạ
 Không thêm backup thủ công, export/import, paid VIP hoặc thay thuật toán
 mã hóa. ENABLE_FINANCIAL_COMMANDS giữ false trong baseline này. Việc bật
 command backend, deploy Rules và migration cloud thuộc kế hoạch khác.
-Checkout đang thiếu source/test backend theo review độc lập; không phục hồi
-hoặc deploy phần đó trong đợt kiểm thử native này.
+Backend mailbox trigger, policy/revision và real emulator tests đã có local.
+Activation vẫn chờ Node 22/staging/native và migration review được giao riêng;
+không dùng storage native acceptance thay thế việc kiểm chứng server authorization.
 
 ## 4. D0 — Artifact, ký và thiết bị
 
@@ -122,10 +141,11 @@ Sau recovery phải ghi thêm một giao dịch, restart và xác minh giao dị
 
 ## 6. D1 — Checkpoint và cách thử gián đoạn
 
-Thêm observer/checkpoint tại ranh giới I/O; mặc định không có observer và
-không đổi thứ tự flush/commit/rename. Harness Dart của Q1 được inject từ
-entry point QA riêng. Không dùng menu ẩn hoặc credential để bật hook ở R1.
-CI phải kiểm entry point/hook Q1 không vào lane phát hành.
+Current source có observer/checkpoint tại ranh giới I/O và entry point riêng
+under tool/storage_qa/. Production không truyền observer. Các điểm dưới đây
+là ma trận nghiệm thu cho instrumentation hiện có; chưa phải kết quả kill/reboot.
+Giữ thứ tự flush/commit/rename và kiểm guard entry point QA không vào lane phát hành.
+Không dùng menu ẩn hoặc credential để bật hook ở R1.
 
 | Điểm | Vị trí |
 |---|---|
@@ -166,10 +186,12 @@ trong lúc migration chưa hoàn tất.
 
 ## 7. D2 — Đường thử lại và sample UI
 
-Bootstrap hiện truyền error.toString() vào CcErrorPage, chưa truyền onRetry.
-Chưa có bằng chứng UI retry/tự resume đã hoạt động đúng trên thiết bị.
+Current bootstrap dùng thông báo storage đã dịch và truyền onRetry cho lỗi có thể
+thử lại. HiveStorageBootstrap serialize retry; runBootstrap chỉ chạy lại storage
+sau khi các nhánh Firebase/DI/localization đã hoàn tất. Không hiển thị raw exception
+trên đường lỗi này. Native UI retry/resume vẫn chưa được nghiệm thu.
 
-Phương án triển khai nhỏ nhất:
+Tiêu chí đối chiếu implementation hiện có:
 
 1. Phân loại lỗi tại storage boundary: OS tạm chưa cho truy cập, khóa
    thiếu/sai, marker/file không hợp lệ, thiếu dung lượng và I/O khác.
@@ -183,7 +205,8 @@ Phương án triển khai nhỏ nhất:
    đọc/ghi/sync. Giữ chính sách owner và cleanup tài khoản.
 5. Sửa retry/protection nếu test chứng minh lỗi, rồi kiểm lại bằng R1 mới.
 
-Sample wording đề nghị, triển khai qua i18n sau khi được duyệt:
+Wording dưới đây là ví dụ của đề xuất gốc; chuỗi thực tế lấy từ i18n hiện có.
+Đối chiếu ý nghĩa/hành động và bản dịch khi nghiệm thu:
 
 | Trạng thái | Nội dung | Hành động |
 |---|---|---|
@@ -191,7 +214,8 @@ Sample wording đề nghị, triển khai qua i18n sau khi được duyệt:
 | Không đủ dung lượng | “Thiết bị không đủ dung lượng để hoàn tất. Dữ liệu hiện có được giữ nguyên.” | Giải phóng dung lượng rồi thử lại. |
 | Khóa thiếu hoặc state không hợp lệ | “Chưa thể khôi phục dữ liệu trên thiết bị này.” | Giữ file, hướng dẫn kiểm tra; không reset. |
 
-Đây là UI mong muốn, không phải khẳng định dữ liệu hiện đã được bảo toàn.
+Các thông báo là tiêu chí UX; code và unit tests không tự chứng minh dữ liệu đã
+được bảo toàn trong mọi lỗi OS trên bản ký.
 Trên iOS phân biệt trước unlock đầu tiên, file đang mở và file đã đóng:
 key có thể khả dụng nhưng file chưa mở lại được. Không mặc định khóa màn
 hình phải làm key thất bại. Background chỉ kiểm khi OS thực sự cấp chạy.

@@ -41,4 +41,15 @@ function createLimiter(now = () => Date.now()) {
   };
 }
 
-module.exports = { CHANNELS, MAX_TEXT_LENGTH, MAX_PER_WINDOW, parseRequest, createLimiter };
+async function deliverMessage(message, webhook, post = fetch) {
+  const response = await post(webhook.trim(), {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
+    headers: {'content-type': 'application/json; charset=utf-8'},
+    body: JSON.stringify({text: message.text}),
+  });
+  if (!response.ok) throw new Error('slack refused the message');
+}
+
+module.exports = { CHANNELS, MAX_TEXT_LENGTH, MAX_PER_WINDOW, parseRequest, createLimiter, deliverMessage };

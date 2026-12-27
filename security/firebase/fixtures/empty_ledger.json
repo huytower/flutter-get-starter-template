@@ -1,0 +1,25 @@
+{
+  "evidence": {
+    "history": "never-reconciled",
+    "source": "Synthetic local fixture; no real account"
+  },
+  "state": {
+    "protocol": 1,
+    "status": "active",
+    "revision": 0,
+    "currencyCode": "USD",
+    "auditDay": 6,
+    "policyVersion": 0,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "hasEverReconciled": false
+  },
+  "ledger": {
+    "wallets": {},
+    "transactions": {},
+    "loans": {},
+    "reconciliations": {},
+    "categories": {},
+    "budgets": {},
+    "profile": {}
+  }
+}

@@ -18,6 +18,73 @@ The CI/CD pipeline automatically:
   - Auto-imports the `.p12` Distribution Certificate and downloads the App Store Provisioning Profile.
   - Builds Release IPA (Gym) with **manual** signing using the freshly downloaded App Store profile (`signingStyle: "manual"`, `teamID: "46KM345YTJ"`) and uploads directly to **TestFlight** (Pilot).
 
+## P2 compile/signing and symbol custody
+
+PR smoke compilation explicitly sets `ANDROID_COMPILE_ONLY=true` for its build
+step. Gradle then ignores local signing properties and creates an unsigned
+release bundle. Other invocations require complete signing properties and an
+existing keystore; distribution Fastlane rejects compile-only mode. There is no
+debug-key fallback.
+
+Both store lanes pin the production entry point and use `--obfuscate` with
+`--split-debug-info=build/symbols/android` or `build/symbols/ios`.
+The platform symbol directory is cleared before building so stale symbols cannot
+be attributed to a new release. Flutter requires the matching symbols to
+[symbolicate obfuscated traces](https://docs.flutter.dev/deployment/obfuscate).
+
+Before store upload, Fastlane calls `scripts/archive_release_symbols.sh`.
+It records platform, version/build number, app/SDK revisions, artifact SHA-256
+and symbol hashes, then creates a GnuPG AES-256 encrypted archive in
+`build/symbol-archives/`. Temporary plaintext archive/manifest files are removed;
+the original build symbols stay under the ignored build directory. The
+passphrase is supplied over stdin, not as a command-line argument.
+
+Local invocation requires Bash, Node, Git, tar, GnuPG and an environment variable
+`SYMBOLS_ARCHIVE_PASSWORD` containing one line of at least 32 characters. Use a
+random value stored in the team's password/secret manager, separate from any
+published archive. Do not put it in app env/dart-defines or commit it.
+
+### Approved workflow integration — execution remains separate
+
+The user approved all remaining phases on 27 December 2026, including the
+previously described encrypted GitHub Actions archive destination. The workflow
+now prepares GnuPG, validates the secret and passes it to distribution Fastlane.
+The pinned artifact actions preserve encrypted archives with 90-day retention.
+The earlier automatic-review rejection was resolved by that explicit approval;
+it is not a current local implementation blocker.
+
+The repository is public. Only encrypted archives are configured for export.
+The actual GitHub Secret must be provisioned separately; its value was not read,
+created or uploaded during this task. Missing inputs fail the release preflight.
+No workflow, native build, store upload or archive export was triggered.
+
+The implemented custody policy is:
+
+- Pass the new `SYMBOLS_ARCHIVE_PASSWORD` GitHub Secret only to the distribution
+  jobs, validate it before native build, and ensure GnuPG is available on runners.
+- Upload **only** `build/symbol-archives/*.gpg`, never raw symbols, app signing
+  material or the passphrase.
+- Use pinned `actions/upload-artifact` revision
+  `ea165f8d65b6e75b540449e92b4886f43607fa02` (v4.6.2).
+- Name artifacts with platform, workflow run and app SHA; keep them for 90 days.
+  The encrypted payload manifest identifies the actual Android/iOS build number.
+- Preserve encrypted archives even if store upload fails after packaging.
+  The export itself has not been run.
+- Retain a private copy for the support lifetime of each distributed build before
+  Actions retention expires. Recovery requires both archive and passphrase;
+  GitHub artifact retention is not a permanent backup.
+
+The workflow integration is complete locally. Push, native build, upload and
+release still require explicit authorization; configuration tests are not evidence
+of a successful signed build or permanent archive custody.
+
+For an authorized local recovery, download the matching encrypted archive,
+run `gpg --output symbols.tar.gz --decrypt <archive>.gpg` (interactive passphrase),
+extract it into a private directory and select the architecture's symbols file.
+Then use `flutter symbolize -i <trace> -d <matching.symbols>`. Verify the manifest
+against the actual build before diagnosis. Do not commit extracted symbols.
+
+
 ## Prerequisites
 
 1. **GitHub Repository** with Actions enabled.

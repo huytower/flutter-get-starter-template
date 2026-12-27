@@ -41,11 +41,12 @@ val effectiveVersionName = (project.findProperty("flutter-version-name") as Stri
     ?: (project.findProperty("flutterVersionName") as String?)
     ?: pubspecVersionName
 
-// Load keystore properties
+// Only the PR compile job may explicitly opt out of release signing.
+val hasCompileOnly = System.getenv("ANDROID_COMPILE_ONLY") == "true"
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(keystorePropertiesFile.inputStream())
+if (!hasCompileOnly && keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use(keystoreProperties::load)
 }
 
 android {
@@ -83,21 +84,25 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            if (!keystoreProperties.containsKey("storeFile")) {
-                throw GradleException("Missing key.properties — release build requires signing config")
+        if (!hasCompileOnly) {
+            create("release") {
+                val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+                check(requiredKeys.all { !keystoreProperties.getProperty(it).isNullOrBlank() }) {
+                    "Release signing requires complete key.properties; only PR compile may use ANDROID_COMPILE_ONLY=true"
+                }
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                check(storeFile!!.isFile) { "Release keystore file is missing" }
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
         }
     }
 
     buildTypes {
         getByName("release") {
-            // CI can compile an unsigned bundle without access to the upload key.
-            signingConfig = signingConfigs.getByName("release")
+            // Compile-only output is unsigned and must never reach a store lane.
+            signingConfig = if (hasCompileOnly) null else signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

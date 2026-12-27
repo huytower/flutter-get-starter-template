@@ -47,7 +47,10 @@ service cloud.firestore {
       }
       match /financialCommands/{id} {
         allow read: if owner(uid);
-        allow create: if owner(uid) && migrated(uid) && validCommand(request.resource.data);
+        allow create: if owner(uid) && migrated(uid) &&
+          id.matches('^[A-Za-z0-9_-]{1,160}$') &&
+          get(/databases/$(database)/documents/users/$(uid)/financialState/ledger).data.status == 'active' &&
+          validCommand(request.resource.data);
         allow update, delete: if false;
       }
     }

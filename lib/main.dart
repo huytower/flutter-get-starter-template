@@ -113,7 +113,7 @@ Future<void> runBootstrap(
         },
       );
       await retry.future;
-      attempt = retryStorage!;
+      attempt = retryStorage;
     }
   }
   try {

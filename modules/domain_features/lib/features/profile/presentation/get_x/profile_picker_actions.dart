@@ -65,10 +65,15 @@ extension _ProfilePickerActions on ProfileController {
       context,
       settings.value.currencyCode,
       _settingsActions.currencySelection,
+      displayOnly: syncService.hasLockedBookCurrency,
     );
     if (epoch != _interactionEpoch) return;
     final current = settings.value.currencyCode;
     if (picked != null && picked != current) {
+      if (syncService.hasLockedBookCurrency) {
+        await syncService.selectDisplayCurrency(picked);
+        return;
+      }
       // The whole book is converted into the new currency (see
       // BookCurrencyAligner), so ask first.
       if (!context.mounted) return;
@@ -78,6 +83,20 @@ extension _ProfilePickerActions on ProfileController {
         to: picked,
       );
       if (!confirmed || epoch != _interactionEpoch) return;
+      try {
+        if (await syncService.requestBookCurrency(picked)) {
+          await reloadSettings();
+          return;
+        }
+      } catch (_) {
+        if (context.mounted) {
+          CcSnackBarHelper.showErrorSnackBar(
+            context: context,
+            message: el.tr(PrjLocaleKeys.financial_commands_invalid),
+          );
+        }
+        return;
+      }
       await _save(
         settings.value.copyWith(
           currencyCode: picked,

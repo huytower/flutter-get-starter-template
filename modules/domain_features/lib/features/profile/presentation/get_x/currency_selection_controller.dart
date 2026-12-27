@@ -19,10 +19,12 @@ class CurrencySelectionController extends PrjGetController {
   final RxMap<String, int> convertedAmounts = <String, int>{}.obs;
   final RxMap<String, bool> loadingRateByCurrency = <String, bool>{}.obs;
   bool _initialized = false;
+  bool hasDisplayOnly = false;
 
   bool get hasInitialized => _initialized;
 
-  void beginSelection(String initialCurrencyCode) {
+  void beginSelection(String initialCurrencyCode, {bool displayOnly = false}) {
+    hasDisplayOnly = displayOnly;
     _initialized = false;
     showHiddenTags.value = false;
     loadInitialCurrency(initialCurrencyCode);

@@ -1,130 +1,97 @@
-# Financial command backend and emulator verification
+# Financial command backend — local candidate
 
-This directory contains candidate Rules and the local implementation of the
-approved [D1–D5 plan](../../docs/FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md).
-No code in this change deploys a function, migrates a real account or publishes an app.
+Source checkpoint: 27 December 2026, app `12921393` + uncommitted implementation,
+SDK `0130690f` on main. Deployment and real-account migration have not been performed.
+`ENABLE_FINANCIAL_COMMANDS=false` remains the baseline.
 
-## Command protocol
+[Approved contract](../../docs/FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md) ·
+[Current verification](../../docs/OWASP_INDEPENDENT_VERIFICATION.md)
 
-The authenticated UID owns `users/{uid}/financialCommands/{operationId}`.
-The client can create exactly one immutable document:
+## Protocol and ownership
+
+The Dart transport creates an immutable document at
+`users/{uid}/financialCommands/{operationId}`:
 
 ```json
-{
-  "request": {
-    "schemaVersion": 1,
-    "expectedRevision": 4,
-    "operation": {
-      "kind": "reconcile",
-      "actualByWalletId": {"wallet_cash": 950000}
-    }
-  }
-}
+{"request":{"schemaVersion":1,"expectedRevision":0,"operation":{"kind":"setAuditDay","auditDay":2}}}
 ```
 
-The Firestore trigger derives UID and operationId from the document path.
-Rules validate ownership and the request envelope; the processor validates the
-operation and every financial invariant. The Admin SDK is trusted infrastructure
-and bypasses Rules, so its service account must have controlled IAM access.
+[Rules](firestore.rules) require the authenticated owner, an active migration
+state and a valid envelope. Clients cannot change a request, result or financial
+state. Once state exists, direct financial/settings/deletion writes are blocked,
+including while deletion is in progress. Legacy accounts without state retain
+their existing path.
 
-The processor reads the request, account state and ledger under a Firestore
-transaction. It writes all effects, the next shared revision and
-`result: {status: "accepted", revision: 5}` atomically.
-A business rejection writes only `result: {status: "rejected", code, revision}`.
-Retrying the trigger returns the stored terminal result. Clients cannot change
-the request, impersonate another UID or write their own result.
+[processFinancialCommand](functions/index.mjs) is now a document-created trigger.
+The incompatible callable that wrote `{ok:true}` has been replaced.
+[Processor](functions/command_processor.mjs) derives UID/operation ID from the
+protected path, reads state and collections inside a Firestore transaction and
+calls the [policy](functions/command_policy.mjs). Accepted effects, next revision
+and terminal result commit together. Rejection records a code without ledger
+effects. Redelivery returns the stored terminal result.
 
-Supported operations: saveWallet, deleteWallet, saveTransactions,
-deleteTransactions, saveLoan, deleteLoan, reconcile, undo, setAuditDay,
-setCurrency, saveSettings, saveCategory, deleteCategory, saveBudget, deleteBudget.
-A transaction group contains one single entry or exactly two linked legs.
-The server generates reconciliation snapshots and adjustment records from
-explicit actual counts, not client-supplied book totals.
-Uncounted wallets are assumed to match server book balances at the cutoff;
-future-dated transactions are excluded from that snapshot.
+Terminal results are `{status:"accepted",revision:N}` or
+`{status:"rejected",code,revision}`. No financial success is returned before effects.
 
-Every ledger operation contends on `financialState/ledger.revision`.
-A rejected offline edit is not silently retried against a newer revision.
-The first reconciliation permanently sets hasEverReconciled. Undo changes the
-effective financial cutoff but never unlocks book currency. Display currency
-selection remains a separate client integration requirement.
+## Financial policy
 
-## Migration and rollout boundary
+- Validate schemas, safe integer amounts, supported currencies, strict UTC dates,
+  owned references and complete transfer/investment pairs.
+- Reject closed-period creation, edits and deletes. Edit age uses the stored
+  original date: 30 elapsed whole days is permitted; 31 is rejected.
+- Derive reconciliation totals and adjustment slips on the server using the
+  account's IANA time zone and weekly audit day. Keep a previous-cutoff chain.
+  Only the latest reconciliation in its current policy/cycle can be undone.
+- Audit-day changes increment policy version while retaining the prior cutoff.
+  Undo never clears the permanent first-reconciliation currency lock.
+- New loans include their initial disbursement in the same command transaction.
+  Repayments cannot exceed issued principal. Wallet/loan deletion archives
+  references and preserves closed history; complete open pairs are removed together.
+- Before first close, setCurrency uses server-maintained exchange-rate documents.
+  The scheduled refresh fetches complete supported quotes from the existing
+  Frankfurter v2 HTTPS provider, validates them and saves rational rates.
+  Fetch freshness is under 24 hours; publication age is at most seven days.
+  Failed/stale rates reject the command without converting part of the book.
+  Whole-unit rounding retains nonzero amounts and displayed wallet balances.
+  No provider request or scheduler deployment was executed during local testing.
 
-Without an administrator-installed `financialState/ledger`, the candidate Rules
-retain the existing ownership-based legacy behavior. Once that document exists,
-direct financial/settings/deletion writes are blocked, including old clients and
-writes to the parent user document. Clients cannot install or delete this state.
+## Account deletion
 
-An account is not automatically migrated. The emulator tests install a demo
-baseline through the Admin SDK using initialState; that is a fixture, not a
-production migration tool. Existing accounts require reviewed ID/timezone/date
-normalization, pair and reconciliation consistency checks, known original
-currency and an authoritative latest/previous reconciliation chain.
-Unknown prior closes must not be inferred away just because current history is empty.
+`deleteFinancialAccountData` requires Firebase Auth, App Check, a sign-in within
+four minutes and an expected UID equal to the verified UID. The expected UID is
+a race guard, not authorization. It fences writes before recursive data cleanup.
+A minimal `status:deleting` / timestamp marker permits retry if cleanup or native
+Auth deletion is interrupted; it retains no ledger, balances or profile.
+The Auth-delete trigger removes that marker after native Auth deletion.
+Local tests exercise data cleanup, retry and the real emulated Auth-delete trigger.
+Native reauthentication/cancellation remains a device acceptance item.
 
-The Flutter integration is behind ENABLE_FINANCIAL_COMMANDS (default false).
-The flag is a rollout control, never server authorization. Enabling it is
-insufficient to migrate an account, and disabling it cannot reopen direct writes
-after the account's server state exists.
+## Conservative transaction bounds
 
-Keep the flag off for real accounts until the following integrations are complete:
+Request JSON: 64 KiB; ledger: 5,000 records / 4 MiB JSON; effects: 200 documents /
+512 KiB JSON. Two additional writes store state/result. These are fail-closed
+candidate bounds, not production throughput claims. Oversized cascades have
+negative tests. Staging still needs representative maximum-ledger load/timing
+and Firestore request-size headroom measurements. No partial-write fallback exists.
 
-- User-facing rejection review/resolution, migration-review errors and pending
-  reconciliation/undo status must be exercised through the app.
-- Currency selection must submit a setCurrency command before the first close,
-  and use display-only conversion afterward; the current legacy picker must not
-  locally rebase a migrated book.
-- Account-data deletion needs its authenticated server workflow; the existing
-  direct delete-all client cannot erase a migrated ledger under these Rules.
-- Loan creation/principal and large wallet/loan cascade workflows need app-level
-  acceptance against the command boundaries. deleteLoan currently rejects
-  records with active linked entries rather than leaving orphan transactions.
-- Validate native SDK offline behavior, two-device acceptance, staging IAM and
-  deployment region. The local source does not prove production enforcement.
+## Reproduce local verification
 
-No fallback opening owner writes is an acceptable post-cutover rollback.
-Stop financial writes and retain the outbox if the new contract cannot run.
-
-## Bounded operations
-
-Requests are at most 64 KB. A successful command can emit at most 400 changed
-documents and 700 KB of result data. The processor rejects oversized ledgers
-before writes (10,000 records total, 5,000 per collection, 6 MB serialized).
-These are deliberate failure bounds, not measured production capacity.
-Bigger books require an approved indexed/aggregated ledger or freeze/recovery job;
-do not split a reconciliation into independent partial commits.
-
-The installed function target is Node 22. The current local emulator uses host
-Node 24 and warns about that difference; exact deployed-runtime verification is
-still required. No exchange-rate endpoint was used by the test fixtures;
-currency conversion tests inject a rate, while production rate loading uses the
-existing Frankfurter provider and validates freshness.
-
-## Reproduce locally
-
-Install the dependencies from the lockfile, and use only a demo project:
+Install the pinned packages with `npm.cmd ci`; use Java 21 and Firebase CLI.
+The configured deployment engine is Node 22. The observed local host is Node 24;
+repeat on Node 22 before staging approval.
 
 ```powershell
-npm.cmd ci --ignore-scripts
 npm.cmd run test:unit
-$env:RUN_FUNCTION_TRIGGER_TESTS = '1'
-firebase.cmd emulators:exec --only firestore,functions --project demo-mobile-ownership "npm.cmd test"
+firebase.cmd emulators:exec --only auth,firestore,functions --project demo-mobile-ownership "npm.cmd test"
+node review_migration.mjs fixtures/empty_ledger.json
 ```
 
-The environment guards reject a nonlocal Firestore emulator. Without the explicit
-trigger-test flag, that single test is skipped; acceptance requires it enabled.
-The full run covers unit policy tests, Rules/transaction integration and a real
-Functions emulator trigger. Expected PERMISSION_DENIED logs belong to negative
-authorization tests.
+Only the demo project is used: Auth 127.0.0.1:9195, Firestore :8185,
+Functions :5185. The fixture and migration reviewer are offline/read-only.
+Unknown prior-undo evidence, malformed data, tombstones and historical
+reconciliation chains stop for independent migration review; the tool never
+invents a previous cutoff or writes migration state.
 
-Flutter tests live under modules/domain_features/test/features/firestore:
-financial_command_outbox_test, financial_command_sync_test,
-financial_command_projection_test and financial_write_batch_test.
-They exercise persistent identities, temporary failures, terminal rejections,
-session isolation, serialized push/pull, real Hive projection and explicit counts.
-The command transport's native Android/iOS execution is not established by doubles.
-
-These are prototype Security Rules: they isolate UID-owned data, preserve command
-immutability and block direct ledger writes after a controlled migration.
-Review and verify them before broad app distribution.
+Rules are a tested prototype, not a production certification. Review IAM,
+App Check enforcement, runtime parity, capacity and account fixtures in staging
+before separately authorized cutover. Do not reopen direct owner writes as rollback.
