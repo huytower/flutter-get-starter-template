@@ -179,12 +179,16 @@ melos:
       description: Clean and rebuild all packages and root app.
 
     analyze:
-      run: melos exec --concurrency=1 -- "flutter analyze --no-fatal-infos"
-      description: Run analysis for all packages.
+      run: >
+        melos exec --concurrency=1 -- "flutter analyze --no-fatal-infos" &&
+        flutter analyze --no-fatal-infos
+      description: Run analysis for all packages and root app.
 
     test:
-      run: melos exec --dir-exists="test" --concurrency=1 -- "flutter test"
-      description: Run tests for all packages.
+      run: >
+        melos exec --dir-exists="test" --concurrency=1 -- "flutter test" &&
+        flutter test
+      description: Run tests for all packages and root app.
 
     setup:firebase:
       run: bash scripts/setup_firebase_configs.sh

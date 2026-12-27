@@ -1,7 +1,7 @@
 # Financial command backend — local candidate
 
-Source checkpoint: 27 December 2026, app `12921393` + uncommitted implementation,
-SDK `0130690f` on main. Deployment and real-account migration have not been performed.
+Source checkpoint: 27 December 2026, app `72e55cae` + local CI/rollout preparation,
+SDK `b063fbf3` on main. Deployment and real-account migration have not been performed.
 `ENABLE_FINANCIAL_COMMANDS=false` remains the baseline.
 
 [Approved contract](../../docs/FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md) ·
@@ -71,14 +71,16 @@ Native reauthentication/cancellation remains a device acceptance item.
 Request JSON: 64 KiB; ledger: 5,000 records / 4 MiB JSON; effects: 200 documents /
 512 KiB JSON. Two additional writes store state/result. These are fail-closed
 candidate bounds, not production throughput claims. Oversized cascades have
-negative tests. Staging still needs representative maximum-ledger load/timing
-and Firestore request-size headroom measurements. No partial-write fallback exists.
+negative tests. Representative maximum-ledger load/timing and request-size
+headroom still need measurement: synthetic local tests first, then a separately
+approved production canary. No independent staging environment exists. No partial-write fallback exists.
 
 ## Reproduce local verification
 
 Install the pinned packages with `npm.cmd ci`; use Java 21 and Firebase CLI.
-The configured deployment engine is Node 22. The observed local host is Node 24;
-repeat on Node 22 before staging approval.
+The configured deployment engine is Node 22. All 31 tests passed again on
+portable Node 22.24.0 on 27 December; the emulator confirmed node@22. The machine's
+default Node 24 was left unchanged. CI pins Node 22.24.0 and Firebase CLI 15.22.0.
 
 ```powershell
 npm.cmd run test:unit
@@ -93,5 +95,7 @@ reconciliation chains stop for independent migration review; the tool never
 invents a previous cutoff or writes migration state.
 
 Rules are a tested prototype, not a production certification. Review IAM,
-App Check enforcement, runtime parity, capacity and account fixtures in staging
-before separately authorized cutover. Do not reopen direct owner writes as rollback.
+App Check enforcement, capacity, snapshot/restore and approved test-account
+fixtures before separately authorized production cutover. The project has debug
+local and production/release via CI/CD only; debug using Firebase sosachxin is
+not isolated. Do not send synthetic destructive emulator tests to production. Do not reopen direct owner writes as rollback.

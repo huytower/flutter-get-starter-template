@@ -1,6 +1,8 @@
 # Kế hoạch kiểm thử an toàn dữ liệu bằng bản release đã ký
 
-Đề xuất gốc: 22/12/2026. Đối chiếu source: 27/12/2026, app `12921393`, SDK `0130690f`.
+Đề xuất gốc: 22/12/2026. Checkpoint mới: 27/12/2026, app `72e55cae`, SDK `b063fbf3`.
+Chỉ có debug local + production/release CI/CD, không có UAT/staging độc lập.
+Debug dùng Firebase production không phải backend cách ly; test phá hủy chỉ dùng emulator/fixture riêng.
 Trạng thái: **nghiệm thu native chưa thực hiện; harness/checkpoint và retry storage đã có code**.
 Code hiện tại là nguồn chuẩn; sự hiện diện của code không tự xác nhận lịch sử phê duyệt
 plan, thiết bị, ngưỡng đề nghị hoặc quyền build/run/deploy.
@@ -29,14 +31,15 @@ D3 và nghiệm thu artifact cuối vẫn mở; không suy ra đã chạy thiế
 - D4: sửa lỗi được chứng minh trong chính sách hiện hữu, regression và nghiệm
   thu lại artifact cuối. Thay đổi chính sách dữ liệu phải trình duyệt riêng.
 
-Duyệt plan cho phép triển khai local D0–D2 và kiểm tra tĩnh/Dart test.
-Theo AGENTS.md, native build/run, ADB, cài/kill app và restore do người dùng
-thực hiện hoặc giao bằng yêu cầu riêng. Không tự push qltc, kích hoạt workflow
-phát hành, upload Play/TestFlight, deploy Rules/Functions hay bật command path.
+Duyệt plan ban đầu cho phép triển khai local D0–D2 và kiểm tra tĩnh/Dart test.
+Yêu cầu mới ngày 27/12 cho phép commit/push qltc và build/phân phối qua CI/CD để
+sửa pipeline. D3 được SKIPPED trong lượt sửa CI/CD và vẫn chưa được nghiệm thu.
+Native build/run local, ADB, cài/kill app và restore chưa được giao trong lượt này.
+Không deploy Rules/Functions, migrate dữ liệu thật hoặc bật command path.
 
 ## 2. Căn cứ đã đối chiếu
 
-Mốc source hiện tại: app `12921393`, SDK `0130690f`. Mốc `1d840eea` trong review cũ
+Mốc source hiện tại: app `72e55cae`, SDK `b063fbf3`. Mốc `1d840eea` trong review cũ
 là lịch sử. Review 27/12 chạy 39 app_config test và 5 App Shell test được chọn qua;
 root analyzer ở mốc trước P1 có 23 issues và đã được sửa trong P1.
 Kết quả implementation P1–P6 mới được duy trì tại review độc lập; CI archive
@@ -79,7 +82,8 @@ Không thêm backup thủ công, export/import, paid VIP hoặc thay thuật to�
 mã hóa. ENABLE_FINANCIAL_COMMANDS giữ false trong baseline này. Việc bật
 command backend, deploy Rules và migration cloud thuộc kế hoạch khác.
 Backend mailbox trigger, policy/revision và real emulator tests đã có local.
-Activation vẫn chờ Node 22/staging/native và migration review được giao riêng;
+Node 22.24.0 đã qua local. Không có UAT/staging độc lập; activation vẫn chờ
+production rollout/native và migration review được giao riêng;
 không dùng storage native acceptance thay thế việc kiểm chứng server authorization.
 
 ## 4. D0 — Artifact, ký và thiết bị

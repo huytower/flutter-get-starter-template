@@ -1,15 +1,16 @@
 # Kế hoạch bổ sung — bảo vệ nghiệp vụ tài chính trên server
 
 Trạng thái: **D1–D5 đã duyệt; implementation mailbox/policy/UI local đã có;
-activation còn chờ staging và nghiệm thu native**.
-Đối chiếu 27/12/2026 tại app `12921393`; code hiện tại là nguồn chuẩn về hành vi.
+activation còn chờ production rollout được duyệt và nghiệm thu native**.
+Đối chiếu 27/12/2026 tại app `72e55cae`; code hiện tại là nguồn chuẩn về hành vi.
 
 Backend hiện là mailbox document trigger với transaction/revision/policy và
 terminal result tương thích Dart. Có 31 tests mới qua trên demo Firestore/Functions/Auth
 emulator; không tái sử dụng số 29 ca lịch sử. Pending/rejected UI, currency command,
 server account deletion và migration reviewer read-only đã có local.
 `ENABLE_FINANCIAL_COMMANDS` mặc định false; flag compile-time không phải quyền server.
-Production chưa được truy vấn hoặc deploy trong đợt này.
+Lượt mới chỉ đọc metadata Functions production: hiện liệt kê relaySlack, chưa có
+financial Functions mới. Không đọc dữ liệu tài khoản hoặc deploy trong đợt này.
 
 Các mục tiêu nghiệp vụ, acceptance và sequence phía dưới vẫn giữ nguyên yêu cầu
 đã duyệt; chúng không mô tả đầy đủ implementation hiện tại.
@@ -58,7 +59,7 @@ Firestore Rules giữ quyền đọc theo UID và chặn client ghi trực tiế
 
 Ưu tiên một backend Firebase Functions nhỏ, cùng dự án Firebase nếu hạ tầng phù hợp.
 Các command dưới đây là contract đã duyệt, được hiện thực trong mailbox processor
-local. Đối chiếu verification để biết phần nào đã test và gate staging còn mở.
+local. Đối chiếu verification để biết phần nào đã test và gate production rollout còn mở; dự án không có UAT/staging độc lập.
 Không giả định `API_URL` trong ảnh là backend này.
 
 Lý do: khóa kỳ cần nguồn trạng thái đáng tin cậy; đối soát còn phải tính số dư,
@@ -179,7 +180,7 @@ Baseline xác nhận tính nhất quán khi chuyển đổi, không chứng minh
 - `false` (mặc định): app tiếp tục dùng financial sync cũ; người dùng không bị chuyển sang command backend.
 - `true`: app chọn outbox/command path. Đây chỉ là lựa chọn luồng trong app, không phải kiểm tra quyền và không thể thay Rules/API.
 
-Không bật cờ trước khi API/Functions và Rules đã sẵn sàng. Trình tự cutover là: deploy/kiểm thử backend và Rules ở staging; chạy migration dry-run; phát hành app có code mới nhưng giữ cờ `false`; kiểm thử pending/rejection, retry, hai thiết bị và client cũ; chỉ migrate/bật cho cohort được duyệt. Nếu lỗi, dừng financial writes và giữ outbox để xử lý, không rollback bằng cách mở lại direct owner writes.
+Không bật cờ trước khi API/Functions và Rules đã sẵn sàng. Dự án chỉ có debug local và production/release qua CI/CD. Trình tự hiện tại: Node 22 + demo emulator + dry-run tổng hợp; review config/IAM/Rules và kế hoạch restore production; sau phê duyệt riêng mới deploy backend với flag `false`, kiểm canary trên các UID thử đã duyệt và bản app tương thích; cuối cùng mới duyệt migration cohort và artifact command-enabled. Không dùng production làm emulator hoặc tự migrate account thật. Nếu lỗi, dừng financial writes và giữ outbox; không mở lại direct owner writes.
 
 Vì là cờ compile-time, đổi giá trị cần tạo artifact mới; Remote Config không thể đổi an toàn behavior của app đã cài. Server vẫn phải enforce quyền ngay cả khi client bị sửa.
 
@@ -189,7 +190,7 @@ Vì là cờ compile-time, đổi giá trị cần tạo artifact mới; Remote 
 | A. Chốt contract và baseline | Đồng bộ yêu cầu D1–D5; payload/error codes, schema migration, file map và fixtures | Có test cases cho biên thời gian, undo, FX, xóa tài khoản và client cũ. Xác nhận project/region/backend runtime thực tế trước triển khai hạ tầng. |
 | B. Server + rules candidate | API validator, transaction/idempotency, khóa revision; rules đóng các đường ghi trực tiếp | Backend/rules tests pass trên demo emulator, kể cả gọi SDK trực tiếp và server SDK. |
 | C. Flutter sync và UI | Outbox/accepted/rejected; adapter vào repositories/use cases hiện có; lỗi có thể xử lý | Offline/restart/session/pair regressions và package analyzers pass; DI gen cho package có annotation đổi. |
-| D. Migration và staging | Dry-run, bản app tương thích, số dư/ROI/dư nợ/snapshot trước–sau | Không mất pending; không orphan; staging hai thiết bị và client cũ được kiểm tra. |
+| D. Migration và production canary được duyệt | Dry-run tổng hợp, bản app tương thích, snapshot/restore và UID thử riêng | Không mất pending; không orphan; hai thiết bị/client cũ được kiểm sau ủy quyền riêng. Không có staging độc lập. |
 | E. Cutover có kiểm soát | Runbook, revision app/backend/rules, kiểm tra sau deploy, phương án dừng ghi | Người dùng duyệt deployment riêng sau khi xem kết quả D; không coi local tests là production acceptance. |
 
 Phạm vi mã nguồn dự kiến: `security/firebase/`, backend mới (đường dẫn chốt ở A),
@@ -213,7 +214,7 @@ Tests dựng class với fakes; không lấy getIt trong services.
 | Legacy/migration | Client cũ không còn quyền ghi trực tiếp sau cutover; legacy ISO/schema/pairs sai không bị mất; pending cũ có đường xử lý; đăng nhập vẫn bỏ dữ liệu guest theo chính sách hiện hành. |
 | Dòng phụ | Sửa số dư mở đầu/xóa ví/loans/currency không phá lịch sử; xóa tài khoản vẫn xóa đúng dữ liệu; logout A/login B không gửi lại outbox A. |
 | Quy mô | Sổ lớn, nhiều ví, payload lớn, contention và giới hạn Firestore: trả lỗi rõ hoặc xử lý nguyên tử; không thành công một phần. |
-| Flutter | Affected analyze/tests/DI generation; UI trạng thái và lỗi kiểm tra Standard/Pop, bản dịch, large text và CcReferenceWindows. Android/iOS staging do người dùng chạy theo hướng dẫn. |
+| Flutter | Affected analyze/tests/DI generation; UI trạng thái và lỗi kiểm tra Standard/Pop, bản dịch, large text và CcReferenceWindows. Android/iOS trên UID thử production chỉ chạy sau phê duyệt riêng; debug mode không cách ly Firebase. |
 
 Lệnh tests cụ thể được chốt theo package/backend ở A. Emulator chỉ dùng demo project.
 Không chạy build/run/ADB, không gọi production hoặc deploy trong bước lập kế hoạch này.
@@ -228,7 +229,7 @@ Khi chụp baseline/cutover cần cửa sổ dừng ghi hoặc cơ chế fence �
 Sau cutover kiểm tra đọc UID, thao tác hợp lệ, từ chối closed-period và số dư.
 Nếu lỗi: dừng ghi tài chính/giữ outbox và phục hồi backend tương thích; không rollback bằng mở lại
 owner-write rules. Snapshot phục hồi dữ liệu phải xét các ghi mới đã được xác nhận, không ghi đè hàng loạt.
-Chi phí backend, độ trễ và contention theo UID cần đo staging trước khi triển khai thật.
+Đo quy mô trên emulator bằng dữ liệu tổng hợp trước. Đo production contention/chi phí chỉ trong canary được duyệt, với ngưỡng dừng rõ; chưa thực hiện ở lượt này.
 
 ## 9. Sequence đề xuất
 
@@ -240,15 +241,18 @@ sequenceDiagram
     participant DB as Firestore
     U->>App: Lưu / sửa / đối soát
     App->>App: Lưu command bền vững, hiện chờ
-    App->>API: Token + operationId + expectedRevision
-    API->>API: Xác thực UID, schema và quyền command
-    API->>DB: Transaction đọc revision, kỳ và các liên kết
+    App->>DB: Authenticated SDK tạo mailbox request bất biến
+    DB->>DB: Rules kiểm owner và quyền tạo command
+    DB-->>API: Document-created trigger, UID và operationId từ path
+    API->>DB: Transaction đọc request, revision, kỳ và các liên kết
+    API->>API: Kiểm schema và quyền nghiệp vụ
     alt Hợp lệ
         API->>DB: Commit cả nhóm + revision + kết quả operation
-        API-->>App: Accepted + dữ liệu chuẩn + revision
+        DB-->>App: App đọc terminal accepted và snapshot confirmed
         App->>App: Cập nhật bản confirmed và Report
     else Kỳ đã chốt hoặc revision cũ
-        API-->>App: Rejected / conflict có mã lỗi
+        API->>DB: Ghi terminal rejection, không đổi ledger
+        DB-->>App: App đọc rejection / conflict có mã lỗi
         App->>App: Giữ đề xuất, phục hồi số liệu confirmed
         App-->>U: Giải thích và cho chọn xử lý
     end

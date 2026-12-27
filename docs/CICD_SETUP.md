@@ -2,13 +2,33 @@
 
 This guide explains how to set up the automated CI/CD pipeline for this modular Flutter project using **Melos 8.10.0**, **Fastlane**, and **GitHub Actions**.
 
+## Actual environments and verification-only dispatch
+
+The project has local dev/debug builds and production/release through CI/CD.
+There is no independent UAT/staging environment. Android prod configuration points
+to Firebase `sosachxin`; a debug build using that config still reaches production.
+Synthetic destructive backend tests run only on `demo-mobile-ownership` emulators.
+
+The workflow now has a secret-free `backend-check` job: pinned Node 22.24.0,
+Java 21, Firebase CLI 15.22.0, lockfile installs, real Auth/Firestore/Functions
+emulator tests, read-only migration review and Slack unit tests.
+PR compilation and both distribution jobs require quality-check + backend-check.
+
+Manual dispatch defaults to `release=false`: quality/backend verification only,
+without native build or store upload. Set `release=true` only for an explicitly
+authorized release. Pushes to qltc still publish after the gates; do not push just
+to run checks. On 27 December 2026 the user explicitly authorized committing,
+pushing qltc and following the release pipeline; that execution is still pending
+at this checkpoint.
+
 ## Overview
 
 The CI/CD pipeline automatically:
 
 - **Validates**: runs, in order code generation
   (`melos run gen`), linting (`melos run analyze`) and unit tests (`melos run test`) across all workspace packages
-  using **Melos 8.10.0**.
+  using **Melos 8.10.0**, including root app analysis/tests so release-configuration
+  and symbol-archive checks run in CI.
 - **Android**:
   - Builds Release AAB and uploads directly to **Google Play Console (Alpha / Closed Testing track)** via Fastlane `upload_to_play_store`.
   - Sets the build number (`versionCode`) to `25 + github.run_number` (at least 26). It overrides the `+N` in
@@ -54,8 +74,10 @@ The earlier automatic-review rejection was resolved by that explicit approval;
 it is not a current local implementation blocker.
 
 The repository is public. Only encrypted archives are configured for export.
-The actual GitHub Secret must be provisioned separately; its value was not read,
-created or uploaded during this task. Missing inputs fail the release preflight.
+Metadata checked on 27 December 2026: SYMBOLS_ARCHIVE_PASSWORD is absent from both
+repository and production-environment secrets. The user chose to enter it manually
+and retain a separate password-manager copy. Its value was not read, generated or
+uploaded by the agent. Missing inputs fail the release preflight.
 No workflow, native build, store upload or archive export was triggered.
 
 The implemented custody policy is:
@@ -74,9 +96,10 @@ The implemented custody policy is:
   Actions retention expires. Recovery requires both archive and passphrase;
   GitHub artifact retention is not a permanent backup.
 
-The workflow integration is complete locally. Push, native build, upload and
-release still require explicit authorization; configuration tests are not evidence
-of a successful signed build or permanent archive custody.
+The workflow integration is complete locally. The latest user authorization covers
+push, CI native build and store upload. Execution awaits the user-managed archive
+secret and passing checks; configuration tests do not prove a successful signed
+build or permanent archive custody.
 
 For an authorized local recovery, download the matching encrypted archive,
 run `gpg --output symbols.tar.gz --decrypt <archive>.gpg` (interactive passphrase),

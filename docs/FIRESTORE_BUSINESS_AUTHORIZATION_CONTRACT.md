@@ -1,12 +1,12 @@
 # Financial authorization — approved contract
 
 Status 27/12/2026: **D1–D5 và currency policy đã duyệt; implementation/test local
-đã có; production cutover chưa thực hiện**. App `12921393` + working diff.
+đã có; production cutover chưa thực hiện**. App `72e55cae` + working diff.
 [Plan](FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md) ·
 [Verification](FIRESTORE_BUSINESS_AUTHORIZATION_VERIFICATION.md) ·
 [Current OWASP gate](OWASP_INDEPENDENT_VERIFICATION.md)
 
-Tài liệu này giữ quyết định nghiệp vụ. Kết quả test, runtime và gate native/staging
+Tài liệu này giữ quyết định nghiệp vụ. Kết quả test, runtime và gate native/production rollout
 thuộc báo cáo verification; không lấy milestone lịch sử làm bảo đảm hiện tại.
 
 ## Scope và rollout
@@ -22,7 +22,8 @@ Remote Config hay kill switch cho artifact đã cài.
 
 Backend local hiện là Firestore mailbox trigger tương thích Dart; callable stub
 ghi ok giả đã được bỏ. Server transaction kiểm policy rồi ghi effects, next
-revision và terminal result cùng nhau. Chưa xác minh deployment production.
+revision và terminal result cùng nhau. Metadata production hiện chỉ liệt kê relaySlack; chưa xác minh deployed Rules,
+IAM hoặc App Check và chưa deploy financial backend.
 
 ## Các quyết định D1–D5
 
@@ -92,9 +93,12 @@ trigger dọn marker sau Auth deletion. Native provider/cancellation cần bản
 ## Điều kiện activation
 
 Local prototype phải qua policy, Rules âm/dương, actual Functions/Auth trigger,
-Dart persistence/session và UI regression. Runtime Node 22, representative capacity,
-staging/App Check/IAM, signed Android/iOS, old-client/two-device và migration
-fixtures cần evidence riêng trước cutover.
+Dart persistence/session và UI regression. Node 22.24.0 parity đã qua. Dự án chỉ
+có debug local và production/release, không có UAT/staging độc lập. Representative
+capacity, deployed App Check/IAM/Rules, snapshot/restore, signed Android/iOS,
+old-client/two-device và migration fixtures cần evidence riêng trước cutover.
+Lượt được duyệt gồm CI/secret, commit/push và build/phân phối qua CI/CD với flag
+false; không deploy financial backend, migrate hoặc thay dữ liệu production.
 
 Candidate bounds có fail-closed oversize tests, chưa phải benchmark production.
 Non-financial profile writes không được đổi cutoff, effective currency, audit

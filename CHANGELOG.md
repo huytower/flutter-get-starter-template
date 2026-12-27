@@ -8,11 +8,18 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **OWASP rollout preparation**: verify the backend/emulator on Node 22.24.0;
+  add a secret-free Node 22 backend CI gate and verification-only manual dispatch.
+  Include root app analysis/tests in Melos gates. Align relay Firebase dependencies
+  with the backend; both lockfile audits report zero vulnerabilities.
+  Align the runbook to local debug + production CI/CD; no independent staging.
+  Symbol secret entry/custody stays with the user; no production data was changed.
+
 - **OWASP P1–P6 (local candidate)**: repair quality gates; add explicit unsigned PR
   compilation, strict distribution signing, Dart obfuscation and encrypted symbol
   custody in CI. Replace the financial callable stub with a transactional mailbox
   trigger, add pending/rejection UI, currency/deletion integration and local migration
-  review. Keep command rollout disabled; staging/native acceptance and release
+  review. Keep command rollout disabled; production/native acceptance and release
   authorization remain separate. Consolidate overlapping OWASP documents.
 
 - **Agent tooling**: add project CodeGraph MCP configuration and lookup skill, index filters, and the upstream

@@ -7,14 +7,15 @@ Tài liệu này giữ bằng chứng chuyên biệt cho
 
 ## Checkpoint 27/12/2026
 
-App `12921393` + diff local, SDK `0130690f` main. Backend callable stub cũ đã
+App `72e55cae` + diff local, SDK `b063fbf3` main. Backend callable stub cũ đã
 được thay bằng mailbox document trigger. Đây là implementation mới được kiểm
 lại, không tái sử dụng số 29 tests từ milestone 21/12 như bằng chứng hiện tại.
 Baseline command flag vẫn false. Chưa deploy, migrate account thật hoặc phát hành.
 
 Backend: **31 tests qua, 0 fail, 0 skip**, chạy trên Standard Firestore,
-Functions và Auth emulator của `demo-mobile-ownership`. Node host 24.15.0;
-deployment engine 22 cần kiểm parity trước staging.
+Functions và Auth emulator của `demo-mobile-ownership`. Đã chạy lại trên
+**Node 22.24.0** và emulator xác nhận node@22; lượt cũ dùng Node 24.15.0.
+Dự án chỉ có debug local + production/release, không có staging độc lập.
 
 | Trường hợp | Assertion đã chạy |
 |---|---|
@@ -52,15 +53,17 @@ flutter test test/features/firestore test/features/profile/financial_command_sta
 - Rules là prototype đã kiểm local, không phải chứng nhận production.
 - Giới hạn candidate: request 64 KiB; ledger 5.000 records/4 MiB JSON; effects
   200 documents/512 KiB JSON. Oversize fail trước partial commit; chưa benchmark
-  throughput/latency tối đa trên staging.
+  throughput/latency production; cần đo tổng hợp local và canary được duyệt riêng.
 - Scheduled FX refresh có tests với provider double; không gọi provider thật.
-  Cần kiểm scheduler/IAM, rate seeding và provider connectivity trên staging.
+  Cần review scheduler/IAM; rate seeding/provider connectivity production chỉ
+  kiểm sau phê duyệt riêng.
 - Data deletion callable có Auth/App Check/recent-login guard; cancellation và
   native reauthentication/provider revocation vẫn cần bản ký.
 - Dry-run không migrate cloud. Lịch sử reconciliation/tombstone chưa có chain
   được xác minh dừng để review, không suy ra chưa từng close từ ledger rỗng.
-- Trước cutover cần Node 22, staging, UI/native offline/retry/two-device/old-client,
-  data fixtures và deployment authorization riêng. Failure rollback không mở lại
+- Node 22 parity đã qua. Trước cutover còn cần config/IAM/Rules review, UID thử,
+  UI/native offline/retry/two-device/old-client, snapshot/restore và deployment
+  authorization riêng. Không yêu cầu một staging chưa tồn tại. Failure rollback không mở lại
   direct owner writes.
 
 Milestone 21/12 còn trong Git history. Các số test cũ không cộng vào checkpoint này.

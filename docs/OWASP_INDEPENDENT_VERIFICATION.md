@@ -9,36 +9,64 @@ khi cần checkpoint cũ.
 
 ## Checkpoint 27/12/2026
 
-Baseline app `129213938d120ca8f5f93b91a75fb48c1666bb60`, SDK
-`0130690f5b37dd2017fd603d3253c9fa1b97b6be` trên main, cộng diff local P1–P6.
-Parent pointer SDK không đổi. Người dùng duyệt P1/P2, rồi duyệt các phase còn lại.
-Chưa commit/push, chạy native build, upload, deploy hay migration tài khoản thật.
+Checkpoint hiện tại: app `72e55caedef1ee919a34652322fd63c1eed2005e`, SDK
+`b063fbf304acf529c5e3d6bd360ebc2ea174351d` trên main, cộng diff chuẩn bị CI/rollout.
+Đây là commit người dùng đã tạo sau P1–P6. Parent pointer khớp SDK; thay đổi SDK
+so với `0130690f` chỉ là tài liệu integrate_OWASP.md. Agent không đổi branch/pointer.
+Phê duyệt mới ngày 27/12 cho phép commit/push qltc và chạy CI/CD phát hành để
+xử lý lỗi pipeline. Chưa thực hiện push ở checkpoint này; không deploy backend
+hoặc migration tài khoản thật.
 
-**Implementation local đã có; chưa nghiệm thu release/native/staging.**
+**Implementation local đã có; chưa nghiệm thu bản ký và production cutover.**
 `ENABLE_FINANCIAL_COMMANDS=false` vẫn là baseline. Cờ compile-time chỉ chọn đường
 client, không phải quyền server hoặc remote kill switch.
+
+## Mô hình môi trường được xác nhận
+
+Người dùng xác nhận chỉ có **dev/debug local** và **production/release qua CI/CD**;
+không có UAT/staging độc lập. Firebase cấu hình trong Android prod là `sosachxin`.
+Debug là chế độ build, không tự tạo backend cách ly: nếu dùng config này, app vẫn
+kết nối production. Test phá hủy/tổng hợp hiện chỉ chạy `demo-mobile-ownership`
+emulator; không chạy chúng vào production.
+
+Phạm vi được duyệt hiện tại: kiểm Node 22, cấu hình secret/CI, commit/push và theo
+dõi CI/CD Android/iOS đến kết quả. Backend deploy, migration và thay đổi dữ liệu
+production vẫn nằm ngoài lượt này.
+Người dùng tự nhập archive secret vào GitHub và giữ bản riêng trong password manager.
+
+Kiểm metadata ngày 27/12: production Functions hiện liệt kê `relaySlack`
+(`asia-southeast1`, Node 22); bốn financial Functions mới chưa xuất hiện.
+Không đọc ledger/account records hoặc thay đổi Functions/Rules trong kiểm tra này.
+GitHub chưa có `SYMBOLS_ARCHIVE_PASSWORD` ở repository hay environment production
+tại thời điểm kiểm. Không đọc giá trị của secret khác.
 
 ## Bằng chứng đã chạy
 
 | Kiểm tra | Kết quả quan sát |
 |---|---|
 | melos bootstrap và melos run gen | Qua; DI cho FirebaseFunctions/account deletion được sinh lại |
-| melos run analyze | Qua toàn workspace packages; không có analyzer issues |
-| App Shell flutter test | 82 qua, gồm cấu hình release, GPG archive round-trip, TLS environment, QA guard và i18n |
+| melos run analyze + root flutter analyze | Qua 17 packages và root app; không có analyzer issues |
+| App Shell flutter test | 83 qua trên checkpoint mới, gồm cấu hình release/backend gate, GPG archive round-trip, TLS environment, QA guard và i18n |
 | app_config flutter test | 39 qua, gồm migration/checkpoint/key failure/retry |
-| domain_features regression | 174 qua, gồm Standard/Pop trên toàn bộ CcReferenceWindows và account deletion/currency queue |
+| melos run test | 1.603 qua trong 16 packages có test; 1 skip khai báo sẵn ở domain_features; không có test fail |
+| domain_features toàn bộ | 944 qua, 1 skip; gồm regression Standard/Pop, CcReferenceWindows và account deletion/currency queue |
 | cc_micro_features flutter test | 48 qua, gồm WebView và auth; không cộng riêng các lượt chạy lại |
 | cc_sdk_slack flutter test | 22 qua |
 | Firebase message-relay adapter | 9 qua |
-| Backend policy/Rules/actual Functions và Auth trigger | 31 qua, 0 fail, 0 skip trên demo emulator |
-| Slack server schema/limiter/delivery | 4 qua; không gửi Slack thật |
-| Migration dry-run | Fixture sổ rỗng tổng hợp: ready-for-staging-review; không ghi cloud |
+| Backend policy/Rules/actual Functions và Auth trigger | 31 qua, 0 fail, 0 skip trên demo emulator với Node 22.24.0; emulator xác nhận node@22 |
+| Slack server schema/limiter/delivery | 4 qua trên Node 22.24.0; không gửi Slack thật |
+| Migration dry-run | Fixture sổ rỗng tổng hợp: ready-for-staging-review; đây là tên status của reviewer, không có staging đã tạo và không ghi cloud |
 | Encrypted symbol archive | GPG thật với artifact/symbol giả; kiểm manifest, hash, decrypt và nội dung |
-| Native Android/iOS, staging, signed artifact | Chưa chạy; không suy ra đạt từ các test trên |
+| Release configuration bổ sung | 5 test qua, đã nằm trong 83 App Shell; YAML parse và target analyzer sạch |
+| Native Android/iOS / production cutover | Chưa chạy; không có staging riêng và không suy ra đạt từ các test trên |
 
 Các lượt chạy lặp không được cộng vào tổng số ca khác nhau.
-Node host local là 24.15.0; deployment engine khai báo 22. Cần chạy lại trên Node 22
-trước khi duyệt staging. Generator có cảnh báo dependency cross-package (ví dụ
+Node hệ thống vẫn là 24.15.0; lượt mới dùng Node 22.24.0 portable đã kiểm SHA-256,
+không đổi runtime mặc định. Node 22 parity gate local đã qua cho code path được kiểm. Hai backend audit báo
+0 vulnerabilities. Các dependency Realtime Database gián tiếp có engine yêu cầu
+Node >=24.12 và tạo EBADENGINE khi cài mới; code Firestore/callable đang dùng vẫn
+load và qua test trên Node 22. Không coi đây là bằng chứng tương thích toàn bộ
+Firebase Admin API; cần giải quyết/đánh giá riêng trước backend deployment. Generator có cảnh báo dependency cross-package (ví dụ
 CcCrashReporter); analyzer và startup DI test qua. Không che các cảnh báo đó bằng
 việc coi code generation là native build.
 
@@ -74,7 +102,7 @@ việc coi code generation là native build.
    [Custody policy](CICD_SETUP.md) giữ điều kiện secret, quyền và lưu dài hạn.
 6. **Native và rollout gate vẫn mở.**
    Chưa kiểm artifact đã ký, backup/restore/transfer, lock/reboot, disk-full thật,
-   kill process, runtime Node 22, old client/two-device trên staging, maximum-ledger
+   kill process, old client/two-device theo rollout production được duyệt, maximum-ledger
    timing hoặc symbolication trên crash thật. Không bật command path trước các gate.
 7. **Relay giữ phạm vi guest hiện hữu.**
    App Check, schema, payload bounds và limiter theo instance vẫn có; delivery
@@ -91,12 +119,13 @@ việc coi code generation là native build.
 | Credential/diagnostic — M1/M6 | Secret Slack phía server; debug logger guard; redaction/backoff tests | Thu hồi webhook cũ, artifact scan, native delivery và retention thực |
 | Permission — M6/M8 | Đã bỏ broad shared-storage permissions | Merged manifest, picker/microphone/location/notification trên OS tối thiểu |
 | Storage/backup — M9/M6 | Bảy encrypted boxes, OS-backed key, backup exclusions | Secure storage/file protection/restore/transfer thật |
-| Authorization — M3/A01 | Owner Rules, immutable mailbox, server policy và revision | IAM/App Check deployed, staging và migration cohort được duyệt |
+| Authorization — M3/A01 | Owner Rules, immutable mailbox, server policy và revision | IAM/App Check deployed, production canary được duyệt và migration cohort riêng |
 | Supply chain/binary — M2/M7 | Lockfiles, pinned Actions, strict signing, obfuscation/archive | Clean runner, signing identity, symbolication, secret custody và archive restore |
 
 Chưa triển khai root/jailbreak detection; App Check không chứng minh mọi MASVS
 resilience control. Đây là review có phạm vi, không phải chứng nhận OWASP hoặc
-kết luận về Rules/flags đang deploy. Không truy vấn production trong đợt này.
+kết luận về Rules/flags đang deploy. Lượt mới chỉ đọc metadata Functions production;
+không đọc dữ liệu tài khoản và chưa xác minh deployed Rules/IAM/App Check.
 
 ## Control paths
 
@@ -127,11 +156,14 @@ Logout/guest → login giữ discard/cleanup policy đã duyệt, không tự im
 | P3 — Backend mailbox | Trigger, transaction/revision/policy, Rules và real emulator trigger | Hoàn tất local; chưa deploy |
 | P4 — Product integration | Pending/rejected, currency, deletion, loan/pair/cascade, session guards và DI | Hoàn tất local; regression mở rộng qua |
 | P5 — Mobile boundary/QA | Storage/oracle, QA guard, TLS/WebView, reporter/adapter/server tests | Hoàn tất kiểm tra local; native gate còn mở |
-| P6 — Candidate/evidence | Cập nhật tài liệu, runtime/flags, dry-run tổng hợp và checklist nghiệm thu | Hoàn tất hồ sơ local; nghiệm thu native/staging còn BLOCKED theo đầu vào bên dưới |
+| P6 — Candidate/evidence | Cập nhật tài liệu, runtime/flags, dry-run tổng hợp và checklist nghiệm thu | Hoàn tất hồ sơ local; nghiệm thu native/production cutover còn BLOCKED theo đầu vào bên dưới |
 
-Phạm vi duyệt implementation không tự cấp quyền build/run/ADB, deploy staging/
-production, migration dữ liệu thật, push qltc hoặc phân phối. Không chạy các việc đó
-trong đợt này. Baseline false và command-enabled candidate phải có bằng chứng riêng.
+Phê duyệt mới cho phép push qltc và native build/phân phối qua CI/CD với baseline
+false. Các mục nghiệm thu thiết bị, backup/restore, crash symbolication và
+production financial cutover được ghi **SKIPPED trong lượt sửa CI/CD**, vẫn là gate
+chưa đạt của phạm vi OWASP tương ứng. Không dùng CI xanh để kết luận đã nghiệm thu
+OWASP hoặc cho phép bật command-enabled candidate. Không chạy build/run/ADB local,
+deploy backend hay migration dữ liệu thật trong lượt này.
 
 ### P3/P4 — Điều kiện đối chiếu
 
@@ -156,16 +188,20 @@ Bám [contract D1–D5](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md),
    working diff hiện tại chưa phải một revision phát hành bất biến.
 2. Provision secret archive riêng, test restore/archive custody; không đọc secret
    vào evidence hoặc đưa vào dart-defines. Chưa thao tác secret remote trong đợt này.
-3. Chạy Node 22 và clean-runner gate không phân phối; đo capacity/transaction timing.
+3. Node 22.24.0 đã qua local. CI có backend-check pin runtime/CLI và demo emulator;
+   manual dispatch mặc định release=false chỉ kiểm tra. Clean-runner result và đo
+   capacity/transaction timing vẫn chưa có.
 4. Review dữ liệu migration tổng hợp. Reviewer hiện từ chối lịch sử reconciliation
    có chain chưa xác minh, tombstones, malformed/mixed currency và thiếu prior-undo
    evidence. ready-for-staging-review không phải quyền migrate account thật.
-5. Cấp staging project + Rules/Functions/App Check/IAM được review và tài khoản thử;
-   kiểm offline/retry, currency/deletion, old clients và hai thiết bị. Không reopen
-   direct writes để rollback.
+5. Không yêu cầu một staging chưa tồn tại. Trước rollout production cần review
+   deployed Rules/Functions/App Check/IAM, snapshot/restore và phạm vi test accounts.
+   Sau phê duyệt riêng mới deploy backend với flag=false, kiểm canary trên các UID
+   tổng hợp được duyệt; chưa migrate tài khoản thật. Sau đó mới duyệt cohort và
+   command-enabled artifact. Không reopen direct writes để rollback.
 6. Chốt Android/iOS, OS, R0/R1/Q1 cùng signing identity và nơi lưu evidence theo
    [kế hoạch nghiệm thu bản ký](SIGNED_RELEASE_DATA_SAFETY_PLAN.md).
    Mỗi ca cần expected/actual và artifact hash. Thiếu đầu vào giữ gate BLOCKED.
 
 Implementation local được bàn giao để review; chỉ đánh dấu nghiệm thu đạt sau khi
-có bằng chứng native/staging tương ứng.
+có bằng chứng bản ký và production rollout tương ứng. CI manual verification không tạo UAT/staging.

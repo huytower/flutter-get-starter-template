@@ -15,6 +15,11 @@ on:
       - 'docs/**'
   workflow_dispatch:
     inputs:
+      release:
+        description: 'Publish to stores (false runs verification only)'
+        required: true
+        default: false
+        type: boolean
       flavor:
         description: 'App flavor'
         required: true
@@ -80,10 +85,42 @@ jobs:
           cd security/firebase && npm audit --audit-level=high
           cd ../slack_relay && npm audit --audit-level=high
 
+  # Backend verification uses only synthetic demo emulators; no cloud credentials.
+  backend-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.24.0'
+          cache: npm
+          cache-dependency-path: |
+            security/firebase/package-lock.json
+            security/slack_relay/package-lock.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install backend dependencies and emulator CLI
+        run: |
+          npm ci --prefix security/firebase
+          npm ci --prefix security/slack_relay
+          npm install --global firebase-tools@15.22.0
+      - name: Verify Node 22 and financial mailbox
+        working-directory: security/firebase
+        run: |
+          node -e "if (process.versions.node !== '22.24.0') process.exit(1)"
+          firebase emulators:exec --only auth,firestore,functions --project demo-mobile-ownership "npm test"
+          node review_migration.mjs fixtures/empty_ledger.json
+      - name: Verify Slack relay without external delivery
+        working-directory: security/slack_relay
+        run: node --test relay.test.cjs
+
   # 2. PR Smoke Test: Ensures the app still compiles on pull requests.
   pr-build-test:
     if: github.event_name == 'pull_request'
-    needs: quality-check
+    needs: [quality-check, backend-check]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -112,8 +149,8 @@ jobs:
   # `environment: production` lets you require manual approval in
   # Settings > Environments before anything is published.
   android-distribute:
-    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.platforms != 'ios') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
-    needs: quality-check
+    if: (github.event_name == 'workflow_dispatch' && inputs.release == true && github.event.inputs.platforms != 'ios') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
+    needs: [quality-check, backend-check]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: production
@@ -222,8 +259,8 @@ jobs:
 
   # 4. iOS Deployment: runs on push to qltc or workflow_dispatch (same approval gate).
   ios-distribute:
-    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.platforms != 'android') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
-    needs: quality-check
+    if: (github.event_name == 'workflow_dispatch' && inputs.release == true && github.event.inputs.platforms != 'android') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
+    needs: [quality-check, backend-check]
     # App Store Connect (ITMS-90725): from April 2027 uploads must be built with
     # the iOS 27 SDK (Xcode 27+). macos-latest (macOS 26) tops out at Xcode 26.x,
     # so use GitHub's Xcode 27 image (preview label) and pin the Xcode below.
