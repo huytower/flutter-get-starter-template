@@ -25,7 +25,12 @@ build 230 reached Play Alpha with its encrypted symbols artifact. iOS stopped
 before archive because cloud_functions required Firebase iOS SDK 13.3.0 while
 the other locked plugins pinned 13.1.1. The follow-up aligns the FlutterFire
 lockfile on 13.3.0; a root test now checks the installed Swift package constraints.
-Subsequent release results are recorded in the OWASP verification report.
+Commit `bf2ec079` then completed
+[run #206](https://github.com/huytower/flutter-get-starter-template/actions/runs/52117142646):
+quality/backend passed, Android build 231 uploaded to Play Alpha, and signed iOS
+build 155 uploaded to App Store Connect/TestFlight. Both encrypted symbol artifacts
+were preserved. The first iOS attempt could not acquire a hosted runner; retrying
+only iOS completed the same run without publishing Android again.
 
 ## Overview
 
@@ -70,7 +75,7 @@ Local invocation requires Bash, Node, Git, tar, GnuPG and an environment variabl
 random value stored in the team's password/secret manager, separate from any
 published archive. Do not put it in app env/dart-defines or commit it.
 
-### Approved workflow integration — execution remains separate
+### CI-verified integration and recovery responsibilities
 
 The user approved all remaining phases on 27 December 2026, including the
 previously described encrypted GitHub Actions archive destination. The workflow
@@ -85,8 +90,8 @@ After the user confirmed entry, metadata verified that repository secret
 request; the user entered the secret in GitHub and is responsible for retaining
 a separate password-manager copy. GitHub's stored value was not read back or
 written by the agent. Missing inputs fail the release preflight.
-The authorized push triggered run #205; actual build/upload/archive outcomes
-must be taken from the run, not inferred from the presence of the secret.
+Run #206 verified preflight and real encrypted archive export on both platforms.
+This does not verify recovery using the user's separate password-manager copy.
 
 The implemented custody policy is:
 
@@ -99,15 +104,15 @@ The implemented custody policy is:
 - Name artifacts with platform, workflow run and app SHA; keep them for 90 days.
   The encrypted payload manifest identifies the actual Android/iOS build number.
 - Preserve encrypted archives even if store upload fails after packaging.
-  Run #205 verified this export path for Android build 230.
+  Run #206 verified export for Android build 231 and iOS build 155.
 - Retain a private copy for the support lifetime of each distributed build before
   Actions retention expires. Recovery requires both archive and passphrase;
   GitHub artifact retention is not a permanent backup.
 
-The workflow integration is complete locally. The latest user authorization covers
-push, CI native build and store upload. The archive secret is configured and CI
-execution is underway; configuration tests do not prove a successful signed
-build or permanent archive custody.
+The workflow integration and authorized CI release completed in run #206. The
+artifacts expire on 27 March 2027 under the 90-day policy. Permanent archive
+custody, real-key recovery and crash symbolication still require separate evidence;
+see [OWASP verification](OWASP_INDEPENDENT_VERIFICATION.md).
 
 For an authorized local recovery, download the matching encrypted archive,
 run `gpg --output symbols.tar.gz --decrypt <archive>.gpg` (interactive passphrase),

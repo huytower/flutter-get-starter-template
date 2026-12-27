@@ -46,6 +46,12 @@ Kết quả implementation P1–P6 mới được duy trì tại review độc l
 custody đã được nối local sau phê duyệt mới. Chưa bắt đầu nghiệm thu native.
 Mỗi lần chạy phải ghi SHA thực tế; kết quả không tự áp dụng sang revision mới.
 
+CI/CD #206 đã phát hành candidate `bf2ec079`, SDK `b063fbf3`, command flag false:
+Android build 231 lên Play Alpha; iOS build 155 được ký và upload TestFlight.
+Build/upload và encrypted symbol artifacts được ghi tại
+[OWASP verification](OWASP_INDEPENDENT_VERIFICATION.md). Các kết quả CI này không
+thay thế D3: chưa chạy ca storage/backup/restore trên thiết bị.
+
 - [Yêu cầu bảo mật](business_requirements/application-security.md).
 - [Chính sách tài khoản/khôi phục](business_requirements/accounts-privacy.md).
 - [Chính sách dữ liệu và phục hồi đã duyệt](business_requirements/application-security.md).

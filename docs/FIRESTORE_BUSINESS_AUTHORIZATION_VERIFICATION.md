@@ -10,7 +10,9 @@ Tài liệu này giữ bằng chứng chuyên biệt cho
 App `72e55cae` + diff local, SDK `b063fbf3` main. Backend callable stub cũ đã
 được thay bằng mailbox document trigger. Đây là implementation mới được kiểm
 lại, không tái sử dụng số 29 tests từ milestone 21/12 như bằng chứng hiện tại.
-Baseline command flag vẫn false. Chưa deploy, migrate account thật hoặc phát hành.
+Baseline command flag vẫn false. Chưa deploy financial backend, migrate account
+thật hoặc phát hành command-enabled artifact. Các lượt phát hành baseline qua
+CI/CD được ghi tại [OWASP verification](OWASP_INDEPENDENT_VERIFICATION.md).
 
 Backend: **31 tests qua, 0 fail, 0 skip**, chạy trên Standard Firestore,
 Functions và Auth emulator của `demo-mobile-ownership`. Đã chạy lại trên

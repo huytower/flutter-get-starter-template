@@ -9,22 +9,24 @@ khi cần checkpoint cũ.
 
 ## Checkpoint 27/12/2026
 
-Checkpoint implementation: app `72e55caedef1ee919a34652322fd63c1eed2005e`, tiếp theo
-là CI commit `033e416cbec76dddc7a8afc09792ff50bb08f829`; SDK
+Candidate đã phát hành: app `bf2ec079b545f53a21ad47a3d4a14b91058d3068`; SDK
 `b063fbf304acf529c5e3d6bd360ebc2ea174351d` trên main.
-Parent pointer khớp SDK; thay đổi SDK
-so với `0130690f` chỉ là tài liệu integrate_OWASP.md. Agent không đổi branch/pointer.
-Phê duyệt mới ngày 27/12 cho phép commit/push qltc và chạy CI/CD phát hành để
-xử lý lỗi pipeline. Đã push `033e416c`, tạo
-[CI/CD #205](https://github.com/huytower/flutter-get-starter-template/actions/runs/52112797288).
-Backend/quality gate qua. Android build 230 đã upload Play Alpha và lưu artifact
-symbol mã hóa; iOS chưa tạo IPA vì Firebase Apple SDK native pins xung đột.
-Lượt sửa tiếp theo đồng bộ 10 plugin FlutterFire cùng platform interfaces trong
-lockfile lên SDK 13.3.0, thêm test kiểm native constraints ở root. Root 84 tests,
-Firebase adapter 30 tests và micro-features 48 tests qua với bộ mới. Không deploy backend hoặc migration
-tài khoản thật.
+Parent pointer khớp SDK; agent không đổi branch/pointer. Implementation P1–P6
+nằm trong `72e55cae`; `033e416c` bổ sung CI gate; `bf2ec079` đồng bộ FlutterFire.
 
-**Implementation local đã có; chưa nghiệm thu bản ký và production cutover.**
+**[CI/CD #206](https://github.com/huytower/flutter-get-starter-template/actions/runs/52117142646)
+đã hoàn tất thành công**: quality/backend qua; Android build **231** upload Play
+Alpha; iOS build **155** archive, ký IPA và upload App Store Connect/TestFlight.
+PR smoke job được skip đúng điều kiện push. TestFlight upload thành công không
+đồng nghĩa Apple đã xử lý xong hoặc duyệt phát hành công khai.
+
+Run #205 phát hiện native pins Firebase iOS SDK 13.1.1/13.3.0 xung đột. Lockfile
+đã đồng bộ FlutterFire và platform interfaces lên bộ SDK 13.3.0; root test kiểm
+Swift package constraints đã qua. iOS #206 lần đầu không được GitHub cấp hosted
+runner; chỉ retry job iOS, giữ các kết quả qua của cùng commit, rồi hoàn tất.
+
+**CI/CD đã nghiệm chứng; kiểm thử an toàn dữ liệu trên thiết bị và financial
+production cutover vẫn chưa nghiệm thu.** Không deploy backend hoặc migrate account thật.
 `ENABLE_FINANCIAL_COMMANDS=false` vẫn là baseline. Cờ compile-time chỉ chọn đường
 client, không phải quyền server hoặc remote kill switch.
 
@@ -47,7 +49,19 @@ Không đọc ledger/account records hoặc thay đổi Functions/Rules trong ki
 Sau khi người dùng xác nhận nhập, metadata GitHub đã có repository secret
 `SYMBOLS_ARCHIVE_PASSWORD`. Người dùng giữ trách nhiệm bản khôi phục riêng;
 không đọc lại giá trị GitHub hoặc giá trị của secret khác. Presence chưa chứng minh
-archive recovery; cần kết quả preflight/build/archive và kiểm khôi phục phù hợp.
+archive recovery. Preflight/build/archive đã qua trên cả hai nền tảng; việc khôi
+phục bằng bản password-manager riêng và crash symbolication thật vẫn chưa kiểm.
+
+Artifact ciphertext của run #206, retention 90 ngày, metadata expiry **27/03/2027**:
+
+| Nền tảng / build | GitHub artifact ID | Kích thước ZIP |
+|---|---|---|
+| Android 231 | 17981105511 | 5.746.122 bytes |
+| iOS 155 | 17982390752 | 2.216.435 bytes |
+
+Tên artifact là `dart-symbols-{android|ios}-206-bf2ec079b545f53a21ad47a3d4a14b91058d3068`;
+chỉ upload `.gpg`. Manifest mã hóa giữ SHA artifact app và symbol hashes.
+Giữ bản riêng trước khi Actions hết retention; không coi đây là backup vĩnh viễn.
 
 ## Bằng chứng đã chạy
 
@@ -55,9 +69,9 @@ archive recovery; cần kết quả preflight/build/archive và kiểm khôi ph�
 |---|---|
 | melos bootstrap và melos run gen | Qua; DI cho FirebaseFunctions/account deletion được sinh lại |
 | melos run analyze + root flutter analyze | Qua 17 packages và root app; không có analyzer issues |
-| App Shell flutter test | 83 qua trên checkpoint mới, gồm cấu hình release/backend gate, GPG archive round-trip, TLS environment, QA guard và i18n |
+| App Shell flutter test | 84 qua ở CI #206, gồm Firebase Apple SDK compatibility, release/backend gate, GPG archive round-trip, TLS environment, QA guard và i18n |
 | app_config flutter test | 39 qua, gồm migration/checkpoint/key failure/retry |
-| melos run test | 1.603 qua trong 16 packages có test; 1 skip khai báo sẵn ở domain_features; không có test fail |
+| melos run test | CI #206: 1.603 qua trong 16 packages và 84 root tests; tổng 1.687 qua, 1 skip khai báo sẵn ở domain_features, 0 fail |
 | domain_features toàn bộ | 944 qua, 1 skip; gồm regression Standard/Pop, CcReferenceWindows và account deletion/currency queue |
 | cc_micro_features flutter test | 48 qua, gồm WebView và auth; không cộng riêng các lượt chạy lại |
 | cc_sdk_slack flutter test | 22 qua |
@@ -65,9 +79,10 @@ archive recovery; cần kết quả preflight/build/archive và kiểm khôi ph�
 | Backend policy/Rules/actual Functions và Auth trigger | 31 qua, 0 fail, 0 skip trên demo emulator với Node 22.24.0; emulator xác nhận node@22 |
 | Slack server schema/limiter/delivery | 4 qua trên Node 22.24.0; không gửi Slack thật |
 | Migration dry-run | Fixture sổ rỗng tổng hợp: ready-for-staging-review; đây là tên status của reviewer, không có staging đã tạo và không ghi cloud |
-| Encrypted symbol archive | GPG thật với artifact/symbol giả; kiểm manifest, hash, decrypt và nội dung |
-| Release configuration bổ sung | 5 test qua, đã nằm trong 83 App Shell; YAML parse và target analyzer sạch |
-| Native Android/iOS / production cutover | Chưa chạy; không có staging riêng và không suy ra đạt từ các test trên |
+| Encrypted symbol archive | Local GPG round-trip với fixture qua; CI #206 tạo/upload archive thật Android 231 + iOS 155; chưa kiểm restore với bản key riêng hoặc symbolicate crash thật |
+| Release configuration bổ sung | 5 test qua và 1 native Firebase version guard, đã nằm trong 84 App Shell; analyzer sạch |
+| Native build/signing/upload | Qua CI #206 trên Android và iOS; không chạy build/run/ADB local |
+| Nghiệm thu thiết bị / financial production cutover | SKIPPED trong lượt sửa CI/CD; chưa thực hiện và không suy ra đạt từ build/upload |
 
 Các lượt chạy lặp không được cộng vào tổng số ca khác nhau.
 Node hệ thống vẫn là 24.15.0; lượt mới dùng Node 22.24.0 portable đã kiểm SHA-256,
@@ -103,14 +118,16 @@ việc coi code generation là native build.
    Import currency test, lint bootstrap/tooling và fixture release entrypoint được
    sửa theo code thật. Regression mở rộng phát hiện fake Profile thiếu trạng thái
    đăng nhập; fixture được sửa để kiểm đúng sheet có mục đánh giá cho người đã đăng nhập.
-5. **Build/signing/symbol đã thống nhất local.**
+5. **Distribution build/signing/symbol đã qua CI #206.**
    PR compile unsigned bằng ANDROID_COMPILE_ONLY; distribution bắt buộc release
    key và không fallback debug. Hai Fastlane có obfuscation/split-debug-info và
    archive mã hóa trước store upload. Sau phê duyệt mới, CI đã nối secret/tool
-   preflight và upload chỉ *.gpg, Action pin SHA, retention 90 ngày.
+   preflight và upload chỉ *.gpg, Action pin SHA, retention 90 ngày. Bản Android/iOS
+   đã ký, upload store và lưu ciphertext thành công; PR compile là cấu hình riêng.
    [Custody policy](CICD_SETUP.md) giữ điều kiện secret, quyền và lưu dài hạn.
 6. **Native và rollout gate vẫn mở.**
-   Chưa kiểm artifact đã ký, backup/restore/transfer, lock/reboot, disk-full thật,
+   Bản ký đã build/upload qua CI; chưa kiểm artifact security scan, thiết bị,
+   backup/restore/transfer, lock/reboot, disk-full thật,
    kill process, old client/two-device theo rollout production được duyệt, maximum-ledger
    timing hoặc symbolication trên crash thật. Không bật command path trước các gate.
 7. **Relay giữ phạm vi guest hiện hữu.**
@@ -121,7 +138,7 @@ việc coi code generation là native build.
 
 ## Ranh giới rủi ro còn phải kiểm
 
-| Vùng | Cơ chế trong source | Bằng chứng còn thiếu trước release |
+| Vùng | Cơ chế trong source | Bằng chứng còn thiếu trước nghiệm thu OWASP / command cutover |
 |---|---|---|
 | TLS/network — M5/M8 | EnvironmentRunner từ chối disableSsl; URI/HTTPS:443 policy; native XML/plist | Flags artifact, native provider/FX connectivity và transport thực |
 | WebView — M4/M8 | HTTPS origin/port/path, bundled-document policy | Redirect/subresource/back thực; URL ebook hợp lệ theo yêu cầu sản phẩm |
@@ -160,12 +177,12 @@ Logout/guest → login giữ discard/cleanup policy đã duyệt, không tự im
 
 | Phase | Implementation và gate local | Trạng thái |
 |---|---|---|
-| P1 — Quality gate | Sửa import/lint/fixture; analyzer và regression | Hoàn tất local |
-| P2 — Build/signing/symbol | Unsigned PR, strict distribution, obfuscation, encrypted archive + CI custody | Hoàn tất local; chưa chạy build/upload |
+| P1 — Quality gate | Sửa import/lint/fixture; analyzer và regression | Qua local và CI #206 |
+| P2 — Build/signing/symbol | Unsigned PR, strict distribution, obfuscation, encrypted archive + CI custody | Build/sign/upload + archive qua CI #206; real-key recovery/symbolication còn mở |
 | P3 — Backend mailbox | Trigger, transaction/revision/policy, Rules và real emulator trigger | Hoàn tất local; chưa deploy |
 | P4 — Product integration | Pending/rejected, currency, deletion, loan/pair/cascade, session guards và DI | Hoàn tất local; regression mở rộng qua |
 | P5 — Mobile boundary/QA | Storage/oracle, QA guard, TLS/WebView, reporter/adapter/server tests | Hoàn tất kiểm tra local; native gate còn mở |
-| P6 — Candidate/evidence | Cập nhật tài liệu, runtime/flags, dry-run tổng hợp và checklist nghiệm thu | Hoàn tất hồ sơ local; nghiệm thu native/production cutover còn BLOCKED theo đầu vào bên dưới |
+| P6 — Candidate/evidence | Cập nhật tài liệu, runtime/flags, dry-run tổng hợp và checklist nghiệm thu | Có evidence CI #206; nghiệm thu thiết bị/financial cutover còn BLOCKED theo đầu vào bên dưới |
 
 Phê duyệt mới cho phép push qltc và native build/phân phối qua CI/CD với baseline
 false. Các mục nghiệm thu thiết bị, backup/restore, crash symbolication và
@@ -193,13 +210,15 @@ Bám [contract D1–D5](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md),
 
 ### P6 — Checklist trước nghiệm thu được giao riêng
 
-1. Chốt commit ứng viên và SDK pointer, lockfile, flags, entrypoint, signing identity;
-   working diff hiện tại chưa phải một revision phát hành bất biến.
-2. Provision secret archive riêng, test restore/archive custody; không đọc secret
-   vào evidence hoặc đưa vào dart-defines. Chưa thao tác secret remote trong đợt này.
-3. Node 22.24.0 đã qua local. CI có backend-check pin runtime/CLI và demo emulator;
-   manual dispatch mặc định release=false chỉ kiểm tra. Clean-runner result và đo
-   capacity/transaction timing vẫn chưa có.
+1. Candidate CI #206 là `bf2ec079`, SDK `b063fbf3`, lockfile đã commit và command
+   flag false. Device acceptance phải gắn đúng artifact/hash và signing identity;
+   không lấy kết quả của một revision áp dụng sang revision khác.
+2. Repository archive secret đã được người dùng provision và preflight đã qua.
+   Android/iOS #206 đã tạo/upload ciphertext. Kiểm khôi phục với bản password-manager
+   và lưu dài hạn vẫn chưa nghiệm thu; không đưa secret vào evidence/dart-defines.
+3. Node 22.24.0 đã qua local và clean runner #205/#206 với pin runtime/CLI và demo
+   emulator. Manual dispatch mặc định release=false chỉ kiểm tra. Representative
+   capacity/transaction timing vẫn chưa đo; không suy ra từ unit/emulator tests.
 4. Review dữ liệu migration tổng hợp. Reviewer hiện từ chối lịch sử reconciliation
    có chain chưa xác minh, tombstones, malformed/mixed currency và thiếu prior-undo
    evidence. ready-for-staging-review không phải quyền migrate account thật.
@@ -212,5 +231,5 @@ Bám [contract D1–D5](FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md),
    [kế hoạch nghiệm thu bản ký](SIGNED_RELEASE_DATA_SAFETY_PLAN.md).
    Mỗi ca cần expected/actual và artifact hash. Thiếu đầu vào giữ gate BLOCKED.
 
-Implementation local được bàn giao để review; chỉ đánh dấu nghiệm thu đạt sau khi
-có bằng chứng bản ký và production rollout tương ứng. CI manual verification không tạo UAT/staging.
+Baseline đã phát hành qua CI. Chỉ đánh dấu nghiệm thu an toàn dữ liệu/financial
+cutover đạt sau các ca thiết bị và rollout tương ứng. CI không tạo UAT/staging.
