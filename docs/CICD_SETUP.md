@@ -18,8 +18,14 @@ Manual dispatch defaults to `release=false`: quality/backend verification only,
 without native build or store upload. Set `release=true` only for an explicitly
 authorized release. Pushes to qltc still publish after the gates; do not push just
 to run checks. On 27 December 2026 the user explicitly authorized committing,
-pushing qltc and following the release pipeline; that execution is still pending
-at this checkpoint.
+pushing qltc and following the release pipeline. Commit `033e416c` was pushed;
+[run #205](https://github.com/huytower/flutter-get-starter-template/actions/runs/52112797288)
+is the first CI execution of these changes. Backend/quality passed and Android
+build 230 reached Play Alpha with its encrypted symbols artifact. iOS stopped
+before archive because cloud_functions required Firebase iOS SDK 13.3.0 while
+the other locked plugins pinned 13.1.1. The follow-up aligns the FlutterFire
+lockfile on 13.3.0; a root test now checks the installed Swift package constraints.
+Subsequent release results are recorded in the OWASP verification report.
 
 ## Overview
 
@@ -74,11 +80,13 @@ The earlier automatic-review rejection was resolved by that explicit approval;
 it is not a current local implementation blocker.
 
 The repository is public. Only encrypted archives are configured for export.
-Metadata checked on 27 December 2026: SYMBOLS_ARCHIVE_PASSWORD is absent from both
-repository and production-environment secrets. The user chose to enter it manually
-and retain a separate password-manager copy. Its value was not read, generated or
-uploaded by the agent. Missing inputs fail the release preflight.
-No workflow, native build, store upload or archive export was triggered.
+After the user confirmed entry, metadata verified that repository secret
+`SYMBOLS_ARCHIVE_PASSWORD` exists. A random candidate was generated at the user's
+request; the user entered the secret in GitHub and is responsible for retaining
+a separate password-manager copy. GitHub's stored value was not read back or
+written by the agent. Missing inputs fail the release preflight.
+The authorized push triggered run #205; actual build/upload/archive outcomes
+must be taken from the run, not inferred from the presence of the secret.
 
 The implemented custody policy is:
 
@@ -91,14 +99,14 @@ The implemented custody policy is:
 - Name artifacts with platform, workflow run and app SHA; keep them for 90 days.
   The encrypted payload manifest identifies the actual Android/iOS build number.
 - Preserve encrypted archives even if store upload fails after packaging.
-  The export itself has not been run.
+  Run #205 verified this export path for Android build 230.
 - Retain a private copy for the support lifetime of each distributed build before
   Actions retention expires. Recovery requires both archive and passphrase;
   GitHub artifact retention is not a permanent backup.
 
 The workflow integration is complete locally. The latest user authorization covers
-push, CI native build and store upload. Execution awaits the user-managed archive
-secret and passing checks; configuration tests do not prove a successful signed
+push, CI native build and store upload. The archive secret is configured and CI
+execution is underway; configuration tests do not prove a successful signed
 build or permanent archive custody.
 
 For an authorized local recovery, download the matching encrypted archive,

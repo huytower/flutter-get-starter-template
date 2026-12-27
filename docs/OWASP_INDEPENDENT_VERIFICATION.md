@@ -9,13 +9,20 @@ khi cần checkpoint cũ.
 
 ## Checkpoint 27/12/2026
 
-Checkpoint hiện tại: app `72e55caedef1ee919a34652322fd63c1eed2005e`, SDK
-`b063fbf304acf529c5e3d6bd360ebc2ea174351d` trên main, cộng diff chuẩn bị CI/rollout.
-Đây là commit người dùng đã tạo sau P1–P6. Parent pointer khớp SDK; thay đổi SDK
+Checkpoint implementation: app `72e55caedef1ee919a34652322fd63c1eed2005e`, tiếp theo
+là CI commit `033e416cbec76dddc7a8afc09792ff50bb08f829`; SDK
+`b063fbf304acf529c5e3d6bd360ebc2ea174351d` trên main.
+Parent pointer khớp SDK; thay đổi SDK
 so với `0130690f` chỉ là tài liệu integrate_OWASP.md. Agent không đổi branch/pointer.
 Phê duyệt mới ngày 27/12 cho phép commit/push qltc và chạy CI/CD phát hành để
-xử lý lỗi pipeline. Chưa thực hiện push ở checkpoint này; không deploy backend
-hoặc migration tài khoản thật.
+xử lý lỗi pipeline. Đã push `033e416c`, tạo
+[CI/CD #205](https://github.com/huytower/flutter-get-starter-template/actions/runs/52112797288).
+Backend/quality gate qua. Android build 230 đã upload Play Alpha và lưu artifact
+symbol mã hóa; iOS chưa tạo IPA vì Firebase Apple SDK native pins xung đột.
+Lượt sửa tiếp theo đồng bộ 10 plugin FlutterFire cùng platform interfaces trong
+lockfile lên SDK 13.3.0, thêm test kiểm native constraints ở root. Root 84 tests,
+Firebase adapter 30 tests và micro-features 48 tests qua với bộ mới. Không deploy backend hoặc migration
+tài khoản thật.
 
 **Implementation local đã có; chưa nghiệm thu bản ký và production cutover.**
 `ENABLE_FINANCIAL_COMMANDS=false` vẫn là baseline. Cờ compile-time chỉ chọn đường
@@ -37,8 +44,10 @@ Người dùng tự nhập archive secret vào GitHub và giữ bản riêng tro
 Kiểm metadata ngày 27/12: production Functions hiện liệt kê `relaySlack`
 (`asia-southeast1`, Node 22); bốn financial Functions mới chưa xuất hiện.
 Không đọc ledger/account records hoặc thay đổi Functions/Rules trong kiểm tra này.
-GitHub chưa có `SYMBOLS_ARCHIVE_PASSWORD` ở repository hay environment production
-tại thời điểm kiểm. Không đọc giá trị của secret khác.
+Sau khi người dùng xác nhận nhập, metadata GitHub đã có repository secret
+`SYMBOLS_ARCHIVE_PASSWORD`. Người dùng giữ trách nhiệm bản khôi phục riêng;
+không đọc lại giá trị GitHub hoặc giá trị của secret khác. Presence chưa chứng minh
+archive recovery; cần kết quả preflight/build/archive và kiểm khôi phục phù hợp.
 
 ## Bằng chứng đã chạy
 

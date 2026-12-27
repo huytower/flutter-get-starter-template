@@ -8,6 +8,11 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **Firebase Apple SDK compatibility**: align the locked FlutterFire plugin set
+  on Firebase iOS SDK 13.3.0 after run #205 exposed conflicting native pins.
+  Check installed Swift package constraints in the root quality tests before
+  starting store builds.
+
 - **OWASP rollout preparation**: verify the backend/emulator on Node 22.24.0;
   add a secret-free Node 22 backend CI gate and verification-only manual dispatch.
   Include root app analysis/tests in Melos gates. Align relay Firebase dependencies
