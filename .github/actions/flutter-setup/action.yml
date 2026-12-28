@@ -29,7 +29,7 @@ inputs:
     description: 'Gemini Model Name'
     required: false
   app-vars-json:
-    description: 'toJSON(vars): repository Variables. Only keys listed in env/prod.example.json are used.'
+    description: 'toJSON(vars): Variables resolved for this app environment. Only keys listed in env/prod.example.json are used.'
     required: false
     default: '{}'
 
@@ -73,9 +73,9 @@ runs:
           fi
         done
 
-    - name: Inject Native Config Secrets
+    - name: Inject Native Firebase Configuration
       shell: bash
-      # Secrets are passed through `env:` (never interpolated into the script
+      # Values are passed through `env:` (never interpolated into the script
       # text), so values containing quotes/backticks cannot alter the shell.
       env:
         GOOGLE_API_KEY_ANDROID: ${{ inputs.google-api-key-android }}
@@ -111,9 +111,9 @@ runs:
 
     - name: Generate App Env (env/prod.json)
       shell: bash
-      # GitHub is the single source of truth: Variables for non-secret values,
-      # Secrets for secret ones (a Secret wins over a Variable of the same
-      # name). Only keys listed in env/prod.example.json are written; a key
+      # App configuration is public and comes from the app environment Variables.
+      # Explicit inputs take precedence over app-vars-json. Only keys listed
+      # in env/prod.example.json are written; a key
       # with no value is left out so the app's default in PrjEnv applies.
       # Values go through `env:`, never into the script text, and are never
       # printed — only key names are logged.
@@ -132,14 +132,14 @@ runs:
         if forbidden.intersection(keys):
             raise SystemExit("Slack webhook credentials must remain server-only")
         app_vars = json.loads(os.environ.get('APP_VARS_JSON') or '{}')
-        secret_keys = {
+        input_keys = {
             'GEMINI_MODEL_NAME', 'IS_FORCE_UPDATE', 'MINIMUM_OS_VERSION_HAS_FORCE',
         }
 
         out, sources = {}, {}
         for key in keys:
-            value = (os.environ.get(key) or '').strip() if key in secret_keys else ''
-            source = 'secret/input'
+            value = (os.environ.get(key) or '').strip() if key in input_keys else ''
+            source = 'input'
             if not value:
                 value = str(app_vars.get(key) or '').strip()
                 source = 'variable'

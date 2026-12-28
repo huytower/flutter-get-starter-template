@@ -15,6 +15,12 @@ on:
       - 'docs/**'
   workflow_dispatch:
     inputs:
+      app:
+        description: 'App configuration (uses <app>-ci and <app> environments)'
+        required: true
+        default: 'qltc'
+        type: choice
+        options: [ qltc ]
       release:
         description: 'Publish to stores (false runs verification only)'
         required: true
@@ -45,7 +51,7 @@ permissions:
 # One pipeline per ref. PR runs are cancelled by newer pushes; release runs are
 # queued instead (cancelling a half-finished upload could leave a bad release).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.app || 'qltc' }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -61,6 +67,7 @@ jobs:
   quality-check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: ${{ format('{0}-ci', inputs.app || 'qltc') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -68,12 +75,12 @@ jobs:
       - uses: ./.github/actions/flutter-setup
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
-          google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
-          firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
-          is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
-          minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
+          google-api-key-android: ${{ vars.FIREBASE_ANDROID_API_KEY }}
+          google-api-key-ios: ${{ vars.FIREBASE_IOS_API_KEY }}
+          firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+          gemini-model-name: ${{ vars.GEMINI_MODEL_NAME }}
+          is-force-update: ${{ vars.IS_FORCE_UPDATE }}
+          minimum-os-version-has-force: ${{ vars.MINIMUM_OS_VERSION_HAS_FORCE }}
           app-vars-json: ${{ toJSON(vars) }}
       - name: Lint & Test
         run: |
@@ -123,6 +130,7 @@ jobs:
     needs: [quality-check, backend-check]
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment: ${{ format('{0}-ci', inputs.app || 'qltc') }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -130,12 +138,12 @@ jobs:
       - uses: ./.github/actions/flutter-setup
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
-          google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
-          firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
-          is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
-          minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
+          google-api-key-android: ${{ vars.FIREBASE_ANDROID_API_KEY }}
+          google-api-key-ios: ${{ vars.FIREBASE_IOS_API_KEY }}
+          firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+          gemini-model-name: ${{ vars.GEMINI_MODEL_NAME }}
+          is-force-update: ${{ vars.IS_FORCE_UPDATE }}
+          minimum-os-version-has-force: ${{ vars.MINIMUM_OS_VERSION_HAS_FORCE }}
           app-vars-json: ${{ toJSON(vars) }}
           setup-java: 'true'
       - name: Generate Code
@@ -146,14 +154,13 @@ jobs:
         run: flutter build appbundle --target lib/main.dart --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/pr
 
   # 3. Android Deployment: runs on push to qltc or workflow_dispatch.
-  # `environment: production` lets you require manual approval in
-  # Settings > Environments before anything is published.
+  # Each app keeps its release credentials in its own production environment.
   android-distribute:
     if: (github.event_name == 'workflow_dispatch' && inputs.release == true && github.event.inputs.platforms != 'ios') || (github.event_name == 'push' && github.ref == 'refs/heads/qltc')
     needs: [quality-check, backend-check]
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: production
+    environment: ${{ inputs.app || 'qltc' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -161,12 +168,12 @@ jobs:
       - uses: ./.github/actions/flutter-setup
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
-          google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
-          firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
-          is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
-          minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
+          google-api-key-android: ${{ vars.FIREBASE_ANDROID_API_KEY }}
+          google-api-key-ios: ${{ vars.FIREBASE_IOS_API_KEY }}
+          firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+          gemini-model-name: ${{ vars.GEMINI_MODEL_NAME }}
+          is-force-update: ${{ vars.IS_FORCE_UPDATE }}
+          minimum-os-version-has-force: ${{ vars.MINIMUM_OS_VERSION_HAS_FORCE }}
           app-vars-json: ${{ toJSON(vars) }}
           setup-java: 'true'
           ruby-dir: 'android'
@@ -193,7 +200,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_ALIAS: ${{ vars.KEY_ALIAS }}
         run: |
           python3 - << 'EOF'
           import base64
@@ -240,10 +247,10 @@ jobs:
         env:
           ANDROID_COMPILE_ONLY: 'false'
           SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
-          FIREBASE_SERVICE_CREDENTIALS: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          python3 -c "import os, json; json.loads(os.environ.get('FIREBASE_SERVICE_CREDENTIALS', '').strip())" || {
-            echo "::error::FIREBASE_SERVICE_CREDENTIALS secret is missing, empty, or not valid JSON (needed to upload to Google Play)." >&2
+          python3 -c "import os, json; json.loads(os.environ.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON', '').strip())" || {
+            echo "::error::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret is missing, empty, or not valid JSON (needed to upload to Google Play)." >&2
             exit 1
           }
           cd android && bundle exec fastlane build_release flavor:${{ github.event.inputs.flavor || 'prod' }}
@@ -267,7 +274,7 @@ jobs:
     # Move back to macos-latest once its default image ships Xcode 27.
     runs-on: xcode-27
     timeout-minutes: 90
-    environment: production
+    environment: ${{ inputs.app || 'qltc' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -282,12 +289,12 @@ jobs:
       - uses: ./.github/actions/flutter-setup
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          google-api-key-android: ${{ secrets.GOOGLE_API_KEY_ANDROID }}
-          google-api-key-ios: ${{ secrets.GOOGLE_API_KEY_IOS }}
-          firebase-project-id: ${{ secrets.FIREBASE_PROJECT_ID }}
-          gemini-model-name: ${{ secrets.GEMINI_MODEL_NAME || vars.GEMINI_MODEL_NAME }}
-          is-force-update: ${{ secrets.IS_FORCE_UPDATE || vars.IS_FORCE_UPDATE }}
-          minimum-os-version-has-force: ${{ secrets.MINIMUM_OS_VERSION_HAS_FORCE || vars.MINIMUM_OS_VERSION_HAS_FORCE }}
+          google-api-key-android: ${{ vars.FIREBASE_ANDROID_API_KEY }}
+          google-api-key-ios: ${{ vars.FIREBASE_IOS_API_KEY }}
+          firebase-project-id: ${{ vars.FIREBASE_PROJECT_ID }}
+          gemini-model-name: ${{ vars.GEMINI_MODEL_NAME }}
+          is-force-update: ${{ vars.IS_FORCE_UPDATE }}
+          minimum-os-version-has-force: ${{ vars.MINIMUM_OS_VERSION_HAS_FORCE }}
           app-vars-json: ${{ toJSON(vars) }}
           ruby-dir: 'ios'
 
@@ -331,8 +338,8 @@ jobs:
         run: cd ios && bundle exec fastlane beta flavor:${{ github.event.inputs.flavor || 'prod' }}
         env:
           SYMBOLS_ARCHIVE_PASSWORD: ${{ secrets.SYMBOLS_ARCHIVE_PASSWORD }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
           APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}

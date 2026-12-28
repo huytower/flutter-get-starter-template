@@ -132,47 +132,87 @@ against the actual build before diagnosis. Do not commit extracted symbols.
 
 ---
 
-## Required GitHub Secrets
+## GitHub environments for each app
 
-Configure these secrets in `Settings > Secrets and variables > Actions`:
+Configure app settings in **Settings > Environments**. The app name alone means
+the production environment: QLTC uses `qltc`, with `qltc-ci` for checks.
+Quality/unsigned PR jobs use `<app>-ci`; store jobs use `<app>`. Backend emulator
+checks need no environment. Manual dispatch selects `app`; push/PR on `qltc`
+defaults to QLTC. No other app is currently selectable.
 
-### 1. Android Signing & Firebase / Google Play
+`qltc` contains 8 Secrets and 22 Variables. `qltc-ci` contains the same 22
+Variables and no environment Secrets. Release access is restricted to branch
+`qltc`; the CI environment allows PR merge refs. Deployment reviewers can be
+configured independently without blocking public-only CI checks.
 
-| Secret Name                    | Description                                   | How to Get / Format                                    |
-|:-------------------------------|:----------------------------------------------|:-------------------------------------------------------|
-| `KEYSTORE_BASE64`              | Base64-encoded `.jks` file                    | `[Convert]::ToBase64String([IO.File]::ReadAllBytes("release.jks")) \| Set-Clipboard` |
-| `KEYSTORE_PASSWORD`            | Password for the keystore                     | Choose a strong, unique password (never commit it)     |
-| `KEY_PASSWORD`                 | Password for the key                          | Choose a strong, unique password (never commit it)    |
-| `KEY_ALIAS`                    | Alias of the key in keystore                  | e.g., `release`                                        |
-| `FIREBASE_SERVICE_CREDENTIALS` | Full Service Account JSON string for GCP      | Firebase Console > Service Accounts > Generate Key     |
-| `FIREBASE_PROJECT_ID`          | Project ID (e.g., `sosachxin`)                | Firebase Console > Project Settings                   |
-| `GOOGLE_API_KEY_ANDROID`       | Google API Key for Android services           | Google Cloud Console / Firebase                       |
-| `GOOGLE_API_KEY_IOS`           | Google API Key for iOS services               | Google Cloud Console / Firebase                       |
+### Release Secrets (only in `<app>`)
 
-> [!NOTE]
-> `FIREBASE_SERVICE_CREDENTIALS` is also used by Fastlane `upload_to_play_store` to upload AABs to Google Play Console (Alpha track). Ensure the Service Account email is invited to Google Play Console under **Users and permissions** with **Release to testing tracks** permissions.
+| Secret | Content |
+|---|---|
+| `KEYSTORE_BASE64` | Base64 of the original Android keystore |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_PASSWORD` | Android key password |
+| `APPLE_CERTIFICATE_BASE64` | Base64 of the distribution `.p12` with its private key |
+| `APPLE_CERTIFICATE_PASSWORD` | `.p12` password |
+| `APP_STORE_CONNECT_KEY_CONTENT` | Original `.p8` PEM or Base64 content |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Complete service-account JSON used for Play upload |
+| `SYMBOLS_ARCHIVE_PASSWORD` | Separate random symbol-archive passphrase, at least 32 characters |
 
-### 2. iOS & TestFlight (App Store Connect & Signing Certificate)
+The Play service account must have access to the app and release-to-testing
+permission in Play Console. Its JSON is a Secret, even if the service account
+was originally created by Firebase.
 
-| Secret Name                     | Description                                    | How to Get / Format                                    |
-|:--------------------------------|:-----------------------------------------------|:-------------------------------------------------------|
-| `APP_STORE_CONNECT_KEY_ID`      | 10-char Key ID                                 | App Store Connect > Users > Keys                       |
-| `APP_STORE_CONNECT_ISSUER_ID`   | Issuer ID UUID                                 | App Store Connect > Users > Keys                       |
-| `APP_STORE_CONNECT_KEY_CONTENT` | Raw or Base64 encoded `.p8` key                | Original `.p8` key content                             |
-| `APPLE_CERTIFICATE_BASE64`      | Base64-encoded `.p12` Distribution Certificate | Export `.p12` from Mac Keychain > Convert to Base64    |
-| `APPLE_CERTIFICATE_PASSWORD`    | Password for the `.p12` certificate            | Password set during `.p12` export from Mac Keychain   |
+### Public Variables (in `<app>` and `<app>-ci`)
 
-### 3. App env values (generated into `env/prod.json` at build time)
+| Group | Variables |
+|---|---|
+| Signing/API identifiers | `KEY_ALIAS`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID` |
+| Native/store identifiers | `ANDROID_APPLICATION_ID`, `IOS_BUNDLE_ID`, `APP_STORE_APP_ID` |
+| Firebase client configuration | `FIREBASE_PROJECT_ID`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_IOS_API_KEY`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID` |
+| Apple service identifiers | `APNS_KEY_ID`, `DEVICECHECK_KEY_ID`, `APPLE_AUTH_KEY_ID` |
+| App settings | `APP_NAME`, `API_URL`, `ENABLE_DEV_CRASH_LOG_VIEWER`, `ENABLE_VIP_MODE`, `GEMINI_MODEL_NAME`, `IS_FORCE_UPDATE` |
+
+Firebase client API keys identify the app/project and are public by design;
+keep them restricted to the appropriate Firebase APIs. A Gemini Developer API
+key is a separate private credential and must not be stored as one of these
+Variables. Key IDs are public identifiers; the corresponding private keys stay
+in Secrets or their existing server-side custody.
+
+`MINIMUM_OS_VERSION_HAS_FORCE` is intentionally unset: GitHub rejects empty
+Variable values, and `PrjEnv` already defaults to the required empty string.
+Set it as a Variable in both environments only when a nonempty value is needed.
+
+### Migration and adding another app
+
+The new names replace `FIREBASE_SERVICE_CREDENTIALS` with
+`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, and `GOOGLE_API_KEY_ANDROID` /
+`GOOGLE_API_KEY_IOS` with `FIREBASE_ANDROID_API_KEY` / `FIREBASE_IOS_API_KEY`.
+`FIREBASE_APP_ID` is obsolete; use the explicit Android/iOS App ID Variables.
+
+The existing repository Secrets/Variables and empty legacy `production`
+environment remain during migration. The running workflow still needs them
+until this workflow change is published. After an approved release verifies the
+new configuration, remove the 18 legacy repository Secrets and 4 app-specific
+repository Variables; app credentials should then live only in their app's
+environment. Do not remove them before the new workflow is active.
+
+For another app, create `<app>` and `<app>-ci`, add its public Variables to both
+and its private credentials only to `<app>`, allow its release branch, and add
+its name to the dispatch choices. Native targets, bundle/package IDs, OAuth
+clients, Firebase templates, store identifiers and Fastlane identities still
+need to be configured for that app. Environment selection alone does not
+convert the current QLTC native targets into another app.
+
+### App env values (generated into `env/prod.json` at build time)
 
 GitHub is the single source of truth for app settings. `.github/actions/flutter-setup` writes `env/prod.json`
-from every key listed in `env/prod.example.json`, taking the value from a **Secret** (the three below) or else a
-**Repository Variable** of the same name (Settings > Secrets and variables > Actions > *Variables*), e.g.
+from every key listed in `env/prod.example.json`, using the **Variables** resolved for the job's environment, e.g.
 `APP_NAME`, `API_URL`, `ENABLE_LOGGER`, `ENABLE_VIP_MODE`. A key with no value is left out, so the default in
 `PrjEnv` (`modules/app_config/lib/core/config/app/prj_env.dart`) applies. Builds pass the file with
 `--dart-define-from-file=env/prod.json`; the step log lists each key and where its value came from, never the
 value. To add a setting: add the key to `env/prod.example.json`, read it in `PrjEnv`, and set it in GitHub.
 
-| Secret / Variable Name         | Description                                              | Format                                  |
+| Variable Name                  | Description                                              | Format                                  |
 |:-------------------------------|:---------------------------------------------------------|:----------------------------------------|
 | `GEMINI_MODEL_NAME`            | Gemini model used by AI features                         | e.g. `gemini-3.8-flash`                 |
 | `IS_FORCE_UPDATE`              | **Default** for the forced app update switch             | `true` / `false` (anything else = off)  |
@@ -205,7 +245,7 @@ full-screen "Update required" page that only opens Google Play / the App Store (
 
 - The app fetches once per launch, at most hourly in release builds; publishing a change reaches users on
   their next launch after that interval.
-- The two secrets above are only the in-app defaults, used before the first successful fetch, offline, or when
+- The two update Variables above are only the in-app defaults, used before the first successful fetch, offline, or when
   a key is missing in Remote Config. Leave them unset (= off) unless a build must ship with the gate pre-armed.
 - Release order: publish the new version to the stores first, then raise `minimumOsVersionHasForce` and set
   `isForce` to `true`. Use Remote Config conditions (platform) if Android and iOS go live on different days.
@@ -262,7 +302,7 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 - Runs on push / pull request to `qltc`, or manually (`workflow_dispatch`). Changes that only touch `*.md` or
   `docs/**` are ignored.
 - **A push to `qltc` is a release**: both distribute jobs run automatically after the quality gate. The distribute
-  jobs use `environment: production`; in GitHub go to **Settings > Environments > production** and add *Required
+  jobs use the `qltc` environment; in GitHub go to **Settings > Environments > qltc** and add *Required
   reviewers* so every release needs a manual approval.
 - `concurrency` allows one pipeline per ref (PR runs are cancelled by newer pushes, release runs queue). Jobs have
   timeouts and the token is `contents: read`.
@@ -271,10 +311,12 @@ The pipeline is defined in `.github/workflows/firebase-app-distribution.yml`.
 
 ### Shipping a TestFlight build on demand
 
-**Actions > CI/CD Pipeline > Run workflow** (branch `qltc`) takes three inputs:
+**Actions > CI/CD Pipeline > Run workflow** (branch `qltc`) accepts these inputs:
 
 | Input | Values | Effect |
 |---|---|---|
+| `app` | `qltc` | Uses `qltc-ci` for checks and `qltc` for store credentials. |
+| `release` | `false` (default), `true` | `false` verifies only; `true` enables the selected store uploads. |
 | `flavor` | `prod` | App flavor. |
 | `platforms` | `all` (default), `ios`, `android` | `ios` builds only the TestFlight upload (no Play alpha release); `android` only the Play one. A push always ships both. |
 | `testflight_notes` | free text, optional | Set as the build's **What to Test** in TestFlight. Apple only accepts notes once the build is processed, so with notes the iOS job waits for processing (about 5–20 extra minutes); without notes it uploads and finishes. |
@@ -287,7 +329,7 @@ number is the build to look for in the TestFlight app.
 
 1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.
    Must pass clean before deployments start.
-2. **Android Distribute** (fails if `FIREBASE_SERVICE_CREDENTIALS` is missing; it no longer skips the Play upload silently):
+2. **Android Distribute** (fails if `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` is missing; it no longer skips the Play upload silently):
    - Auto-calculates build number: `25 + github.run_number` (at least 26).
    - Builds Release AAB and uploads directly to **Google Play Console (Alpha track)** via `upload_to_play_store`.
 3. **iOS Distribute**:

@@ -8,6 +8,11 @@ New entries go under `## Unreleased` until the next store release (`docs/CONTRIB
 
 ## Unreleased
 
+- **GitHub app environments**: separate public CI configuration in `<app>-ci`
+  from release credentials in `<app>` (QLTC uses `qltc-ci` and `qltc`).
+  Keep IDs and app settings in Variables; name the Play upload credential
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Manual dispatch selects an app.
+
 - **Firebase Apple SDK compatibility**: align the locked FlutterFire plugin set
   on Firebase iOS SDK 13.3.0 after run #205 exposed conflicting native pins.
   Check installed Swift package constraints in the root quality tests before
