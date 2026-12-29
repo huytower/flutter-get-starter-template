@@ -141,17 +141,23 @@ sequenceDiagram
     participant SDK as Firestore SDK
     participant Auth
     U->>App: Logout A
-    App->>App: Invalidate A and clear local views/Hive
-    App->>App: Persist cleanup marker
+    App->>App: Invalidate A and pause synchronization
+    App->>App: Persist account-cleanup marker, then clear views/Hive
+    App->>App: Persist SDK-cleanup marker
     App->>SDK: terminate()
     App->>SDK: clearPersistence()
     alt Cleanup succeeds
-        App->>App: Remove marker
+        App->>App: Remove SDK marker, retain clean proof in RAM
         App->>Auth: Sign out A and verify no current user
         Auth-->>App: Verified signed out
+        App->>App: Remove account-cleanup marker
         U->>App: Open login
         App->>App: Reuse clean proof or recover interrupted cleanup
         App->>U: Display login
+        U->>Auth: Authenticate A again or B
+        Auth-->>App: Authenticated UID
+        App->>App: Clear guest Hive and set new owner
+        App->>SDK: First account read invalidates clean proof
     else Cleanup fails
         App->>U: Retry message
         App->>App: Keep synchronization blocked
@@ -159,3 +165,15 @@ sequenceDiagram
 ```
 
 Acceptance checks cover a disabled Close button during hung native work, long-wait guidance, retained router state, responsive sheets across CcReferenceWindows, repeated-cleanup timer reset, reuse invalidation after client access, rejected sign-out failures, coalesced concurrent cleanup, persisted retry after failure, keeping A signed in until cleanup finishes, empty local records after failed cleanup, a successful logout retry and blocked login navigation after failed preparation. Unit/widget tests exercise these with doubles. Device verification must inspect the real SDK cache and B's first read/write after cleanup, online and offline. clearPersistence drops cached data and pending writes without guaranteeing forensic secure erasure.
+
+Regression checks also cover A returning to A and switching to B, both online and offline.
+Repeated login preparation and account adoption reuse one successful native cleanup until client
+access, while discarding guest Hive records separately. A response from A's earlier session cannot
+overwrite a newer session of A. Process-recreation tests retain preferences and reopen Hive after
+interruption at terminate, clearPersistence, before sign-out and after auth has become null. Recovery
+must finish account cleanup before login, including when auth is already null, and may perform one
+new native cleanup because the old RAM proof is gone. Failed cleanup keeps login blocked, and a
+successful retry releases the serialized transition queue. These tests use native/auth/connectivity
+doubles, so offline checks establish local cleanup and account adoption behavior, not the ability to
+obtain new Firebase credentials without a network. Real process-kill and SDK behavior remain native
+acceptance checks.

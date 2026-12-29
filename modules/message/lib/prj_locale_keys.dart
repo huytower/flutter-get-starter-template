@@ -2341,16 +2341,6 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ko = {
     "account_cleanup": {
-      "close": "Close",
-      "device_data": "Data on this device",
-      "temporary_data": "Temporary cache",
-      "session": "Sign-in session",
-      "completed": "You have signed out safely",
-      "ready": "Ready for your next sign-in.",
-      "taking_longer": "This step is taking longer than usual.",
-      "keep_open": "Please keep the app open.",
-      "recovery_hint":
-          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "잠시 기다려 주세요…",
       "retry": "다시 시도",
       "failed": "계정 데이터 정리를 완료하지 못했습니다.",
@@ -3334,16 +3324,6 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ja = {
     "account_cleanup": {
-      "close": "Close",
-      "device_data": "Data on this device",
-      "temporary_data": "Temporary cache",
-      "session": "Sign-in session",
-      "completed": "You have signed out safely",
-      "ready": "Ready for your next sign-in.",
-      "taking_longer": "This step is taking longer than usual.",
-      "keep_open": "Please keep the app open.",
-      "recovery_hint":
-          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "しばらくお待ちください…",
       "retry": "再試行",
       "failed": "アカウントデータの消去を完了できませんでした。",
@@ -4315,16 +4295,6 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _zh = {
     "account_cleanup": {
-      "close": "Close",
-      "device_data": "Data on this device",
-      "temporary_data": "Temporary cache",
-      "session": "Sign-in session",
-      "completed": "You have signed out safely",
-      "ready": "Ready for your next sign-in.",
-      "taking_longer": "This step is taking longer than usual.",
-      "keep_open": "Please keep the app open.",
-      "recovery_hint":
-          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "请稍候…",
       "retry": "重试",
       "failed": "未能完成账户数据清理。",

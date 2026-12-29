@@ -199,6 +199,43 @@ void main() {
     },
   );
   test(
+    'a previous session of A cannot overwrite A after signing in again',
+    () async {
+      final cloud = _Cloud();
+      final unused = _Unused();
+      final service = FinancialDataSyncService(
+        cloud,
+        session,
+        _Online(),
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        unused,
+        _Refresh(),
+        _ResetSettings(),
+      );
+      final oldPull = service.pullFromFirestore();
+      await cloud.oldPullStarted.future;
+      expect(await service.logoutSafely(), LogoutResult.success);
+      await service.prepareForLogin();
+      session.signIn('A');
+      await service.syncAuthenticatedData();
+      expect(transactions.get('transaction-A')?.amount, 200);
+
+      cloud.oldResponse.complete([
+        {'localId': 'transaction-A', 'amount': 999},
+        {'localId': 'old-session-only', 'amount': 888},
+      ]);
+      await oldPull;
+      expect(transactions.keys, ['transaction-A']);
+      expect(transactions.get('transaction-A')?.amount, 200);
+      expect(PrjAppStorage.instance.financialDataOwnerId, 'A');
+    },
+  );
+
+  test(
     'a late offline upload adopts the newer cloud edit under the same ID',
     () async {
       final cloudEdit = DateTime.utc(2026, 12, 12, 2, 10);
@@ -279,7 +316,10 @@ class _Cloud implements FirestoreSyncService {
   @override
   Future<void> beginAccountCleanup() async {}
   @override
-  Future<void> completeAccountCleanup() async { cleanupStage.value = AccountCleanupStage.idle; }
+  Future<void> completeAccountCleanup() async {
+    cleanupStage.value = AccountCleanupStage.idle;
+  }
+
   @override
   Future<void> clearLocalPersistence() async {
     if (hasCleanupFailure) throw StateError('cache failure');
@@ -319,12 +359,12 @@ class _Cloud implements FirestoreSyncService {
     required String collectionName,
   }) async {
     if (collectionName != 'transactions') return [];
-    if (userId == 'A') {
+    if (userId == 'A' && !oldPullStarted.isCompleted) {
       oldPullStarted.complete();
       return oldResponse.future;
     }
     return [
-      {'localId': 'transaction-B', 'amount': 200},
+      {'localId': 'transaction-$userId', 'amount': 200},
     ];
   }
 
