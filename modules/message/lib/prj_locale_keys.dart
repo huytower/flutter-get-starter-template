@@ -61,6 +61,16 @@ class CodegenLoader extends AssetLoader {
       "startup": "The app could not start safely. Please reopen it.",
     },
     "account_cleanup": {
+      "close": "Close",
+      "device_data": "Data on this device",
+      "temporary_data": "Temporary cache",
+      "session": "Sign-in session",
+      "completed": "You have signed out safely",
+      "ready": "Ready for your next sign-in.",
+      "taking_longer": "This step is taking longer than usual.",
+      "keep_open": "Please keep the app open.",
+      "recovery_hint":
+          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "Please wait…",
       "retry": "Try again",
       "failed": "Account cleanup could not finish.",
@@ -1219,6 +1229,16 @@ class CodegenLoader extends AssetLoader {
           "Ứng dụng chưa thể khởi động an toàn. Vui lòng mở lại ứng dụng.",
     },
     "account_cleanup": {
+      "close": "Đóng",
+      "device_data": "Dữ liệu trên thiết bị",
+      "temporary_data": "Bộ nhớ tạm",
+      "session": "Phiên đăng nhập",
+      "completed": "Bạn đã đăng xuất an toàn",
+      "ready": "Sẵn sàng cho lần đăng nhập tiếp theo.",
+      "taking_longer": "Bước này đang mất nhiều thời gian hơn.",
+      "keep_open": "Vui lòng giữ ứng dụng mở.",
+      "recovery_hint":
+          "Nếu vẫn chờ lâu, hãy đóng và mở lại ứng dụng để tiếp tục dọn dữ liệu an toàn.",
       "waiting": "Vui lòng chờ…",
       "retry": "Thử lại",
       "failed": "Chưa thể hoàn tất dọn dữ liệu tài khoản.",
@@ -2321,6 +2341,16 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ko = {
     "account_cleanup": {
+      "close": "Close",
+      "device_data": "Data on this device",
+      "temporary_data": "Temporary cache",
+      "session": "Sign-in session",
+      "completed": "You have signed out safely",
+      "ready": "Ready for your next sign-in.",
+      "taking_longer": "This step is taking longer than usual.",
+      "keep_open": "Please keep the app open.",
+      "recovery_hint":
+          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "잠시 기다려 주세요…",
       "retry": "다시 시도",
       "failed": "계정 데이터 정리를 완료하지 못했습니다.",
@@ -3304,6 +3334,16 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _ja = {
     "account_cleanup": {
+      "close": "Close",
+      "device_data": "Data on this device",
+      "temporary_data": "Temporary cache",
+      "session": "Sign-in session",
+      "completed": "You have signed out safely",
+      "ready": "Ready for your next sign-in.",
+      "taking_longer": "This step is taking longer than usual.",
+      "keep_open": "Please keep the app open.",
+      "recovery_hint":
+          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "しばらくお待ちください…",
       "retry": "再試行",
       "failed": "アカウントデータの消去を完了できませんでした。",
@@ -4275,6 +4315,16 @@ class CodegenLoader extends AssetLoader {
   };
   static const Map<String, dynamic> _zh = {
     "account_cleanup": {
+      "close": "Close",
+      "device_data": "Data on this device",
+      "temporary_data": "Temporary cache",
+      "session": "Sign-in session",
+      "completed": "You have signed out safely",
+      "ready": "Ready for your next sign-in.",
+      "taking_longer": "This step is taking longer than usual.",
+      "keep_open": "Please keep the app open.",
+      "recovery_hint":
+          "If this continues, close and reopen the app to resume cleanup safely.",
       "waiting": "请稍候…",
       "retry": "重试",
       "failed": "未能完成账户数据清理。",
@@ -5289,6 +5339,16 @@ class PrjLocaleKeys {
   static const storage_bootstrap_startup_title =
       'storage_bootstrap.startup_title';
   static const storage_bootstrap_startup = 'storage_bootstrap.startup';
+  static const account_cleanup_close = 'account_cleanup.close';
+  static const account_cleanup_device_data = "account_cleanup.device_data";
+  static const account_cleanup_temporary_data =
+      "account_cleanup.temporary_data";
+  static const account_cleanup_session = "account_cleanup.session";
+  static const account_cleanup_completed = "account_cleanup.completed";
+  static const account_cleanup_ready = "account_cleanup.ready";
+  static const account_cleanup_taking_longer = "account_cleanup.taking_longer";
+  static const account_cleanup_keep_open = "account_cleanup.keep_open";
+  static const account_cleanup_recovery_hint = "account_cleanup.recovery_hint";
   static const account_cleanup_waiting = "account_cleanup.waiting";
   static const account_cleanup_retry = "account_cleanup.retry";
   static const account_cleanup_failed = "account_cleanup.failed";

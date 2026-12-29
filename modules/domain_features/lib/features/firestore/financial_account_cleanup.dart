@@ -1,7 +1,8 @@
 part of 'financial_data_sync_service.dart';
 
 extension FinancialAccountCleanup on FinancialDataSyncService {
-  ValueListenable<AccountCleanupStage> get cleanupProgress => _syncService.cleanupStage;
+  ValueListenable<AccountCleanupStage> get cleanupProgress =>
+      _syncService.cleanupStage;
 
   Future<void> recoverAccountCleanup({bool force = false}) {
     if (!force && !_syncService.hasPendingCleanup) return Future.value();

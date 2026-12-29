@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +15,7 @@ import 'versioned_sync_record.dart';
 export 'sync_exception.dart';
 
 part 'firestore_record_batch.dart';
+part 'firestore_user_stream.dart';
 
 /// Base service for synchronizing data between Hive and Firestore.
 ///
@@ -46,9 +49,13 @@ class FirestoreSyncService {
   Future<void> recoverLocalPersistence() => _cache?.recover() ?? Future.value();
   final Set<String> _stoppedUsers = {};
   final Map<String, int> _userEpochs = {};
+  final Map<String, Set<void Function()>> _streamStops = {};
 
   void stopUser(String userId) {
     _stoppedUsers.add(userId);
+    for (final stop in _streamStops.remove(userId) ?? <void Function()>{}) {
+      stop();
+    }
     _userEpochs[userId] = (_userEpochs[userId] ?? 0) + 1;
   }
 
@@ -63,7 +70,7 @@ class FirestoreSyncService {
   FirebaseFirestore get _firestore {
     if (_cache?.hasBlocked ?? false)
       throw SyncException('Cache cleanup required');
-    return _firestoreOverride ?? FirebaseFirestore.instance;
+    return _firestoreOverride ?? _cache!.client;
   }
 
   /// Collection path for user-specific data.
@@ -277,20 +284,10 @@ class FirestoreSyncService {
     _requireActiveUser(userId);
     final epoch = _userEpochs[userId] ?? 0;
     final collectionPath = getUserCollectionPath(userId, collectionName);
-    return _firestore
-        .collection(collectionPath)
-        .snapshots()
-        .where(
-          (_) =>
-              !_stoppedUsers.contains(userId) &&
-              epoch == (_userEpochs[userId] ?? 0),
-        )
-        .map(
-          (snapshot) => snapshot.docs.map((doc) {
-            final data = doc.data();
-            data['remoteId'] = doc.id;
-            return data;
-          }).toList(),
-        );
+    return _watchUser(
+      userId,
+      epoch,
+      _firestore.collection(collectionPath).snapshots(),
+    );
   }
 }

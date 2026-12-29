@@ -41,6 +41,15 @@
     "startup": "Ứng dụng chưa thể khởi động an toàn. Vui lòng mở lại ứng dụng."
   },
   "account_cleanup": {
+    "close": "Đóng",
+    "device_data": "Dữ liệu trên thiết bị",
+    "temporary_data": "Bộ nhớ tạm",
+    "session": "Phiên đăng nhập",
+    "completed": "Bạn đã đăng xuất an toàn",
+    "ready": "Sẵn sàng cho lần đăng nhập tiếp theo.",
+    "taking_longer": "Bước này đang mất nhiều thời gian hơn.",
+    "keep_open": "Vui lòng giữ ứng dụng mở.",
+    "recovery_hint": "Nếu vẫn chờ lâu, hãy đóng và mở lại ứng dụng để tiếp tục dọn dữ liệu an toàn.",
     "waiting": "Vui lòng chờ…",
     "retry": "Thử lại",
     "failed": "Chưa thể hoàn tất dọn dữ liệu tài khoản.",

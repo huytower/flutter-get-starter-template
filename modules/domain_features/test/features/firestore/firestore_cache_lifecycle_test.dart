@@ -55,6 +55,30 @@ void main() {
     },
   );
 
+  test('a clean native cache is reused until the next client access', () async {
+    await lifecycle.clear();
+    await lifecycle.clear();
+    await lifecycle.beginAccountCleanup();
+    await lifecycle.clear();
+    await lifecycle.completeAccountCleanup();
+    await lifecycle.clear();
+    expect(client.events, ['terminate', 'clear']);
+    expect(lifecycle.client, same(client));
+    await lifecycle.clear();
+    expect(client.events, ['terminate', 'clear', 'terminate', 'clear']);
+  });
+
+  test(
+    'pending cleanup blocks native access and ignores a clean proof',
+    () async {
+      await lifecycle.clear();
+      await preferences.setBool('firestore_cache_cleanup_pending', true);
+      expect(() => lifecycle.client, throwsStateError);
+      await lifecycle.recover();
+      expect(client.events, ['terminate', 'clear', 'terminate', 'clear']);
+    },
+  );
+
   test(
     'failed cleanup survives lifecycle recreation and is retried before access',
     () async {

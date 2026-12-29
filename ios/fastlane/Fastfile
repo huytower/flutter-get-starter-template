@@ -17,6 +17,10 @@ platform :ios do
     # and keeps App Review from expecting an App Tracking Transparency prompt.
     ENV["FIREBASE_ANALYTICS_WITHOUT_ADID"] = "true"
 
+    # geolocator's Swift package reads this before dependency resolution.
+    # Compile only foreground location authorization to avoid ITMS-90683.
+    ENV["BYPASS_PERMISSION_LOCATION_ALWAYS"] = "1"
+
     # With Swift Package Manager (and DerivedData wiped before the archive),
     # gym's `xcodebuild -showBuildSettings` must resolve every package first and
     # overruns fastlane's 3s default. Base timeout doubles on each retry:

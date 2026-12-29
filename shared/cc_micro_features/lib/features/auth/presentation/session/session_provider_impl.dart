@@ -64,7 +64,12 @@ class SessionProviderImpl implements SessionContract {
 
   @override
   Future<void> clearSession() async {
-    await _logoutUseCase();
+    final result = await _logoutUseCase();
+    if (result.isError()) throw StateError('Sign-out failed');
+    final current = await _getCurrentUserUseCase();
+    if (current.isError() || current.tryGetSuccess() != null) {
+      throw StateError('Sign-out could not be verified');
+    }
     _userSubject.add(null);
   }
 

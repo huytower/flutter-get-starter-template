@@ -19,7 +19,7 @@ class FinancialCommandRemote {
 
   FirebaseFirestore get _firestore {
     if (_cache?.hasBlocked ?? false) throw StateError('Cache cleanup required');
-    return _override ?? FirebaseFirestore.instance;
+    return _override ?? _cache!.client;
   }
 
   DocumentReference<Map<String, dynamic>> _root(String userId) =>

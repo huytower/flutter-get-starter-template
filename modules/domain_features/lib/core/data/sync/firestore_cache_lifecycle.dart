@@ -18,9 +18,20 @@ class FirestoreCacheLifecycle {
   final FirebaseFirestore Function() _client;
   final stage = ValueNotifier(AccountCleanupStage.idle);
   Future<void>? _cleanup;
+  bool _hasCleanPersistence = false;
 
-  bool get hasPendingAccountCleanup => _preferences.getBool(_accountKey) ?? false;
-  bool get hasBlocked => _cleanup != null || hasPendingAccountCleanup ||
+  /// Any native access invalidates the proof from the last completed cleanup.
+  FirebaseFirestore get client {
+    if (hasBlocked) throw StateError('Cache cleanup required');
+    _hasCleanPersistence = false;
+    return _client();
+  }
+
+  bool get hasPendingAccountCleanup =>
+      _preferences.getBool(_accountKey) ?? false;
+  bool get hasBlocked =>
+      _cleanup != null ||
+      hasPendingAccountCleanup ||
       (_preferences.getBool(_pendingKey) ?? false);
 
   Future<void> beginAccountCleanup() async {
@@ -40,7 +51,15 @@ class FirestoreCacheLifecycle {
   }
 
   Future<void> recover() => hasBlocked ? clear() : Future.value();
-  Future<void> clear() => _cleanup ??= _clear().whenComplete(() => _cleanup = null);
+  Future<void> clear() {
+    if (_cleanup != null) return _cleanup!;
+    if (_hasCleanPersistence && !(_preferences.getBool(_pendingKey) ?? false)) {
+      return Future.value();
+    }
+    return _cleanup = Future<void>.microtask(
+      _clear,
+    ).whenComplete(() => _cleanup = null);
+  }
 
   Future<void> _clear() async {
     try {
@@ -56,6 +75,7 @@ class FirestoreCacheLifecycle {
       if (!await _preferences.remove(_pendingKey)) {
         throw StateError('Cannot complete Firestore cleanup state');
       }
+      _hasCleanPersistence = true;
       if (!hasPendingAccountCleanup) stage.value = AccountCleanupStage.idle;
     } catch (_) {
       stage.value = AccountCleanupStage.failed;

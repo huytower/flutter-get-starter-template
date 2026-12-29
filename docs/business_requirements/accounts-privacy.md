@@ -63,6 +63,12 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
   `vi.lproj/InfoPlist.strings`) now says the location suggests the currency (only the country is kept) and, once
   smart suggestions are unlocked, is saved with each expense and backed up to the account; it is optional. The
   unused `NSLocationAlwaysAndWhenInUseUsageDescription` key is removed (the app only asks "while in use").
+  iOS Fastlane sets `BYPASS_PERMISSION_LOCATION_ALWAYS=1` before Swift package resolution and archive;
+  CocoaPods applies the equivalent geolocator flag and `PERMISSION_LOCATION_WHENINUSE=1` with
+  `PERMISSION_LOCATION=0`. Local SPM builds also require `BYPASS_PERMISSION_LOCATION_ALWAYS=1`
+  in the build environment. After changing this flag, clear DerivedData so the Swift package manifest
+  is evaluated again. Native acceptance must verify the next signed IPA and App Store processing
+  for the ITMS-90683 warning reported on TestFlight 2.1.0 (156).
 - [Planned] **In-app control**: a Profile switch "Save location with expenses" (default on for LV3/VIP, off turns off capture without revoking the OS permission), and a way to strip saved coordinates from past transactions.
 
 ## Legal & Account Management
@@ -106,7 +112,27 @@ The user approved SDK persistence cleanup before the next account signs in on 20
 
 A device marker is persisted before SDK cleanup and removed after success. Failed cleanup keeps syncing paused and returns a retry outcome. Login routing waits for the serialized transition and successful cleanup. Account initialization recovers an interrupted cleanup before fetching or uploading. A change in Hive ownership also clears SDK persistence before loading the new account.
 
-The pinned FlutterFire 7.1.0 Android/iOS plugins remove the cached native instance after successful termination. Subsequent operations resolve through the service after persistence is cleared. Device tests must verify real native operations after cleanup, repeated account changes, pending offline writes and interrupted cleanup.
+The locked FlutterFire 7.3.0 Android/iOS plugins remove the cached native instance after successful termination. Subsequent operations resolve through the service after persistence is cleared. Device tests must verify real native operations after cleanup, repeated account changes, pending offline writes and interrupted cleanup.
+
+A completed native cache cleanup is reused only within the current process, until any access through
+FirestoreSyncService or FinancialCommandRemote invalidates that proof. A persisted unfinished-cleanup
+marker always forces recovery. Restarting the app also discards the in-memory proof. Guest Hive data
+is still cleared on account adoption. Sign-out errors propagate, and the auth repository must confirm
+that no Firebase user remains before cleanup can finish.
+
+Cleanup uses a non-dismissible bottom sheet with three progress groups: device data, temporary cache
+and sign-in session. Rows complete from service stage changes. The small bin/paper animation does not
+delay the service or claim a numeric percentage. The Close submit button is enabled only after cleanup
+finishes. Failure exposes Retry while Close stays disabled. After 15 seconds the sheet explains the
+longer wait; after 45 seconds it suggests reopening the app to recover from the persisted checkpoint.
+A time threshold never unlocks another account or launches concurrent cleanup while native work remains
+unresolved. Reduced motion replaces flying paper with immediate state changes.
+
+The performance targets proposed for native measurement are p95 <= 2 seconds from logout to guest
+for a small ledger (online and offline), and p95 <= 250 ms for the cleanup preparation portion of opening
+login after successful logout. Authentication, OTP and the first account-data pull are measured separately.
+These are targets awaiting device measurement. Large ledgers additionally need Hive clear/compact and
+frame responsiveness checks.
 
 ```mermaid
 sequenceDiagram
@@ -121,9 +147,10 @@ sequenceDiagram
     App->>SDK: clearPersistence()
     alt Cleanup succeeds
         App->>App: Remove marker
-        App->>Auth: Sign out A
+        App->>Auth: Sign out A and verify no current user
+        Auth-->>App: Verified signed out
         U->>App: Open login
-        App->>SDK: Ensure persistence is clear
+        App->>App: Reuse clean proof or recover interrupted cleanup
         App->>U: Display login
     else Cleanup fails
         App->>U: Retry message
@@ -131,4 +158,4 @@ sequenceDiagram
     end
 ```
 
-Acceptance checks cover coalesced concurrent cleanup, persisted retry after failure, keeping A signed in until cleanup finishes, empty local records after failed cleanup, a successful logout retry and blocked login navigation after failed preparation. Unit/widget tests exercise these with doubles. Device verification must inspect the real SDK cache and B's first read/write after cleanup, online and offline. clearPersistence drops cached data and pending writes without guaranteeing forensic secure erasure.
+Acceptance checks cover a disabled Close button during hung native work, long-wait guidance, retained router state, responsive sheets across CcReferenceWindows, repeated-cleanup timer reset, reuse invalidation after client access, rejected sign-out failures, coalesced concurrent cleanup, persisted retry after failure, keeping A signed in until cleanup finishes, empty local records after failed cleanup, a successful logout retry and blocked login navigation after failed preparation. Unit/widget tests exercise these with doubles. Device verification must inspect the real SDK cache and B's first read/write after cleanup, online and offline. clearPersistence drops cached data and pending writes without guaranteeing forensic secure erasure.

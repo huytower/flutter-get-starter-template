@@ -1,14 +1,12 @@
-import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
-import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:message/export_message.dart';
 
 import '../get_x/account_cleanup_controller.dart';
+import 'account_cleanup_sheet.dart';
 
-/// Keeps router state mounted during logout and defers first mount until recovery.
+/// Keeps the router mounted while a non-dismissible cleanup sheet covers it.
 class AccountCleanupGate extends StatelessWidget {
   const AccountCleanupGate({
     super.key,
@@ -17,6 +15,7 @@ class AccountCleanupGate extends StatelessWidget {
     required this.retry,
     required this.child,
   });
+
   final ValueListenable<AccountCleanupStage> progress;
   final Future<void> Function() recover;
   final Future<void> Function() retry;
@@ -28,84 +27,70 @@ class AccountCleanupGate extends StatelessWidget {
     dispose: (state) => state.controller?.onDelete(),
     init: AccountCleanupController(progress, recover, retry),
     builder: (controller) {
-      final stage = controller.stage.value;
-      final hasFailed =
-          controller.hasFailed.value || stage == AccountCleanupStage.failed;
       final hasBlocking =
-          !controller.hasInitialized.value ||
-          controller.hasRunning.value ||
-          hasFailed ||
-          stage != AccountCleanupStage.idle;
+          !controller.hasInitialized.value || controller.hasSheetVisible.value;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          NavigationNotification(
+            canHandlePop: controller.hasBlocking || controller.hasRouterBack,
+          ).dispatch(context);
+        }
+      });
       return PopScope(
         canPop: !hasBlocking,
         child: Stack(
+          fit: StackFit.expand,
           children: [
             if (controller.hasInitialized.value)
-              Offstage(offstage: hasBlocking, child: child),
-            if (hasBlocking)
+              ExcludeSemantics(
+                excluding: hasBlocking,
+                child: ExcludeFocus(
+                  excluding: hasBlocking,
+                  child: IgnorePointer(
+                    ignoring: hasBlocking,
+                    child: NotificationListener<NavigationNotification>(
+                      onNotification: (notification) {
+                        controller.hasRouterBack = notification.canHandlePop;
+                        NavigationNotification(
+                          canHandlePop:
+                              controller.hasBlocking ||
+                              notification.canHandlePop,
+                        ).dispatch(context);
+                        return true;
+                      },
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            if (hasBlocking) ...[
               Positioned.fill(
-                child: Material(
-                  color: context.ccColorScheme.surface,
-                  child: CcSideSafeArea(
-                    padVertical: true,
-                    child: Center(
-                      child: CcMaxWidth.content(
-                        child: Padding(
-                          padding: EdgeInsets.all(context.respPadding(24)),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (!hasFailed) const CircularProgressIndicator(),
-                              const CcSpaceLG(),
-                              CcText(
-                                el.tr(_message(stage, hasFailed)),
-                                textStyle: context.ccTextTheme.bodyLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                              if (controller.hasWaitingLong.value &&
-                                  !hasFailed) ...[
-                                const CcSpaceMD(),
-                                CcText(
-                                  el.tr(PrjLocaleKeys.account_cleanup_waiting),
-                                  textStyle: context.ccTextTheme.bodyMedium,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                              if (hasFailed &&
-                                  !controller.hasRunning.value) ...[
-                                const CcSpaceLG(),
-                                TextButton(
-                                  onPressed: controller.retryCleanup,
-                                  child: Text(
-                                    el.tr(PrjLocaleKeys.account_cleanup_retry),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
+                child: ModalBarrier(
+                  key: const ValueKey('account_cleanup_barrier'),
+                  dismissible: false,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.scrim.withValues(alpha: .45),
+                ),
+              ),
+              Positioned.fill(
+                child: DisplayFeatureSubScreen(
+                  anchorPoint: Offset.zero,
+                  child: SafeArea(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: AccountCleanupSheet(controller: controller),
                       ),
                     ),
                   ),
                 ),
               ),
+            ],
           ],
         ),
       );
     },
   );
-
-  String _message(AccountCleanupStage stage, bool hasFailed) {
-    if (hasFailed) return PrjLocaleKeys.account_cleanup_failed;
-    return switch (stage) {
-      AccountCleanupStage.idle ||
-      AccountCleanupStage.saving => PrjLocaleKeys.account_cleanup_preparing,
-      AccountCleanupStage.localData => PrjLocaleKeys.account_cleanup_local,
-      AccountCleanupStage.stopping => PrjLocaleKeys.account_cleanup_stopping,
-      AccountCleanupStage.persistence => PrjLocaleKeys.account_cleanup_cache,
-      AccountCleanupStage.signingOut =>
-        PrjLocaleKeys.account_cleanup_signing_out,
-      AccountCleanupStage.failed => PrjLocaleKeys.account_cleanup_failed,
-    };
-  }
 }

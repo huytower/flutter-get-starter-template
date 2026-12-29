@@ -41,6 +41,15 @@
     "startup": "The app could not start safely. Please reopen it."
   },
   "account_cleanup": {
+    "close": "Close",
+    "device_data": "Data on this device",
+    "temporary_data": "Temporary cache",
+    "session": "Sign-in session",
+    "completed": "You have signed out safely",
+    "ready": "Ready for your next sign-in.",
+    "taking_longer": "This step is taking longer than usual.",
+    "keep_open": "Please keep the app open.",
+    "recovery_hint": "If this continues, close and reopen the app to resume cleanup safely.",
     "waiting": "Please wait…",
     "retry": "Try again",
     "failed": "Account cleanup could not finish.",
