@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:catcher_2/catcher_2.dart';
 import 'package:cc_micro_features/features/auth/domain/auth_failures.dart';
 import 'package:cc_micro_features/features/auth/domain/phone_auth_status.dart';
 import 'package:cc_micro_features/features/auth/domain/repositories/auth_repository.dart';
@@ -84,35 +83,18 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<CcUserEntity, CcFailure>> signInWithApple() async {
-    'signInWithApple started'.Log('FirebaseAuthRepositoryImpl');
     final credResult = await _getAppleCredential();
 
     return credResult.when(
       (apple) async {
-        'Apple credential acquired successfully, signing in with Firebase credential'
-            .Log('FirebaseAuthRepositoryImpl');
         final signInResult = await _signInWithCredential(apple.credential);
-        if (signInResult.isError()) {
-          final failure = signInResult.tryGetError()!;
-          'signInWithCredential error: ${failure.message}'.Log(
-            'FirebaseAuthRepositoryImpl',
-          );
-          Catcher2.reportCheckedError(
-            Exception('Apple Sign-In Firebase Auth error: ${failure.message}'),
-            StackTrace.current,
-          );
-          return signInResult;
-        }
+        if (signInResult.isError()) return signInResult;
         return _applyAppleFullName(
           signInResult.tryGetSuccess()!,
           apple.fullName,
-          flow: 'signIn',
         );
       },
       (failure) {
-        'signInWithApple failed at credential stage: ${failure.message}'.Log(
-          'FirebaseAuthRepositoryImpl',
-        );
         return Error(failure);
       },
     );
@@ -127,9 +109,8 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
   /// Best effort: a failure to store the name must never fail the sign-in.
   Future<Result<CcUserEntity, CcFailure>> _applyAppleFullName(
     CcUserEntity signedIn,
-    String? receivedName, {
-    required String flow,
-  }) async {
+    String? receivedName,
+  ) async {
     // Apple sends the name once. A name kept from an earlier attempt that never
     // reached the account (sign-in failed/cancelled after Apple answered) is
     // used when this response carries none.
@@ -141,22 +122,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
     final hasAccountName = (_firebaseAuth.currentUser?.displayName ?? '')
         .trim()
         .isNotEmpty;
-    '[AppleName] flow=$flow isNewUser=$_lastIsNewUser | Apple sent a name: $appleSentName | name available (incl. kept): $hasAppleName | account already has a name: $hasAccountName'
-        .Log('FirebaseAuthRepositoryImpl');
-    // A RETURNING user (existing account) never gets a name or email from
-    // Apple — that is Apple's documented behaviour, not a fault, so it is only
-    // logged locally. Slack is reserved for the real anomaly: a brand-new
-    // Apple authorization (new account / newly linked provider) that came back
-    // with no name, and no name kept from an earlier attempt either.
-    if (!hasAppleName && !hasAccountName && _lastIsNewUser == true) {
-      _reportAppleNameDiagnostics(
-        stage: 'first-auth-without-name',
-        flow: flow,
-        user: _firebaseAuth.currentUser,
-        entity: signedIn,
-        appleSentName: appleSentName,
-      );
-    }
     if (!hasAppleName) return Success(signedIn);
     try {
       final user = _firebaseAuth.currentUser;
@@ -169,21 +134,9 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
       await user.reload();
       await _clearPendingAppleName();
       final refreshed = _firebaseAuth.currentUser ?? user;
-      '[AppleName] Saved the Apple name to the account'.Log(
-        'FirebaseAuthRepositoryImpl',
-      );
       final mapped = _mapFirebaseUserToEntity(refreshed);
       return Success(mapped);
-    } catch (e, stack) {
-      // Reported (not just logged) so a name that silently fails to save shows
-      // up in Crashlytics instead of leaving the profile blank.
-      Catcher2.reportCheckedError(
-        Exception(
-          '[AppleName] Could not store the Apple full name | flow=$flow '
-          'isNewUser=$_lastIsNewUser | error=$e',
-        ),
-        stack,
-      );
+    } catch (_) {
       return Success(signedIn);
     }
   }
@@ -228,56 +181,8 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
     } catch (_) {}
   }
 
-  /// Presence flags of the last Apple credential's name parts (never the
-  /// values), kept only for [_reportAppleNameDiagnostics].
-  String _lastAppleNameFlags = 'n/a';
-
-  /// Whether the last Firebase sign-in created a new account, or the last link
-  /// attached a provider for the first time. Null when unknown. Separates a
-  /// first Apple authorization (name expected) from a returning user (Apple
-  /// never resends the name).
-  bool? _lastIsNewUser;
-
-  /// Sends a PRIVACY-SAFE trace to the crash Slack channel (through the
-  /// existing Catcher2 handler) so a missing Apple name can be diagnosed on a
-  /// real device. It carries only yes/no flags and provider ids — never the
-  /// name, email, phone or uid.
-  void _reportAppleNameDiagnostics({
-    required String stage,
-    required String flow,
-    required firebase_auth.User? user,
-    required CcUserEntity entity,
-    required bool appleSentName,
-  }) {
-    try {
-      bool has(String? v) => (v ?? '').trim().isNotEmpty;
-      final providers = user?.providerData ?? const [];
-      final report = [
-        '[AppleName][Diag] stage=$stage',
-        'flow=$flow isNewUser=$_lastIsNewUser',
-        'appleSentName=$appleSentName ($_lastAppleNameFlags)',
-        'user.displayName=${has(user?.displayName)}',
-        'user.photoURL=${has(user?.photoURL)}',
-        'providers=${providers.map((p) => p.providerId).join(',')}',
-        'providerDisplayName=${providers.map((p) => '${p.providerId}:${has(p.displayName)}').join(',')}',
-        'entity.firstName=${has(entity.firstName)}',
-        'entity.lastName=${has(entity.lastName)}',
-        'entity.avatar=${has(entity.avatarUrl)}',
-        'accountAgeSec=${user?.metadata.creationTime == null || user?.metadata.lastSignInTime == null ? -1 : user!.metadata.lastSignInTime!.difference(user.metadata.creationTime!).inSeconds}',
-        'ts=${DateTime.now().millisecondsSinceEpoch}',
-      ].join(' | ');
-      Catcher2.reportCheckedError(Exception(report), StackTrace.current);
-    } catch (_) {
-      // Diagnostics must never affect the sign-in.
-    }
-  }
-
   /// Joins the given/family name Apple returned; null when Apple sent none.
   String? _appleFullName(AuthorizationCredentialAppleID credential) {
-    _lastAppleNameFlags =
-        'email=${(credential.email ?? '').trim().isNotEmpty} '
-        'given=${(credential.givenName ?? '').trim().isNotEmpty} '
-        'family=${(credential.familyName ?? '').trim().isNotEmpty}';
     final parts = [
       credential.givenName,
       credential.familyName,
@@ -309,10 +214,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
     try {
       final hasAvailable = await SignInWithApple.isAvailable();
       if (!hasAvailable) {
-        final err = Exception(
-          '[AppleSignInTrace] Step 1: SignInWithApple.isAvailable() returned FALSE on this device',
-        );
-        Catcher2.reportCheckedError(err, StackTrace.current);
         return const Error(
           CcUnauthorizedFailure(
             'Apple Sign-In is not supported on this device',
@@ -334,10 +235,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
       );
 
       if (appleCredential.identityToken == null) {
-        final err = Exception(
-          '[AppleSignInTrace] Step 2: Apple identityToken is NULL in response',
-        );
-        Catcher2.reportCheckedError(err, StackTrace.current);
         return const Error(CcUnknownFailure('Apple identity token missing'));
       }
 
@@ -355,21 +252,15 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
         fullName: fullName,
         authorizationCode: appleCredential.authorizationCode,
       ));
-    } on SignInWithAppleAuthorizationException catch (e, stack) {
+    } on SignInWithAppleAuthorizationException catch (e) {
       if (e.code == AuthorizationErrorCode.canceled) {
         return const Error(AuthCancelledFailure());
       }
-      final traceErr = Exception(
-        '[AppleSignInTrace] Authorization Failed | Code: ${e.code} | Message: ${e.message}',
-      );
-      Catcher2.reportCheckedError(traceErr, stack);
       if (e.code == AuthorizationErrorCode.unknown) {
         return const Error(AppleVerificationFailure());
       }
       return Error(CcServerFailure('Apple Sign-In failed: ${e.message}'));
-    } catch (e, stack) {
-      final traceErr = Exception('[AppleSignInTrace] Unexpected Error: $e');
-      Catcher2.reportCheckedError(traceErr, stack);
+    } catch (e) {
       return Error(
         CcUnknownFailure('An error occurred during Apple authentication: $e'),
       );
@@ -485,7 +376,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
         credential,
       );
       final user = userCredential.user;
-      _lastIsNewUser = userCredential.additionalUserInfo?.isNewUser;
 
       return switch (user) {
         firebase_auth.User u => Success(_mapFirebaseUserToEntity(u)),
@@ -514,11 +404,7 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
     return credResult.when((apple) async {
       final linked = await _linkWithCredential(apple.credential);
       if (linked.isError()) return linked;
-      return _applyAppleFullName(
-        linked.tryGetSuccess()!,
-        apple.fullName,
-        flow: 'link',
-      );
+      return _applyAppleFullName(linked.tryGetSuccess()!, apple.fullName);
     }, (failure) => Error(failure));
   }
 
@@ -914,8 +800,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
       }
       final userCredential = await current.linkWithCredential(credential);
       final user = userCredential.user ?? current;
-      // A successful link attaches the provider for the first time.
-      _lastIsNewUser = true;
 
       return Success(_mapFirebaseUserToEntity(user));
     } on firebase_auth.FirebaseAuthException catch (e) {
@@ -927,8 +811,6 @@ class FirebaseAuthRepositoryImpl implements AuthRepository {
             credential,
           );
           final newUser = newCredential.user;
-          // Switched to an existing account: a returning user.
-          _lastIsNewUser = false;
           if (newUser != null) {
             return Success(_mapFirebaseUserToEntity(newUser));
           }
