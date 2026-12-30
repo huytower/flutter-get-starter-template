@@ -49,6 +49,7 @@ other currencies are display conversions only. Undo does not remove this currenc
     - **Transfer (Điều chuyển)**: two linked legs (out/in) between wallets. Started from the wallet area (transfer sheet), not from a Transaction tab. Excluded from income/expense reports.
     - **Investment (Đầu tư)**: *Chi ra* (capital contribution, two linked legs from a liquid wallet to the investment position) and *Thu vào* (return/profit).
     - **Debt/Loan (Vay/Nợ)**: Borrow, Lend, Repay, Collect — each tagged with its liability record.
+      See the [manual Borrow/Lend settlement rule](wallets-investments-debt.md#manual-borrow-and-lend-allow-settlements-above-the-outstanding-balance).
     - **Emergency Fund**: not a transaction type. The Emergency Fund is a wallet; using it is an ordinary expense or transfer from that wallet.
 - **Correcting entries**: income, expense, debt/loan and investment entries can be edited only within **30 days** of their date. Transfers cannot be edited. Deletes are soft deletes.
   - **Soft delete, synced.** A deleted transaction keeps a `deletedAt` stamp and is marked pending, so the delete

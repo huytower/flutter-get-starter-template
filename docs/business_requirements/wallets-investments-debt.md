@@ -17,18 +17,43 @@ Wallet types and lifecycle, debt and lending, investment ROI and Emergency Fund 
 - **Lend Sub-segment**: **Lend (Cho vay)** — outgoing principal; **Collect (Thu nợ)** — incoming repayments.
 - **Liability Sub-segment**: **Borrow (Đi vay)** — incoming principal; **Repay (Trả nợ)** — outgoing payments.
 - **Outstanding balance**: always derived from linked transactions, never stored.
-- **Manual Borrow and Lend forms**: record the actual amount. A repayment or
-  collection may exceed the outstanding balance, and further entries are allowed
-  at zero or after an overpayment. Outgoing repayments and loans still require
-  sufficient funds in the selected wallet. This applies to the current sync path.
-  The [planned server cutover](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md)
-  still enforces its principal and settlement limits.
 - **Repayment methods**: installment schedule (due date + amount per period) or lump sum (one final due date).
 - **Reminders** (optional per record, 09:00 local): installment — 1 day before each due date; lump sum — 30 days, 7 days and 1 day before the final due date.
 
-Acceptance check: record Borrow 5M → Repay 4M → Repay 10M → Borrow 1M →
-Repay 100M in a funded wallet and confirm each entry in the report. Repeat with
-Lend and Collect. Each entry keeps its amount and transaction direction.
+### Manual Borrow and Lend allow settlements above the outstanding balance
+
+The manual **Borrow / Repay** and **Lend / Collect** forms record the actual amount
+entered for the selected liability and wallet. Each liability can have multiple
+principal and settlement entries in any order. Repay and Collect accept amounts
+below, equal to, or greater than the outstanding balance. A zero or negative
+outstanding balance still allows another entry in either direction.
+
+Outstanding balance is calculated from the linked entries for display. It must
+never disable submission, trigger a validation error, cap the saved amount, or
+filter out an otherwise selectable liability in these two forms. Apply this
+rule both to the submit button and to the parameters passed to
+`RecordLiabilityPaymentUseCase`. The form controllers omit
+`outstandingBalance`, the optional validation ceiling. They still pass the
+settlement direction so Repay debits the wallet and Collect credits it. Outgoing
+Repay and Lend entries require sufficient wallet funds. Existing amount,
+currency, and date validation continue to apply.
+
+This rule covers manual entries on the current sync path. The
+[Financial Assistant](financial-assistant.md) supplies its own settlement
+ceiling. The [planned Financial Commands cutover](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md)
+still enforces principal and settlement limits on the server. Reconcile that
+contract with this rule before enabling Financial Commands for the manual forms.
+
+**Regression checks**
+
+- In a funded wallet, record Borrow 5M → Repay 4M → Repay 10M → Borrow 1M →
+  Repay 100M against the same liability. Repeat with Lend and Collect. Every
+  entry must appear in the report with its original amount and direction.
+- With the selected liability at zero or already overpaid, confirm the form can
+  still submit another positive amount. With insufficient wallet funds, confirm
+  an outgoing Repay or Lend is rejected for insufficient funds.
+- Run the [liability payment simulation](../../modules/domain_features/test/features/liability/record_liability_payment_simulation_test.dart)
+  when changing either form, the shared payment use case, or the sync path.
 
 ## Emergency Fund ((LV3 and ebook viewed) or VIP)
 **Emergency Fund ("Quỹ dự phòng khẩn cấp")**
