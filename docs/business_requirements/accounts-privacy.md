@@ -45,16 +45,14 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
 | Use | When | What is kept | Where it goes |
 |---|---|---|---|
 | Currency suggestion | First launch, only while the currency is still "detected" (not chosen by the user) | The **country code** only (device setting) | Stays on the device; coordinates are not kept |
-| Nearby-place suggestion ([§6](smart-entry.md#ai-integration)) | Expense tab active in the foreground, **only for LV3 or VIP**, with location permission and a sufficiently accurate fix for the 150 m rule | **Approximate permission only on Android**; iOS retains the precision allowed by its while-in-use permission. Fresh usable coordinates may be saved with a new manually submitted expense | Stored with the transaction in Hive, and for signed-in users **uploaded to Firestore** (`users/{uid}/transactions`) like the rest of the transaction; deleted with the transaction / account. Guests: device only |
+| Location-based suggestion ([§6](smart-entry.md#ai-integration)) | Opening the Expense form, **only for users with AI Smart Entry access (LV3 or VIP)** | The **precise** coordinates (latitude/longitude, high accuracy) saved on each new **expense** made while a fix is available | Stored with the transaction in Hive, and for signed-in users **uploaded to Firestore** (`users/{uid}/transactions`) like the rest of the transaction; deleted with the transaction / account. Guests: device only |
 
 - **Offline launch**: first launch uses USD without requesting location. Location-based permission requests wait until connectivity returns. A currency change requires a usable live or cached exchange rate.
 - **Permission**: the OS "while using the app" location prompt appears the first time a position is needed (first currency detection or the first Expense form for an LV3/VIP user). Denying it is fully supported: no coordinates are saved, the currency falls back to the device region, and location suggestions are off. There is no separate in-app switch today; the user manages it in the device Settings.
 - **Purpose**: location is used only for the two features above. It is not used for ads, analytics or sharing with third parties, and is never sent to Gemini.
-- **Android minimum scope (31/12/2026)**: only `ACCESS_COARSE_LOCATION` is granted; manifest merger removal markers exclude fine and background location, including permissions from dependencies. The shared device service's high-accuracy request cannot override Android's permission ceiling. iOS keeps its while-in-use permission. Historical precise coordinates and existing account sync are unchanged.
-- **Storage**: reuse Hive transaction `lat/lng` and Firestore backup. Fix timestamp/accuracy stay in memory for validity checks, without a separate location cache or telemetry. No extra label is added to the UI. Denial, expiry or missing permission prevents attaching a new fix; editing an existing expense preserves its historical location.
 
 **Required disclosures (must be true before each store release):**
-- [Done locally] **In-app Privacy Policy** (`assets/legal/privacy_policy.html`, updated 31/12/2026, Vietnamese and English): country detection (only country code kept on device) and expense location (Android approximate; iOS permission-dependent; historical precise records retained). LV3/VIP expense coordinates stay in Hive and signed-in account backup, are deleted with the transaction/account, and are not used for ads/tracking or sent to AI. Keep the publicly hosted policy in sync before release; this repository update does not deploy it.
+- [Done] **In-app Privacy Policy** (`assets/legal/privacy_policy.html`, updated 26/11/2026, Vietnamese and English): two location rows — country detection (only the country code kept, on the device) and precise location attached to expenses (LV3/VIP, stored with the expense, backed up to the user's cloud account, deleted with the transaction or account, not used for ads/tracking, not shared, never sent to AI); the rights section says new expenses carry no coordinates once the location permission is off. Keep it in sync with the table above whenever location use changes.
 - [Partial] **Release blocker.** **App Store privacy label** and **Google Play Data safety** form: the full answers
   (every data type, linked or not, purpose, optional/required, no tracking, nothing shared) are in
   [`docs/STORE_PRIVACY_LABELS.md`](../STORE_PRIVACY_LABELS.md). Left to do by hand in the store consoles: enter them, and give Play the
@@ -76,43 +74,6 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
   in the build environment. After changing this flag, clear DerivedData so the Swift package manifest
   is evaluated again. Native acceptance must verify the next signed IPA and App Store processing
   for the ITMS-90683 warning reported on TestFlight 2.1.0 (156).
-### Nearby-place suggestion sequence and acceptance
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant F as Expense form
-    participant L as OS location
-    participant H as Hive history
-    U->>F: Open Expense tab (LV3/VIP)
-    F->>L: Request foreground location (Android coarse only)
-    L-->>F: Permission outcome and fresh fix
-    alt Granted, fresh and usable
-        F->>H: Read expense history (three preceding months through now)
-        F->>F: Match within 150 m including current fix uncertainty
-        F->>F: Rank due monthly habit, frequency and local hour
-        F-->>U: One single-line chip if one habit wins
-        U->>F: Review and save
-        F->>L: Recheck permission
-        F->>H: Save with still-valid coordinates, or without location
-        Note over H: Existing signed-in backup syncs the transaction
-    else Denied, stale, ambiguous or unavailable
-        F-->>U: Normal entry and other suggestions remain usable
-    end
-    Note over F,L: Pause, tab exit and account change invalidate pending results
-```
-
-Acceptance: merged Android manifest grants coarse but no fine/background permission; denial and
-disabled services do not block saving; never widen the 150 m radius for coarse fixes; calendar day,
-frequency and time rank one winner and equal competing habits yield no match; reject invalid, stale
-or imprecise fixes (accuracy >150 m, or distance + accuracy >150 m);
-suppress results after pause/tab exit/account change; permission revoked before Save yields no new
-coordinates; historical/iOS coordinates survive edits and sync; no extra UI label. Unit tests cover fix
-validation and nearby-place ranking, including home electricity on Jan 1, home water on Jan 2 and
-coffee at a cafe 200 m away. Coarse permission and historical coordinates without accuracy metadata
-cannot guarantee this separation on devices. Signed-device, merged-AAB and console checks remain release acceptance.
-See [store declarations](../STORE_PRIVACY_LABELS.md) for the transition.
-
 - [Planned] **In-app control**: a Profile switch "Save location with expenses" (default on for LV3/VIP, off turns off capture without revoking the OS permission), and a way to strip saved coordinates from past transactions.
 
 ## Legal & Account Management

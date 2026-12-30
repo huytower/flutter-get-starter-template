@@ -37,12 +37,13 @@ extension _ExpenseSuggestionActions on ExpenseFormController {
   }
 
   Future<void> _doRefreshLocationSuggestion() async {
-    if (!_canUseLocation || _locationSuggestionLoaded) return;
+    if (_locationSuggestionLoaded) return;
     _locationSuggestionLoaded = true;
 
     locationMatchSuggestion.value = null;
     _lastLocationMatch = null;
-    _currentPosition = null;
+    _currentLat = null;
+    _currentLng = null;
     billMatchSuggestion.value = null;
     _lastBillMatch = null;
     final billLoad = _loadMonthlyBillSuggestion();
@@ -76,22 +77,22 @@ extension _ExpenseSuggestionActions on ExpenseFormController {
       await applyMerchantMatch(merchantMatch);
       return;
     }
-    final locationMatch = locationMatchSuggestion.value;
-    if (locationMatch != null) {
-      await applyLocationMatch(locationMatch);
+    final billMatch = billMatchSuggestion.value;
+    if (billMatch != null) {
+      await applyBillMatch(billMatch);
       return;
     }
-    final billMatch = billMatchSuggestion.value;
-    if (billMatch != null) await applyBillMatch(billMatch);
+    final locationMatch = locationMatchSuggestion.value;
+    if (locationMatch != null) await applyLocationMatch(locationMatch);
   }
 
   void _doDismissActiveSuggestion() {
     if (merchantMatchSuggestion.value != null) {
       dismissMerchantMatch();
-    } else if (locationMatchSuggestion.value != null) {
-      dismissLocationMatch();
-    } else {
+    } else if (billMatchSuggestion.value != null) {
       dismissBillMatch();
+    } else {
+      dismissLocationMatch();
     }
   }
 

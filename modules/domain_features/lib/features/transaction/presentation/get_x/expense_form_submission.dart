@@ -5,22 +5,6 @@ extension _ExpenseFormSubmission on ExpenseFormController {
     if (hasSubmitting.value || !canSubmit) return;
     hasSubmitting.value = true;
 
-    final revision = accountRevision;
-    final position = _currentPosition;
-    final hasLocation =
-        !hasEditing &&
-        _canUseLocation &&
-        AreaLocationPolicy.hasUsablePosition(position, DateTime.now()) &&
-        await _locationAccess.hasPermission();
-    if (revision != accountRevision || isClosed) return;
-    final savedPosition =
-        hasLocation &&
-            _canUseLocation &&
-            identical(position, _currentPosition) &&
-            AreaLocationPolicy.hasUsablePosition(position, DateTime.now())
-        ? position
-        : null;
-
     final categoryId = selectedCategory.value?.id ?? '';
     final categoryLabel = selectedBudget.value != null
         ? selectedBudget.value!.name
@@ -64,8 +48,8 @@ extension _ExpenseFormSubmission on ExpenseFormController {
               walletId: selectedWalletId.value ?? '',
               note: composeNote(),
               date: date.value,
-              lat: savedPosition?.latitude,
-              lng: savedPosition?.longitude,
+              lat: _currentLat,
+              lng: _currentLng,
             ),
           );
     hasSubmitting.value = false;

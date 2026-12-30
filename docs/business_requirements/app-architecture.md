@@ -109,7 +109,7 @@ The architecture below describes the current implementation until cutover.
 | **Device settings** | Theme, reminders, tutorial seen, first-launch stamp, AI consent, detected region. Local only. | [Done] |
 | **Wallet (Nguồn Tiền)** | Cash, bank, e-wallet, emergency fund, investment position. | [Done] |
 | **Category / Category group** | Classification for expense, income, investment, debt/loan. | [Done] |
-| **Transaction (Phiếu Thu/Chi)** | Income, expense, transfer legs, investment legs, debt legs; optional foreground expense location (new Android fixes approximate; historical/iOS precision retained), stored in existing Hive `lat/lng` and synced, see [§5 Privacy](accounts-privacy.md#privacy-location-data); soft delete. | [Done] |
+| **Transaction (Phiếu Thu/Chi)** | Income, expense, transfer legs, investment legs, debt legs; optional precise GPS fix on expenses (synced, see [§5 Privacy](accounts-privacy.md#privacy-location-data)); soft delete. | [Done] |
 | **Budget limit (Ngân Sách)** | Perpetual monthly limit per category, with fixed-price flag. | [Done] |
 | **Liability** | Borrow/lend record with installment schedule or final due date. | [Done] |
 | **Reconciliation (Kiểm Toán)** | Book vs. actual record, one per audit cycle, with per-wallet allocations and adjustment ids. It is also the cycle snapshot: there is no separate "weekly snapshot" entity, by design. | [Done] |

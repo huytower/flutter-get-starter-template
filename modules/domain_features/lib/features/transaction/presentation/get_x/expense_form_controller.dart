@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
+import 'package:cc_sdk_data/export_cc_sdk_data.dart';
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/contracts/guideline_provider.dart';
 import 'package:domain_features/core/contracts/user_level_provider.dart';
@@ -19,7 +20,6 @@ import '../../../../core/constant/currency_constants.dart';
 import '../../../../core/constant/money_constants.dart';
 import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/di/di.dart';
-import '../../../../core/location/area_location_policy.dart';
 import '../../../../core/location/online_location_access.dart';
 import '../../../../core/presentation/helper/budget_over_limit_helper.dart';
 import '../../../../core/suggestion/location_suggestion_helper.dart';
@@ -109,7 +109,6 @@ class ExpenseFormController extends TransactionFormController
 
   @override
   void onTabActivated() {
-    _hasLocationTabActive = true;
     loadSuggestions();
     refreshTimeBasedSuggestion();
     refreshLocationSuggestion();
@@ -118,8 +117,6 @@ class ExpenseFormController extends TransactionFormController
 
   @override
   void onTabDeactivated() {
-    _hasLocationTabActive = false;
-    _invalidateLocationRequest();
     super.onTabDeactivated();
     hideSuggestionsWhileInactive();
   }
@@ -151,10 +148,8 @@ class ExpenseFormController extends TransactionFormController
     null,
   );
 
-  CcGeoPosition? _currentPosition;
-  bool _hasLocationTabActive = false;
-  int _locationRequestRevision = 0;
-  Timer? _locationExpiryTimer;
+  double? _currentLat;
+  double? _currentLng;
 
   TransactionEntity? _lastLocationMatch;
   TransactionEntity? _lastBillMatch;
@@ -195,7 +190,6 @@ class ExpenseFormController extends TransactionFormController
 
   @override
   void onClose() {
-    _invalidateLocationRequest();
     _merchantMatchDebounce?.cancel();
     noteController.removeListener(_onNoteChanged);
     categoryScrollController.dispose();
@@ -215,8 +209,6 @@ class ExpenseFormController extends TransactionFormController
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       _refreshLocationSuggestionIfMoved();
-    } else {
-      _invalidateLocationRequest();
     }
   }
 
@@ -233,18 +225,18 @@ class ExpenseFormController extends TransactionFormController
         hintKey: PrjLocaleKeys.transaction_merchant_match_hint,
       );
     }
-    if (locationMatch != null) {
-      return SmartSuggestion(
-        match: locationMatch,
-        icon: Icons.place,
-        hintKey: PrjLocaleKeys.transaction_location_match_hint,
-      );
-    }
     if (billMatch != null) {
       return SmartSuggestion(
         match: billMatch,
         icon: Icons.event_repeat,
         hintKey: PrjLocaleKeys.transaction_bill_match_hint,
+      );
+    }
+    if (locationMatch != null) {
+      return SmartSuggestion(
+        match: locationMatch,
+        icon: Icons.place,
+        hintKey: PrjLocaleKeys.transaction_location_match_hint,
       );
     }
     return null;
