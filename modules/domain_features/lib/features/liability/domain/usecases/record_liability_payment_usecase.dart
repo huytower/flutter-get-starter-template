@@ -36,9 +36,8 @@ class RecordLiabilityPaymentParams {
   /// such a liability is not in the repository, so this entity is used instead.
   final LiabilityEntity? listedLiability;
 
-  /// What is still owed on the liability, in its own currency, as the form
-  /// lists it. A settlement (repay / collect) may not exceed it; null skips
-  /// the check (no balance known).
+  /// Optional settlement ceiling in the liability's currency. Callers such as
+  /// the Assistant supply it. The Borrow and Lend forms record the actual amount.
   final int? outstandingBalance;
 
   const RecordLiabilityPaymentParams({

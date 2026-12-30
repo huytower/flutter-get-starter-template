@@ -66,7 +66,8 @@ class _LoginViewState extends State<_LoginView> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        // Paint the whole route, including insets, throughout push/pop.
+        backgroundColor: context.ccColorScheme.surface,
         appBar: CcGradientAppBar.create(
           context,
           title: const SizedBox.shrink(),
@@ -80,9 +81,17 @@ class _LoginViewState extends State<_LoginView> {
           ),
         ),
         body: SafeArea(
+          bottom: false,
           child: BlocBuilder<LoginBloc, LoginState>(
             builder: (context, state) {
               return CcGradientCardLayout(
+                padding: EdgeInsets.fromLTRB(
+                  context.respPadding(CcPaddingParams.PAGE_LG),
+                  context.respPadding(CcPaddingParams.PAGE_LG),
+                  context.respPadding(CcPaddingParams.PAGE_LG),
+                  context.respPadding(CcPaddingParams.PAGE_LG) +
+                      MediaQuery.paddingOf(context).bottom,
+                ),
                 maxWidth:
                     AuthTwoColumnBody.cardMaxWidth(context) ??
                     (CcContextExtension(context).hasPortrait

@@ -44,16 +44,18 @@ class AccountCleanupSheet extends StatelessWidget {
                         completedSteps: controller.completedSteps.value,
                         hasFailed: hasFailed,
                       ),
-                      const CcSpaceLG(),
-                      Semantics(
-                        liveRegion: true,
-                        child: CcText(
-                          el.tr(_message()),
-                          align: Alignment.center,
-                          textAlign: TextAlign.center,
-                          textStyle: context.ccTextTheme.bodyMedium,
+                      if (!hasCompleted) ...[
+                        const CcSpaceLG(),
+                        Semantics(
+                          liveRegion: true,
+                          child: CcText(
+                            el.tr(_message()),
+                            align: Alignment.center,
+                            textAlign: TextAlign.center,
+                            textStyle: context.ccTextTheme.bodyMedium,
+                          ),
                         ),
-                      ),
+                      ],
                       if (controller.hasWaitingLong.value) ...[
                         const CcSpaceSM(),
                         CcText(
@@ -99,8 +101,6 @@ class AccountCleanupSheet extends StatelessWidget {
 
   String _message() {
     if (controller.hasFailed.value) return PrjLocaleKeys.account_cleanup_failed;
-    if (controller.hasCompleted.value)
-      return PrjLocaleKeys.account_cleanup_ready;
     if (controller.hasWaitingLong.value) {
       return PrjLocaleKeys.account_cleanup_taking_longer;
     }

@@ -120,13 +120,21 @@ marker always forces recovery. Restarting the app also discards the in-memory pr
 is still cleared on account adoption. Sign-out errors propagate, and the auth repository must confirm
 that no Firebase user remains before cleanup can finish.
 
-Cleanup uses a non-dismissible bottom sheet with three progress groups: device data, temporary cache
-and sign-in session. Rows complete from service stage changes. The small bin/paper animation does not
+Cleanup uses a non-dismissible bottom sheet with two visible progress rows: temporary cache
+and sign-in session. Device-data cleanup remains an internal stage with its processing message.
+The device-data row and the extra ready-for-next-login sentence are omitted. Rows complete from
+service stage changes. The small bin/paper animation does not
 delay the service or claim a numeric percentage. The Close submit button is enabled only after cleanup
 finishes. Failure exposes Retry while Close stays disabled. After 15 seconds the sheet explains the
 longer wait; after 45 seconds it suggests reopening the app to recover from the persisted checkpoint.
 A time threshold never unlocks another account or launches concurrent cleanup while native work remains
 unresolved. Reduced motion replaces flying paper with immediate state changes.
+
+The approved cleanup artwork is `assets/lottie/account_cleanup.json`, with embedded raster layers
+preserving frosted translucent plastic, a silver aluminum rim and crumpled paper. A masked front lip
+places the falling paper behind the rim. The `loading` marker loops while cleanup runs, failure
+freezes the artwork, and completion selects the settled-paper frame immediately. The animation
+never delays cleanup or enables Close. Reduced motion shows static empty/completed states.
 
 The performance targets proposed for native measurement are p95 <= 2 seconds from logout to guest
 for a small ledger (online and offline), and p95 <= 250 ms for the cleanup preparation portion of opening

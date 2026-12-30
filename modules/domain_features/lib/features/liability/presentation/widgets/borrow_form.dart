@@ -21,7 +21,6 @@ import 'borrow_direction_toggle.dart';
 import 'borrow_due_date_details.dart';
 import 'borrow_submit_button.dart';
 import 'liability_repayment_method_section.dart';
-import 'outstanding_exceeded_hint.dart';
 
 class BorrowForm extends StatefulWidget {
   const BorrowForm({super.key});
@@ -125,9 +124,6 @@ class _BorrowFormState extends State<BorrowForm> {
       ],
       right: [
         BorrowAmountSection(controller, accentColor, _amountFieldKey),
-        Obx(
-          () => OutstandingExceededHint(visible: controller.exceedsOutstanding),
-        ),
         const CcSpaceSM(),
         Obx(() => _buildWalletSection(context, controller, accentColor)),
         const CcSpaceSM(),
@@ -223,13 +219,6 @@ class _BorrowFormState extends State<BorrowForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BorrowAmountSection(controller, accentColor, _amountFieldKey),
-              CcContentPadding(
-                child: Obx(
-                  () => OutstandingExceededHint(
-                    visible: controller.exceedsOutstanding,
-                  ),
-                ),
-              ),
               const CcSpaceSM(),
               Obx(() => _buildWalletSection(context, controller, accentColor)),
               const CcSpaceSM(),

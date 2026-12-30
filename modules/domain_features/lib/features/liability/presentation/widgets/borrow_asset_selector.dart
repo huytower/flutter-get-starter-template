@@ -11,7 +11,7 @@ import '../../../../core/budget/budget_name_helper.dart';
 import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
 import '../../../../core/presentation/widgets/ticket/ticket_titled_content.dart';
 import '../get_x/liability_base_form_controller.dart';
-import '../pages/liability_grid_page.dart';
+import '../pages/borrow_grid_page.dart';
 
 class BorrowAssetSelector extends StatelessWidget {
   final LiabilityBaseFormController controller;
@@ -74,7 +74,7 @@ class BorrowAssetSelector extends StatelessWidget {
         return CcContentPadding(
           child: CategoryCustomizeEmptyState(
             hint: el.tr(PrjLocaleKeys.liability_empty_state),
-            onCustomize: () => LiabilityGridPage.open(context, openAdd: true),
+            onCustomize: () => BorrowGridPage.open(context, openAdd: true),
           ),
         );
       }

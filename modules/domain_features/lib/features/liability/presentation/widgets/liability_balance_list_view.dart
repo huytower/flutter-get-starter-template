@@ -8,18 +8,16 @@ import 'package:message/export_message.dart';
 
 import '../../../../core/get_x/prj_get_view.dart';
 import '../../../../core/presentation/helper/transaction_form_helpers.dart';
-import '../../../../core/presentation/widgets/ticket/seam_ticket_section.dart';
 import '../../domain/entities/liability_balance_entity.dart';
 import '../get_x/liability_list_controller.dart';
 import 'add_liability_sheet.dart';
 import 'liability_balance_card.dart';
 import 'liability_delete_sheet.dart';
 
-/// The page shared by the borrow and the lend lists: a hero with the total, a
-/// title ticket over the seam under it, and the cards in one, two or three
-/// columns by the width the page is given.
+/// The page shared by the borrow and lend lists, with cards in one, two or
+/// three columns by the width the page is given.
 ///
-/// [LiabilityGridPage] and [LendListPage] only pick the [direction].
+/// [BorrowGridPage] and [LendListPage] only pick the [direction].
 class LiabilityBalanceListView extends StatefulWidget {
   const LiabilityBalanceListView({
     super.key,
@@ -156,21 +154,13 @@ class _LiabilityBalanceListBody extends PrjGetView<LiabilityListController> {
         },
         child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: context.respDim(100)),
-          child: SeamTicketSection(
-            hero: const SizedBox(),
-            title: el.tr(
-              _isLend
-                  ? PrjLocaleKeys.liability_lend
-                  : PrjLocaleKeys.liability_list_title,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: context.respPadding(CcPaddingParams.SPACE_LG),
             ),
-            actions: const SizedBox.shrink(),
-            // The ticket covers the top of the cards: keep it off them.
-            body: Padding(
-              padding: EdgeInsets.only(top: context.respDim(16)),
-              child: balances.isEmpty
-                  ? _buildEmpty(context)
-                  : _buildCards(context, balances, hasEdit),
-            ),
+            child: balances.isEmpty
+                ? _buildEmpty(context)
+                : _buildCards(context, balances, hasEdit),
           ),
         ),
       );

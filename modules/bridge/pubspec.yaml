@@ -33,6 +33,7 @@ dependencies:
   get: ^4.7.3
   get_it: ^9.2.1
   injectable: ^3.0.0
+  lottie: ^3.5.1
 
   cc_sdk_ui: any
 dev_dependencies:

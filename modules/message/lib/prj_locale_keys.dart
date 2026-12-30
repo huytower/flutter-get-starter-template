@@ -1935,7 +1935,7 @@ class CodegenLoader extends AssetLoader {
       "liability_title": "Vay nợ",
       "liability_in": "Đi vay từ",
       "liability_out": "Cho mượn",
-      "daily_detail": "B�o c�o ng�y",
+      "daily_detail": "Báo cáo ngày",
       "daily_detail_by_range": "Báo cáo ngày theo {range}",
       "income_short": "Thu",
       "expense_short": "Chi",

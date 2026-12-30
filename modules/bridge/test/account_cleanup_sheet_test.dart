@@ -8,6 +8,7 @@ import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
@@ -99,7 +100,7 @@ void main() {
     }
   }
 
-  testWidgets('fold hinge is avoided and reduced motion skips flying paper', (
+  testWidgets('fold hinge is avoided and reduced motion stops the Lottie', (
     tester,
   ) async {
     setTestDevice(tester, CcReferenceWindows.foldInner);
@@ -137,12 +138,10 @@ void main() {
       tester.getRect(find.byType(ElevatedButton)).right,
       lessThanOrEqualTo(330),
     );
-    expect(
-      tester
-          .widgetList<AccountCleanupArt>(find.byType(AccountCleanupArt))
-          .where((art) => art.hasFlyingPaper),
-      isEmpty,
-    );
+    expect(find.byType(AccountCleanupArt), findsOneWidget);
+    final animation = tester.widget<LottieBuilder>(find.byType(LottieBuilder));
+    expect(animation.controller!.value, 0);
+    expect((animation.controller! as AnimationController).isAnimating, isFalse);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     stage.dispose();

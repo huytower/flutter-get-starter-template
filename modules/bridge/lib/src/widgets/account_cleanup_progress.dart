@@ -28,8 +28,8 @@ class AccountCleanupProgress extends StatelessWidget {
             padding: EdgeInsets.only(right: artWidth + context.respDim(8)),
             child: Column(
               children: [
-                for (var index = 0; index < 3; index++) ...[
-                  if (index > 0) const CcSpaceSM(),
+                for (var index = 1; index < 3; index++) ...[
+                  if (index > 1) const CcSpaceSM(),
                   _row(context, index),
                 ],
               ],
@@ -46,25 +46,13 @@ class AccountCleanupProgress extends StatelessWidget {
                 height: context.respDim(100),
                 child: RepaintBoundary(
                   child: AccountCleanupArt(
-                    key: ValueKey('bin_$completedSteps'),
                     completedSteps: completedSteps,
+                    hasFailed: hasFailed,
                   ),
                 ),
               ),
             ),
           ),
-          if (completedSteps > 0 && !MediaQuery.disableAnimationsOf(context))
-            Positioned.fill(
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: AccountCleanupArt(
-                    key: ValueKey(completedSteps),
-                    completedSteps: completedSteps,
-                    hasFlyingPaper: true,
-                  ),
-                ),
-              ),
-            ),
         ],
       );
     },

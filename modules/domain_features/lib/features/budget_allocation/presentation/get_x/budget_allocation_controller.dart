@@ -75,7 +75,7 @@ class BudgetAllocationController extends PrjGetController {
   }
 
   void navigateToLiabilityList(BuildContext context) {
-    context.router.push(LiabilityGridRoute());
+    context.router.push(BorrowGridRoute());
   }
 
   void navigateToLendList(BuildContext context) {

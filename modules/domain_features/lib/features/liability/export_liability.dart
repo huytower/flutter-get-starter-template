@@ -14,7 +14,7 @@ export 'presentation/get_x/lend_form_controller.dart';
 // Presentation
 export 'presentation/get_x/liability_installment_draft.dart';
 export 'presentation/get_x/liability_list_controller.dart';
-export 'presentation/pages/liability_grid_page.dart';
+export 'presentation/pages/borrow_grid_page.dart';
 export 'presentation/widgets/add_liability_sheet.dart';
 export 'presentation/widgets/borrow_asset_selector.dart';
 export 'presentation/widgets/borrow_direction_toggle.dart';

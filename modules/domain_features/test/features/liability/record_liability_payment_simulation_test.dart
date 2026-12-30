@@ -8,7 +8,11 @@ import 'package:domain_features/features/liability/domain/entities/liability_bal
 import 'package:domain_features/features/liability/domain/repositories/liability_repository.dart';
 import 'package:domain_features/features/liability/domain/usecases/get_liability_balances_usecase.dart';
 import 'package:domain_features/features/liability/domain/usecases/record_liability_payment_usecase.dart';
+import 'package:domain_features/features/liability/presentation/get_x/borrow_form_controller.dart';
+import 'package:domain_features/features/liability/presentation/get_x/lend_form_controller.dart';
+import 'package:domain_features/features/liability/presentation/get_x/liability_base_form_controller.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
+import 'package:domain_features/features/transaction/presentation/get_x/quick_entry_handler.dart';
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +106,11 @@ class _NoRates implements ExchangeRateRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _QuickEntry implements QuickEntryHandler {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late _Liabilities liabilities;
   late _Transactions transactions;
@@ -135,6 +144,69 @@ void main() {
     listedLiability: listed,
     outstandingBalance: outstanding,
   );
+
+  for (final hasBorrow in [true, false]) {
+    final direction = hasBorrow
+        ? LiabilityDirection.borrow
+        : LiabilityDirection.lend;
+    test(
+      '$direction form accepts settlements beyond a zero or negative balance',
+      () {
+        final LiabilityBaseFormController controller = hasBorrow
+            ? BorrowFormController(_QuickEntry())
+            : LendFormController(_QuickEntry());
+        controller.action.value = LiabilityDirectionForm.decrease;
+        controller.selectedLiabilityId.value = 'loan';
+        controller.selectedWalletId.value = 'cash';
+        controller.amountStr.value = '100000000';
+        for (final balance in [0, -9000000]) {
+          controller.mergedItems.value = [
+            LiabilityBalanceEntity(
+              liability: _liability('loan', direction),
+              outstandingBalance: balance,
+            ),
+          ];
+          expect(controller.canSubmit, isTrue);
+        }
+      },
+    );
+
+    test(
+      '$direction records additional principal and over-settlements at full amount',
+      () async {
+        liabilities.store['loan'] = _liability('loan', direction);
+        final record = useCase(available: 100000000);
+        const amounts = [5000000, 4000000, 10000000, 1000000, 100000000];
+        final principal = hasBorrow
+            ? TransactionType.debtBorrow
+            : TransactionType.debtLend;
+        final settlement = hasBorrow
+            ? TransactionType.debtRepay
+            : TransactionType.debtCollect;
+        for (final (index, amount) in amounts.indexed) {
+          final result = await record(
+            pay('loan', amount: amount, settle: index != 0 && index != 3),
+          );
+          expect(result.isSuccess(), isTrue, reason: 'entry $index');
+        }
+        expect(
+          transactions.created.map((transaction) => transaction.amount),
+          amounts,
+        );
+        expect(transactions.created.map((transaction) => transaction.type), [
+          principal,
+          settlement,
+          settlement,
+          principal,
+          settlement,
+        ]);
+        expect(
+          transactions.created.map((transaction) => transaction.liabilityId),
+          everyElement('loan'),
+        );
+      },
+    );
+  }
 
   test('stored borrow: a repayment is a debtRepay linked to it', () async {
     liabilities.store['loan'] = _liability('loan', LiabilityDirection.borrow);

@@ -17,8 +17,18 @@ Wallet types and lifecycle, debt and lending, investment ROI and Emergency Fund 
 - **Lend Sub-segment**: **Lend (Cho vay)** — outgoing principal; **Collect (Thu nợ)** — incoming repayments.
 - **Liability Sub-segment**: **Borrow (Đi vay)** — incoming principal; **Repay (Trả nợ)** — outgoing payments.
 - **Outstanding balance**: always derived from linked transactions, never stored.
+- **Manual Borrow and Lend forms**: record the actual amount. A repayment or
+  collection may exceed the outstanding balance, and further entries are allowed
+  at zero or after an overpayment. Outgoing repayments and loans still require
+  sufficient funds in the selected wallet. This applies to the current sync path.
+  The [planned server cutover](../FIRESTORE_BUSINESS_AUTHORIZATION_CONTRACT.md)
+  still enforces its principal and settlement limits.
 - **Repayment methods**: installment schedule (due date + amount per period) or lump sum (one final due date).
 - **Reminders** (optional per record, 09:00 local): installment — 1 day before each due date; lump sum — 30 days, 7 days and 1 day before the final due date.
+
+Acceptance check: record Borrow 5M → Repay 4M → Repay 10M → Borrow 1M →
+Repay 100M in a funded wallet and confirm each entry in the report. Repeat with
+Lend and Collect. Each entry keeps its amount and transaction direction.
 
 ## Emergency Fund ((LV3 and ebook viewed) or VIP)
 **Emergency Fund ("Quỹ dự phòng khẩn cấp")**
