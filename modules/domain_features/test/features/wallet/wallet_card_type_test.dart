@@ -35,6 +35,17 @@ void main() {
     expect(restored.balance, 100);
   });
 
+  test('None survives copies and Firestore round-trip', () {
+    final cleared = bank.copyWith(cardType: WalletCardType.none);
+    final model = WalletHiveModel.fromEntity(cleared.copyWith(name: 'No card'));
+    expect(model.toEntity().cardType, WalletCardType.none);
+    final restored = WalletHiveModel.fromFirestoreData(
+      model.toFirestoreData(),
+      bank.id,
+    );
+    expect(restored.toEntity().cardType, WalletCardType.none);
+  });
+
   test('legacy local and cloud wallets default to Debit', () {
     final fields = <Object?>[
       13,
@@ -92,10 +103,15 @@ void main() {
     });
     var box = await Hive.openBox<WalletHiveModel>('wallets');
     await box.put(bank.id, WalletHiveModel.fromEntity(bank));
+    await box.put(
+      'none',
+      WalletHiveModel.fromEntity(bank.copyWith(cardType: WalletCardType.none)),
+    );
     await box.close();
     box = await Hive.openBox<WalletHiveModel>('wallets');
     expect(box.get(bank.id)!.toEntity().cardType, WalletCardType.credit);
     expect(box.get(bank.id)!.balance, 100);
+    expect(box.get('none')!.toEntity().cardType, WalletCardType.none);
   });
 }
 

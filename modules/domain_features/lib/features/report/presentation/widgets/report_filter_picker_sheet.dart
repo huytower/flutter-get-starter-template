@@ -6,6 +6,8 @@ import 'package:message/export_message.dart';
 import 'package:theme/export_theme.dart';
 
 import '../../../../core/presentation/widgets/category/category_pop_icons.dart';
+import '../../../wallet/presentation/helper/wallet_pop_icons.dart';
+import '../../../wallet/presentation/widgets/wallet_display_name.dart';
 import '../get_x/report_controller.dart';
 
 class ReportFilterPickerSheet extends StatefulWidget {
@@ -106,43 +108,57 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                 spacing: context.respDim(8),
                 runSpacing: context.respDim(8),
                 children: [
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.all,
+                    hasSelected: _currentType == ReportFilterType.all,
+                    onTap: () =>
+                        setState(() => _currentType = ReportFilterType.all),
                     icon: Icons.apps_rounded,
                     label: el.tr(PrjLocaleKeys.report_filter_all_types),
                   ),
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.expense,
+                    hasSelected: _currentType == ReportFilterType.expense,
+                    onTap: () =>
+                        setState(() => _currentType = ReportFilterType.expense),
                     icon: Icons.south_west,
                     label: el.tr(PrjLocaleKeys.common_expense),
                     color: scheme.error,
                   ),
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.income,
+                    hasSelected: _currentType == ReportFilterType.income,
+                    onTap: () =>
+                        setState(() => _currentType = ReportFilterType.income),
                     icon: Icons.north_east,
                     label: el.tr(PrjLocaleKeys.common_income),
                     color: context.ccStatusColors.success,
                   ),
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.investment,
+                    hasSelected: _currentType == ReportFilterType.investment,
+                    onTap: () => setState(
+                      () => _currentType = ReportFilterType.investment,
+                    ),
                     icon: Icons.eco_outlined,
                     label: el.tr(PrjLocaleKeys.transaction_investment),
                     color: scheme.investment,
                   ),
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.liability,
+                    hasSelected: _currentType == ReportFilterType.liability,
+                    onTap: () => setState(
+                      () => _currentType = ReportFilterType.liability,
+                    ),
                     iconAsset: 'assets/icon/ic_borrow.webp',
                     label: el.tr(PrjLocaleKeys.liability_title),
                     color: scheme.liability,
                   ),
-                  _buildTypeRow(
+                  _buildOption(
                     context,
-                    ReportFilterType.lend,
+                    hasSelected: _currentType == ReportFilterType.lend,
+                    onTap: () =>
+                        setState(() => _currentType = ReportFilterType.lend),
                     iconAsset: 'assets/icon/ic_lend.webp',
                     label: el.tr(PrjLocaleKeys.liability_lend),
                     color: scheme.liabilitySecondary,
@@ -164,18 +180,22 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                 spacing: context.respDim(8),
                 runSpacing: context.respDim(8),
                 children: [
-                  _buildWalletRow(
+                  _buildOption(
                     context,
-                    null,
-                    Icons.account_balance_wallet_outlined,
-                    el.tr(PrjLocaleKeys.report_filter_all_wallets),
+                    hasSelected: _currentWalletId == null,
+                    onTap: () => setState(() => _currentWalletId = null),
+                    icon: Icons.account_balance_wallet_outlined,
+                    popIcon: PrjPopIcons.wallet,
+                    label: el.tr(PrjLocaleKeys.report_filter_all_wallets),
                   ),
                   for (final wallet in _orderedWallets)
-                    _buildWalletRow(
+                    _buildOption(
                       context,
-                      wallet.id,
-                      iconDataFromCode(wallet.iconCode),
-                      wallet.name,
+                      hasSelected: _currentWalletId == wallet.id,
+                      onTap: () => setState(() => _currentWalletId = wallet.id),
+                      icon: iconDataFromCode(wallet.iconCode),
+                      label: wallet.displayName(context),
+                      popIcon: WalletPopIcons.of(wallet.type),
                     ),
                 ],
               ),
@@ -203,20 +223,21 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
     );
   }
 
-  Widget _buildTypeRow(
-    BuildContext context,
-    ReportFilterType type, {
+  Widget _buildOption(
+    BuildContext context, {
+    required bool hasSelected,
+    required VoidCallback onTap,
     IconData? icon,
     String? iconAsset,
+    String? popIcon,
     required String label,
     Color? color,
   }) {
-    final hasSelected = _currentType == type;
     final scheme = context.ccColorScheme;
     final accentColor = color ?? scheme.primary;
 
     return CcBouncing(
-      onTap: () => setState(() => _currentType = type),
+      onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(
@@ -244,7 +265,7 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
               )
             else
               PrjStyleIcon(
-                popIcon: CategoryPopIcons.ofCode(icon?.codePoint),
+                popIcon: popIcon ?? CategoryPopIcons.ofCode(icon?.codePoint),
                 popSize: context.respDim(20),
                 child: CcIconToken(
                   icon ?? Icons.help_outline,
@@ -253,67 +274,17 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
                 ),
               ),
             const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: hasSelected ? accentColor : scheme.onSurface,
-                fontWeight: hasSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWalletRow(
-    BuildContext context,
-    String? walletId,
-    IconData icon,
-    String label,
-  ) {
-    final hasSelected = _currentWalletId == walletId;
-    final scheme = context.ccColorScheme;
-    final accentColor = scheme.primary;
-
-    return CcBouncing(
-      onTap: () => setState(() => _currentWalletId = walletId),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
-          vertical: context.respPadding(CcPaddingParams.SPACE_SM),
-        ),
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: hasSelected ? 0.12 : 0.04),
-          borderRadius: context.brMd,
-          border: Border.all(
-            color: hasSelected
-                ? accentColor.withValues(alpha: 0.2)
-                : Colors.transparent,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrjStyleIcon(
-              popIcon: CategoryPopIcons.ofCode(icon.codePoint),
-              popSize: context.respDim(20),
-              child: CcIconToken(icon, color: accentColor, size: 16),
-            ),
-            const CcSpaceSM(),
-            CcText(
-              label,
-              textStyle: context.ccTextTheme.labelSmall?.copyWith(
-                color: hasSelected ? accentColor : scheme.onSurface,
-                fontWeight: hasSelected
-                    ? CcTypographyParams.bold
-                    : CcTypographyParams.medium,
-                fontSize: context.respFontSize(10.5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.ccTextTheme.labelSmall?.copyWith(
+                  color: hasSelected ? accentColor : scheme.onSurface,
+                  fontWeight: hasSelected
+                      ? CcTypographyParams.bold
+                      : CcTypographyParams.medium,
+                ),
               ),
             ),
           ],

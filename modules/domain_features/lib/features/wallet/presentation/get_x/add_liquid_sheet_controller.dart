@@ -56,7 +56,7 @@ class AddLiquidSheetController extends PrjGetController {
   final GlobalKey amountFieldKey = GlobalKey();
 
   final RxString newType = WalletType.bank.obs;
-  final cardType = WalletCardType.debit.obs;
+  final cardType = WalletCardType.none.obs;
 
   final RxList<CategoryEntity> investmentCategories = <CategoryEntity>[].obs;
   final Rxn<CategoryEntity> selectedInvestmentCategory = Rxn<CategoryEntity>();
@@ -98,7 +98,7 @@ class AddLiquidSheetController extends PrjGetController {
 
   void prepareForm(WalletEntity? wallet) {
     _wallet = wallet;
-    cardType.value = wallet?.cardType ?? WalletCardType.debit;
+    cardType.value = wallet?.cardType ?? WalletCardType.none;
     nameController.text = _initialName(wallet);
     nameController.removeListener(_onNameChanged);
     nameController.addListener(_onNameChanged);

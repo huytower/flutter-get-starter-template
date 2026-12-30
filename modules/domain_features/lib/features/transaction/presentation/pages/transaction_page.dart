@@ -112,6 +112,10 @@ class _TransactionPageContentState extends State<_TransactionPageContent>
 
   @override
   void dispose() {
+    if (Get.isRegistered<ExpenseFormController>() &&
+        !Get.isPrepared<ExpenseFormController>()) {
+      Get.find<ExpenseFormController>().onTabDeactivated();
+    }
     _tabWorker.dispose();
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();

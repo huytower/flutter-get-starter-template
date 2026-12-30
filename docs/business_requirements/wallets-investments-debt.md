@@ -110,21 +110,15 @@ If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
 ### Bank card classification
 
 - **[Done] Debit / Credit** is a separate `cardType` attribute on Bank wallets.
-  Add/edit shows two vertically stacked, mutually exclusive radio-and-label rows beside Wallet Name,
-  without pill backgrounds or borders. The pair matches the name input height; name suggestions
-  remain full-width below. New and legacy Bank wallets default to Debit.
-- Add-wallet type selection reuses the Investment category cards, with faint backgrounds that
-  blend into the sheet and 30%-opacity themed shadows on the icons and labels.
-- Bank cards in the horizontal wallet strip show a compact blue Debit/Credit badge under
-  their existing icon. Cash, e-wallet, Emergency Fund and Investment have no card badge.
+  Add/edit allows Debit, Credit or None: selecting one checkbox clears the other;
+  tapping the selected checkbox clears it to None. New wallets start at None.
+- Bank wallets show a Debit/Credit badge; None and other wallet types have no badge.
 - The attribute persists in Hive (new optional field 13) and Firestore, including edits,
   currency annotation and sync metadata updates. Missing/unknown values read as Debit.
   This is classification only: opening balances, ledger calculations and wallet gates are unchanged.
 
-Acceptance checks: select Credit, save, reopen/edit and reload the wallet; verify Credit
-survives local restart and Firestore round-trip. Read legacy records without field 13.
-Check both selected states, full-width suggestions and touch targets across
-`CcReferenceWindows`, Standard/Pop and large text.
+Acceptance checks: toggle Debit/Credit/None, save and reopen; verify the selection and badge
+survive local restart and Firestore round-trip. Legacy records without field 13 read as Debit.
 
 ```mermaid
 sequenceDiagram
@@ -133,7 +127,7 @@ sequenceDiagram
     participant Controller as WalletController
     participant Hive
     participant Sync as Existing background sync
-    User->>Sheet: Select Bank, Debit or Credit
+    User->>Sheet: Select Bank, toggle Debit / Credit / None
     User->>Sheet: Save
     Sheet->>Controller: Wallet with cardType
     Controller->>Hive: Save locally

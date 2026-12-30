@@ -16,12 +16,14 @@ class WalletCardTypeSelector extends StatelessWidget {
   final ValueChanged<WalletCardType> onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.max,
-    children: [
-      for (final type in WalletCardType.values)
-        Expanded(child: _option(context, type)),
-    ],
+  Widget build(BuildContext context) => IntrinsicWidth(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final type in [WalletCardType.debit, WalletCardType.credit])
+          Expanded(child: _option(context, type)),
+      ],
+    ),
   );
 
   Widget _option(BuildContext context, WalletCardType type) {
@@ -32,41 +34,45 @@ class WalletCardTypeSelector extends StatelessWidget {
           ? PrjLocaleKeys.wallet_card_debit
           : PrjLocaleKeys.wallet_card_credit,
     );
+    void toggle() => onChanged(hasSelected ? WalletCardType.none : type);
     return Semantics(
       checked: hasSelected,
-      inMutuallyExclusiveGroup: true,
-      child: TextButton(
-        key: ValueKey(type),
-        onPressed: () => onChanged(type),
-        style: TextButton.styleFrom(
-          foregroundColor: accent,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          padding: EdgeInsets.symmetric(
-            horizontal: context.respPadding(CcPaddingParams.SPACE_XS),
+      label: label,
+      onTap: toggle,
+      child: ExcludeSemantics(
+        child: TextButton(
+          key: ValueKey(type),
+          onPressed: toggle,
+          style: TextButton.styleFrom(
+            foregroundColor: accent,
+            overlayColor: Colors.transparent,
+            splashFactory: NoSplash.splashFactory,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: EdgeInsets.symmetric(
+              horizontal: context.respPadding(CcPaddingParams.SPACE_XS),
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CcPackIcon(
-              hasSelected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              size: context.respIconSize(baseSize: 16),
-              color: accent.withValues(alpha: hasSelected ? 1 : 0.5),
-            ),
-            const CcSpaceSM(),
-            Text(
-              label,
-              style: context.ccTextTheme.labelSmall?.copyWith(
-                color: accent,
-                fontWeight: hasSelected
-                    ? CcTypographyParams.semiBold
-                    : context.ccTextTheme.labelSmall?.fontWeight,
+          child: Row(
+            children: [
+              IgnorePointer(
+                child: SizedBox.square(
+                  dimension: context.respIconSize(baseSize: 18),
+                  child: CcPackCheckbox(
+                    value: hasSelected,
+                    onChanged: (_) => toggle(),
+                    activeColor: accent,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
               ),
-            ),
-          ],
+              const CcSpaceSM(),
+              Text(
+                label,
+                style: context.ccTextTheme.labelSmall?.copyWith(color: accent),
+              ),
+            ],
+          ),
         ),
       ),
     );

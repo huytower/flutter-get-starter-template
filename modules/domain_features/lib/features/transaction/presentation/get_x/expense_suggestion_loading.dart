@@ -2,13 +2,22 @@ part of 'expense_form_controller.dart';
 
 extension _ExpenseSuggestionLoading on ExpenseFormController {
   Future<void> _loadRecentExpenses() async {
-    final result = await _transactionRepository.getTransactions(
-      const CcPaginationRequest(page: 1, itemsPerPage: 100),
-      type: TransactionType.expense,
+    final revision = accountRevision;
+    final now = DateTime.now();
+    final result = await _transactionRepository.getTransactionsByPeriod(
+      DateTime(now.year, now.month - 3),
+      now,
     );
+    if (revision != accountRevision || isClosed) return;
     result.when((transactions) {
-      _recentExpenses = transactions;
-      _merchantMatcher = MerchantMatcher(transactions);
+      _recentExpenses = transactions
+          .where(
+            (entry) =>
+                entry.type == TransactionType.expense &&
+                entry.deletedAt == null,
+          )
+          .toList();
+      _merchantMatcher = MerchantMatcher(_recentExpenses);
     }, (_) {});
   }
 
@@ -31,6 +40,13 @@ extension _ExpenseSuggestionLoading on ExpenseFormController {
   }
 
   void _publishFallbackSuggestions() {
+    if (!AreaLocationPolicy.hasUsablePosition(
+      _currentPosition,
+      DateTime.now(),
+    )) {
+      _lastLocationMatch = null;
+      _currentPosition = null;
+    }
     if (merchantMatchSuggestion.value == null) {
       locationMatchSuggestion.value =
           _lastLocationMatch?.id == _dismissedLocationMatchId
@@ -53,62 +69,68 @@ extension _ExpenseSuggestionLoading on ExpenseFormController {
   }
 
   Future<void> _refreshLocationSuggestionIfMoved() async {
-    if (!_locationSuggestionLoaded) return;
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) return;
-
-    final position = await _locationAccess.currentPosition();
-    if (position == null) return;
-
-    final hasMoved =
-        _currentLat == null ||
-        _currentLng == null ||
-        CcGeoPosition.distanceBetweenMeters(
-              _currentLat!,
-              _currentLng!,
-              position.latitude,
-              position.longitude,
-            ) >
-            locationMatchRadiusMeters;
-    if (!hasMoved) return;
-
-    _applyLocationFix(position.latitude, position.longitude);
+    if (!_canUseLocation) return;
+    _locationSuggestionLoaded = false;
+    await refreshLocationSuggestion();
   }
 
   Future<void> _loadLocationSuggestion() async {
-    if (!getIt<UserLevelProvider>().status.canUseAiSmartEntry) {
-      return;
-    }
-
-    final lastKnown = await _locationAccess.lastKnownPosition();
-    if (lastKnown != null) {
-      _applyLocationFix(lastKnown.latitude, lastKnown.longitude);
-    }
-
-    // Fire the real GPS lock in the background so the cached fix above (if
-    // any) isn't held up waiting for it.
-    unawaited(_refreshWithCurrentPosition());
-  }
-
-  Future<void> _refreshWithCurrentPosition() async {
+    if (!_canUseLocation) return;
+    final revision = ++_locationRequestRevision;
+    final account = accountRevision;
+    // The manifest limits Android results to coarse, even if the SDK requests
+    // high accuracy. Wait for a fresh fix rather than briefly suggesting the
+    // previous place after the user moves to a nearby cafe.
     final position = await _locationAccess.currentPosition();
-    if (position != null) {
-      _applyLocationFix(position.latitude, position.longitude);
+    if (!_hasCurrentLocationRequest(revision, account)) return;
+    if (position == null) {
+      _currentPosition = null;
+      _lastLocationMatch = null;
+      locationMatchSuggestion.value = null;
+    } else {
+      _applyLocationFix(position);
     }
   }
 
-  void _applyLocationFix(double lat, double lng) {
-    _currentLat = lat;
-    _currentLng = lng;
-
-    final candidates = _recentExpenses
-        .where((t) => t.lat != null && t.lng != null)
-        .toList();
-
+  void _applyLocationFix(CcGeoPosition position) {
+    if (!AreaLocationPolicy.hasUsablePosition(position, DateTime.now())) return;
+    _locationExpiryTimer?.cancel();
+    final remaining =
+        AreaLocationPolicy.maxAge -
+        DateTime.now().difference(position.timestamp!);
+    _locationExpiryTimer = Timer(
+      remaining.isNegative ? Duration.zero : remaining,
+      _invalidateLocationRequest,
+    );
+    _currentPosition = position;
     _lastLocationMatch = findNearbyExpenseMatch(
-      lat: lat,
-      lng: lng,
-      candidates: candidates,
+      lat: position.latitude,
+      lng: position.longitude,
+      candidates: _recentExpenses,
+      accuracyMeters: position.accuracyMeters!,
     );
     _publishFallbackSuggestions();
+  }
+
+  bool get _canUseLocation {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return _hasLocationTabActive &&
+        !isClosed &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
+        getIt<UserLevelProvider>().status.canUseAiSmartEntry;
+  }
+
+  bool _hasCurrentLocationRequest(int revision, int account) =>
+      revision == _locationRequestRevision &&
+      account == accountRevision &&
+      _canUseLocation;
+
+  void _invalidateLocationRequest() {
+    _locationExpiryTimer?.cancel();
+    _locationRequestRevision++;
+    _locationSuggestionLoaded = false;
+    _currentPosition = null;
+    _lastLocationMatch = null;
+    locationMatchSuggestion.value = null;
   }
 }

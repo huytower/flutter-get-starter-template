@@ -89,6 +89,7 @@ class PrjWalletItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildCategoryIcon(context),
+                  const CcSpaceSM(),
                   WalletCardBadge(label: cardBadge!),
                 ],
               ),

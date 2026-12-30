@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Translations;
 import 'package:lottie/lottie.dart';
 import 'package:message/export_message.dart';
+import 'package:theme/export_theme.dart';
 
 import '../../adaptive/adaptive_test_devices.dart';
 
@@ -54,6 +55,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
+      theme: createLightTheme(AppStyle.pop),
       home: Scaffold(
         body: SingleChildScrollView(
           child: ProfileTaskCard(guideline: guideline, onOpen: opened.add),
@@ -184,10 +186,7 @@ void main() {
   });
 
   group('open on every window', () {
-    for (final window in [
-      ...CcReferenceWindows.portrait,
-      ...CcReferenceWindows.landscape,
-    ]) {
+    for (final window in CcReferenceWindows.all) {
       testWidgets(window.toString(), (tester) async {
         setTestDevice(tester, window);
         await pump(tester);

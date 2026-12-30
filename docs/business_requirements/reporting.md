@@ -26,6 +26,22 @@ cycle.
 
 **Other report content**: category spending breakdown, daily transaction list with filters and quick edit/delete (unreconciled transactions only, see [§4.B](transactions.md#b-daily-transaction-management)), Financial Runway card, investment trend, loan and liability trends, AI financial advice (VIP **and** AI data-sharing consent; locked under `CcLockOverlay` without consent, [§6](smart-entry.md#ai-integration)).
 
+### Wallet filter presentation
+
+The report filter uses the same wallet identity as the Transaction form's `WalletStripCard`:
+`WalletDisplayName.displayName(context)` for the localized name, `WalletPopIcons.of(wallet.type)` for
+Pop artwork, and the stored `iconCode` for the Standard icon. Built-in Cash and unnamed Bank wallets
+have empty stored names by design; render their localized labels instead of `wallet.name`. Preserve
+user-defined bank names. Category icon mappings do not define wallet artwork.
+
+Keep each filter option's icon and label visible within the sheet width. Selecting a wallet changes only
+the wallet filter; selecting a transaction type changes only the type filter. Done returns both selections,
+including null for All wallets. This correction changes presentation, not report calculations or wallet data.
+
+Regression: `flutter test test/report/report_filter_picker_sheet_test.dart` from the repository root checks
+default and custom wallet labels, icon parity with forms across `CcReferenceWindows` and Standard/Pop,
+and independent wallet/type selection. Verify Vietnamese and English labels and a default unnamed Bank.
+
 ### Focus a transaction from Assistant
 
 The typed daily-detail route receives the transaction ID and date. Retain the current report window when

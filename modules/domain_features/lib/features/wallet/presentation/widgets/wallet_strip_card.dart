@@ -74,11 +74,16 @@ class WalletStripCard extends StatelessWidget {
             ).scale(labelStyle?.fontSize ?? context.respFontSize(12)) *
             (labelStyle?.height ?? 1.4) +
         context.respPadding(CcPaddingParams.SPACE_SM);
-    final height = wallets.any((wallet) => wallet.type == WalletType.bank)
-        ? (context.respDim(45) + badgeHeight).clamp(
-            context.respDim(60),
-            double.infinity,
-          )
+    final height =
+        wallets.any(
+          (wallet) =>
+              wallet.type == WalletType.bank &&
+              wallet.cardType != WalletCardType.none,
+        )
+        ? (context.respDim(45) +
+                  context.respPadding(CcPaddingParams.SPACE_SM) +
+                  badgeHeight)
+              .clamp(context.respDim(60), double.infinity)
         : context.respDim(60);
 
     return CcHorizontalFadeScrollView(
@@ -120,7 +125,9 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         popIcon: WalletPopIcons.of(wallet.type),
-        cardBadge: wallet.type == WalletType.bank
+        cardBadge:
+            wallet.type == WalletType.bank &&
+                wallet.cardType != WalletCardType.none
             ? el.tr(
                 wallet.cardType == WalletCardType.debit
                     ? PrjLocaleKeys.wallet_card_debit
@@ -151,7 +158,9 @@ class WalletStripCard extends StatelessWidget {
         name: wallet.displayName(context),
         iconCode: wallet.iconCode,
         popIcon: WalletPopIcons.of(wallet.type),
-        cardBadge: wallet.type == WalletType.bank
+        cardBadge:
+            wallet.type == WalletType.bank &&
+                wallet.cardType != WalletCardType.none
             ? el.tr(
                 wallet.cardType == WalletCardType.debit
                     ? PrjLocaleKeys.wallet_card_debit

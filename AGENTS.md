@@ -227,6 +227,11 @@ parent repo. (This checkout sets `submodule.cc_core_sdk.update = none` locally, 
    `PrjStyleIcon` (Standard icon as `child`). A heavier Pop label uses `context.popWeight(...)`. A new default category needs an entry in `CategoryPopIcons` (a test enforces it).
    Pop artwork fills its icon box edge to edge, where a Material glyph leaves air of its own: a gap between an
    icon and the text next to it is `CcSpaceSM`, never `CcSpaceXS`, and an icon next to text always gets one.
+   **Centered button content**: center the visible icon-and-label group, including when text is constrained.
+   `CcText` contains an expanding `Align`; placing it inside `Flexible` can consume all remaining width and
+   push the icon to the left edge. Use a shrink-wrapping paragraph with themed typography in that situation,
+   retain side padding and test the group's center as well as overflow. `CcSocialLoginButton` regression tests
+   cover both long labels and centering; the earlier overflow-only check missed this layout regression.
 8. **Spacing** — use `CcSpace*` (XS=4, SM=8, MD=12, LG=16, XL=24) instead of raw `SizedBox(height: context.respDim(N))`
    for token values. Raw `SizedBox` is fine only for non-token gaps or sizing shapes/icons/charts.
 9. **Responsiveness (Adaptive-First)** — two separate concerns, never mixed:

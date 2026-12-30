@@ -40,7 +40,9 @@ class _ExpenseFormState extends State<ExpenseForm> {
       if (!mounted) return;
       controller.loadSuggestions();
       controller.refreshTimeBasedSuggestion();
-      if (widget.tag == null) controller.refreshLocationSuggestion();
+      if (widget.tag == null && TickerMode.of(context)) {
+        controller.onTabActivated();
+      }
     });
   }
 

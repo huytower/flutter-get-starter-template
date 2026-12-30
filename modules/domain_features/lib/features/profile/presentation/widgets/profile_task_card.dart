@@ -27,6 +27,7 @@ class ProfileTaskCard extends StatelessWidget {
     if (!guideline.hasAvailable) return const SizedBox.shrink();
 
     return Obx(() {
+      final scheme = context.ccColorScheme;
       final ids = guideline.activeTaskIds;
       final doneCount = ids
           .where(guideline.completedTasks.toSet().contains)
@@ -42,6 +43,35 @@ class ProfileTaskCard extends StatelessWidget {
           child: CcBouncing(
             onTap: () => _openSheet(context),
             child: CcSettingsGroup(
+              decoration: BoxDecoration(
+                borderRadius: context.brMd,
+                border: Border.all(
+                  color: scheme.primary.withValues(alpha: 0.18),
+                ),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    scheme.surface,
+                    Color.alphaBlend(
+                      scheme.primary.withValues(alpha: 0.04),
+                      scheme.surface,
+                    ),
+                    Color.alphaBlend(
+                      scheme.primary.withValues(alpha: 0.24),
+                      scheme.surface,
+                    ),
+                  ],
+                ),
+                boxShadow: context.themedShadow(
+                  const CcShadowToken(
+                    opacity: 0.12,
+                    blur: 14,
+                    offset: Offset(3, 4),
+                  ),
+                  color: scheme.primary,
+                ),
+              ),
               title: el.tr(PrjLocaleKeys.guideline_tasks_title),
               titleBadge: _buildBadge(context, doneCount, ids.length),
               items: const [],
@@ -60,16 +90,16 @@ class ProfileTaskCard extends StatelessWidget {
         Text(
           '$doneCount / $total',
           style: context.ccTextTheme.labelLarge?.copyWith(
-            color: scheme.onSurfaceVariant,
+            color: CcSheetTheme.of(context).accent,
             fontWeight: CcTypographyParams.bold,
           ),
         ),
         // A style's artwork fills its icon box, so the gap has to clear it.
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         CcPackIcon(
           Icons.chevron_right_rounded,
           size: context.respIconSize(baseSize: 20),
-          color: scheme.outline.withAlpha(50),
+          color: scheme.primary,
         ),
       ],
     );

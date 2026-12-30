@@ -14,7 +14,7 @@ extension _LiquidWalletTypeOptions on AddLiquidSheet {
         (WalletType.emergencyFund, el.tr(PrjLocaleKeys.wallet_emergency_fund)),
     ];
     final shadows = context.themedShadow(
-      CcSurfaceTheme.of(context).softShadow.copyWith(opacity: 0.3),
+      CcSurfaceTheme.of(context).softShadow.copyWith(opacity: 0.1),
       color: context.ccColorScheme.shadow,
     );
     final labelStyle = context.ccTextTheme.labelSmall;

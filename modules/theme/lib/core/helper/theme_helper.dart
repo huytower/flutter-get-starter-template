@@ -121,13 +121,45 @@ ThemeData _withPopStyle(ThemeData theme, AppStyle style) {
   );
 }
 
+/// Keeps resting selection controls in the same neutral palette as icons.
+ThemeData _withSelectionColors(ThemeData theme) {
+  final neutral = theme.colorScheme.onSurfaceVariant;
+  Color? restingColor(Set<WidgetState> states, double alpha) =>
+      states.contains(WidgetState.selected) ||
+          states.contains(WidgetState.disabled)
+      ? null
+      : neutral.withValues(alpha: alpha);
+  return theme.copyWith(
+    checkboxTheme: CheckboxThemeData(
+      side: WidgetStateBorderSide.resolveWith((states) {
+        if (states.contains(WidgetState.error)) return null;
+        final color = restingColor(states, 0.3);
+        return color == null ? null : BorderSide(color: color, width: 2);
+      }),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => restingColor(states, 0.3),
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => restingColor(states, 0.08),
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => restingColor(states, 0.38),
+      ),
+    ),
+  );
+}
+
 /// Creates a light theme configuration
 ThemeData createLightTheme([AppStyle style = AppStyle.standard]) {
   return _withPopStyle(
-    ThemeData(
-      useMaterial3: true,
-      colorScheme: createColorScheme(Brightness.light, style),
-      extensions: createThemeExtensions(Brightness.light, style),
+    _withSelectionColors(
+      ThemeData(
+        useMaterial3: true,
+        colorScheme: createColorScheme(Brightness.light, style),
+        extensions: createThemeExtensions(Brightness.light, style),
+      ),
     ),
     style,
   );
@@ -136,15 +168,17 @@ ThemeData createLightTheme([AppStyle style = AppStyle.standard]) {
 /// Creates a dark theme configuration
 ThemeData createDarkTheme([AppStyle style = AppStyle.standard]) {
   return _withPopStyle(
-    ThemeData.dark().copyWith(
-      scaffoldBackgroundColor: Colors.transparent,
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: PrjColors.darkSurface,
-        modalBackgroundColor: PrjColors.darkSurface,
+    _withSelectionColors(
+      ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: PrjColors.darkSurface,
+          modalBackgroundColor: PrjColors.darkSurface,
+        ),
+        useMaterial3: true,
+        colorScheme: createColorScheme(Brightness.dark, style),
+        extensions: createThemeExtensions(Brightness.dark, style),
       ),
-      useMaterial3: true,
-      colorScheme: createColorScheme(Brightness.dark, style),
-      extensions: createThemeExtensions(Brightness.dark, style),
     ),
     style,
   );

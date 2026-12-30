@@ -1,6 +1,8 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/presentation/widgets/prj_suggested_name_field.dart';
+import 'package:domain_features/features/wallet/presentation/widgets/prj_wallet_item.dart';
+import 'package:domain_features/features/wallet/presentation/widgets/wallet_card_badge.dart';
 import 'package:domain_features/features/wallet/presentation/widgets/wallet_card_type_selector.dart';
 import 'package:domain_features/features/wallet/presentation/widgets/wallet_strip_card.dart';
 import 'package:easy_localization/src/localization.dart';
@@ -35,7 +37,7 @@ void main() {
         setTestDevice(tester, window);
         final controller = TextEditingController();
         addTearDown(controller.dispose);
-        var selected = WalletCardType.debit;
+        var selected = WalletCardType.none;
         final now = DateTime(2026);
         final wallets = [
           for (final type in [WalletType.cash, WalletType.bank])
@@ -52,6 +54,9 @@ void main() {
                   : WalletCardType.debit,
             ),
         ];
+        wallets.add(
+          wallets.last.copyWith(id: 'bank-none', cardType: WalletCardType.none),
+        );
         await tester.pumpWidget(
           MaterialApp(
             theme: style == AppStyle.pop
@@ -110,9 +115,25 @@ void main() {
           tester.getCenter(debit).dy,
           lessThan(tester.getCenter(credit).dy),
         );
+        expect(tester.getRect(debit).left, tester.getRect(credit).left);
+        expect(tester.getSize(debit).width, tester.getSize(credit).width);
+        expect(tester.getSize(debit).height, tester.getSize(credit).height);
+        expect(find.byType(WalletCardBadge), findsOneWidget);
+        final badge = tester.getRect(find.byType(WalletCardBadge));
+        final bankItem = find.ancestor(
+          of: find.byType(WalletCardBadge),
+          matching: find.byType(PrjWalletItem),
+        );
+        final icon = find.descendant(
+          of: bankItem,
+          matching: find.byType(PrjStyleIcon),
+        );
+        expect(badge.top - tester.getRect(icon).bottom, greaterThan(0));
+        expect(badge.bottom, lessThan(tester.getRect(bankItem).bottom));
         final input = tester.getRect(find.byType(TextField));
         final choices = tester.getRect(find.byType(WalletCardTypeSelector));
         expect(choices.top, closeTo(input.top, 0.1));
+        expect(choices.bottom, closeTo(input.bottom, 0.1));
         expect(choices.height, closeTo(input.height, 0.1));
         for (final option in [debit, credit]) {
           final button = tester.widget<TextButton>(option);
@@ -127,6 +148,27 @@ void main() {
           find.byType(WalletCardTypeSelector),
         );
         expect(selector.value, WalletCardType.credit);
+        await tester.tap(credit);
+        await tester.pumpAndSettle();
+        expect(selected, WalletCardType.none);
+        expect(
+          tester
+              .widgetList<CcPackCheckbox>(find.byType(CcPackCheckbox))
+              .where((box) => box.value),
+          isEmpty,
+        );
+        await tester.tap(debit);
+        await tester.pumpAndSettle();
+        expect(selected, WalletCardType.debit);
+        await tester.tap(credit);
+        await tester.pumpAndSettle();
+        expect(selected, WalletCardType.credit);
+        expect(
+          tester
+              .widgetList<CcPackCheckbox>(find.byType(CcPackCheckbox))
+              .where((box) => box.value),
+          hasLength(1),
+        );
         await tester.ensureVisible(
           find.byKey(const ValueKey('chip_VCB salary')),
         );

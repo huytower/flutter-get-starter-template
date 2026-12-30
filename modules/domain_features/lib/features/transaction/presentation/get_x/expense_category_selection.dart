@@ -81,8 +81,7 @@ extension _ExpenseCategorySelection on ExpenseFormController {
     billMatchSuggestion.value = null;
     _lastLocationMatch = null;
     _lastBillMatch = null;
-    _currentLat = null;
-    _currentLng = null;
+    _invalidateLocationRequest();
     _merchantMatcher = MerchantMatcher(const []);
     _merchantMatchDebounce?.cancel();
     _lastRecordedCatTime.clear();
