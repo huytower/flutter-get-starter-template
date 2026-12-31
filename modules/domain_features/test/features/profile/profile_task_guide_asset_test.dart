@@ -10,6 +10,28 @@ import 'package:lottie/lottie.dart';
 import '../../store_shots/store_shot_env.dart';
 
 void main() {
+  testWidgets('guide fonts load without the optional SDK font cache', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final bundledFont = File(
+        '../theme/assets/fonts/PlusJakartaSans-Variable.ttf',
+      );
+      final directory = await Directory.systemTemp.createTemp('guide_fonts');
+      final missingFont = File('${directory.path}/missing.ttf');
+      try {
+        await IOOverrides.runZoned(
+          loadStoreShotFonts,
+          createFile: (path) =>
+              path == bundledFont.path ? bundledFont : missingFont,
+        );
+      } finally {
+        await directory.delete();
+      }
+    });
+    expect(tester.takeException(), isNull);
+  });
+
   for (final name in ['investment', 'expense', 'liability']) {
     final file = File('../../assets/lottie/first_${name}_guide.json');
     testWidgets('$name walkthrough renders every scene', (tester) async {

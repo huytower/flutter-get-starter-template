@@ -41,7 +41,6 @@ import '../support/fixed_ai_quick_entry_config.dart';
 /// Loads the fonts the store shots are drawn with: the app's Pop font
 /// (Plus Jakarta Sans, from the `theme` package) and the Material icons.
 Future<void> loadStoreShotFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT']!;
   Future<ByteData> bytes(String path) async =>
       ByteData.sublistView(await File(path).readAsBytes());
   await (FontLoader('packages/theme/$popFontFamily')
@@ -50,7 +49,16 @@ Future<void> loadStoreShotFonts() async {
   await (FontLoader(popFontFamily)
         ..addFont(bytes('../theme/assets/fonts/PlusJakartaSans-Variable.ttf')))
       .load();
+  // SDK fonts are optional in CI caches; the bundled Pop font stays required.
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
   final material = '$root/bin/cache/artifacts/material_fonts';
+  const sdkFonts = [
+    'materialicons-regular.otf',
+    'roboto-regular.ttf',
+    'roboto-bold.ttf',
+  ];
+  if (!sdkFonts.every((name) => File('$material/$name').existsSync())) return;
   await (FontLoader(
     'MaterialIcons',
   )..addFont(bytes('$material/materialicons-regular.otf'))).load();
