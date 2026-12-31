@@ -110,7 +110,7 @@ class ReconciliationHistoryCard extends StatelessWidget {
             color: toneColor.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: const CcIconToken(Icons.event_available_rounded, size: 22),
+          child: const CcIconToken(Icons.event_available_rounded, size: 17.6),
         ),
         SizedBox(width: context.respPadding(CcPaddingParams.SPACE_SM)),
         Expanded(
@@ -174,11 +174,11 @@ class ReconciliationHistoryCard extends StatelessWidget {
           ),
           const CcSpaceSM(),
           Flexible(
-            child: CcText(
+            child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+              style: context.ccTextTheme.bodySmall?.copyWith(
                 color: color,
                 fontWeight: CcTypographyParams.bold,
               ),

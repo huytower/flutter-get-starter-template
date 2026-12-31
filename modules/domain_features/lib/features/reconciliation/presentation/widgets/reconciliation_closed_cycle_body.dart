@@ -14,7 +14,9 @@ class ReconciliationClosedCycleBody extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.PAGE_SM)),
       children: const [
-        CcMaxWidth.content(child: ReconciliationHistorySection(hasUndo: true)),
+        CcMaxWidth.content(
+          child: ReconciliationHistorySection(hasUndo: true, hasTitle: false),
+        ),
       ],
     );
   }

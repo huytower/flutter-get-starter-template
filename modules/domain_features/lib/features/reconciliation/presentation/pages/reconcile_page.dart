@@ -26,6 +26,8 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
 
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
+    final hasClosedCycle =
+        controller.cycle.value?.hasReconciledThisCycle ?? false;
     return CcGradientAppBar.create(
       context,
       leading: CcIconButton.bouncing(
@@ -37,7 +39,11 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
         onTap: () => Navigator.of(context).pop(),
       ),
       title: CcText(
-        el.tr(PrjLocaleKeys.reconciliation_title),
+        el.tr(
+          hasClosedCycle
+              ? PrjLocaleKeys.reconciliation_history
+              : PrjLocaleKeys.reconciliation_title,
+        ),
         textStyle: context.ccTextTheme.titleMedium?.copyWith(
           color: context.ccColorScheme.onPrimary,
           fontWeight: CcTypographyParams.bold,
@@ -46,9 +52,7 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
       // Progress only matters while reconciling; a closed cycle (history
       // view) has nothing left to match. Read inside the base class's Obx, so
       // the bar goes away as soon as the cycle closes.
-      actions: controller.cycle.value?.hasReconciledThisCycle ?? false
-          ? null
-          : const [ReconciliationProgressBar()],
+      actions: hasClosedCycle ? null : const [ReconciliationProgressBar()],
       // No confirm action here: the button on the floating card is the single
       // place to confirm.
     );

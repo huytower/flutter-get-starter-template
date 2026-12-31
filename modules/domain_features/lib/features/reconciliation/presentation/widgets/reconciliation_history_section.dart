@@ -9,11 +9,16 @@ import 'reconciliation_history_card.dart';
 import 'reconciliation_undo_sheet.dart';
 
 class ReconciliationHistorySection extends StatelessWidget {
-  const ReconciliationHistorySection({super.key, this.hasUndo = false});
+  const ReconciliationHistorySection({
+    super.key,
+    this.hasUndo = false,
+    this.hasTitle = true,
+  });
 
   /// Offers undo on the latest record. Only for a closed cycle, where that
   /// record belongs to the current cycle: older ones stay as they are.
   final bool hasUndo;
+  final bool hasTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -25,18 +30,15 @@ class ReconciliationHistorySection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              CcText(
-                el.tr(PrjLocaleKeys.reconciliation_history),
-                textStyle: context.ccTextTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+          if (hasTitle) ...[
+            CcText(
+              el.tr(PrjLocaleKeys.reconciliation_history),
+              textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
-            ],
-          ),
-          const CcSpaceSM(),
+            ),
+            const CcSpaceSM(),
+          ],
           for (final (index, record) in controller.history.indexed)
             ReconciliationHistoryCard(
               reconciliation: record,

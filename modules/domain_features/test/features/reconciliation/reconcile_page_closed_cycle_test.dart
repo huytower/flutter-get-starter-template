@@ -17,6 +17,7 @@ import 'package:domain_features/features/wallet/domain/usecases/get_wallet_balan
 import 'package:domain_features/features/wallet/domain/usecases/load_wallet_overview_usecase.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_change_effects.dart';
 import 'package:domain_features/features/wallet/presentation/get_x/wallet_controller.dart';
+import 'package:easy_localization/easy_localization.dart' as el;
 // Loads the real strings without the EasyLocalization widget and its storage.
 // ignore: implementation_imports
 import 'package:easy_localization/src/localization.dart';
@@ -196,6 +197,19 @@ void main() {
     controller.cycle.value = _cycle(reconciledAt: DateTime(2026, 11, 28));
     await openPage(tester);
 
+    final historyTitle = find.text(
+      el.tr(PrjLocaleKeys.reconciliation_history),
+      findRichText: true,
+    );
+    expect(historyTitle, findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(PreferredSize), matching: historyTitle),
+      findsOneWidget,
+    );
+    expect(
+      find.text(el.tr(PrjLocaleKeys.reconciliation_title), findRichText: true),
+      findsNothing,
+    );
     expect(find.byType(ReconciliationHistoryCard), findsOneWidget);
     expect(find.byType(ReconciliationConfirmButton), findsNothing);
     expect(find.byType(ReconciliationSummary), findsNothing);
@@ -260,6 +274,16 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     expect(controller.undoCount, 1);
+    expect(
+      find.descendant(
+        of: find.byType(PreferredSize),
+        matching: find.text(
+          el.tr(PrjLocaleKeys.reconciliation_title),
+          findRichText: true,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(ReconciliationConfirmButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
