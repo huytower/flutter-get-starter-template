@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:domain_features/core/data/sync/account_cleanup_diagnostics.dart';
 import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
 import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'recording_cleanup_reporter.dart';
 
 // FirebaseFirestore is sealed by the vendor; this double exercises lifecycle ordering.
 // ignore: subtype_of_sealed_class
@@ -32,11 +35,19 @@ void main() {
   late SharedPreferences preferences;
   late _Client client;
   late FirestoreCacheLifecycle lifecycle;
+  late RecordingCleanupReporter reporter;
+  late AccountCleanupDiagnostics diagnostics;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     preferences = await SharedPreferences.getInstance();
     client = _Client();
-    lifecycle = FirestoreCacheLifecycle.withClient(preferences, () => client);
+    reporter = RecordingCleanupReporter();
+    diagnostics = AccountCleanupDiagnostics(reporter);
+    lifecycle = FirestoreCacheLifecycle.withClient(
+      preferences,
+      () => client,
+      diagnostics,
+    );
   });
 
   test(
@@ -93,6 +104,7 @@ void main() {
     final stages = <AccountCleanupStage>[];
     lifecycle.stage.addListener(() => stages.add(lifecycle.stage.value));
     await lifecycle.recover();
+    expect(reporter.errors.single.reason, 'account_cleanup.interrupted');
     expect(stages, [
       AccountCleanupStage.saving,
       AccountCleanupStage.stopping,
@@ -100,6 +112,26 @@ void main() {
       AccountCleanupStage.idle,
     ]);
   });
+
+  test(
+    'native cleanup resolves one client and reports a failure only once',
+    () async {
+      var lookups = 0;
+      final cache = FirestoreCacheLifecycle.withClient(preferences, () {
+        lookups++;
+        return client;
+      }, diagnostics);
+      client.hasFailure = true;
+      await expectLater(cache.clear(), throwsStateError);
+      expect(lookups, 1);
+      expect(
+        reporter.errors.single.reason,
+        'account_cleanup.failed.clear_persistence',
+      );
+      expect(reporter.errors.single.stack, isNotNull);
+      expect(cache.hasBlocked, isTrue);
+    },
+  );
 
   test('a clean native cache is reused until the next client access', () async {
     await lifecycle.clear();
@@ -133,6 +165,7 @@ void main() {
       final restarted = FirestoreCacheLifecycle.withClient(
         preferences,
         () => client,
+        diagnostics,
       );
       expect(restarted.hasBlocked, isTrue);
       client.hasFailure = false;

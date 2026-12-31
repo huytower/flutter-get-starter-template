@@ -310,6 +310,9 @@ class _ResetSettings implements AccountSettingsSync {
 
 class _Cloud implements FirestoreSyncService {
   @override
+  Future<void> trackCleanupStep(String step, Future<void> Function() action) =>
+      action();
+  @override
   final cleanupStage = ValueNotifier(AccountCleanupStage.idle);
   @override
   bool get hasPendingCleanup => false;

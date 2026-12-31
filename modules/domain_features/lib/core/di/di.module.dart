@@ -34,6 +34,8 @@ import 'package:domain_features/core/currency/book_currency_aligner.dart'
     as _i62;
 import 'package:domain_features/core/currency/record_currency_rebaser.dart'
     as _i676;
+import 'package:domain_features/core/data/sync/account_cleanup_diagnostics.dart'
+    as _i688;
 import 'package:domain_features/core/data/sync/financial_account_deletion.dart'
     as _i922;
 import 'package:domain_features/core/data/sync/financial_command_remote.dart'
@@ -415,8 +417,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i429.CurrencySelectionController>(() =>
         _i429.CurrencySelectionController(
             gh<_i195.CurrencyConversionService>()));
-    gh.lazySingleton<_i937.FirestoreCacheLifecycle>(
-        () => _i937.FirestoreCacheLifecycle(gh<_i460.SharedPreferences>()));
     gh.lazySingleton<_i402.SimpleCubitInterface>(
       () => _i691.SimpleCubit(),
       dispose: (i) => i.close(),
@@ -440,6 +440,8 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
         () => _i246.FinancialCommandCapture(gh<_i842.FinancialCommandCache>()));
     gh.lazySingleton<_i288.CrashLogRemote>(
         () => _i288.CrashLogRemote(gh<_i361.Dio>(instanceName: 'baseDio')));
+    gh.lazySingleton<_i688.AccountCleanupDiagnostics>(
+        () => _i688.AccountCleanupDiagnostics(gh<_i54.CcCrashReporter>()));
     gh.lazySingleton<_i232.GuestLoginPromptService>(
         () => _i232.GuestLoginPromptService(
               gh<_i727.SessionContract>(),
@@ -514,6 +516,11 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
             ));
     gh.lazySingleton<_i473.CrashLogRepository>(
         () => _i689.CrashLogRepositoryImpl(gh<_i288.CrashLogRemote>()));
+    gh.lazySingleton<_i937.FirestoreCacheLifecycle>(
+        () => _i937.FirestoreCacheLifecycle(
+              gh<_i460.SharedPreferences>(),
+              gh<_i688.AccountCleanupDiagnostics>(),
+            ));
     gh.lazySingleton<_i892.UploadPendingCrashLogsUseCase>(() =>
         _i892.UploadPendingCrashLogsUseCase(gh<_i473.CrashLogRepository>()));
     gh.lazySingleton<_i922.FinancialAccountDeletion>(

@@ -45,6 +45,8 @@ class FirestoreSyncService {
   Future<void> completeAccountCleanup() =>
       _cache?.completeAccountCleanup() ?? Future.value();
 
+  Future<void> trackCleanupStep(String step, Future<void> Function() action) =>
+      _cache?.diagnostics.runStep(step, action) ?? action();
   Future<void> clearLocalPersistence() => _cache?.clear() ?? Future.value();
   Future<void> recoverLocalPersistence() => _cache?.recover() ?? Future.value();
   final Set<String> _stoppedUsers = {};

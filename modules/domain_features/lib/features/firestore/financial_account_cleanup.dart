@@ -22,7 +22,7 @@ extension FinancialAccountCleanup on FinancialDataSyncService {
       await _syncService.clearLocalPersistence();
       _syncService.cleanupStage.value = AccountCleanupStage.signingOut;
       _observedUserId = null;
-      await _session.clearSession();
+      await _syncService.trackCleanupStep('sign_out', _session.clearSession);
       await _syncService.completeAccountCleanup();
     } catch (_) {
       _syncService.cleanupStage.value = AccountCleanupStage.failed;

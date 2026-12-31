@@ -12,13 +12,22 @@ extension _FinancialSyncCache on FinancialDataSyncService {
     try {
       if (Hive.isBoxOpen(boxName)) {
         final box = Hive.box<T>(boxName);
-        final cleared = await box.clear();
-        await box.compact();
+        var cleared = 0;
+        await _syncService.trackCleanupStep('hive_${boxName}_clear', () async {
+          cleared = await box.clear();
+        });
+        await _syncService.trackCleanupStep(
+          'hive_${boxName}_compact',
+          box.compact,
+        );
         '[CacheWipe] $boxName: $cleared records'.Log(
           FinancialDataSyncService._tag,
         );
       } else {
-        await Hive.deleteBoxFromDisk(boxName);
+        await _syncService.trackCleanupStep(
+          'hive_${boxName}_delete',
+          () => Hive.deleteBoxFromDisk(boxName),
+        );
       }
     } on HiveError catch (e) {
       'Cache wipe failed $boxName: $e'.Log('FinancialDataSyncService');
@@ -40,7 +49,10 @@ extension _FinancialSyncCache on FinancialDataSyncService {
       ..hasShownGuestLoginFirstReminder = false
       ..hasDismissedGuestLoginFinalWarning = false
       ..guestLoginPromptSessionUid = null;
-    await _accountSettings.clearLocal(); // also saves the storage
+    await _syncService.trackCleanupStep(
+      'local_settings_clear',
+      _accountSettings.clearLocal,
+    ); // also saves the storage
     pendingCount.value = 0;
   }
 
@@ -49,16 +61,16 @@ extension _FinancialSyncCache on FinancialDataSyncService {
   Future<void> _resetAfterLogout() async {
     Future<void> step(String name, Future<void> Function() run) async {
       try {
-        await run();
+        await _syncService.trackCleanupStep(name, run);
         '[LocalReset] $name ok'.Log(FinancialDataSyncService._tag);
       } catch (e) {
         '[LocalReset] $name FAILED: $e'.Log(FinancialDataSyncService._tag);
       }
     }
 
-    await step('release screens', _refresh.releaseAllLoaded);
+    await step('release_screens', _refresh.releaseAllLoaded);
     await _clearFinancialCache();
-    await step('reload screens', _refresh.refreshAllLoaded);
+    await step('reload_screens', _refresh.refreshAllLoaded);
   }
 
   /// Explicit logout discards local unsynced changes, including offline.

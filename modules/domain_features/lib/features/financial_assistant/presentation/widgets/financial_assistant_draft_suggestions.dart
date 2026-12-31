@@ -29,13 +29,11 @@ class FinancialAssistantDraftSuggestions {
     this.operationColor,
     this.onTransfer,
   });
-
   final Color Function(String)? operationColor;
   final Future<void> Function(BuildContext)? onTransfer;
   final AssistantCatalog catalog;
   final int? birthYear;
   final List<({String label, String prompt})> templates;
-
   CcAssistantDraft describe(String text) {
     if (AssistantTransferFields(text, catalog).hasIntent) {
       return FinancialAssistantTransferSuggestions(catalog).describe(text);
@@ -214,7 +212,6 @@ class FinancialAssistantDraftSuggestions {
         AssistantOperation.label(type) == label &&
         !catalog.allowedAssetTypes.contains(type),
   );
-
   bool _hasInsufficient(WalletEntity wallet, FinancialAssistantDraft draft) {
     final available = catalog.spendable[wallet.id];
     return AssistantOperation.isOutflow(draft.transactionType) &&
@@ -229,7 +226,6 @@ class FinancialAssistantDraftSuggestions {
     PrjLocaleKeys.transaction_category => PrjLocaleKeys.assistant_ask_category,
     _ => PrjLocaleKeys.assistant_ask_wallet,
   };
-
   Future<String?> _pickWallet(
     BuildContext context,
     FinancialAssistantDraft draft,

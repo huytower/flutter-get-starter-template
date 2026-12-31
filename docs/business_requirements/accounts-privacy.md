@@ -148,6 +148,28 @@ places the falling paper behind the rim. The `loading` marker loops while cleanu
 freezes the artwork, and completion selects the settled-paper frame immediately. The animation
 never delays cleanup or enables Close. Reduced motion shows static empty/completed states.
 
+Production cleanup diagnostics use the injected `CcCrashReporter`, independently of the debug-only
+`.Log()` switch. Technical breadcrumbs identify each Hive clear/compact/delete, local settings,
+screen release/reload, checkpoint save/remove, Firestore terminate/clearPersistence and sign-out
+step, including completion/failure and elapsed milliseconds. Account attempts log new/retry/recovery
+and total elapsed time; native cleanup logs coalescing and clean-proof reuse. Detected unfinished
+checkpoints produce a non-fatal `account_cleanup.interrupted` report when recovery starts. This
+does not identify whether a user, crash or OS termination caused the interruption.
+
+Caught step failures produce one non-fatal `account_cleanup.failed.<step>` report with the original
+stack trace and error type, replacing the original exception message to exclude account details,
+financial records, tokens and file paths. A step still pending after 45 seconds produces one
+`account_cleanup.slow.<step>` report without cancelling, retrying or unlocking cleanup. Diagnostic
+calls are best effort and never awaited by cleanup; reporter failures or stalled delivery do not
+change the cleanup result. Breadcrumbs are context attached to reports, not a complete remote
+success-event ledger. Delivery remains subject to Crashlytics collection, connectivity and SDK upload;
+release-device verification must confirm receipt in the console.
+
+Acceptance tests verify diagnostic ordering, failure attribution without duplicate reports,
+original error propagation and sanitized report content, slow-step timer cancellation, one slow
+report while the operation remains pending, reporter failure/stall isolation, and recovery detection.
+Existing Login/Logout UI and checkpoint recovery checks remain required.
+
 The performance targets proposed for native measurement are p95 <= 2 seconds from logout to guest
 for a small ledger (online and offline), and p95 <= 250 ms for the cleanup preparation portion of opening
 login after successful logout. Authentication, OTP and the first account-data pull are measured separately.
@@ -160,7 +182,9 @@ sequenceDiagram
     participant App
     participant SDK as Firestore SDK
     participant Auth
+    participant Diagnostics as Cleanup diagnostics
     U->>App: Logout A
+    App--)Diagnostics: Best-effort start and timed step breadcrumbs
     App->>App: Invalidate A and pause synchronization
     App->>App: Persist account-cleanup marker, then clear views/Hive
     App->>App: Persist SDK-cleanup marker
@@ -171,6 +195,7 @@ sequenceDiagram
         App->>Auth: Sign out A and verify no current user
         Auth-->>App: Verified signed out
         App->>App: Remove account-cleanup marker
+        App--)Diagnostics: Completion and total elapsed time
         U->>App: Open login
         App->>App: Wait only for unfinished cleanup; do not start a routine wipe
         App->>U: Display login
@@ -180,6 +205,7 @@ sequenceDiagram
         App->>App: Clear guest Hive and set new owner
         App->>SDK: First account read invalidates clean proof
     else Cleanup fails
+        App--)Diagnostics: Sanitized non-fatal error and original stack
         App->>U: Retry message
         App->>App: Keep synchronization blocked
     end

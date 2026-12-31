@@ -1,6 +1,8 @@
 import 'package:app_config/data/datasources/local/box/app_storage/prj_app_storage.dart';
 import 'package:bridge/export_bridge.dart';
 import 'package:cc_sdk/export_cc_sdk.dart' hide getIt;
+import 'package:domain_features/core/data/sync/account_cleanup_diagnostics.dart';
+import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart';
 import 'package:domain_features/features/firestore/financial_data_sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -22,6 +24,14 @@ void main() {
       try {
         await locator.init();
         expect(locator.isRegistered<AccountCleanupProvider>(), isTrue);
+
+        await locator.unregister<CcCrashReporter>();
+        locator.registerSingleton<CcCrashReporter>(const CcNoopCrashReporter());
+        expect(locator<AccountCleanupDiagnostics>(), isNotNull);
+        expect(
+          locator<FirestoreCacheLifecycle>().diagnostics,
+          same(locator<AccountCleanupDiagnostics>()),
+        );
 
         // Replace platform boundaries only; keep the generated provider and
         // routing registrations that failed during real application startup.

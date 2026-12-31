@@ -7,6 +7,7 @@ import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:cc_bridge/export_cc_bridge.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
+import 'package:domain_features/core/data/sync/account_cleanup_diagnostics.dart';
 import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
 import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
@@ -24,11 +25,15 @@ import 'package:hive_ce/hive_ce.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'recording_cleanup_reporter.dart';
+
 void main() {
   late Directory directory;
   late Box<TransactionModel> transactions;
   late SharedPreferences preferences;
   late _Session session;
+  late RecordingCleanupReporter reporter;
+  late AccountCleanupDiagnostics diagnostics;
 
   setUpAll(() async {
     PrjHiveOpener.configure(List<int>.filled(32, 7));
@@ -54,6 +59,8 @@ void main() {
       TransactionModel(id: 'local-A', amount: 10),
     );
     session = _Session();
+    reporter = RecordingCleanupReporter();
+    diagnostics = AccountCleanupDiagnostics(reporter);
   });
 
   tearDown(() => session.changes.close());
@@ -88,7 +95,11 @@ void main() {
     PrjAppStorage.instance.financialDataOwnerId = null;
     await PrjAppStorage.instance.save();
     final native = _NativeClient();
-    final cache = FirestoreCacheLifecycle.withClient(preferences, () => native);
+    final cache = FirestoreCacheLifecycle.withClient(
+      preferences,
+      () => native,
+      diagnostics,
+    );
     final service = serviceFor(cache, online: false);
     final stages = <AccountCleanupStage>[];
     cache.stage.addListener(() => stages.add(cache.stage.value));
@@ -118,6 +129,7 @@ void main() {
           final cache = FirestoreCacheLifecycle.withClient(
             preferences,
             () => native,
+            diagnostics,
           );
           final service = serviceFor(cache, online: online);
 
@@ -167,6 +179,7 @@ void main() {
           final oldCache = FirestoreCacheLifecycle.withClient(
             preferences,
             () => oldNative,
+            diagnostics,
           );
           final oldService = serviceFor(oldCache, online: false);
           if (checkpoint == 'signOut' || checkpoint == 'afterSignOut') {
@@ -209,6 +222,7 @@ void main() {
           final cache = FirestoreCacheLifecycle.withClient(
             preferences,
             () => native,
+            diagnostics,
           );
           final restarted = serviceFor(cache, online: false);
           expect(cache.hasPendingAccountCleanup, isTrue);
@@ -239,9 +253,14 @@ void main() {
       final cache = FirestoreCacheLifecycle.withClient(
         preferences,
         () => native,
+        diagnostics,
       );
       final service = serviceFor(cache, online: false);
       expect(await service.logoutSafely(), LogoutResult.cleanupFailed);
+      expect(
+        reporter.errors.single.reason,
+        'account_cleanup.failed.clear_persistence',
+      );
       await expectLater(service.prepareForLogin(), throwsStateError);
       expect(session.currentUser?.id, 'A');
       expect(cache.hasBlocked, isTrue);
@@ -272,11 +291,13 @@ void main() {
       final cache = FirestoreCacheLifecycle.withClient(
         preferences,
         () => native,
+        diagnostics,
       );
       final service = serviceFor(cache, online: false);
       session.hasSignOutFailure = true;
       expect(await service.logoutSafely(), LogoutResult.cleanupFailed);
       expect(cache.hasPendingAccountCleanup, isTrue);
+      expect(reporter.errors.single.reason, 'account_cleanup.failed.sign_out');
       expect(() => cache.client, throwsStateError);
       session.hasSignOutFailure = false;
       await service.retryAccountCleanup().timeout(const Duration(seconds: 2));
