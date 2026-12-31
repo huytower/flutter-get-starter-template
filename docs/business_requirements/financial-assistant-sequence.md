@@ -69,6 +69,7 @@ sequenceDiagram
         C-->>U: Ask only the next missing field on one line
         U->>C: Type or select amount, category/asset/loan or liquid wallet
         C-->>U: Keep the selected abbreviation and update indicator in place
+        Note over U,C: Locked suggestions use the Transaction header's dimmed lock overlay and cannot change the draft
     end
     Note over U,C: Amount shows quick chips and read-only currency; AA edits appear only when complete
     opt Choosing an expense wallet

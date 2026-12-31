@@ -7,6 +7,7 @@ class AssistantRequest {
     this.amount,
     this.currency,
     this.walletId,
+    this.destinationWalletId,
     this.categoryId,
     this.investmentWalletId,
     this.liabilityId,
@@ -23,6 +24,7 @@ class AssistantRequest {
   final int? amount;
   final String? currency;
   final String? walletId;
+  final String? destinationWalletId;
   final String? categoryId;
   final String? investmentWalletId;
   final String? liabilityId;
@@ -39,6 +41,7 @@ class AssistantRequest {
     amount: amount,
     currency: currency,
     walletId: walletId,
+    destinationWalletId: destinationWalletId,
     categoryId: categoryId,
     investmentWalletId: investmentWalletId,
     liabilityId: liabilityId,
@@ -53,6 +56,7 @@ class AssistantRequest {
     'amount': amount,
     'currency': currency,
     'walletId': walletId,
+    'destinationWalletId': destinationWalletId,
     'categoryId': categoryId,
     'investmentWalletId': investmentWalletId,
     'liabilityId': liabilityId,

@@ -46,7 +46,7 @@ other currencies are display conversions only. Undo does not remove this currenc
 - **Immediate Entry**: Encourage users to record transactions within 5 seconds of occurrence.
 - **Transaction Types** (as stored):
     - **Income (Thu)** and **Expense (Chi)**: expense is linked to a Category and, when one exists, a Budget.
-    - **Transfer (Điều chuyển)**: two linked legs (out/in) between wallets. Started from the wallet area (transfer sheet), not from a Transaction tab. Excluded from income/expense reports.
+    - **Transfer (Điều chuyển)**: two linked legs (out/in) between wallets. Started from the wallet area's transfer sheet or Assistant (sheet shortcut or chat request). Available at every level; excluded from income/expense reports.
     - **Investment (Đầu tư)**: *Chi ra* (capital contribution, two linked legs from a liquid wallet to the investment position) and *Thu vào* (return/profit).
     - **Debt/Loan (Vay/Nợ)**: Borrow, Lend, Repay, Collect — each tagged with its liability record.
       See the [manual Borrow/Lend settlement rule](wallets-investments-debt.md#manual-borrow-and-lend-allow-settlements-above-the-outstanding-balance).

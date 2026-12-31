@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_sdk/export_cc_sdk.dart';
 import 'package:domain_features/core/ai/ai_fallback_preference_datasource.dart';
+import 'package:domain_features/features/financial_assistant/domain/entities/assistant_catalog.dart';
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_operation.dart';
 import 'package:domain_features/features/financial_assistant/domain/usecases/interpret_assistant_request_usecase.dart';
 import 'package:easy_localization/src/localization.dart';
@@ -89,6 +90,39 @@ void main() {
       },
     );
   }
+  test(
+    'transfer schema includes destination and preserves explicit wallet direction',
+    () async {
+      final fixture = AssetLedgerFixture();
+      final destination = fixture.liquid.copyWith(
+        id: 'bank',
+        name: 'VCB',
+        type: 'bank',
+      );
+      final client = _Client({
+        'action': 'record',
+        'type': 'transfer_out',
+        'amount': 100,
+        'walletId': 'cash',
+        'destinationWalletId': 'bank',
+      });
+      final parsed =
+          await InterpretAssistantRequestUseCase(_Preferences(), client)(
+            text: 'Chuyển 100 từ Tiền mặt sang VCB',
+            conversation: [],
+            catalog: AssistantCatalog([fixture.liquid, destination], []),
+            language: 'vi',
+            isCurrent: () => true,
+          );
+      expect(parsed.tryGetSuccess()!.walletId, 'cash');
+      expect(parsed.tryGetSuccess()!.destinationWalletId, 'bank');
+      expect(
+        client.schema!.properties!['type']!.enumValues,
+        contains('transfer_out'),
+      );
+      expect(client.schema!.properties!.keys, contains('destinationWalletId'));
+    },
+  );
 }
 
 class _Preferences extends Fake implements AiFallbackPreferenceDataSource {

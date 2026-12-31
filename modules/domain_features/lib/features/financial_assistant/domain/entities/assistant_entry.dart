@@ -8,6 +8,8 @@ class AssistantEntry {
     this.investment,
     this.investmentAmount,
     this.liability,
+    this.destination,
+    this.destinationAmount,
     required this.wallet,
     required this.category,
     required this.date,
@@ -22,6 +24,8 @@ class AssistantEntry {
   final WalletEntity? investment;
   final int? investmentAmount;
   final LiabilityBalanceEntity? liability;
+  final WalletEntity? destination;
+  final int? destinationAmount;
   final WalletEntity wallet;
   final CategoryEntity category;
   final DateTime date;

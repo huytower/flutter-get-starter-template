@@ -5,6 +5,7 @@ import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/core/domain/services/entry_date.dart';
 import 'package:domain_features/core/exchange_rates/currency_conversion_service.dart';
 import 'package:injectable/injectable.dart';
+import 'package:message/export_message.dart';
 import 'package:multiple_result/multiple_result.dart';
 
 import '../../../wallet/domain/repositories/wallet_repository.dart';
@@ -17,6 +18,11 @@ class CreateWalletTransferParams {
   final int amount;
   final String categoryLabel;
   final DateTime date;
+  final String note;
+  final String? transactionId;
+  final int? expectedSourceAmount;
+  final int? expectedDestinationAmount;
+  final bool Function()? canWrite;
 
   const CreateWalletTransferParams({
     required this.sourceWalletId,
@@ -24,6 +30,11 @@ class CreateWalletTransferParams {
     required this.amount,
     required this.categoryLabel,
     required this.date,
+    this.note = '',
+    this.transactionId,
+    this.expectedSourceAmount,
+    this.expectedDestinationAmount,
+    this.canWrite,
   });
 }
 
@@ -101,6 +112,14 @@ class CreateWalletTransferUseCase {
     if (destinationConversion.isError())
       return Error(destinationConversion.tryGetError()!);
     final destinationAmount = destinationConversion.tryGetSuccess()!;
+    if (params.expectedSourceAmount != null &&
+            params.expectedSourceAmount != sourceAmount ||
+        params.expectedDestinationAmount != null &&
+            params.expectedDestinationAmount != destinationAmount) {
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_verify_pending),
+      );
+    }
     final balanceResult = await _getWalletBookBalance(source.id);
     if (balanceResult.isError()) return Error(balanceResult.tryGetError()!);
     final currentBookBal = balanceResult.tryGetSuccess()!;
@@ -111,10 +130,17 @@ class CreateWalletTransferUseCase {
       );
     }
 
-    final transferId = DateTime.now().microsecondsSinceEpoch.toString();
+    if (params.canWrite?.call() == false) {
+      return const Error(
+        CcValidationFailure(PrjLocaleKeys.assistant_cancelled),
+      );
+    }
+    final transferId =
+        params.transactionId ??
+        DateTime.now().microsecondsSinceEpoch.toString();
     final recordedAt = EntryDate.recordedAt(params.date);
     final sourceLeg = TransactionEntity(
-      id: '${transferId}_out',
+      id: params.transactionId ?? '${transferId}_out',
       type: TransactionType.transferOut,
       amount: sourceAmount,
       category: params.categoryLabel,
@@ -122,6 +148,7 @@ class CreateWalletTransferUseCase {
       walletId: source.id,
       transferId: transferId,
       currencyCode: source.currencyCode,
+      note: params.note,
     );
     final destinationLeg = TransactionEntity(
       id: '${transferId}_in',
@@ -132,12 +159,13 @@ class CreateWalletTransferUseCase {
       walletId: destination.id,
       transferId: transferId,
       currencyCode: destination.currencyCode,
+      note: params.note,
     );
 
     final saved = await _transactionRepository.saveTransactions([
       sourceLeg,
       destinationLeg,
-    ]);
+    ], canWrite: params.canWrite);
     if (saved.isError()) return saved;
 
     await _walletRepository.updateWallet(

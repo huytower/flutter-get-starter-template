@@ -1123,6 +1123,8 @@ class CodegenLoader extends AssetLoader {
       "guide_first_expense": "Choose a category, enter the amount, then save.",
       "guide_first_investment":
           "Choose an investment, enter the amount, then save.",
+      "guide_first_liability":
+          "Create a debt, enter the borrowed amount and receiving wallet, then save.",
       "task_done": "Done",
       "task_birth_year": "Pick your birth year",
       "task_categories": "Arrange categories",
@@ -2137,6 +2139,8 @@ class CodegenLoader extends AssetLoader {
       "task_action": "Làm ngay",
       "guide_first_expense": "Chọn danh mục, nhập số tiền rồi lưu.",
       "guide_first_investment": "Chọn khoản đầu tư, nhập số tiền rồi lưu.",
+      "guide_first_liability":
+          "Tạo khoản nợ, nhập số tiền vay và ví nhận rồi lưu.",
       "task_done": "Xong",
       "task_birth_year": "Chọn năm sinh",
       "task_categories": "Xếp danh mục",
@@ -6388,6 +6392,8 @@ class PrjLocaleKeys {
   static const guideline_guide_first_expense = "guideline.guide_first_expense";
   static const guideline_guide_first_investment =
       "guideline.guide_first_investment";
+  static const guideline_guide_first_liability =
+      "guideline.guide_first_liability";
   static const guideline_task_done = "guideline.task_done";
   static const guideline_task_birth_year = "guideline.task_birth_year";
   static const guideline_task_categories = "guideline.task_categories";

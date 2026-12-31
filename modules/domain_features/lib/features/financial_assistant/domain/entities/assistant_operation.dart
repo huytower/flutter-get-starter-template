@@ -16,6 +16,7 @@ abstract final class AssistantOperation {
   static const types = [
     TransactionType.expense,
     TransactionType.income,
+    TransactionType.transferOut,
     ...assets,
   ];
 
@@ -30,12 +31,14 @@ abstract final class AssistantOperation {
       type == TransactionType.debtRepay || type == TransactionType.debtCollect;
   static bool isOutflow(String? type) => const [
     TransactionType.expense,
+    TransactionType.transferOut,
     TransactionType.investmentOut,
     TransactionType.debtRepay,
     TransactionType.debtLend,
   ].contains(type);
 
   static String labelKey(String type) => switch (type) {
+    TransactionType.transferOut => PrjLocaleKeys.transaction_transfer_money,
     TransactionType.investmentOut =>
       PrjLocaleKeys.transaction_investment_contribution,
     TransactionType.investmentReturn =>

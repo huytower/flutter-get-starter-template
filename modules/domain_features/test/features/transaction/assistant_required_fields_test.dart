@@ -8,6 +8,7 @@ import 'package:domain_features/features/financial_assistant/domain/entities/ass
 import 'package:domain_features/features/financial_assistant/domain/entities/assistant_request.dart';
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_asset_ledger.dart';
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_ledger.dart';
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_transfer_ledger.dart';
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:domain_features/features/transaction/domain/usecases/create_transaction_usecase.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +57,7 @@ void main() {
         _Create(),
         CurrencyConversionService(_Rates()),
         _Assets(),
+        _Transfers(),
       );
       final resolved = await ledger.resolve(request, catalog);
       expect(resolved.isSuccess(), isTrue);
@@ -83,3 +85,5 @@ class _Create extends Fake implements CreateTransactionUseCase {}
 class _Rates extends Fake implements ExchangeRateRepository {}
 
 class _Assets extends Fake implements AssistantAssetLedger {}
+
+class _Transfers extends Fake implements AssistantTransferLedger {}

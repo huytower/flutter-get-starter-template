@@ -88,6 +88,9 @@ extension AssistantConversationRecording on AssistantConversation {
             ),
           ),
         );
+      } else if (failure?.message ==
+          PrjLocaleKeys.transaction_validation_transfer_wallets_different) {
+        _say(failure!.message);
       } else {
         _retryNotice();
       }
@@ -188,6 +191,9 @@ extension AssistantConversationRecording on AssistantConversation {
       );
     }
     final asset = catalog.investment(record.investmentWalletId);
+    final destination =
+        _writtenEntry?.destination ??
+        catalog.wallet(_request?.destinationWalletId);
     final key = saved
         ? PrjLocaleKeys.assistant_saved
         : PrjLocaleKeys.assistant_existing;
@@ -207,7 +213,11 @@ extension AssistantConversationRecording on AssistantConversation {
         ),
         transaction: record,
         hasDuplicate: hasDuplicate,
-        verifiedAssetName: asset == null ? null : catalog.walletLabel(asset),
+        verifiedAssetName: destination != null
+            ? '${el.tr(PrjLocaleKeys.transaction_transfer_to)}: ${catalog.walletLabel(destination)}'
+            : asset == null
+            ? null
+            : catalog.walletLabel(asset),
         verifiedWalletName: _walletLabel(catalog, record.walletId),
       ),
     );

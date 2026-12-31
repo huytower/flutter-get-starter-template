@@ -7,6 +7,7 @@ import 'package:app_config/data/datasources/local/box/prj_hive_opener.dart';
 import 'package:cc_bridge/export_cc_bridge.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:domain_features/core/contracts/financial_refresh_provider.dart';
+import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
 import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart';
 import 'package:domain_features/core/data/sync/firestore_sync_service.dart';
 import 'package:domain_features/features/budget_limit/data/datasources/budget_limit_sync_datasource.dart';
@@ -81,6 +82,32 @@ void main() {
       unused,
     );
   }
+
+  test('opening login preserves guest data and leaves cleanup idle', () async {
+    session.currentUser = null;
+    PrjAppStorage.instance.financialDataOwnerId = null;
+    await PrjAppStorage.instance.save();
+    final native = _NativeClient();
+    final cache = FirestoreCacheLifecycle.withClient(preferences, () => native);
+    final service = serviceFor(cache, online: false);
+    final stages = <AccountCleanupStage>[];
+    cache.stage.addListener(() => stages.add(cache.stage.value));
+
+    await service.prepareForLogin();
+    await service.prepareForLogin();
+
+    expect(native.events, isEmpty);
+    expect(stages, isEmpty);
+    expect(preferences.getKeys(), isEmpty);
+    expect(transactions.keys, ['local-A']);
+
+    session.signIn('B');
+    await service.syncAuthenticatedData();
+    expect(native.events, ['terminate', 'clear']);
+    expect(stages, isEmpty);
+    expect(transactions, isEmpty);
+    expect(PrjAppStorage.instance.financialDataOwnerId, 'B');
+  });
 
   for (final nextUser in ['A', 'B']) {
     for (final online in [true, false]) {

@@ -347,6 +347,32 @@ number is the build to look for in the TestFlight app.
 
 ## Troubleshooting
 
+### Flutter native library startup crashes
+
+Android uses legacy JNI packaging for both direct APKs and Play-generated APKs,
+so the installer extracts native libraries instead of loading them directly from
+uncompressed APK entries. This mitigates loader compatibility failures; it cannot
+repair an installation missing its ABI split. It can increase installed storage.
+
+Before Play upload, Fastlane runs `scripts/verify_android_native_libraries.ps1`.
+The PR bundle check runs it too. It rejects missing, empty or non-ELF
+`libflutter.so` / `libapp.so` for armeabi-v7a, arm64-v8a and x86_64.
+The quality job tests the verifier with valid and defective synthetic bundles.
+
+For `MissingLibraryException: Could not find 'libflutter.so'`, verify the actual
+affected release and installation source before attributing the failure to ABI
+filters or a rooted device. A successful AAB check alone does not prove that all
+device APK splits were installed.
+
+Manual release checks:
+- Inspect APKs generated from the new AAB: native libraries should be compressed
+  and the merged application manifest should enable native library extraction.
+- Install/update through the Play test track on Android 11 ARM64 (including Galaxy
+  A70 if available), then cold-launch repeatedly and check Crashlytics.
+- Check a 32-bit ARM device and a current Android device as well. Do not distribute
+  the base APK alone; use Play or install the complete matching APK set.
+- Do not clear user data to validate this packaging change.
+
 ### Android Build & Memory
 
 - **Java Heap Space Error**: `org.gradle.jvmargs=-Xmx4096m` and `kotlin.daemon.jvmargs=-Xmx2048m` are configured in `android/gradle.properties`. In CI, `GRADLE_OPTS` is passed automatically.

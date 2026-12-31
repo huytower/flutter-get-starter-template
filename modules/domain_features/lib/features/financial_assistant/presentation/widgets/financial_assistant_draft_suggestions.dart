@@ -15,9 +15,11 @@ import '../../../report/domain/report_range.dart';
 import '../../../wallet/presentation/helper/wallet_pop_icons.dart';
 import '../../domain/entities/assistant_catalog.dart';
 import '../../domain/entities/assistant_operation.dart';
+import '../../domain/entities/assistant_transfer_fields.dart';
 import '../state/financial_assistant_draft.dart';
 import 'financial_assistant_asset_suggestions.dart';
 import 'financial_assistant_lookup_suggestions.dart';
+import 'financial_assistant_transfer_suggestions.dart';
 
 class FinancialAssistantDraftSuggestions {
   const FinancialAssistantDraftSuggestions(
@@ -25,14 +27,19 @@ class FinancialAssistantDraftSuggestions {
     this.templates, {
     this.birthYear,
     this.operationColor,
+    this.onTransfer,
   });
 
   final Color Function(String)? operationColor;
+  final Future<void> Function(BuildContext)? onTransfer;
   final AssistantCatalog catalog;
   final int? birthYear;
   final List<({String label, String prompt})> templates;
 
   CcAssistantDraft describe(String text) {
+    if (AssistantTransferFields(text, catalog).hasIntent) {
+      return FinancialAssistantTransferSuggestions(catalog).describe(text);
+    }
     final lookup = FinancialAssistantLookupSuggestions(catalog);
     if (text.trim().isNotEmpty && lookup.accepts(text))
       return lookup.describe(text);
@@ -59,12 +66,26 @@ class FinancialAssistantDraftSuggestions {
               )
             : null,
         suggestions: [
-          for (final template in templates)
+          for (final template in templates) ...[
             (
               label: template.label,
-              icon: null,
-              apply: (_) async => '${template.prompt}${text.trimLeft()}',
+              icon: _hasLockedTemplate(template.label)
+                  ? Icons.lock_rounded
+                  : null,
+              apply: (_) async => _hasLockedTemplate(template.label)
+                  ? null
+                  : '${template.prompt}${text.trimLeft()}',
             ),
+            if (onTransfer != null &&
+                template.label == el.tr(PrjLocaleKeys.assistant_lookup))
+              FinancialAssistantTransferSuggestions.open(onTransfer!),
+          ],
+          if (onTransfer != null &&
+              !templates.any(
+                (template) =>
+                    template.label == el.tr(PrjLocaleKeys.assistant_lookup),
+              ))
+            FinancialAssistantTransferSuggestions.open(onTransfer!),
         ],
       );
     }
@@ -187,6 +208,12 @@ class FinancialAssistantDraftSuggestions {
       ],
     );
   }
+
+  bool _hasLockedTemplate(String label) => AssistantOperation.assets.any(
+    (type) =>
+        AssistantOperation.label(type) == label &&
+        !catalog.allowedAssetTypes.contains(type),
+  );
 
   bool _hasInsufficient(WalletEntity wallet, FinancialAssistantDraft draft) {
     final available = catalog.spendable[wallet.id];

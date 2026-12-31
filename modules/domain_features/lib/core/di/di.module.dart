@@ -139,6 +139,8 @@ import 'package:domain_features/features/financial_assistant/domain/usecases/ass
     as _i385;
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_ledger.dart'
     as _i215;
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_transfer_ledger.dart'
+    as _i996;
 import 'package:domain_features/features/financial_assistant/domain/usecases/interpret_assistant_request_usecase.dart'
     as _i312;
 import 'package:domain_features/features/financial_assistant/domain/usecases/load_assistant_catalog_usecase.dart'
@@ -955,6 +957,12 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i427.EmergencyFundAccess>(),
           gh<_i606.WalletChangeEffects>(),
         ));
+    gh.factory<_i996.AssistantTransferLedger>(
+        () => _i996.AssistantTransferLedger(
+              gh<_i955.CreateWalletTransferUseCase>(),
+              gh<_i1027.TransactionRepository>(),
+              gh<_i195.CurrencyConversionService>(),
+            ));
     gh.lazySingleton<_i920.ProfileController>(() => _i920.ProfileController(
           gh<_i470.ProfileSettingsActions>(),
           gh<_i189.ProfileAccountActions>(),
@@ -968,6 +976,13 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
           gh<_i263.ParseSmartEntryUseCase>(),
           gh<_i306.AiFallbackPreferenceDataSource>(),
           gh<_i136.UserLevelProvider>(),
+        ));
+    gh.factory<_i215.AssistantLedger>(() => _i215.AssistantLedger(
+          gh<_i1027.TransactionRepository>(),
+          gh<_i28.CreateTransactionUseCase>(),
+          gh<_i195.CurrencyConversionService>(),
+          gh<_i385.AssistantAssetLedger>(),
+          gh<_i996.AssistantTransferLedger>(),
         ));
     gh.lazySingleton<_i436.GenerateAiFinancialAdviceUseCase>(
         () => _i436.GenerateAiFinancialAdviceUseCase(
@@ -1011,12 +1026,6 @@ class DomainFeaturesPackageModule extends _i526.MicroPackageModule {
               gh<_i373.GuidelineProvider>(),
               gh<_i232.GuestLoginPromptService>(),
             ));
-    gh.factory<_i215.AssistantLedger>(() => _i215.AssistantLedger(
-          gh<_i1027.TransactionRepository>(),
-          gh<_i28.CreateTransactionUseCase>(),
-          gh<_i195.CurrencyConversionService>(),
-          gh<_i385.AssistantAssetLedger>(),
-        ));
     gh.factory<_i752.AddBudgetLimitSheetController>(
         () => _i752.AddBudgetLimitSheetController(
               gh<_i1041.GetCategoriesUseCase>(),

@@ -87,6 +87,9 @@ jobs:
           melos run gen
           melos run analyze
           melos run test
+      - name: Test Android native library verification
+        shell: pwsh
+        run: ./scripts/verify_android_native_libraries_test.ps1
       - name: Dependency audit (Node)
         run: |
           cd security/firebase && npm audit --audit-level=high
@@ -152,6 +155,10 @@ jobs:
         env:
           ANDROID_COMPILE_ONLY: 'true'
         run: flutter build appbundle --target lib/main.dart --release --flavor prod --dart-define-from-file=env/prod.json --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/pr
+
+      - name: Verify Flutter native libraries
+        shell: pwsh
+        run: ./scripts/verify_android_native_libraries.ps1 -BundlePath build/app/outputs/bundle/prodRelease/app-prod-release.aab
 
   # 3. Android Deployment: runs on push to qltc or workflow_dispatch.
   # Each app keeps its release credentials in its own production environment.

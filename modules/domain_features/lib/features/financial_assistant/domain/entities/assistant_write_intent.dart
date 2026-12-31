@@ -19,6 +19,7 @@ abstract final class AssistantWriteIntent {
 
   static final _negative = RegExp(
     r"\b(?:don['’]t|never|do not)\b|đừng ghi|không (?:được |cần )?ghi|chưa ghi vội"
+    r'|đừng chuyển|không (?:được |cần )?chuyển|chưa chuyển'
     r'|(?:기록|저장|등록)\s*(?:하지\s*마|안\s*해도)|(?:기록|저장|등록)\s*말고'
     r'|(?:記録|記帳|登録)(?:は)?(?:しないで|しなくて|せず)'
     r'|(?:不要|别|別|不用|无需|無需|不必|先不)[^。！？!?]{0,12}(?:记|記|录|錄|存)',
@@ -49,7 +50,7 @@ abstract final class AssistantWriteIntent {
   );
 
   static final _record = RegExp(
-    r'^\s*nhận\s+(?=\d)|'
+    r'^\s*(?:nhận|chuyển(?: tiền)?|điều chuyển|transfer)\s+(?=\d)|'
     r'(?:^|[^\p{L}])(?:ghi|lưu|tạo|thêm|chi tiêu|chi|thu nhập|thu|record|log|save|add|create)(?=$|[^\p{L}])'
     r'|(?:기록|저장|등록)(?:해|하세|\s*[:：])'
     r'|(?:記録|記帳|登録)(?:して|してください|[:：])'

@@ -22,6 +22,7 @@ import '../../../../core/currency/money_formatter.dart';
 import '../../../../core/navigation/domain_router.gr.dart';
 import '../../../profile/domain/usecases/get_profile_settings_usecase.dart';
 import '../../../profile/presentation/widgets/ai_consent_sheet.dart';
+import '../../../transaction/domain/usecases/create_wallet_transfer_usecase.dart';
 import '../../domain/entities/assistant_operation.dart';
 import '../../domain/usecases/assistant_ledger.dart';
 import '../../domain/usecases/interpret_assistant_request_usecase.dart';
@@ -33,8 +34,8 @@ import '../widgets/assistant_duplicate_actions.dart';
 import '../widgets/assistant_verified_result.dart';
 import '../widgets/financial_assistant_draft_suggestions.dart';
 import '../widgets/financial_assistant_lookup_suggestions.dart';
+import '../widgets/financial_assistant_transfer_sheet.dart';
 
-/// Binds the reusable chat page to the current book and Report navigation.
 @RoutePage()
 class FinancialAssistantPage extends StatefulWidget {
   const FinancialAssistantPage({super.key});
@@ -56,7 +57,6 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
   );
   String? _lastSavedId;
   (String?, int?)? _amountProfile;
-
   static const _templates = [
     (PrjLocaleKeys.assistant_expense, PrjLocaleKeys.assistant_expense_template),
     (PrjLocaleKeys.assistant_income, PrjLocaleKeys.assistant_income_template),
@@ -134,7 +134,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
       _chat.draftCatalog,
       [
         ..._localize(_templates),
-        for (final type in _chat.draftCatalog.allowedAssetTypes)
+        for (final type in AssistantOperation.assets)
           (
             label: AssistantOperation.label(type),
             prompt: '${AssistantOperation.label(type)} ',
@@ -144,6 +144,7 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
           ? _amountProfile?.$2
           : null,
       operationColor: context.assistantOperationColor,
+      onTransfer: _openTransfer,
     );
     final hasDark = Theme.of(context).brightness == Brightness.dark;
     return CcAssistantComposerOptions(
@@ -177,6 +178,15 @@ class _FinancialAssistantPageState extends State<FinancialAssistantPage> {
             : null;
       },
     );
+  }
+
+  Future<void> _openTransfer(BuildContext context) async {
+    await FinancialAssistantTransferSheet.show(
+      context,
+      wallets: _chat.draftCatalog.wallets,
+      transfer: getIt<CreateWalletTransferUseCase>(),
+    );
+    if (mounted) await _chat.refreshCatalog();
   }
 
   @override

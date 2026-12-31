@@ -12,6 +12,7 @@ import 'package:domain_features/features/financial_assistant/domain/entities/ass
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_asset_catalog.dart';
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_asset_ledger.dart';
 import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_ledger.dart';
+import 'package:domain_features/features/financial_assistant/domain/usecases/assistant_transfer_ledger.dart';
 import 'package:domain_features/features/liability/domain/entities/liability_balance_entity.dart';
 import 'package:domain_features/features/liability/domain/repositories/liability_repository.dart';
 import 'package:domain_features/features/liability/domain/usecases/get_liability_balances_usecase.dart';
@@ -19,6 +20,7 @@ import 'package:domain_features/features/liability/domain/usecases/record_liabil
 import 'package:domain_features/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:domain_features/features/transaction/domain/usecases/create_investment_transaction_usecase.dart';
 import 'package:domain_features/features/transaction/domain/usecases/create_transaction_usecase.dart';
+import 'package:domain_features/features/transaction/domain/usecases/create_wallet_transfer_usecase.dart';
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/usecases/get_wallet_book_balance_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,7 +86,23 @@ class AssetLedgerFixture {
       availability,
       conversion,
     );
-    ledger = AssistantLedger(transactions, _Create(), conversion, assets);
+    transfers = AssistantTransferLedger(
+      CreateWalletTransferUseCase(
+        transactions,
+        wallets,
+        walletBalance,
+        conversion,
+      ),
+      transactions,
+      conversion,
+    );
+    ledger = AssistantLedger(
+      transactions,
+      _Create(),
+      conversion,
+      assets,
+      transfers,
+    );
   }
   final levels = AssetLevels();
   late final AssistantAssetCatalog availability;
@@ -100,6 +118,7 @@ class AssetLedgerFixture {
   late final RecordLiabilityPaymentUseCase payment;
   late final AssistantAssetLedger assets;
   late final AssistantLedger ledger;
+  late final AssistantTransferLedger transfers;
 
   AssistantCatalog get catalog => AssistantCatalog(
     [liquid],

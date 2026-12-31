@@ -1,11 +1,13 @@
 import 'package:easy_localization/easy_localization.dart' as el;
 import 'package:message/export_message.dart';
 
+import '../../../../core/domain/entities/transaction_entity.dart';
 import 'assistant_amount.dart';
 import 'assistant_asset_fields.dart';
 import 'assistant_catalog.dart';
 import 'assistant_operation.dart';
 import 'assistant_request.dart';
+import 'assistant_transfer_fields.dart';
 import 'assistant_write_intent.dart';
 
 /// Preserves explicit labelled fields without guessing a wallet or category.
@@ -21,6 +23,10 @@ class AssistantExplicitFields {
       return _lookup(text, request, catalog);
     }
     if (request.action != 'record') return request;
+    final transfer = AssistantTransferFields(text, catalog);
+    if (transfer.hasIntent || request.type == TransactionType.transferOut) {
+      return transfer.apply(request);
+    }
     String? labelled(String key) {
       final label = RegExp.escape(el.tr(key));
       return RegExp(
@@ -126,6 +132,7 @@ class AssistantExplicitFields {
       amount: request.amount,
       currency: request.currency,
       walletId: request.walletId,
+      destinationWalletId: request.destinationWalletId,
       investmentWalletId: request.investmentWalletId,
       liabilityId: request.liabilityId,
       categoryId: allCategories ? null : category?.id ?? request.categoryId,
@@ -159,7 +166,14 @@ class AssistantExplicitFields {
       el.tr(PrjLocaleKeys.assistant_expense),
     if (request.amount == null) el.tr(PrjLocaleKeys.assistant_edit_amount),
     if (catalog.wallet(request.walletId) == null)
-      el.tr(PrjLocaleKeys.assistant_wallet_label),
+      el.tr(
+        request.type == TransactionType.transferOut
+            ? PrjLocaleKeys.transaction_transfer_from
+            : PrjLocaleKeys.assistant_wallet_label,
+      ),
+    if (request.type == TransactionType.transferOut &&
+        catalog.wallet(request.destinationWalletId) == null)
+      el.tr(PrjLocaleKeys.transaction_transfer_to),
     if (AssistantOperation.isInvestment(request.type) &&
         catalog.investment(request.investmentWalletId) == null)
       el.tr(AssistantOperation.assetLabelKey(request.type)),
@@ -167,6 +181,7 @@ class AssistantExplicitFields {
         catalog.liability(request.liabilityId, request.type) == null)
       el.tr(AssistantOperation.assetLabelKey(request.type)),
     if (!AssistantOperation.assets.contains(request.type) &&
+        request.type != TransactionType.transferOut &&
         catalog.category(request.categoryId, request.type) == null)
       el.tr(PrjLocaleKeys.transaction_category),
   ];

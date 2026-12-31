@@ -75,6 +75,36 @@ If user has saved 60M (Emergency Fund), they have 6 months of complete freedom.
   blockers](product-roadmap.md#release-blockers-must-be-done-before-the-next-store-release)).
 
 ## Investment Tracking (LV2 or VIP)
+
+- **Profile walkthroughs [Done]**: opening the first expense, investment or liability task
+  from Profile shows its respective `first_*_guide.json` for three total plays. The liability
+  guide covers creating the debt, then entering the borrowed amount and receiving wallet.
+  Investment tap pointers, ripples and focus outlines share the same target centers in the
+  embedded screenshots; screenshots themselves are unchanged. Keep the last frame for one second
+  between plays, then restart; stop on the last frame after the third play. Closing the
+  sheet or choosing “Làm ngay” can interrupt playback. Respect the system's reduced-motion setting.
+  Acceptance checks: observe exactly three plays and two one-second pauses; close during a
+  pause without a later replay; reopen to start a fresh three-play session; “Làm ngay”
+  continues into the existing task flow. Check investment overlays at Customize, Stock,
+  AAPL, Save, amount, source wallet and Record Investment: the focus, ripple and pointer
+  must follow the same screenshot target at each step.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Sheet as Profile task guide
+    participant Animation
+    User->>Sheet: Open first expense, investment or liability task
+    Sheet->>Animation: Play first walkthrough
+    loop Two replays
+        Animation-->>Sheet: Playback complete
+        Sheet->>Sheet: Hold last frame for 1 second
+        Sheet->>Animation: Restart from beginning
+    end
+    Animation-->>Sheet: Third play complete, hold last frame
+    User->>Sheet: Close or continue (available throughout playback)
+```
+
 - An investment position is a wallet of type investment, classified by an investment category (stocks, personal business, …)
 - **Name suggestions follow the user's region** (add-investment sheet), shown left to right as listed in
   `InvestmentNameCatalog`: regions **VN**, **US / Global**, **KR**, **JP**, **CN**, one list per category, written

@@ -72,32 +72,41 @@ class CcAssistantSuggestions extends StatelessWidget {
         itemBuilder: (_, index) {
           final (:label, :icon, :onTap) = items[index];
           final accent = colorForLabel?.call(label) ?? scheme.primary;
+          final hasLocked = icon == Icons.lock_rounded;
           return Center(
-            child: ActionChip(
-              label: Text(label, style: style?.copyWith(color: accent)),
-              avatar: icon == null
-                  ? null
-                  : CcPackIcon(
-                      icon,
-                      size: context.respIconSize(baseSize: 16),
-                      color: scheme.primary,
-                    ),
-              backgroundColor: hasOutline
-                  ? scheme.surface
-                  : Color.alphaBlend(
-                      scheme.primary.withValues(alpha: 0.09),
-                      scheme.surface,
-                    ),
-              elevation: 0,
-              surfaceTintColor: Colors.transparent,
-              side: hasOutline
-                  ? BorderSide(width: 0.5, color: accent.withValues(alpha: 0.5))
-                  : BorderSide.none,
-              shape: const StadiumBorder(),
-              labelPadding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+            child: CcLockOverlay(
+              hasLocked: hasLocked,
+              semanticLabel: label,
+              borderRadius: context.brXl,
+              child: ActionChip(
+                label: Text(label, style: style?.copyWith(color: accent)),
+                avatar: icon == null || hasLocked
+                    ? null
+                    : CcPackIcon(
+                        icon,
+                        size: context.respIconSize(baseSize: 16),
+                        color: scheme.primary,
+                      ),
+                backgroundColor: hasOutline
+                    ? scheme.surface
+                    : Color.alphaBlend(
+                        scheme.primary.withValues(alpha: 0.09),
+                        scheme.surface,
+                      ),
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                side: hasOutline
+                    ? BorderSide(
+                        width: 0.5,
+                        color: accent.withValues(alpha: 0.5),
+                      )
+                    : BorderSide.none,
+                shape: const StadiumBorder(),
+                labelPadding: EdgeInsets.symmetric(
+                  horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+                ),
+                onPressed: onTap,
               ),
-              onPressed: onTap,
             ),
           );
         },

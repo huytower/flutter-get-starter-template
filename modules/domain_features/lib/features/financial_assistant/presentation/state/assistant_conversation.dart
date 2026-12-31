@@ -87,6 +87,7 @@ class AssistantConversation extends ChangeNotifier {
   }
 
   bool get canStop => hasBusy && _recordId == null;
+  Future<void> refreshCatalog() => _prepareDraft();
   Future<void> Function()? _retryInterpret;
 
   bool Function() _scope() {

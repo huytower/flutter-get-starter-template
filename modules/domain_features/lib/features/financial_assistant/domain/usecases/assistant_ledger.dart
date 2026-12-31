@@ -14,6 +14,7 @@ import '../entities/assistant_entry.dart';
 import '../entities/assistant_operation.dart';
 import '../entities/assistant_request.dart';
 import 'assistant_asset_ledger.dart';
+import 'assistant_transfer_ledger.dart';
 
 @injectable
 class AssistantLedger {
@@ -22,9 +23,11 @@ class AssistantLedger {
     this._create,
     this._conversion,
     this._assets,
+    this._transfers,
   );
 
   final AssistantAssetLedger _assets;
+  final AssistantTransferLedger _transfers;
   final TransactionRepository _repository;
   final CreateTransactionUseCase _create;
   final CurrencyConversionService _conversion;
@@ -33,6 +36,9 @@ class AssistantLedger {
     AssistantRequest request,
     AssistantCatalog catalog,
   ) async {
+    if (request.type == TransactionType.transferOut) {
+      return _transfers.resolve(request, catalog);
+    }
     if (AssistantOperation.assets.contains(request.type))
       return _assets.resolve(request, catalog);
     final wallet = catalog.wallet(request.walletId);
@@ -77,6 +83,9 @@ class AssistantLedger {
     final result = await _day(entry.date);
     final records = result.tryGetSuccess();
     if (records == null) return Error(result.tryGetError()!);
+    if (entry.transactionType == TransactionType.transferOut) {
+      return _transfers.duplicates(entry, records);
+    }
     return Success(
       records.where((record) {
         if (record.hasDeleted ||
@@ -164,7 +173,9 @@ class AssistantLedger {
     AssistantEntry entry, {
     required String id,
     required bool Function() canWrite,
-  }) => AssistantOperation.assets.contains(entry.transactionType)
+  }) => entry.transactionType == TransactionType.transferOut
+      ? _transfers.record(entry, id: id, canWrite: canWrite)
+      : AssistantOperation.assets.contains(entry.transactionType)
       ? _assets.record(entry, id: id, canWrite: canWrite)
       : _create.create(
           CreateTransactionParams(
@@ -184,7 +195,9 @@ class AssistantLedger {
         );
 
   Future<bool> verify(AssistantEntry entry, TransactionEntity record) =>
-      AssistantOperation.assets.contains(entry.transactionType)
+      entry.transactionType == TransactionType.transferOut
+      ? _transfers.verify(entry, record)
+      : AssistantOperation.assets.contains(entry.transactionType)
       ? _assets.verify(entry, record)
       : Future.value(true);
 

@@ -62,15 +62,19 @@ class FirestoreCacheLifecycle {
   }
 
   Future<void> _clear() async {
+    // Routine account adoption is silent; logout and interrupted cleanup explain the wait.
+    final hasVisibleProgress =
+        hasPendingAccountCleanup ||
+        (_preferences.getBool(_pendingKey) ?? false);
     try {
-      stage.value = AccountCleanupStage.saving;
+      if (hasVisibleProgress) stage.value = AccountCleanupStage.saving;
       if (!await _preferences.setBool(_pendingKey, true)) {
         throw StateError('Cannot persist Firestore cleanup state');
       }
       final client = _client();
-      stage.value = AccountCleanupStage.stopping;
+      if (hasVisibleProgress) stage.value = AccountCleanupStage.stopping;
       await client.terminate();
-      stage.value = AccountCleanupStage.persistence;
+      if (hasVisibleProgress) stage.value = AccountCleanupStage.persistence;
       await client.clearPersistence();
       if (!await _preferences.remove(_pendingKey)) {
         throw StateError('Cannot complete Firestore cleanup state');

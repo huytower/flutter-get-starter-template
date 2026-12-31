@@ -25,7 +25,7 @@ widget extensions remain planned. See the [development memory](financial-assista
 for the checkpoint, accepted composer behavior and verification limits.
 
 The implemented mobile Assistant accepts a task in chat, checks the current book and records
-eligible income, expenses, investment contributions/returns and borrow/repay/lend/collect entries through the existing form use cases. A clear request to record a
+eligible income, expenses, wallet transfers, investment contributions/returns and borrow/repay/lend/collect entries through the existing form use cases. A clear request to record a
 transaction authorizes that write. The Assistant asks when material information is missing, the result
 could duplicate a transaction, or the requested date must change. Other requests stay read-only.
 Smart Entry continues to support form autofill and its existing preview flows.
@@ -217,6 +217,7 @@ transactions remain available in Reports. Records needed for deduplication follo
 
 - Exercise all six asset directions through tags, typed requests and follow-up selections. Verify that the liquid wallet and selected position/loan IDs persist through date corrections.
 - Test LV1, LV2, LV3 and VIP. A request with valid model-supplied IDs must still fail if the operation is locked.
+  Locked suggestion chips stay visible with the same dimmed content and centered lock overlay as the Transaction header. Tapping them must leave the draft unchanged; unlocking restores the normal chip.
 - Verify contribution pairing, currency amounts on both legs, a failed mirror write, retry after a partial result, cancellation, and unambiguous selection.
 - Verify live outstanding for repay/collect, insufficient funds for contribute/repay/lend, and failure without a financial write when currency conversion is unavailable.
 

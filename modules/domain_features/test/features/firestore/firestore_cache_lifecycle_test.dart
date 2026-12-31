@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:domain_features/core/data/sync/account_cleanup_stage.dart';
 import 'package:domain_features/core/data/sync/firestore_cache_lifecycle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +55,51 @@ void main() {
       expect(lifecycle.hasBlocked, isFalse);
     },
   );
+
+  test('routine native isolation stays silent while blocking access', () async {
+    final stages = <AccountCleanupStage>[];
+    lifecycle.stage.addListener(() => stages.add(lifecycle.stage.value));
+    client.pause = Completer<void>();
+    final cleanup = lifecycle.clear();
+    await Future<void>.delayed(Duration.zero);
+    expect(lifecycle.hasBlocked, isTrue);
+    expect(() => lifecycle.client, throwsStateError);
+    expect(stages, isEmpty);
+    client.pause!.complete();
+    await cleanup;
+    expect(client.events, ['terminate', 'clear']);
+    expect(stages, isEmpty);
+    expect(lifecycle.hasBlocked, isFalse);
+  });
+
+  test('logout still publishes cleanup progress through completion', () async {
+    final stages = <AccountCleanupStage>[];
+    lifecycle.stage.addListener(() => stages.add(lifecycle.stage.value));
+    await lifecycle.beginAccountCleanup();
+    await lifecycle.clear();
+    await lifecycle.completeAccountCleanup();
+    expect(stages, [
+      AccountCleanupStage.saving,
+      AccountCleanupStage.localData,
+      AccountCleanupStage.saving,
+      AccountCleanupStage.stopping,
+      AccountCleanupStage.persistence,
+      AccountCleanupStage.idle,
+    ]);
+  });
+
+  test('interrupted native cleanup publishes recovery progress', () async {
+    await preferences.setBool('firestore_cache_cleanup_pending', true);
+    final stages = <AccountCleanupStage>[];
+    lifecycle.stage.addListener(() => stages.add(lifecycle.stage.value));
+    await lifecycle.recover();
+    expect(stages, [
+      AccountCleanupStage.saving,
+      AccountCleanupStage.stopping,
+      AccountCleanupStage.persistence,
+      AccountCleanupStage.idle,
+    ]);
+  });
 
   test('a clean native cache is reused until the next client access', () async {
     await lifecycle.clear();

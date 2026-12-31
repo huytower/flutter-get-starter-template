@@ -79,6 +79,12 @@ android {
         multiDexEnabled = true
     }
 
+    // Extract native libraries at install time for Android loaders that cannot
+    // reliably load Flutter directly from an uncompressed APK entry.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -121,6 +127,13 @@ android {
 
     lint {
         checkReleaseBuilds = false
+    }
+}
+
+// Play-generated APKs need the same extraction policy as locally built APKs.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.packaging.jniLibs.useLegacyPackagingFromBundle.set(true)
     }
 }
 

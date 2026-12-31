@@ -210,11 +210,10 @@ class FinancialDataSyncService {
 
   Future<void> handleAccountDeleted() => recoverAccountCleanup(force: true);
 
-  /// Login routing waits for cleanup, including a previously failed logout.
+  /// Opening login only waits for an unfinished account transition.
+  /// Routine cache isolation runs when the authenticated account is adopted.
   Future<void> prepareForLogin() => _enqueueTransition(() async {
     if (_syncService.hasPendingCleanup) await _completeAccountCleanup();
-    if (_hasAuthenticated) return;
-    await _syncService.clearLocalPersistence();
   });
 
   static const String _tag = 'FinancialDataSyncService';

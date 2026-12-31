@@ -22,6 +22,9 @@ platform :android do
     FileUtils.rm_rf(File.expand_path("../../build/symbols/android", __dir__))
     sh("cd ../.. && flutter build appbundle --target lib/main.dart --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{build_num} --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/android")
 
+    # Reject incomplete native payloads before archiving or publishing.
+    sh("cd ../.. && pwsh -NoProfile -File scripts/verify_android_native_libraries.ps1 -BundlePath build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab")
+
     # 3. Upload AAB to Google Play Console.
     # Missing credentials must fail the job; silently skipping would report a
     # green build while nothing reached Play.

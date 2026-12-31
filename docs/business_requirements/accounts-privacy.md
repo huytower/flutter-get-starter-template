@@ -125,6 +125,13 @@ marker always forces recovery. Restarting the app also discards the in-memory pr
 is still cleared on account adoption. Sign-out errors propagate, and the auth repository must confirm
 that no Firebase user remains before cleanup can finish.
 
+Opening Login from the Profile avatar, sign-in button or reminder does not start routine cleanup
+or display a cleanup sheet. Merely opening or leaving Login preserves guest records. Native cache
+isolation still runs silently when an authenticated account is adopted, before any account data
+is read or written; guest data is discarded at adoption as before. Logout and recovery of failed
+or interrupted cleanup retain the blocking progress sheet and retry safeguards. An isolation failure
+also exposes the recovery sheet and keeps account synchronization blocked.
+
 Cleanup uses a non-dismissible bottom sheet with two visible progress rows: temporary cache
 and sign-in session. Device-data cleanup remains an internal stage with its processing message.
 The device-data row and the extra ready-for-next-login sentence are omitted. Rows complete from
@@ -165,10 +172,11 @@ sequenceDiagram
         Auth-->>App: Verified signed out
         App->>App: Remove account-cleanup marker
         U->>App: Open login
-        App->>App: Reuse clean proof or recover interrupted cleanup
+        App->>App: Wait only for unfinished cleanup; do not start a routine wipe
         App->>U: Display login
         U->>Auth: Authenticate A again or B
         Auth-->>App: Authenticated UID
+        App->>App: Silently isolate SDK cache (reuse clean proof when valid)
         App->>App: Clear guest Hive and set new owner
         App->>SDK: First account read invalidates clean proof
     else Cleanup fails
@@ -180,8 +188,10 @@ sequenceDiagram
 Acceptance checks cover a disabled Close button during hung native work, long-wait guidance, retained router state, responsive sheets across CcReferenceWindows, repeated-cleanup timer reset, reuse invalidation after client access, rejected sign-out failures, coalesced concurrent cleanup, persisted retry after failure, keeping A signed in until cleanup finishes, empty local records after failed cleanup, a successful logout retry and blocked login navigation after failed preparation. Unit/widget tests exercise these with doubles. Device verification must inspect the real SDK cache and B's first read/write after cleanup, online and offline. clearPersistence drops cached data and pending writes without guaranteeing forensic secure erasure.
 
 Regression checks also cover A returning to A and switching to B, both online and offline.
-Repeated login preparation and account adoption reuse one successful native cleanup until client
-access, while discarding guest Hive records separately. A response from A's earlier session cannot
+Opening Login repeatedly does not start native cleanup or publish progress and retains guest data.
+Account adoption silently isolates the native cache and discards guest Hive records separately,
+reusing one successful native cleanup until client access. Logout and persisted-cleanup recovery
+continue to publish progress. A response from A's earlier session cannot
 overwrite a newer session of A. Process-recreation tests retain preferences and reopen Hive after
 interruption at terminate, clearPersistence, before sign-out and after auth has become null. Recovery
 must finish account cleanup before login, including when auth is already null, and may perform one

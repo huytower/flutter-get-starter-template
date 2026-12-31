@@ -29,7 +29,7 @@ class ReconciliationConfirmButton extends StatelessWidget {
         hasEnabled: hasEnabled,
         onTap: () => _confirm(context, controller),
         activeColor: scheme.onPrimary.withValues(alpha: 0.18),
-        widthFactor: 1,
+        widthFactor: 0.6,
         height: context.respDim(44),
         textStyle: context.ccTextTheme.titleSmall?.copyWith(
           fontWeight: CcTypographyParams.bold,

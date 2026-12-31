@@ -130,6 +130,11 @@ void main() {
       'Đầu tư đầu tiên',
       'assets/lottie/first_investment_guide.json',
     ),
+    (
+      'liability',
+      'Khoản nợ đầu tiên',
+      'assets/lottie/first_liability_guide.json',
+    ),
   ]) {
     testWidgets('$title opens a guide before continuing', (tester) async {
       setTestDevice(tester, CcReferenceWindows.sideInsets.first);
@@ -171,6 +176,67 @@ void main() {
     });
   }
 
+  for (final taskId in ['investment', 'first_transaction', 'liability']) {
+    testWidgets('$taskId guide plays three times with one-second pauses', (
+      tester,
+    ) async {
+      tall(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: createLightTheme(AppStyle.pop),
+          home: Scaffold(body: ProfileTaskGuideSheet.forTask(taskId)),
+        ),
+      );
+      final lottie = tester.widget<LottieBuilder>(find.byType(LottieBuilder));
+      final animation = lottie.controller! as AnimationController;
+      lottie.onLoaded!(
+        LottieComposition.parseJsonBytes(
+          '{"v":"5.12.2","fr":60,"ip":0,"op":60.01,'
+                  '"w":432,"h":940,"layers":[]}'
+              .codeUnits,
+        ),
+      );
+      await tester.pump();
+
+      for (var play = 0; play < 3; play++) {
+        await tester.pump(const Duration(milliseconds: 1001));
+        expect(animation.value, 1);
+        expect(animation.isAnimating, isFalse);
+        await tester.pump(const Duration(milliseconds: 999));
+        expect(animation.value, 1);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(animation.isAnimating, play < 2);
+        if (play < 2) expect(animation.value, 0);
+      }
+      await tester.pump(const Duration(seconds: 5));
+      expect(animation.value, 1);
+      expect(animation.isAnimating, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('closing the investment guide cancels a pending replay', (
+    tester,
+  ) async {
+    tall(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: createLightTheme(AppStyle.pop),
+        home: Scaffold(body: ProfileTaskGuideSheet.forTask('investment')),
+      ),
+    );
+    final lottie = tester.widget<LottieBuilder>(find.byType(LottieBuilder));
+    final animation = lottie.controller! as AnimationController;
+    animation.duration = const Duration(seconds: 1);
+    animation.forward();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1001));
+    expect(animation.isAnimating, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('goes away once every step is done', (tester) async {
     await pump(tester);
     guideline.done.addAll(_ids);
@@ -182,6 +248,47 @@ void main() {
   test('every guideline step has a row', () {
     for (final id in [..._ids, 'investment', 'liability']) {
       expect(ProfileTaskRow.tasks, contains(id));
+    }
+  });
+
+  testWidgets('reduced motion prevents guide playback', (tester) async {
+    tall(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: Scaffold(body: ProfileTaskGuideSheet.forTask('liability')),
+      ),
+    );
+    final lottie = tester.widget<LottieBuilder>(find.byType(LottieBuilder));
+    lottie.onLoaded!(
+      LottieComposition.parseJsonBytes(
+        '{"v":"5.12.2","fr":60,"ip":0,"op":60,"w":432,"h":940,"layers":[]}'
+            .codeUnits,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    expect((lottie.controller! as AnimationController).isAnimating, isFalse);
+    expect(lottie.controller!.value, 0);
+  });
+
+  group('liability guide on every window', () {
+    for (final window in CcReferenceWindows.all) {
+      testWidgets(window.toString(), (tester) async {
+        setTestDevice(tester, window);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: createLightTheme(AppStyle.pop),
+            home: Scaffold(body: ProfileTaskGuideSheet.forTask('liability')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(text('Làm ngay').hitTestable(), findsOneWidget);
+        expect(find.byType(CcCloseButton).hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     }
   });
 

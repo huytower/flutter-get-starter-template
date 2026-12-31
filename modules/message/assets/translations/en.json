@@ -971,6 +971,7 @@
     "task_action": "Do it now",
     "guide_first_expense": "Choose a category, enter the amount, then save.",
     "guide_first_investment": "Choose an investment, enter the amount, then save.",
+    "guide_first_liability": "Create a debt, enter the borrowed amount and receiving wallet, then save.",
     "task_done": "Done",
     "task_birth_year": "Pick your birth year",
     "task_categories": "Arrange categories",
