@@ -255,6 +255,15 @@ jobs:
           }
           cd android && bundle exec fastlane build_release flavor:${{ github.event.inputs.flavor || 'prod' }}
 
+      - name: Preserve Android App Bundle
+        if: ${{ always() && !cancelled() && hashFiles('build/app/outputs/bundle/*Release/*.aab') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-aab-${{ github.run_number }}-${{ github.sha }}
+          path: build/app/outputs/bundle/*Release/*.aab
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Preserve encrypted Dart symbols
         if: ${{ always() && !cancelled() && hashFiles('build/symbol-archives/*.gpg') != '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

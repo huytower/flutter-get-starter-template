@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final android = File('android/fastlane/Fastfile').readAsStringSync();
+  final android = File(
+    'android/fastlane/Fastfile',
+  ).readAsStringSync().replaceAll('\r\n', '\n');
   final ios = File('ios/fastlane/Fastfile').readAsStringSync();
   final workflow = File(
     '.github/workflows/firebase-app-distribution.yml',
-  ).readAsStringSync();
+  ).readAsStringSync().replaceAll('\r\n', '\n');
   final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 
   for (final lane in {'android': android, 'ios': ios}.entries) {
@@ -53,7 +55,7 @@ void main() {
       RegExp(
         'uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
       ).allMatches(distribution),
-      hasLength(2),
+      hasLength(3),
     );
     expect(
       RegExp(r'path: build/symbol-archives/\*\.gpg').allMatches(distribution),
@@ -120,4 +122,39 @@ void main() {
     );
     expect(gradle, contains('storeFile!!.isFile'));
   });
+
+  test(
+    'Android uploads binaries only and preserves the AAB after store failure',
+    () {
+      for (final option in [
+        'metadata',
+        'changelogs',
+        'images',
+        'screenshots',
+      ]) {
+        expect(android, contains('skip_upload_$option: true'));
+      }
+      final androidJob = workflow.substring(
+        workflow.indexOf('  android-distribute:'),
+        workflow.indexOf('  ios-distribute:'),
+      );
+      expect(androidJob, contains('name: Preserve Android App Bundle'));
+      expect(
+        androidJob,
+        contains(
+          "always() && !cancelled() && hashFiles('build/app/outputs/bundle/*Release/*.aab') != ''",
+        ),
+      );
+      expect(
+        androidJob,
+        contains('path: build/app/outputs/bundle/*Release/*.aab'),
+      );
+      expect(android, contains('languages are not supported for translation'));
+      expect(
+        android,
+        contains('This setting is separate from Fastlane metadata uploads.'),
+      );
+      expect(android, contains('    raise\n'));
+    },
+  );
 }

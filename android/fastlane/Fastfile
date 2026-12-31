@@ -35,9 +35,16 @@ platform :android do
       package_name: "vn.sosachxin.finance",
       aab: File.expand_path("../../build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab", __dir__),
       json_key_data: credentials,
+      skip_upload_metadata: true,
       skip_upload_changelogs: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
     )
+  rescue StandardError => error
+    if error.message.include?("languages are not supported for translation")
+      UI.error("Google Play rejected the upload for an unsupported translation language. Check Play Console > Grow users > Translations > App strings and review the automatic translation languages. This setting is separate from Fastlane metadata uploads.")
+      UI.error("The built AAB is preserved in the workflow artifacts for a manual upload check. The release has NOT completed.")
+    end
+    raise
   end
 end
