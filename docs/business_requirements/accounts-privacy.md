@@ -49,21 +49,29 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
 
 - **Offline launch**: first launch uses USD without requesting location. Location-based permission requests wait until connectivity returns. A currency change requires a usable live or cached exchange rate.
 - **Permission**: the OS "while using the app" location prompt appears the first time a position is needed (first currency detection or the first Expense form for an LV3/VIP user). Denying it is fully supported: no coordinates are saved, the currency falls back to the device region, and location suggestions are off. There is no separate in-app switch today; the user manages it in the device Settings.
-- **Purpose**: location is used only for the two features above. It is not used for ads, analytics or sharing with third parties, and is never sent to Gemini.
+- **Purpose**: GPS coordinates serve the two features above, are not attached to custom analytics events,
+  and are never sent to Gemini. Firestore processes expense coordinates for account backup. Separately,
+  Firebase/Analytics can derive approximate geography from network/region metadata; that SDK collection
+  must be disclosed even when the currency detector keeps its country code locally.
 
 **Required disclosures (must be true before each store release):**
-- [Done] **In-app Privacy Policy** (`assets/legal/privacy_policy.html`, updated 26/11/2026, Vietnamese and English): two location rows — country detection (only the country code kept, on the device) and precise location attached to expenses (LV3/VIP, stored with the expense, backed up to the user's cloud account, deleted with the transaction or account, not used for ads/tracking, not shared, never sent to AI); the rights section says new expenses carry no coordinates once the location permission is off. Keep it in sync with the table above whenever location use changes.
+- [Done] **Bundled Privacy Policy** (`assets/legal/privacy_policy.html`, updated 1 January 2027, Vietnamese
+  and English): currency detection, expense-coordinate backup, SDK approximate geography, platform speech
+  processing and sanitized cleanup diagnostics are disclosed. Publishing the same revision at the live
+  store policy URL remains a release check. The rights section explains location revocation.
 - [Partial] **Release blocker.** **App Store privacy label** and **Google Play Data safety** form: the full answers
   (every data type, linked or not, purpose, optional/required, no tracking, nothing shared) are in
   [`docs/STORE_PRIVACY_LABELS.md`](../STORE_PRIVACY_LABELS.md). Left to do by hand in the store consoles: enter them, and give Play the
   account-deletion web link **https://app-qltc.vercel.app/delete-account**. Keep that file, the privacy policy,
   `ios/Runner/PrivacyInfo.xcprivacy` and this section in step.
-- [Done] **iOS privacy manifest** `ios/Runner/PrivacyInfo.xcprivacy` (registered in the Runner target): no
-  tracking, the collected data types of the App Store label.
+- [Partial] **iOS privacy manifest** `ios/Runner/PrivacyInfo.xcprivacy` is registered in Runner and declares
+  no tracking, but currently lacks Coarse Location. Reconcile app/SDK manifests with the reviewed label
+  and inspect the signed artifact before release; see `STORE_PRIVACY_LABELS.md` for open provider checks.
 - [Done] **Android permissions**: shared-storage permissions (`MANAGE_EXTERNAL_STORAGE`, `READ/WRITE_EXTERNAL_STORAGE`,
   `WRITE_INTERNAL_STORAGE`, `requestLegacyExternalStorage`) removed; nothing used them.
-- [Done] **No personal data in diagnostics**: the temporary Slack report of each account deletion (masked email)
-  is removed; deletion steps are logged on the device only.
+- [Done] **Sanitized cleanup diagnostics**: the temporary Slack account-deletion report with masked email
+  is removed. Technical step timings and sanitized non-fatal errors/stacks can reach Crashlytics via
+  `CcCrashReporter`; this path excludes original exception messages and account/financial values.
 - [Done] **iOS purpose strings**: `NSLocationWhenInUseUsageDescription` (base `Info.plist`, `en.lproj` and
   `vi.lproj/InfoPlist.strings`) now says the location suggests the currency (only the country is kept) and, once
   smart suggestions are unlocked, is saved with each expense and backed up to the account; it is optional. The
@@ -83,7 +91,8 @@ Profile, sign-in, location data, privacy declarations, account deletion and lega
   - **Order of the flow**: confirm the account → re-authenticate if needed → delete the cloud data (all
     collections, `profile` included) → delete the sign-in account → clear the device. Re-authentication always
     happens **before** any data is deleted, so cancelling a confirmation sheet never leaves an account without
-    its data. The steps are logged on the device only (`[DeleteAccount]`), never sent off it.
+    its data. Local `[DeleteAccount]` logs are separate from sanitized cleanup diagnostics that can be
+    sent through `CcCrashReporter`, as described below.
   - **The confirmation sheet always shows the same account that is being deleted.** The app never shows an Apple
     or Google sheet that could belong to someone else: the Apple sheet always shows the *device's* Apple ID, so it
     is shown only when Apple confirms that this Apple ID is the one linked to the account; the Google sheet lets

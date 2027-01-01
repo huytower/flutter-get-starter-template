@@ -106,7 +106,7 @@
     <!-- ===================== TIẾNG VIỆT ===================== -->
     <div class="container vietnamese-content" id="content-vi">
         <h1>Chính Sách Quyền Riêng Tư</h1>
-        <p class="update-date">Cập nhật lần cuối: 27/11/2026</p>
+        <p class="update-date">Cập nhật lần cuối: 01/01/2027</p>
 
         <div class="highlight">
             Chính sách này giải thích ứng dụng Sổ Sách Xịn ("Ứng dụng", "chúng tôi") thu thập dữ liệu gì, thu thập bằng cách nào, dùng để làm gì, chia sẻ với ai, lưu trong bao lâu và cách bạn rút lại sự đồng ý hoặc xóa dữ liệu. Chúng tôi không bán dữ liệu của bạn, không hiển thị quảng cáo và không theo dõi bạn trên các ứng dụng hay trang web khác.
@@ -133,7 +133,7 @@
             <tr>
                 <td>Giọng nói</td>
                 <td>Khi bạn nhấn nút micro; được dịch vụ nhận dạng giọng nói của hệ điều hành (Apple/Google) chuyển thành chữ</td>
-                <td>Nhập giao dịch bằng giọng nói. Ứng dụng chỉ giữ phần chữ, không lưu bản ghi âm</td>
+                <td>Nhập giao dịch bằng giọng nói. Ứng dụng xử lý phần chữ, không lưu tệp ghi âm. Dịch vụ nhận dạng của hệ điều hành có thể xử lý âm thanh trên máy chủ theo cài đặt thiết bị và chính sách của nhà cung cấp</td>
             </tr>
             <tr>
                 <td>Ảnh và camera</td>
@@ -156,7 +156,7 @@
                 <td>Tìm và sửa lỗi, cải thiện độ ổn định</td>
             </tr>
             <tr>
-                <td>Dữ liệu sử dụng: tính năng được dùng, mã người dùng ẩn danh</td>
+                <td>Dữ liệu sử dụng: tính năng được dùng, ngôn ngữ, loại tiền, mã định danh ứng dụng và mã tài khoản khi đăng nhập; vị trí gần đúng suy ra từ địa chỉ IP</td>
                 <td>Tự động qua Firebase Analytics</td>
                 <td>Hiểu tính năng nào hữu ích để cải thiện Ứng dụng</td>
             </tr>
@@ -171,7 +171,8 @@
                 <td>Cải thiện Ứng dụng</td>
             </tr>
         </table>
-        <p>Nếu bạn dùng Ứng dụng mà không đăng nhập, dữ liệu tài chính chỉ được lưu trên thiết bị của bạn và không được tải lên đám mây.</p>
+        <p>Nếu bạn không đăng nhập, sổ giao dịch được lưu trên thiết bị và không đồng bộ vào tài khoản đám mây. Khi bạn đồng ý dùng AI, nội dung bạn gửi vẫn được chuyển đến dịch vụ AI để xử lý. Dữ liệu sử dụng và chẩn đoán có thể được xử lý bởi SDK ngay cả khi chưa đăng nhập. Vị trí gần đúng do SDK suy ra độc lập với quyền GPS; ứng dụng không thêm tọa độ GPS vào sự kiện thống kê.</p>
+        <p>Chẩn đoán khi dọn dữ liệu hoặc chuyển tài khoản có thể gồm tên bước kỹ thuật, thời gian thực hiện, loại lỗi và dấu vết ngăn xếp đã loại nội dung ngoại lệ gốc khỏi báo cáo lỗi của luồng này. Các báo cáo này không kèm dữ liệu tài khoản, giao dịch hoặc mã xác thực từ luồng dọn dữ liệu.</p>
 
         <h2>2. Bên Thứ Ba Nhận Dữ Liệu</h2>
         <ul>
@@ -186,8 +187,8 @@
         <ul>
             <li>Chia sẻ dữ liệu với AI <strong>mặc định tắt</strong>. Lần đầu bạn dùng tính năng AI, Ứng dụng hiện hộp thoại nêu rõ dữ liệu nào được gửi và gửi tới Google Gemini, rồi hỏi bạn Đồng ý hoặc Không đồng ý. Nếu bạn không đồng ý, không có dữ liệu nào được gửi.</li>
             <li>Dữ liệu được gửi: <em>Nhập nhanh</em> – đoạn chữ bạn gõ hoặc đọc; <em>Quét hóa đơn</em> – ảnh hóa đơn bạn chọn; <em>Gợi ý tài chính</em> – số liệu thu, chi, nợ, đầu tư tổng hợp theo tháng cùng tên ngân sách và danh mục. Kèm theo mỗi yêu cầu: danh sách danh mục, tên ví, loại tiền, ngôn ngữ và ngày hiện tại.</li>
-            <li>Dữ liệu <strong>không</strong> được gửi: tên, email, số điện thoại và mã tài khoản của bạn.</li>
-            <li>Dữ liệu chỉ dùng để trả kết quả cho yêu cầu của bạn. Google xử lý dữ liệu theo điều khoản của Google dành cho Gemini API. Chúng tôi có thể lưu nhật ký kỹ thuật của yêu cầu AI (không kèm tên, email hay số điện thoại) để giám sát lỗi và chi phí.</li>
+            <li>Ứng dụng không tự thêm tên, email, số điện thoại, mã tài khoản hay tọa độ GPS vào yêu cầu AI. Tuy nhiên, đoạn chữ hoặc ảnh bạn gửi có thể chứa thông tin cá nhân; hãy kiểm tra và che thông tin không cần thiết trước khi gửi.</li>
+            <li>Google xử lý nội dung để trả lời yêu cầu theo điều khoản dịch vụ áp dụng. Dữ liệu kỹ thuật có thể được dùng để giám sát lỗi và chi phí; nếu tính năng giám sát AI tương ứng được bật, nhà cung cấp có thể lưu mẫu yêu cầu và kết quả. Việc ứng dụng không lưu ảnh gốc không có nghĩa mọi nhà cung cấp đều xử lý mà không lưu dữ liệu.</li>
             <li>Bạn có thể rút lại sự đồng ý bất cứ lúc nào tại <strong>Hồ sơ → Chia sẻ dữ liệu với AI</strong>.</li>
         </ul>
 
@@ -195,7 +196,7 @@
         <ul>
             <li>Dữ liệu tài chính và thông tin tài khoản được lưu trong thời gian tài khoản của bạn còn tồn tại.</li>
             <li>Khi bạn <strong>xóa tài khoản</strong> (Hồ sơ → Xóa tài khoản), chúng tôi xóa ngay tài khoản đăng nhập và toàn bộ dữ liệu tài chính của bạn trên đám mây, đồng thời xóa dữ liệu trên thiết bị. Thao tác này không thể hoàn tác. Nếu tài khoản có liên kết Apple và Apple ID trên thiết bị này chính là Apple ID đó, Ứng dụng yêu cầu bạn xác nhận bằng Apple rồi thu hồi quyền truy cập của Ứng dụng vào Apple ID của bạn (dù lần này bạn đăng nhập bằng Apple hay Google). Nếu thiết bị dùng Apple ID khác hoặc bạn xóa trên Android, hãy tự gỡ Ứng dụng trong Cài đặt → [tên bạn] → Đăng nhập bằng Apple.</li>
-            <li>Khi bạn đăng xuất, dữ liệu trên thiết bị được xóa sau khi đã sao lưu lên đám mây.</li>
+            <li>Khi đăng xuất, dữ liệu tài khoản trên thiết bị và bộ nhớ đệm đồng bộ được dọn. Các thay đổi ngoại tuyến chưa được máy chủ xác nhận có thể bị loại bỏ; thao tác đăng xuất không bảo đảm mọi thay đổi đã được sao lưu.</li>
             <li>Nhật ký lỗi, dữ liệu hiệu năng và thống kê sử dụng được lưu theo thời hạn lưu trữ của Google Firebase và không dùng để nhận dạng cá nhân bạn. Báo cáo lỗi và góp ý trong Slack được xóa khi không còn cần cho việc sửa lỗi, hoặc khi bạn yêu cầu.</li>
         </ul>
 
@@ -229,7 +230,7 @@
     <!-- ===================== ENGLISH ===================== -->
     <div class="container english-content" id="content-en">
         <h1>Privacy Policy</h1>
-        <p class="update-date">Last updated: November 27, 2026</p>
+        <p class="update-date">Last updated: January 1, 2027</p>
 
         <div class="highlight">
             This policy explains what data the Sổ Sách Xịn app ("App", "we") collects, how it is collected, what it is used for, who it is shared with, how long it is kept, and how you can withdraw consent or delete your data. We do not sell your data, show ads, or track you across other apps or websites.
@@ -256,7 +257,7 @@
             <tr>
                 <td>Voice</td>
                 <td>When you tap the microphone; converted to text by your device's speech recognition service (Apple/Google)</td>
-                <td>Enter transactions by voice. The App keeps only the text, never the recording</td>
+                <td>Enter transactions by voice. The App handles recognized text and does not store recording files. The operating system's recognition service may process audio on servers under your device settings and the provider's policy</td>
             </tr>
             <tr>
                 <td>Photos and camera</td>
@@ -279,7 +280,7 @@
                 <td>Find and fix bugs, improve stability</td>
             </tr>
             <tr>
-                <td>Usage data: features used, pseudonymous user ID</td>
+                <td>Usage data: features used, language, currency, app identifiers and account ID when signed in; approximate geography derived from IP addresses</td>
                 <td>Automatically, through Firebase Analytics</td>
                 <td>Understand which features are useful so we can improve the App</td>
             </tr>
@@ -294,7 +295,8 @@
                 <td>Improve the App</td>
             </tr>
         </table>
-        <p>If you use the App without signing in, your financial data stays only on your device and is not uploaded to the cloud.</p>
+        <p>Without sign-in, your ledger stays on your device and is not synced to a cloud account. If you consent to AI, the content you submit is still sent to the AI service. SDKs may process usage and diagnostic data even without sign-in. SDK-derived approximate geography is independent of GPS permission; the App does not add GPS coordinates to analytics events.</p>
+        <p>Diagnostics during data cleanup or account transitions may include technical step names, elapsed time, error types and stack traces, with original exception messages replaced in this reporting path. This cleanup path does not attach account details, financial records or authentication tokens to those reports.</p>
 
         <h2>2. Third Parties That Receive Data</h2>
         <ul>
@@ -309,8 +311,8 @@
         <ul>
             <li>AI data sharing is <strong>off by default</strong>. The first time you use an AI feature, the App shows a dialog that explains what data is sent and that it goes to Google Gemini, and asks you to Allow or Decline. If you decline, nothing is sent.</li>
             <li>What is sent: <em>Quick entry</em> – the text you type or speak; <em>Receipt scan</em> – the receipt photo you choose; <em>Financial advice</em> – monthly totals of income, expenses, debt and investments, with budget and category names. Each request also includes your category list, wallet names, currency, language and today's date.</li>
-            <li>What is <strong>not</strong> sent: your name, email, phone number and account ID.</li>
-            <li>The data is used only to answer your request. Google processes it under Google's terms for the Gemini API. We may keep technical logs of AI requests (without your name, email or phone number) to monitor errors and costs.</li>
+            <li>The App does not automatically attach your name, email, phone number, account ID or GPS coordinates to AI requests. Text and images you submit can still contain personal information; review and redact unnecessary details before sending.</li>
+            <li>Google processes content to answer your request under the applicable service terms. Technical data may be used to monitor errors and costs; if the applicable AI monitoring is enabled, the provider may retain sampled requests and responses. The App not storing an original image does not mean every provider processes it without retention.</li>
             <li>You can withdraw consent at any time in <strong>Profile → Share data with AI</strong>.</li>
         </ul>
 
@@ -318,7 +320,7 @@
         <ul>
             <li>Your financial data and account information are kept for as long as your account exists.</li>
             <li>When you <strong>delete your account</strong> (Profile → Delete account), we immediately delete your sign-in account and all of your financial data in the cloud, and clear the data on your device. This cannot be undone. If your account has Apple linked and the Apple ID on this device is that one, the App asks you to confirm with Apple and then revokes its access to your Apple ID (whether you signed in with Apple or Google this time). If the device uses another Apple ID, or you delete on Android, remove the App yourself in Settings → [your name] → Sign in with Apple.</li>
-            <li>When you log out, the data on your device is cleared after it has been backed up to the cloud.</li>
+            <li>Logging out clears local account data and sync caches. Offline changes not acknowledged by the server may be discarded; logout does not guarantee that every change has been backed up.</li>
             <li>Crash logs, performance data and usage statistics are kept according to Google Firebase's retention periods and are not used to identify you personally. Crash reports and feedback in Slack are deleted when no longer needed to fix issues, or when you ask.</li>
         </ul>
 
