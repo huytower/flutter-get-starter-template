@@ -11,6 +11,8 @@ import 'package:domain_features/features/reconciliation/domain/entities/reconcil
 import 'package:domain_features/features/reconciliation/presentation/actions/reconciliation_record_actions.dart';
 import 'package:domain_features/features/reconciliation/presentation/get_x/reconciliation_controller.dart';
 import 'package:domain_features/features/reconciliation/presentation/pages/reconcile_page.dart';
+import 'package:domain_features/features/reconciliation/presentation/widgets/reconciliation_floating_card.dart';
+import 'package:domain_features/features/reconciliation/presentation/widgets/wallet_reconcile_tile.dart';
 import 'package:domain_features/features/wallet/domain/entities/wallet_balance_entity.dart';
 import 'package:domain_features/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:domain_features/features/wallet/domain/services/emergency_fund_access.dart';
@@ -146,17 +148,8 @@ Future<void> _loadRealFonts() async {
 void main() {
   final shotsDir = Platform.environment['RECONCILE_SHOTS'];
 
-  final windows = <String, CcReferenceWindow>{
-    'phone': CcReferenceWindows.phone,
-    'small_phone': CcReferenceWindows.smallPhone,
-    'flip_cover': CcReferenceWindows.flipCover,
-    'fold_inner': CcReferenceWindows.foldInner,
-    'fold_inner_land': CcReferenceWindows.foldInner.landscape,
-    'tablet7': CcReferenceWindows.tablet7,
-    'tablet10_land': CcReferenceWindows.tablet10.landscape,
-    'ipad_mini': CcReferenceWindows.iPadMini,
-    'ipad11_land': CcReferenceWindows.iPad11.landscape,
-    'ipad_split_third': CcReferenceWindows.iPadSplitThird,
+  final windows = {
+    for (final window in CcReferenceWindows.all) window.name: window,
   };
 
   setUpAll(() async {
@@ -219,6 +212,43 @@ void main() {
         }
 
         expect(tester.takeException(), isNull);
+        // A short phone window can give the entire body to the keypad.
+        if (hasKeypad) return;
+        final tileFinder = find.byType(WalletReconcileTile);
+        final tileContext = tester.element(tileFinder.first);
+        if (CcTwoColumn.shouldUse(tileContext)) {
+          final first = tester.getRect(tileFinder.at(0));
+          final hasTwoWallets =
+              tester.getRect(tileFinder.at(1)).top == first.top;
+          final last = hasTwoWallets ? tester.getRect(tileFinder.at(1)) : first;
+          final rowBottom = first.bottom > last.bottom
+              ? first.bottom
+              : last.bottom;
+          final gap = tileContext.respPadding(CcPaddingParams.SPACE_MD);
+          final rowCenter = (first.top + rowBottom - gap) / 2;
+          expect(
+            tester.getCenter(find.byType(ReconciliationFloatingCard)).dy,
+            closeTo(rowCenter, 1),
+            reason: 'Totals must be centered beside the first wallet row',
+          );
+        }
+        final card = tester.widget<Container>(
+          find
+              .descendant(
+                of: tileFinder.first,
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is Container &&
+                      widget.decoration is BoxDecoration &&
+                      (widget.decoration as BoxDecoration).border != null,
+                ),
+              )
+              .first,
+        );
+        expect(
+          (card.decoration as BoxDecoration).border,
+          tileContext.borderSubtle,
+        );
       });
     }
   }

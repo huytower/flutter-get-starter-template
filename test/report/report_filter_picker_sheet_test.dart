@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:domain_features/core/domain/entities/wallet_entity.dart';
 import 'package:domain_features/features/report/presentation/get_x/report_filter_type.dart';
@@ -44,7 +46,10 @@ void main() {
     await font.load();
   });
 
-  for (final window in CcReferenceWindows.all) {
+  for (final window in [
+    ...CcReferenceWindows.all,
+    const CcReferenceWindow('Duo hinge', Size(1114, 720)),
+  ]) {
     for (final style in AppStyle.values) {
       testWidgets(
         'wallet labels and icons agree with forms on $window $style',
@@ -57,16 +62,52 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: createLightTheme(style),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  displayFeatures: window.name == 'Duo hinge'
+                      ? const [
+                          DisplayFeature(
+                            bounds: Rect.fromLTWH(548, 0, 18, 720),
+                            type: DisplayFeatureType.hinge,
+                            state: DisplayFeatureState.postureFlat,
+                          ),
+                        ]
+                      : [],
+                ),
+                child: child!,
+              ),
               home: Scaffold(
-                body: ReportFilterPickerSheet(
-                  wallets: _wallets,
-                  selectedWalletId: null,
-                  selectedType: ReportFilterType.all,
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => ReportFilterPickerSheet.show(
+                      context,
+                      wallets: _wallets,
+                      selectedWalletId: null,
+                      selectedType: ReportFilterType.all,
+                    ),
+                    child: const Text('Open'),
+                  ),
                 ),
               ),
             ),
           );
+          await tester.tap(find.text('Open'));
           await tester.pumpAndSettle();
+          final types = tester.getRect(
+            find.text('Lọc theo loại', findRichText: true),
+          );
+          final wallets = tester.getRect(
+            find.text('Lọc theo ví', findRichText: true),
+          );
+          final hasColumns =
+              window.size.width > window.size.height &&
+              window.size.shortestSide >= 600;
+          if (hasColumns) {
+            expect(wallets.top, closeTo(types.top, 1));
+            expect(wallets.left, greaterThan(types.right));
+          } else {
+            expect(wallets.top, greaterThan(types.bottom));
+          }
           expect(find.text('Tiền mặt'), findsOneWidget);
           expect(find.text('Ngân hàng'), findsOneWidget);
           for (final wallet in _wallets) {

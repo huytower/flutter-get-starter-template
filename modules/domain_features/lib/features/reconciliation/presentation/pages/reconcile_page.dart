@@ -53,8 +53,6 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
       // view) has nothing left to match. Read inside the base class's Obx, so
       // the bar goes away as soon as the cycle closes.
       actions: hasClosedCycle ? null : const [ReconciliationProgressBar()],
-      // No confirm action here: the button on the floating card is the single
-      // place to confirm.
     );
   }
 
@@ -87,9 +85,6 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
       if (controller.cycle.value?.hasReconciledThisCycle ?? false) {
         return const ReconciliationClosedCycleBody();
       }
-      // The keypad always sits under the content (never as an extra column),
-      // so the tablet keeps its two-column body; the keypad itself is compact
-      // on tablets (see CcNumericKeypad).
       return Column(
         children: [
           Expanded(child: _buildScrollBody(context)),
@@ -148,12 +143,8 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
     );
   }
 
-  /// Landscape tablet, two columns (3.5:1.5): the wallet tiles (the thing being
-  /// counted) flow across two sub-columns on the left; the totals card with the
-  /// confirm button, and the history, sit in the right column. Each column
-  /// scrolls on its own, so the totals stay in view while the tiles scroll.
-  // Own Row instead of CcTwoColumn: that widget forces a 1:1 split on small
-  // tablets, but this page always wants 3.5:1.5 (flex 7:3).
+  /// Center the totals beside the first wallet row, then continue with the
+  /// remaining wallets and history. Both columns share the same scroll.
   Widget _buildTwoColumnBody(BuildContext context, EdgeInsets padding) {
     final gap = context.respPadding(CcPaddingParams.SPACE_MD);
     return CcMaxWidth(
@@ -164,31 +155,52 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
           // tiles stay one per row and the totals get a wider column, so the
           // card never squeezes its numbers.
           final hasRoom = constraints.maxWidth >= 900;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          final columns = hasRoom ? 2 : 1;
+          return ListView(
+            padding: padding,
             children: [
-              Expanded(
-                flex: hasRoom ? 7 : 6,
-                child: ListView(
-                  padding: padding.copyWith(right: 0),
-                  children: [
-                    const ReconciliationDescriptionBanner(),
-                    _buildInstructionText(context),
-                    _buildWalletTiles(context, columns: hasRoom ? 2 : 1),
-                  ],
-                ),
-              ),
-              SizedBox(width: gap),
-              Expanded(
-                flex: hasRoom ? 3 : 4,
-                child: ListView(
-                  padding: padding.copyWith(left: 0),
-                  children: [
-                    const ReconciliationFloatingCard(isDocked: true),
-                    SizedBox(height: gap),
-                    const ReconciliationHistorySection(),
-                  ],
-                ),
+              const ReconciliationDescriptionBanner(),
+              _buildInstructionText(context),
+              Table(
+                columnWidths: {
+                  0: FlexColumnWidth(hasRoom ? 7 : 6),
+                  1: FixedColumnWidth(gap),
+                  2: FlexColumnWidth(hasRoom ? 3 : 4),
+                },
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                children: [
+                  TableRow(
+                    children: [
+                      _buildWalletTiles(
+                        context,
+                        columns: columns,
+                        count: columns,
+                      ),
+                      const SizedBox.shrink(),
+                      Padding(
+                        padding: EdgeInsets.only(bottom: gap),
+                        child: const ReconciliationFloatingCard(isDocked: true),
+                      ),
+                    ],
+                  ),
+                  TableRow(
+                    children: [
+                      TableCell(
+                        verticalAlignment: TableCellVerticalAlignment.top,
+                        child: _buildWalletTiles(
+                          context,
+                          columns: columns,
+                          start: columns,
+                        ),
+                      ),
+                      const SizedBox.shrink(),
+                      const TableCell(
+                        verticalAlignment: TableCellVerticalAlignment.top,
+                        child: ReconciliationHistorySection(),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           );
@@ -214,8 +226,16 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
   }
 
   /// The wallet tiles: one per row, or flowing across [columns] columns.
-  Widget _buildWalletTiles(BuildContext context, {int columns = 1}) {
-    final tiles = controller.balances.map((balance) {
+  Widget _buildWalletTiles(
+    BuildContext context, {
+    int columns = 1,
+    int start = 0,
+    int? count,
+  }) {
+    final balances = controller.balances.skip(start);
+    final tiles = (count == null ? balances : balances.take(count)).map((
+      balance,
+    ) {
       return WalletReconcileTile(
         balance: balance,
         onActualChanged: (value) =>
@@ -244,9 +264,6 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
             : const ReconciliationFloatingCard();
       }
 
-      // Full width like the entry forms: the keypad runs under a flip cover's
-      // status column (MoneyKeypadPanel insets itself); only the bottom is kept
-      // clear.
       return SafeArea(
         top: false,
         left: false,
@@ -257,14 +274,8 @@ class ReconcilePage extends PrjGetView<ReconciliationController> {
   }
 }
 
-/// Opens the Report page pre-filtered to [walletId] and scrolled to the
-/// daily transaction detail table, so the user can review that wallet's
-/// income/expense entries before committing a reconciliation adjustment.
-///
-/// [ReportController] is a long-lived GetX singleton (see [PrjGetView.build]),
-/// so its filter must be set on the live instance before the route is
-/// pushed rather than passed as a route param — the same pattern other
-/// report entry points already use to force a refresh on re-entry.
+/// Opens wallet transactions for review, setting the live report filter
+/// before navigation so re-entry also refreshes the report.
 void _openWalletReview(
   BuildContext context,
   String walletId,

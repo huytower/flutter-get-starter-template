@@ -83,12 +83,14 @@ class WalletReconcileTile extends StatelessWidget {
               scheme.surface,
             ),
             borderRadius: context.brLg,
-            border: Border.all(
-              color: hasEditing
-                  ? scheme.primary
-                  : toneColor.withValues(alpha: hasMismatch ? 0.4 : 0.25),
-              width: hasEditing ? 2 : 1,
-            ),
+            border: hasEditing
+                ? context.borderStrong
+                : hasMismatch
+                ? Border.all(
+                    color: scheme.error.withValues(alpha: 0.4),
+                    width: context.borderSubtle.top.width,
+                  )
+                : context.borderSubtle,
             boxShadow: context.softShadow,
           ),
           child: Column(

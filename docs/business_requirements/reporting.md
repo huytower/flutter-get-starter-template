@@ -38,6 +38,13 @@ Keep each filter option's icon and label visible within the sheet width. Selecti
 the wallet filter; selecting a transaction type changes only the type filter. Done returns both selections,
 including null for All wallets. This correction changes presentation, not report calculations or wallet data.
 
+On landscape windows with a shortest side of at least 600 dp, the filter sheet widens and uses
+`CcTwoColumn`: transaction types on the left, wallets on the right. Small 7-inch tablets and unfolded
+windows with a vertical hinge use equal columns. Phones and portrait tablets retain the stacked layout.
+Acceptance: open the actual modal on the reference window matrix in Standard and Pop, including a
+Duo-sized window with a hinge; verify aligned section headings in two-column mode, readable options,
+no overflow, and independent selections returned by Done.
+
 Regression: `flutter test test/report/report_filter_picker_sheet_test.dart` from the repository root checks
 default and custom wallet labels, icon parity with forms across `CcReferenceWindows` and Standard/Pop,
 and independent wallet/type selection. Verify Vietnamese and English labels and a default unnamed Bank.

@@ -28,6 +28,13 @@ See the [approved plan](../FIRESTORE_BUSINESS_AUTHORIZATION_PLAN.md) and
 
 ## C. Reconciliation & Audit (Weekly)
 - **Financial Audit (Kiểm toán)**: Compare book balances with actual cash/bank balances.
+- **Reconciliation layout [Done]**: resting wallet cards use the shared subtle border;
+  editing and mismatches retain their themed emphasis. On landscape tablets and unfolded
+  foldables, the totals through the confirm button are vertically centered beside the
+  first wallet row (cash/bank on wider windows). The description and instruction precede
+  that row; later wallets and history continue below in the same scroll.
+  Acceptance: verify first-row centering, subtle resting borders, no overflow across
+  `CcReferenceWindows.all`, and amount editing with the keypad open.
 - **Scope**: all wallets except investment positions (an investment's book balance is contributed capital, nothing to count). The Emergency Fund is reconciled like any other wallet.
 - **Adjustment Slips**: generated automatically for every mismatch when the reconciliation is confirmed.
 - **Reconciliation record**: each reconciliation stores its date (which audit cycle it belongs to is worked out from that date and the audit day), an ISO year/week label, per-wallet book and actual balances, totals, the difference and the ids of the adjustment slips. This record is the weekly snapshot; there is no separate snapshot entity.

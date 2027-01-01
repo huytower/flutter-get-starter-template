@@ -28,17 +28,26 @@ class ReportFilterPickerSheet extends StatefulWidget {
     required String? selectedWalletId,
     required ReportFilterType selectedType,
   }) {
+    Widget builder(BuildContext _) => ReportFilterPickerSheet(
+      wallets: wallets,
+      selectedWalletId: selectedWalletId,
+      selectedType: selectedType,
+    );
+    if (CcTwoColumn.shouldUse(context)) {
+      // Column sheets need the available width, including unfolded windows.
+      return showModalBottomSheet<({ReportFilterType type, String? walletId})>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        constraints: const BoxConstraints(
+          maxWidth: CcTwoColumn.defaultMaxWidth,
+        ),
+        builder: builder,
+      );
+    }
     return CcAdaptiveBottomSheet.show<
       ({ReportFilterType type, String? walletId})
-    >(
-      context: context,
-      backgroundColor: null,
-      builder: (_) => ReportFilterPickerSheet(
-        wallets: wallets,
-        selectedWalletId: selectedWalletId,
-        selectedType: selectedType,
-      ),
-    );
+    >(context: context, backgroundColor: null, builder: builder);
   }
 
   @override
@@ -93,124 +102,118 @@ class _ReportFilterPickerSheetState extends State<ReportFilterPickerSheet> {
         padding: EdgeInsets.symmetric(
           vertical: context.respPadding(CcPaddingParams.SPACE_MD),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSectionHeader(
-              context,
-              el.tr(PrjLocaleKeys.report_filter_by_type),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-              ),
-              child: Wrap(
-                spacing: context.respDim(8),
-                runSpacing: context.respDim(8),
-                children: [
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.all,
-                    onTap: () =>
-                        setState(() => _currentType = ReportFilterType.all),
-                    icon: Icons.apps_rounded,
-                    label: el.tr(PrjLocaleKeys.report_filter_all_types),
-                  ),
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.expense,
-                    onTap: () =>
-                        setState(() => _currentType = ReportFilterType.expense),
-                    icon: Icons.south_west,
-                    label: el.tr(PrjLocaleKeys.common_expense),
-                    color: scheme.error,
-                  ),
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.income,
-                    onTap: () =>
-                        setState(() => _currentType = ReportFilterType.income),
-                    icon: Icons.north_east,
-                    label: el.tr(PrjLocaleKeys.common_income),
-                    color: context.ccStatusColors.success,
-                  ),
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.investment,
-                    onTap: () => setState(
-                      () => _currentType = ReportFilterType.investment,
-                    ),
-                    icon: Icons.eco_outlined,
-                    label: el.tr(PrjLocaleKeys.transaction_investment),
-                    color: scheme.investment,
-                  ),
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.liability,
-                    onTap: () => setState(
-                      () => _currentType = ReportFilterType.liability,
-                    ),
-                    iconAsset: 'assets/icon/ic_borrow.webp',
-                    label: el.tr(PrjLocaleKeys.liability_title),
-                    color: scheme.liability,
-                  ),
-                  _buildOption(
-                    context,
-                    hasSelected: _currentType == ReportFilterType.lend,
-                    onTap: () =>
-                        setState(() => _currentType = ReportFilterType.lend),
-                    iconAsset: 'assets/icon/ic_lend.webp',
-                    label: el.tr(PrjLocaleKeys.liability_lend),
-                    color: scheme.liabilitySecondary,
-                  ),
-                ],
-              ),
-            ),
-
-            const CcSpaceLG(),
-            _buildSectionHeader(
-              context,
-              el.tr(PrjLocaleKeys.report_filter_by_wallet),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
-              ),
-              child: Wrap(
-                spacing: context.respDim(8),
-                runSpacing: context.respDim(8),
-                children: [
-                  _buildOption(
-                    context,
-                    hasSelected: _currentWalletId == null,
-                    onTap: () => setState(() => _currentWalletId = null),
-                    icon: Icons.account_balance_wallet_outlined,
-                    popIcon: PrjPopIcons.wallet,
-                    label: el.tr(PrjLocaleKeys.report_filter_all_wallets),
-                  ),
-                  for (final wallet in _orderedWallets)
-                    _buildOption(
-                      context,
-                      hasSelected: _currentWalletId == wallet.id,
-                      onTap: () => setState(() => _currentWalletId = wallet.id),
-                      icon: iconDataFromCode(wallet.iconCode),
-                      label: wallet.displayName(context),
-                      popIcon: WalletPopIcons.of(wallet.type),
-                    ),
-                ],
-              ),
-            ),
-            const CcSpaceLG(),
-          ],
-        ),
+        child: _buildFilters(context),
       ),
     );
   }
 
+  Widget _buildFilters(BuildContext context) {
+    final scheme = context.ccColorScheme;
+    final types =
+        _buildSection(context, el.tr(PrjLocaleKeys.report_filter_by_type), [
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.all,
+            onTap: () => setState(() => _currentType = ReportFilterType.all),
+            icon: Icons.apps_rounded,
+            label: el.tr(PrjLocaleKeys.report_filter_all_types),
+          ),
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.expense,
+            onTap: () =>
+                setState(() => _currentType = ReportFilterType.expense),
+            icon: Icons.south_west,
+            label: el.tr(PrjLocaleKeys.common_expense),
+            color: scheme.error,
+          ),
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.income,
+            onTap: () => setState(() => _currentType = ReportFilterType.income),
+            icon: Icons.north_east,
+            label: el.tr(PrjLocaleKeys.common_income),
+            color: context.ccStatusColors.success,
+          ),
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.investment,
+            onTap: () =>
+                setState(() => _currentType = ReportFilterType.investment),
+            icon: Icons.eco_outlined,
+            label: el.tr(PrjLocaleKeys.transaction_investment),
+            color: scheme.investment,
+          ),
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.liability,
+            onTap: () =>
+                setState(() => _currentType = ReportFilterType.liability),
+            iconAsset: 'assets/icon/ic_borrow.webp',
+            label: el.tr(PrjLocaleKeys.liability_title),
+            color: scheme.liability,
+          ),
+          _buildOption(
+            context,
+            hasSelected: _currentType == ReportFilterType.lend,
+            onTap: () => setState(() => _currentType = ReportFilterType.lend),
+            iconAsset: 'assets/icon/ic_lend.webp',
+            label: el.tr(PrjLocaleKeys.liability_lend),
+            color: scheme.liabilitySecondary,
+          ),
+        ]);
+    final wallets =
+        _buildSection(context, el.tr(PrjLocaleKeys.report_filter_by_wallet), [
+          _buildOption(
+            context,
+            hasSelected: _currentWalletId == null,
+            onTap: () => setState(() => _currentWalletId = null),
+            icon: Icons.account_balance_wallet_outlined,
+            popIcon: PrjPopIcons.wallet,
+            label: el.tr(PrjLocaleKeys.report_filter_all_wallets),
+          ),
+          for (final wallet in _orderedWallets)
+            _buildOption(
+              context,
+              hasSelected: _currentWalletId == wallet.id,
+              onTap: () => setState(() => _currentWalletId = wallet.id),
+              icon: iconDataFromCode(wallet.iconCode),
+              label: wallet.displayName(context),
+              popIcon: WalletPopIcons.of(wallet.type),
+            ),
+        ]);
+    return CcTwoColumn.shouldUse(context)
+        ? CcTwoColumn(left: [types], right: [wallets], gap: 0)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [types, const CcSpaceLG(), wallets, const CcSpaceLG()],
+          );
+  }
+
+  Widget _buildSection(
+    BuildContext context,
+    String title,
+    List<Widget> options,
+  ) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(context, title),
+        Wrap(
+          spacing: context.respDim(8),
+          runSpacing: context.respDim(8),
+          children: options,
+        ),
+      ],
+    ),
+  );
+
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: context.respPadding(CcPaddingParams.PAGE_MD),
         vertical: context.respPadding(CcPaddingParams.SPACE_XS),
       ),
       child: CcText(
