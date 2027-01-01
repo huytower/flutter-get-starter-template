@@ -48,7 +48,7 @@ class WalletReconcileStatusRow extends StatelessWidget {
         Row(
           children: [
             if (!hasAcknowledged) ...[
-              _buildAdjustAction(context),
+              Expanded(child: _buildAdjustAction(context)),
               const CcSpaceSM(),
             ],
             // Takes the rest of the line, so it stays on the right edge and a
@@ -73,11 +73,13 @@ class WalletReconcileStatusRow extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            el.tr(PrjLocaleKeys.reconciliation_create_adjustment),
-            style: context.ccTextTheme.bodySmall?.copyWith(
-              color: color,
-              fontWeight: CcTypographyParams.bold,
+          Flexible(
+            child: Text(
+              el.tr(PrjLocaleKeys.reconciliation_create_adjustment),
+              style: context.ccTextTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: CcTypographyParams.bold,
+              ),
             ),
           ),
           const CcSpaceSM(),
@@ -111,7 +113,7 @@ class WalletReconcileStatusRow extends StatelessWidget {
               ),
             ),
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
           SizedBox.square(
             dimension: context.respDim(28),
             child: Center(

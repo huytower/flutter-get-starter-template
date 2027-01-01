@@ -153,7 +153,9 @@ void main() {
   };
 
   setUpAll(() async {
-    await _loadRealFonts();
+    // Keep layout checks deterministic with the wider test font. Real fonts
+    // are only needed for optional screenshots.
+    if (shotsDir != null) await _loadRealFonts();
     const locale = Locale('vi');
     final strings = await const CodegenLoader().load('', locale);
     Localization.load(locale, translations: Translations(strings!));
