@@ -34,6 +34,23 @@ only iOS completed the same run without publishing Android again.
 
 ## Overview
 
+### Java and Node setup action runtimes
+
+The workflow and `flutter-setup` composite use the same SHA-pinned
+`actions/setup-java` v5.7.0 (`b6effb05e454b25005698d916606bdc6ffcbf961`).
+Backend setup uses `actions/setup-node` v5.0.0
+(`a0853c24544627f65ddf259abe73b1d18a591444`). Both declare `runs.using: node24`;
+these updates address the Node 20 runtime and setup-java v4 deprecation warnings
+seen in run #218. They require a compatible Actions runner (v2.327.1 or newer).
+The existing Node 24 force flag remains for other pinned actions; it does not
+replace upgrading their declared runtimes.
+
+This changes the setup actions' internal runtime, not the project's toolchains:
+Java remains Temurin 21, and backend Node remains 22.24.0 with the existing npm
+cache lockfiles. Production release conditions, signing, encrypted symbol
+archives and R8 settings are preserved. GitHub-hosted iOS runner allocation
+failures are separate from action-runtime deprecation warnings.
+
 The CI/CD pipeline automatically:
 
 - **Validates**: runs, in order code generation
@@ -50,6 +67,82 @@ The CI/CD pipeline automatically:
   - Builds Release IPA (Gym) with **manual** signing using the freshly downloaded App Store profile (`signingStyle: "manual"`, `teamID: "46KM345YTJ"`) and uploads directly to **TestFlight** (Pilot).
 
 ## P2 compile/signing and symbol custody
+
+### Android DEX optimization (Play build 240 follow-up)
+
+Play reported 23% for optimization, shrinking and obfuscation on build 240 (2.1.0).
+Release already enables `isMinifyEnabled`, `isShrinkResources` and
+`proguard-android-optimize.txt`. Removed app-level blanket keeps for Firebase,
+Google Play Services, ML Kit Text Recognition and Flutter plugin implementations:
+these prevent R8 from transforming whole libraries. SDK consumer rules handle
+their reflective entry points. Flutter engine/JNI keeps, GeneratedPluginRegistrant
+and Crashlytics annotation/line-number attributes remain. Do not restore blanket
+SDK keeps to address one missing class; investigate the dependency or precise
+reflective entry point instead.
+
+Flutter's `--obfuscate` affects Dart symbols, not Android DEX; it does not replace
+R8. The Play percentages are optimization coverage, not the reduction in AAB size.
+See [Android DEX optimization guidance](https://developer.android.com/google/play/vitals/code-optimization)
+and [keep-rule effects](https://developer.android.com/topic/performance/app-optimization/keep-rules-overview).
+
+Local validation on 1 January 2027: an explicitly authorized, signed prod-release
+AAB build completed in 449.5 seconds with no R8 errors; nothing was uploaded to
+Google Play. Build number 241 was overridden for this check without changing
+`pubspec.yaml`. The command used the lane's production target, obfuscation and
+icon flags, with a separate Dart-symbol directory:
+
+```text
+BUILD_NUMBER=241 flutter build appbundle --target lib/main.dart --release --flavor prod --dart-define-from-file=env/prod.json --build-number=241 --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/android-r8-241
+```
+
+The environment assignment above is shell-specific; PowerShell sets
+`$env:BUILD_NUMBER` for the command and restores its prior value afterward.
+
+- Artifact: `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, reported
+  78.2 MB; packaged manifest is `vn.sosachxin.finance`, version `2.1.0`, code `241`.
+- SHA-256: `BB0D4FD13BA61F084D5A5B88C0D0C5BC2EA445B13FF6208B0A59CDA512A389FC`.
+- R8 9.3.28 produced fresh `configuration.txt`, `configanalyzer.html/.pb`,
+  `mapping.txt/.prt`, `seeds.txt`, `usage.txt` and resource reports. No removed
+  library-wide keep remains in the resolved configuration. Of 2,987 class
+  mapping entries under Firebase/GMS/ML Kit, 2,864 have non-identity mappings;
+  this is evidence of R8 processing, not a Play optimization score.
+- The AAB contains one DEX totaling 6,564,036 uncompressed bytes, embeds R8 mapping
+  metadata, and passes `verify_android_native_libraries.ps1` for all three ABIs.
+  `jarsigner -verify` reports `jar verified`, with self-signed/no-timestamp and
+  ZIP streaming-order warnings; it does not establish Play acceptance.
+- The build emitted dependency deprecation/Java 8 warnings and pre-strip DWARF
+  warnings. NDK `llvm-readelf --sections` confirmed the packaged `base/lib/*/libapp.so`
+  has no `.debug_info`, `.debug_line`, `.debug_str` or `.debug_abbrev` sections in
+  any of the three ABIs. Native `.sym` files are present in bundle metadata and
+  separate Dart symbols exist for arm, arm64 and x64.
+
+These reports supersede the old October 2026 outputs. Device behavior and Google's
+final DEX metrics are still unverified. Before the next upload:
+
+1. Use the existing signed prod-release lane; retain its matching R8 mapping and
+   Dart symbols. Inspect the new `configuration.txt`, `seeds.txt`, `usage.txt` and
+   `mapping.txt` for unexpected library-wide retention or missing entry points.
+2. Test the optimized release on a device: cold launch/plugin registration,
+   Google/phone sign-in, Firestore sync/account switching, AI image/text entry and
+   ML Kit OCR, location, speech, notifications and Crashlytics deobfuscation.
+3. Upload that exact AAB and check Play's affected-package detail: all three DEX
+   metrics must meet the reported threshold (currently 25%). Do not claim the
+   warning cleared from source checks or estimate its new percentage locally.
+
+The user subsequently authorized a local release APK for device testing, without
+upload. `flutter build apk` with the same target/flavor/version/R8/obfuscation
+flags succeeded in 235.4 seconds. APK-specific Dart symbols are in
+`build/symbols/android-r8-apk-241`.
+
+- APK: `build/app/outputs/flutter-apk/app-prod-release.apk`, reported 44.2 MB,
+  package `vn.sosachxin.finance`, version `2.1.0 (241)`, target SDK 37.
+- SHA-256: `F418ACE19BD66A0456D767EF9383ABBAC6C847B1EC2CF89AE964C01C7302597B`.
+- `apksigner verify --verbose` passed with APK Signature Scheme v2 and one signer.
+  One DEX contains 6,564,036 uncompressed bytes, matching the AAB DEX size.
+- ELF headers for `libflutter.so` and `libapp.so` passed for arm/arm64/x64; the
+  packaged `libapp.so` files lack the checked DWARF debug sections after stripping.
+  The previously built AAB SHA-256 remained unchanged. No installation, device
+  execution or Google Play upload was performed by this APK build.
 
 PR smoke compilation explicitly sets `ANDROID_COMPILE_ONLY=true` for its build
 step. Gradle then ignores local signing properties and creates an unsigned
