@@ -67,6 +67,10 @@ melos run test                # flutter test, across all packages
   `CcSdkConfig.configure()` in `initEnv()`. No code reads `.env` files or `flutter_dotenv`.
 - Firebase config is git-ignored; `melos run setup:firebase` copies `.template` files into
   `android/app/src/{flavor}/google-services.json` and `ios/Firebase/{flavor}/GoogleService-Info.plist`.
+- **Shared release identity:** `pubspec.yaml` (`version: <name>+<build>`) owns both the version name and build
+  number for Android and iOS, including CI. Both Fastlane lanes read `tool/release_version.dart`. Never add
+  platform offsets, workflow-run formulas or independent store auto-increments. Before release, choose one
+  shared build above the highest already used on both stores; a reused template starts from its own history.
 - CI (`.github/workflows/firebase-app-distribution.yml`) is **active**. It runs on push/PR to `qltc` (docs-only
   changes are ignored): quality gate (`melos run gen/analyze/test`), then — on push to `qltc` or manual dispatch —
   **a real release**: Android AAB to Google Play alpha, and IPA to TestFlight.

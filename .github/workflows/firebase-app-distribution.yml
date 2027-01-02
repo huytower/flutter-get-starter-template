@@ -58,7 +58,6 @@ env:
   FLUTTER_VERSION: '3.50.0'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC"'
-  BUILD_NUMBER: ${{ github.run_number }}
   # The jobs run `melos run gen` once; tell the Fastlane lanes not to repeat it.
   SKIP_GEN: 'true'
 

@@ -59,10 +59,10 @@ The CI/CD pipeline automatically:
   and symbol-archive checks run in CI.
 - **Android**:
   - Builds Release AAB and uploads directly to **Google Play Console (Alpha / Closed Testing track)** via Fastlane `upload_to_play_store`.
-  - Sets the build number (`versionCode`) to `25 + github.run_number` (at least 26). It overrides the `+N` in
-    `pubspec.yaml`, which only applies to local builds (see `docs/tech/development/BUILD.md`).
+  - Reads version name and build number from `pubspec.yaml` through the shared `tool/release_version.dart`.
+    Uses the exact same release identity as iOS (see `docs/tech/development/BUILD.md`).
 - **iOS**:
-  - Fetches the latest build number from TestFlight via `latest_testflight_build_number` and auto-increments dynamically (`latest + 1`).
+  - Uses the same manifest version and build number as Android, without a separate TestFlight increment.
   - Auto-imports the `.p12` Distribution Certificate and downloads the App Store Provisioning Profile.
   - Builds Release IPA (Gym) with **manual** signing using the freshly downloaded App Store profile (`signingStyle: "manual"`, `teamID: "46KM345YTJ"`) and uploads directly to **TestFlight** (Pilot).
 
@@ -95,8 +95,8 @@ icon flags, with a separate Dart-symbol directory:
 BUILD_NUMBER=241 flutter build appbundle --target lib/main.dart --release --flavor prod --dart-define-from-file=env/prod.json --build-number=241 --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/android-r8-241
 ```
 
-The environment assignment above is shell-specific; PowerShell sets
-`$env:BUILD_NUMBER` for the command and restores its prior value afterward.
+This historical check used the retired Android environment override. Current releases use the shared
+`pubspec.yaml` version on both platforms; `BUILD_NUMBER` no longer overrides Android Gradle configuration.
 
 - Artifact: `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, reported
   78.2 MB; packaged manifest is `vn.sosachxin.finance`, version `2.1.0`, code `241`.
@@ -418,15 +418,15 @@ Internal testers receive the build as soon as Apple finishes processing it (App 
 Internal Testing, with automatic distribution on). The job log ends with `Build <n> uploaded to TestFlight`; that
 number is the build to look for in the TestFlight app.
 
-### Jobs & Auto-versioning:
+### Jobs & Shared versioning:
 
 1. **Quality Check**: Runs `melos run gen`, `melos run analyze` and `melos run test`.
    Must pass clean before deployments start.
 2. **Android Distribute** (fails if `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` is missing; it no longer skips the Play upload silently):
-   - Auto-calculates build number: `25 + github.run_number` (at least 26).
+   - Uses the version name and build number committed in `pubspec.yaml`.
    - Builds Release AAB and uploads directly to **Google Play Console (Alpha track)** via `upload_to_play_store`.
 3. **iOS Distribute**:
-   - Queries App Store Connect for the latest TestFlight build number and auto-increments (`latest + 1`). If the query fails the lane stops immediately instead of guessing a number.
+   - Uses the same `pubspec.yaml` release identity as Android. The shared build is explicitly bumped before release, never calculated per platform.
    - Imports `.p12` certificate into a temporary Keychain (`build.keychain`).
    - Downloads the App Store Provisioning Profile (`get_provisioning_profile`). Do **not** pass `cert_id` with the local keychain SHA-1: that parameter is the App Store Connect certificate ID, and a SHA-1 matches nothing ("No certificates for filter").
    - Archives and exports IPA (Gym) with `signingStyle: "manual"` and `teamID: "46KM345YTJ"`.
@@ -499,7 +499,7 @@ Manual release checks:
   the bundle id) and the `[AppleSignInTrace]` logs.
 - Use a strong `APPLE_CERTIFICATE_PASSWORD`; do not reuse the bundle id or other guessable text.
 
-- **Duplicate Build Version Error**: Solved automatically by `latest_testflight_build_number` in `Fastfile` which auto-increments the build version past any previously uploaded version on TestFlight.
+- **Duplicate Build Version Error**: Check used build numbers on both stores, then raise the shared `+N` in `pubspec.yaml` above both. Neither lane silently increments it. If only one platform failed to upload, retry that platform with the same manifest; an already uploaded platform requires a new shared build for another upload.
 - **Export Compliance**: `<key>ITSAppUsesNonExemptEncryption</key><false/>` is set in `ios/Runner/Info.plist` to automatically bypass export compliance prompts on App Store Connect.
 
 ### Local Command Testing

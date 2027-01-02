@@ -8,7 +8,7 @@ plugins {
     id("com.google.firebase.firebase-perf")
 }
 
-// Version SSOT: pubspec.yaml (`version: 1.0.0+2`).
+// Version SSOT for Android and iOS: pubspec.yaml (`version: <name>+<build>`).
 //
 // `flutter.versionCode` in android/local.properties is only rewritten by the
 // Flutter CLI, so it goes stale when the bundle is built from Android Studio
@@ -22,7 +22,10 @@ fun readPubspecVersion(): Pair<String, String> {
     val raw = manifest.readLines()
         .firstOrNull { it.trimStart().startsWith("version:") }
         ?.substringAfter("version:")
+        ?.substringBefore("#")
         ?.trim()
+        ?.removeSurrounding("\"")
+        ?.removeSurrounding("'")
     val parts = raw.orEmpty().split("+").map { it.trim() }
     check(parts.size == 2) {
         "pubspec.yaml `version:` must be <name>+<code> (e.g. 1.0.0+2), found: $raw"
@@ -32,8 +35,7 @@ fun readPubspecVersion(): Pair<String, String> {
 
 val (pubspecVersionName, pubspecVersionCode) = readPubspecVersion()
 
-val effectiveVersionCode = System.getenv("BUILD_NUMBER")?.toIntOrNull()
-    ?: (project.findProperty("flutter-version-code") as String?)?.toIntOrNull()
+val effectiveVersionCode = (project.findProperty("flutter-version-code") as String?)?.toIntOrNull()
     ?: (project.findProperty("flutterVersionCode") as String?)?.toIntOrNull()
     ?: pubspecVersionCode.toInt()
 

@@ -1,11 +1,15 @@
 default_platform(:android)
 
 require "fileutils"
+require "json"
 
 platform :android do
   desc "Build AAB and upload to Google Play Console Alpha track"
   lane :build_release do |options|
     flavor = options[:flavor] || "prod"
+    version = JSON.parse(sh("cd ../.. && dart run tool/release_version.dart", log: false))
+    version_name = version.fetch("name")
+    build_number = version.fetch("buildNumber")
     UI.user_error!("Distribution cannot use ANDROID_COMPILE_ONLY") if ENV["ANDROID_COMPILE_ONLY"] == "true"
     UI.user_error!("SYMBOLS_ARCHIVE_PASSWORD must contain at least 32 characters") if (ENV["SYMBOLS_ARCHIVE_PASSWORD"] || "").length < 32
     sh("cd ../.. && bash scripts/archive_release_symbols.sh --check")
@@ -15,12 +19,9 @@ platform :android do
     # 1. Generate code (run from root directory).
     sh("cd ../.. && melos run gen") unless ENV["SKIP_GEN"] == "true"
 
-    build_num = [25 + (ENV["BUILD_NUMBER"] || "1").to_i, 26].max
-    ENV["BUILD_NUMBER"] = build_num.to_s
-
     # 2. Build the Flutter App Bundle with symbols for this build only.
     FileUtils.rm_rf(File.expand_path("../../build/symbols/android", __dir__))
-    sh("cd ../.. && flutter build appbundle --target lib/main.dart --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-number=#{build_num} --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/android")
+    sh("cd ../.. && flutter build appbundle --target lib/main.dart --release --flavor #{flavor} --dart-define-from-file=env/prod.json --build-name=#{version_name} --build-number=#{build_number} --no-tree-shake-icons --obfuscate --split-debug-info=build/symbols/android")
 
     # Reject incomplete native payloads before archiving or publishing.
     sh("cd ../.. && pwsh -NoProfile -File scripts/verify_android_native_libraries.ps1 -BundlePath build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab")
@@ -31,7 +32,7 @@ platform :android do
     credentials = (ENV["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"] || "").strip
     UI.user_error!("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is missing or empty; cannot upload to Google Play.") if credentials.empty?
 
-    sh("cd ../.. && bash scripts/archive_release_symbols.sh android #{build_num} build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab")
+    sh("cd ../.. && bash scripts/archive_release_symbols.sh android #{build_number} build/app/outputs/bundle/#{flavor}Release/app-#{flavor}-release.aab")
 
     upload_to_play_store(
       track: "alpha",

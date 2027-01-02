@@ -8,21 +8,29 @@ Only the `prod` flavor exists. Every build needs `env/prod.json` (copy of `env/p
 
 ## Versioning
 
-`pubspec.yaml` (`version: <name>+<code>`, e.g. `1.0.0+25`) is the source of truth for the version **name** on
-both platforms and for the build **number** of local builds. iOS reads the name through `$(FLUTTER_BUILD_NAME)` in
-`ios/Runner/Info.plist`; do not set a version in Xcode.
+`pubspec.yaml` (`version: <name>+<build>`, e.g. `2.1.1+250`) is the single source of truth for the version
+**name and build number on both platforms**, locally and in CI. In that example, Android ships
+`versionName=2.1.1`, `versionCode=250`, and iOS ships version `2.1.1`, build `250`.
+Both Fastlane lanes use `tool/release_version.dart` to read and validate the same manifest, then pass that
+identity to Flutter and the encrypted symbols archive. iOS reads the name through `$(FLUTTER_BUILD_NAME)`
+in `ios/Runner/Info.plist`; do not set a separate version in Xcode.
 
 Once App Store Connect approves a version, it accepts no more uploads under that name (errors `90186` / `90062`):
 raise the `<name>` (e.g. `1.0.0` -> `1.0.1`) before the next push to `qltc`.
 
 | Build path | Build number used |
 |---|---|
-| Local, Android (CLI, Android Studio) | the `+<code>` in `pubspec.yaml`. `android/app/build.gradle.kts` reads it, so every entry point agrees. Never edit `flutter.versionCode` in `android/local.properties` by hand |
-| CI or Fastlane, Android | `25 + BUILD_NUMBER` (CI passes `github.run_number`), at least 26. The `BUILD_NUMBER` environment variable wins over `pubspec.yaml` |
-| CI or Fastlane, iOS | latest TestFlight build number + 1 (falls back to `BUILD_NUMBER` only when TestFlight has none) |
+| Local, Android and iOS | the `+<build>` in `pubspec.yaml`. Android Studio reads it directly; Flutter generates the iOS settings. Never edit generated local properties or Xcode settings by hand |
+| CI or Fastlane, Android and iOS | exactly the same `+<build>` in `pubspec.yaml`; no workflow-run formula, environment override or TestFlight auto-increment |
 
 Google Play rejects a `versionCode` that is not higher than every code uploaded before
 (`Version code X has already been used`), even if that release was never published.
+
+Before each release, check the highest used build on both stores and choose one shared integer greater than
+both. Commit that value in `pubspec.yaml` once. A fresh project can start at `1.0.0+1`; existing projects must
+not reset their store history. Re-running the same commit keeps its identity: retry only the platform that
+failed to upload, or bump the shared build before shipping another pair. Never let one lane silently pick
+a different number. The old Android offset and independent TestFlight numbering have been removed.
 
 ## Android, by hand
 
@@ -42,11 +50,11 @@ Or run the same lane CI uses (builds and uploads to the alpha track):
 
 ## iOS, by hand (macOS)
 
-Run the lane CI uses. It picks the build number from TestFlight, signs with the App Store profile and uploads to
+Run the lane CI uses. It reads the shared version from `pubspec.yaml`, signs with the App Store profile and uploads to
 TestFlight; it needs the App Store Connect API key and certificate described in `docs/CICD_SETUP.md`:
 
 `cd ios && bundle exec fastlane beta flavor:prod`
 
 Without Fastlane: bump `version:` in `pubspec.yaml`, run
-`flutter build ipa --release --flavor prod --dart-define-from-file=env/prod.json --build-number=<next TestFlight number>`,
+`flutter build ipa --release --flavor prod --dart-define-from-file=env/prod.json`,
 then upload the IPA with Xcode Organizer or Transporter and check it in App Store Connect -> TestFlight.
